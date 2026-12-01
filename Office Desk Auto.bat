@@ -1,12 +1,12 @@
 @echo off
 setlocal
-title Tally Desk Auto
+title Office Desk Auto
 cd /d "%~dp0"
 set "TALLY=C:\Program Files\TallyPrime\tally.exe"
 set "TPORT=9000"
 set "BPORT=9190"
 echo.
-echo  Tally Desk Auto - connects Tally Desk (the HTML file) to TallyPrime on this PC only (127.0.0.1).
+echo  Office Desk Auto - connects Office Desk (the HTML file) to TallyPrime on this PC only (127.0.0.1).
 echo  One file, nothing to install (the bridge is built into this .bat). Concept by Avinash G.
 echo.
 if /i "%~1"=="doctor" goto doctor
@@ -25,11 +25,11 @@ if errorlevel 1 (
 ) else (
   echo  TallyPrime is running.
 )
-rem ---- 2. Open Tally Desk if the HTML sits next to this file or one folder up ----
-for %%F in ("%~dp0*Tally_Desk*.html" "%~dp0..\*Tally_Desk*.html") do if exist "%%~F" ( start "" "%%~F" & goto bridge )
+rem ---- 2. Open Office Desk if the HTML sits next to this file or one folder up ----
+for %%F in ("%~dp0*Office_Desk*.html" "%~dp0..\*Office_Desk*.html" "%~dp0*Tally_Desk*.html" "%~dp0..\*Tally_Desk*.html") do if exist "%%~F" ( start "" "%%~F" & goto bridge )
 :bridge
 echo.
-echo  Keep this window open while you use Tally Desk. It reconnects by itself; Ctrl+C to stop.
+echo  Keep this window open while you use Office Desk. It reconnects by itself; Ctrl+C to stop.
 echo  TallyPrime setting (once): F1 Help ^> Settings ^> Connectivity ^> Client/Server: TallyPrime acts as Both or Server, port %TPORT%.
 echo.
 :loop
@@ -48,19 +48,20 @@ pause
 goto :eof
 
 :install
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Startup')+'\Tally Desk Auto.lnk'); $s.TargetPath='%~f0'; $s.WorkingDirectory='%~dp0'; $s.WindowStyle=7; $s.Save()"
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Startup')+'\Office Desk Auto.lnk'); $s.TargetPath='%~f0'; $s.WorkingDirectory='%~dp0'; $s.WindowStyle=7; $s.Save()"
 echo  Added to Windows startup: the bridge now starts minimised when you log in.
 pause
 goto :eof
 
 :uninstall
+del "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Office Desk Auto.lnk" 2>nul
 del "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Tally Desk Auto.lnk" 2>nul
 echo  Removed from Windows startup.
 pause
 goto :eof
 
 ###BRIDGE###
-# Tally Desk local bridge — Concept by Avinash G
+# Office Desk local bridge — Concept by Avinash G
 # Forwards browser requests to TallyPrime's HTTP port with CORS headers. Listens on 127.0.0.1 only.
 $Port=[int]$env:BPORT; $TallyPort=[int]$env:TPORT; $ImportFile=""
 $tally = "http://127.0.0.1:$TallyPort"
@@ -80,9 +81,9 @@ try { Add-Type -Namespace TD -Name Con -MemberDefinition '[DllImport("kernel32.d
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://127.0.0.1:$Port/")
 try { $listener.Start() } catch {
-  Write-Host "Tally Desk Auto is already running in another window (port $Port is taken). Close the extra window - only one is needed." -ForegroundColor Yellow
+  Write-Host "Office Desk Auto is already running in another window (port $Port is taken). Close the extra window - only one is needed." -ForegroundColor Yellow
   Start-Sleep -Seconds 15; exit 1 }
-Write-Host "Tally Desk bridge running on http://127.0.0.1:$Port  ->  TallyPrime $tally   (Ctrl+C to stop)" -ForegroundColor Green
+Write-Host "Office Desk bridge running on http://127.0.0.1:$Port  ->  TallyPrime $tally   (Ctrl+C to stop)" -ForegroundColor Green
 while ($listener.IsListening) {
   $ctx = $listener.GetContext(); $req = $ctx.Request; $res = $ctx.Response
   # Only this file (Origin: null) or localhost pages may use the bridge — websites cannot write to your Tally
