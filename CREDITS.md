@@ -36,7 +36,6 @@ working paper.
 - Segmented control — Yaya12085 (Yaya Mohamed), https://uiverse.io/Yaya12085/rude-mouse-79, with the select animation by 00Kubi, https://uiverse.io/00Kubi/smooth-termite-31
 - Mode tiles — Pankaj-Meharchandani, https://uiverse.io/Pankaj-Meharchandani/curly-robin-81
 - Option cards with a side note — escannord, https://uiverse.io/escannord/purple-gecko-48
-- Yes / No question — Zain-Muhammad, https://uiverse.io/Zain-Muhammad/moody-panda-49
 - Drawn tick box — PriyanshuGupta28, https://uiverse.io/PriyanshuGupta28/tough-puma-94
 - Notifications — Cybercom682, https://uiverse.io/Cybercom682/empty-wolverine-58
 - "Reading" loader — alexruix (Alex Ruiz), https://uiverse.io/alexruix/big-octopus-60
