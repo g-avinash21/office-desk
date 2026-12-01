@@ -38,6 +38,6 @@ working paper.
 - Option cards with a side note — escannord, https://uiverse.io/escannord/purple-gecko-48
 - Drawn tick box — PriyanshuGupta28, https://uiverse.io/PriyanshuGupta28/tough-puma-94
 - Notifications — Cybercom682, https://uiverse.io/Cybercom682/empty-wolverine-58
-- "Reading" loader — alexruix (Alex Ruiz), https://uiverse.io/alexruix/big-octopus-60
+- Spinner — NourSafta (Nour), https://uiverse.io/NourSafta/cold-rabbit-94
 - Search glow (dark mode only) — Lakshay-art (Lakshay Gupta), https://uiverse.io/Lakshay-art/curvy-earwig-22
 - Orbit radio — risabbir (R. Sabbir), https://uiverse.io/risabbir/good-chicken-7 (older screens)
