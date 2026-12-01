@@ -36,3 +36,11 @@ working paper.
 - Liquid Iridescent Radio — xyzswas (Louis Studios), https://uiverse.io/xyzswas/curly-fish-69
 - Segmented radio — Yaya12085 (Yaya Mohamed), https://uiverse.io/Yaya12085/rude-mouse-79
 - Glass radio — chase2k25 (chandu.exe), https://uiverse.io/chase2k25/slimy-chipmunk-97 (tried; not used on the light theme)
+- Segmented radio animation — 00Kubi (Kubi), https://uiverse.io/00Kubi/smooth-termite-31
+- Moving-dot radio list — Temani Afif (https://codepen.io/t_afif/pen/abaYxQj) and Pradeepsaranbishnoi (Pradeep Saran), https://uiverse.io/Pradeepsaranbishnoi/wise-snake-15
+- YES/NO switch — SouravBandyopadhyay (Sourav Bandyopadhyay), https://uiverse.io/SouravBandyopadhyay/empty-grasshopper-29
+- Notifications — xerith_8140 (Xerith), https://uiverse.io/xerith_8140/stupid-panther-7
+- Busy loader — alexruix (Alex Ruiz), https://uiverse.io/alexruix/fluffy-starfish-52
+- Search glow (dark mode) — Lakshay-art (Lakshay Gupta), https://uiverse.io/Lakshay-art/curvy-earwig-22
+- Quick-actions button — neerajbaniwal (Neeraj), https://uiverse.io/neerajbaniwal/sweet-sloth-99
+- Radio cards — jubayer-10 (MD Jubayer Hossain), https://uiverse.io/jubayer-10/serious-mule-39
