@@ -45,4 +45,4 @@ working paper.
 
 ## Language (built in)
 
-- compromise — Spencer Kelly, https://github.com/spencermountain/compromise (MIT). Used by Office Desk Assist to split and read messages; the intent model is trained inside the page on examples written for Office Desk.
+- wink-nlp and wink-eng-lite-web-model — GRAYPE Systems Private Limited, https://github.com/winkjs/wink-nlp (MIT). Used by Office Desk Assist to split messages into sentences, find negation and read dates such as "15th December" or "next Monday". Carried gzipped inside the page and unpacked on first use. The intent model is trained inside the page on examples written for Office Desk.
