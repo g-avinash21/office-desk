@@ -33,6 +33,7 @@ working paper.
 
 ## UI elements (Uiverse.io, MIT) — in use, recoloured to the app's teal
 
+- Loader in "Find the bills" — mobinkakei (Mobeen), https://uiverse.io/mobinkakei/pink-deer-76
 - Segmented control — Yaya12085 (Yaya Mohamed), https://uiverse.io/Yaya12085/rude-mouse-79, with the select animation by 00Kubi, https://uiverse.io/00Kubi/smooth-termite-31
 - Mode tiles — Pankaj-Meharchandani, https://uiverse.io/Pankaj-Meharchandani/curly-robin-81
 - Option cards with a side note — escannord, https://uiverse.io/escannord/purple-gecko-48
