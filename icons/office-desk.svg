@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f5f59"/>
+    </linearGradient>
+    <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6fffb"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- desk -->
+  <rect x="72" y="376" width="368" height="34" rx="17" fill="#99f6e4"/>
+  <rect x="112" y="404" width="22" height="46" rx="8" fill="#5eead4"/>
+  <rect x="378" y="404" width="22" height="46" rx="8" fill="#5eead4"/>
+  <!-- ledger sheet -->
+  <path d="M150 82h160l64 64v222a14 14 0 0 1-14 14H150a14 14 0 0 1-14-14V96a14 14 0 0 1 14-14z" fill="url(#sheet)"/>
+  <path d="M310 82v50a14 14 0 0 0 14 14h50z" fill="#99f6e4"/>
+  <rect x="172" y="176" width="168" height="22" rx="11" fill="#0f766e"/>
+  <rect x="172" y="226" width="120" height="22" rx="11" fill="#5eead4"/>
+  <rect x="172" y="276" width="146" height="22" rx="11" fill="#5eead4"/>
+  <!-- tick badge -->
+  <circle cx="350" cy="318" r="62" fill="#f59e0b" stroke="#ffffff" stroke-width="14"/>
+  <path d="M322 318l20 20 36-40" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
