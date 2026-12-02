@@ -42,3 +42,7 @@ working paper.
 - Spinner — NourSafta (Nour), https://uiverse.io/NourSafta/cold-rabbit-94
 - Search glow (dark mode only) — Lakshay-art (Lakshay Gupta), https://uiverse.io/Lakshay-art/curvy-earwig-22
 - Orbit radio — risabbir (R. Sabbir), https://uiverse.io/risabbir/good-chicken-7 (older screens)
+
+## Language (built in)
+
+- compromise — Spencer Kelly, https://github.com/spencermountain/compromise (MIT). Used by Office Desk Assist to split and read messages; the intent model is trained inside the page on examples written for Office Desk.
