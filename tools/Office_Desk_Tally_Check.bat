@@ -50,9 +50,9 @@ try {
   $pl = Tally (Co "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>Profit and Loss</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>`$`$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>$from</SVFROMDATE><SVTODATE>$to</SVTODATE><EXPLODEFLAG>Yes</EXPLODEFLAG></STATICVARIABLES></DESC></BODY></ENVELOPE>")
   Say ("   Tally answered in {0} ms, {1} characters" -f $script:ms, $pl.Length)
   $grp = ''; $ce = 0.0; $ice = 0.0; $nl = 0
-  foreach ($m in [regex]::Matches($pl, '<DSPACCNAME>\s*<DSPDISPNAME>([^<]*)</DSPDISPNAME>|<BSNAME>\s*<DSPDISPNAME>([^<]*)</DSPDISPNAME>\s*</BSNAME>\s*<BSAMT>\s*<BSSUBAMT>([^<]*)</BSSUBAMT>\s*<BSMAINAMT>([^<]*)</BSMAINAMT>|<BSNAME>\s*<DSPDISPNAME>([^<]*)</DSPDISPNAME>\s*</BSNAME>\s*<BSAMT>\s*<BSSUBAMT>([^<]*)</BSSUBAMT>')) {
-    if ($m.Groups[1].Success) { $grp = [System.Net.WebUtility]::HtmlDecode($m.Groups[1].Value); continue }
-    $nm = [System.Net.WebUtility]::HtmlDecode(($m.Groups[2].Value + $m.Groups[5].Value)); $v = Num ($m.Groups[3].Value + $m.Groups[6].Value); if (-not $v) { $v = Num $m.Groups[4].Value }
+  foreach ($m in [regex]::Matches($pl, '<BSNAME>\s*(?:<DSPACCNAME>\s*)?<DSPDISPNAME>([^<]*)</DSPDISPNAME>\s*(?:</DSPACCNAME>\s*)?</BSNAME>\s*<BSAMT>\s*<BSSUBAMT>([^<]*)</BSSUBAMT>\s*(?:<BSMAINAMT>([^<]*)</BSMAINAMT>)?|<DSPACCNAME>\s*<DSPDISPNAME>([^<]*)</DSPDISPNAME>')) {
+    if ($m.Groups[4].Success) { $grp = [System.Net.WebUtility]::HtmlDecode($m.Groups[4].Value); continue }
+    $nm = [System.Net.WebUtility]::HtmlDecode($m.Groups[1].Value); $v = Num $m.Groups[2].Value; if (-not $v) { $v = Num $m.Groups[3].Value }
     if ($grp -notmatch 'sales|purchase') { continue }; $nl++
     $c = [regex]::Match($nm, 'cess\s*@?\s*(\d+(?:\.\d+)?)\s*%', 'IgnoreCase'); $note = ''
     if ($c.Success) { $amt = [math]::Abs($v) * [double]$c.Groups[1].Value / 100; if ($grp -match 'sales') { $ce += $amt } else { $ice += $amt }; $note = ("  <- cess {0}% = {1:N2}" -f $c.Groups[1].Value, $amt) }
