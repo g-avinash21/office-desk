@@ -27,15 +27,19 @@ function Num($s) { $v = 0.0; if ([double]::TryParse(($s -replace ',', ''), [ref]
 Write-Host ''
 Write-Host '  OFFICE DESK - TALLY CHECK  (read-only, nothing is changed in Tally)' -ForegroundColor Cyan
 Write-Host ''
-$script:port = Ask 'Tally port' '9000'
-try { $r = Tally '<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDCos</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDCos" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>' }
-catch { Say "Tally is not answering on port $script:port. Open TallyPrime > F1 Help > Settings > Connectivity: TallyPrime acts as Both, port $script:port." 'Red'; return }
+$cosXml = '<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDCos</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDCos" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>'
+$r = $null
+foreach ($p in '9000', '9001', '9002', '9003') { $script:port = $p; Write-Host "  Looking for TallyPrime on port $p ..."; try { $r = Tally $cosXml; break } catch { } }
+if (-not $r) { Say 'TallyPrime is not answering. Open TallyPrime with the company, then F1 Help > Settings > Connectivity: TallyPrime acts as Both, port 9000. Run this again.' 'Red'; return }
 $cos = @([regex]::Matches($r, '<COMPANY NAME="([^"]+)"') | ForEach-Object { [System.Net.WebUtility]::HtmlDecode($_.Groups[1].Value) })
-if (-not $cos.Count) { Say 'Tally answered but no company is open. Open the company in Tally and run this again.' 'Red'; return }
-for ($i = 0; $i -lt $cos.Count; $i++) { Write-Host ("  {0}. {1}" -f ($i + 1), $cos[$i]) }
-$n = [int](Ask 'Company number' '1'); $script:co = $cos[$n - 1]
-$fy = [int](Ask 'Financial year starting (e.g. 2025 for 2025-26)' '2025')
-$mm = [int](Ask 'Month to check (4 = April ... 3 = March)' '4')
+if (-not $cos.Count) { Say 'TallyPrime answered but no company is open. Open the company in Tally and run this again.' 'Red'; return }
+if ($cos.Count -eq 1) { $script:co = $cos[0] } else {
+  Write-Host ''; for ($i = 0; $i -lt $cos.Count; $i++) { Write-Host ("  {0}. {1}" -f ($i + 1), $cos[$i]) }
+  $n = [int](Ask 'Type the number of the company and press Enter' '1'); $script:co = $cos[[Math]::Max(0, [Math]::Min($cos.Count - 1, $n - 1))] }
+# year from the company name ("... 2025-26"), else last financial year; month April
+$ym = [regex]::Match($script:co, '(20\d\d)\s*-\s*\d\d')
+$fy = if ($ym.Success) { [int]$ym.Groups[1].Value } else { $d = Get-Date; if ($d.Month -ge 4) { $d.Year - 1 } else { $d.Year - 2 } }
+$mm = 4
 $y = if ($mm -ge 4) { $fy } else { $fy + 1 }
 $from = '{0}{1:D2}01' -f $y, $mm; $to = '{0}{1:D2}{2:D2}' -f $y, $mm, [DateTime]::DaysInMonth($y, $mm)
 Say ''; Say "Company: $script:co   Period: $from to $to   Port: $script:port" 'Cyan'
