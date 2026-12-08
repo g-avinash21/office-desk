@@ -50,3 +50,7 @@ working paper.
 ## Checked with
 
 - Hallmark sloplint — nutlope, https://github.com/nutlope/hallmark (MIT). Used to check readability (contrast) of the page; not part of the file.
+
+## PDF reading (built in)
+
+- PDF.js — Mozilla Foundation and contributors, https://github.com/mozilla/pdf.js (Apache License 2.0). Reads PDFs that Office Desk's own reader cannot open, and draws pages of scans for OCR. Carried gzipped in the page; unpacked on first use.
