@@ -1,7 +1,7 @@
 # Office Desk
 
 
-**Open the tool:** https://g-avinash21.github.io/tally-desk/ (or download `Office_Desk.html`).
+**Open the tool:** https://g-avinash21.github.io/office-desk/ (or download `Office_Desk.html`).
 
 Offline, single-file workbench for a CA office on TallyPrime — bank statements to Tally, bank reconciliation, suspense clearing, GST abstract (GSTR-3B vs books), purchases not in GSTR-2A (180 days), TDS (Income-tax Act 2025), PDF tools and a compliance health check. Concept by Avinash G.
 
