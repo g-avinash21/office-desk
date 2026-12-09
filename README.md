@@ -1,6 +1,5 @@
 # Office Desk
 
-*(formerly Tally Desk)*
 
 **Open the tool:** https://g-avinash21.github.io/tally-desk/ (or download `Office_Desk.html`).
 
