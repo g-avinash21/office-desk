@@ -1613,6 +1613,60 @@ select.od-sample{height:40px!important;min-height:40px!important;width:auto!impo
 /* Proximity: keep view filters apart from actions in a card header */
 .card-header .seg-tabs~.row{margin-left:12px!important;padding-left:16px;border-left:1px solid var(--mint-rule)}
 @media (max-width:640px){.card-header .seg-tabs~.row{margin-left:0!important;padding-left:0;border-left:0}}
+/* Home "today" card beside the clock */
+.od-today{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--mint-surface);border:1px solid var(--mint-rule);border-radius:20px;padding:14px 20px;color:var(--mint-ink);font:inherit;cursor:pointer;z-index:31;overflow:hidden}
+.od-today:hover{border-color:var(--mint-accent)}.od-today:focus-visible{outline:2px solid var(--mint-accent);outline-offset:2px}
+.od-today-h{font-size:17px;font-weight:700;line-height:1.1}
+.od-today-wd{color:var(--mint-accent)}.od-today-mo{color:var(--mint-muted)}
+.od-today-n{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em;margin:2px 0 8px;font-variant-numeric:tabular-nums}
+.od-today ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:100%}
+.od-today li{display:flex;gap:9px;align-items:stretch;min-width:0}
+.od-today li .cal-pip{width:4px;height:auto;border-radius:2px;flex:none;box-shadow:none}
+.od-today li span{display:grid;min-width:0}
+.od-today li b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.od-today li small{font-size:12px;color:var(--mint-muted)}
+.od-today .od-today-more{font-size:12px;color:var(--mint-muted);padding-left:13px}
+.od-today-none{margin:0;font-size:13px;font-weight:600}.od-today-none span{font-weight:400;color:var(--mint-muted);font-size:12px}
+.od-today{--c-it:#0a7a6b;--c-gst:#d98324;--c-tds:#4a63d8}.dark .od-today{--c-it:#3ccfb9;--c-gst:#f0a64f;--c-tds:#8fa2ff}
+.od-today .cal-pip.c-it{background:var(--c-it)}.od-today .cal-pip.c-gst{background:var(--c-gst)}.od-today .cal-pip.c-tds{background:var(--c-tds)}
+.od-clock-due{font-size:12.5px;color:var(--mint-ink-2);margin-top:6px;font-weight:600}
+/* ---- Time pill and due-dates pill beside the top menu, same on every tab; reminder card under the due pill ---- */
+#odClock,#odToday{display:none!important}
+#tab-overview>#tdDash{grid-column:1/-1!important}
+.td-topnav{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap}
+.od-bar-wrap{margin-left:auto;display:flex;gap:10px;min-width:0;--c-it:#0a7a6b;--c-gst:#d98324;--c-tds:#4a63d8}
+.dark .od-bar-wrap,.dark .od-remind{--c-it:#3ccfb9;--c-gst:#f0a64f;--c-tds:#8fa2ff}
+.od-pill{display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;background:var(--mint-surface);border:1px solid var(--mint-rule);border-radius:999px;color:var(--mint-ink);font:inherit;text-align:left;cursor:pointer;min-width:0}
+.od-pill:hover{border-color:var(--mint-accent)}.od-pill:focus-visible{outline:2px solid var(--mint-accent);outline-offset:2px}
+.od-time{display:grid;gap:0;line-height:1.05;flex:none;padding:0 18px}
+.od-bar-time{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.od-bar-time time{font-size:18px;font-weight:700;color:var(--mint-accent);font-variant-numeric:tabular-nums}
+.od-bar-time small{font-size:11.5px;color:var(--mint-muted)}
+.od-bar-date{font-size:11.5px;color:var(--mint-muted);white-space:nowrap;margin-top:1px}
+.od-due{flex:0 1 auto;max-width:340px}
+.od-due .cal-pip{width:4px;height:30px;border-radius:2px;flex:none;background:var(--mint-rule-2)}
+.od-bar-wrap .cal-pip.c-it,.od-remind .cal-pip.c-it{background:var(--c-it)}.od-bar-wrap .cal-pip.c-gst,.od-remind .cal-pip.c-gst{background:var(--c-gst)}.od-bar-wrap .cal-pip.c-tds,.od-remind .cal-pip.c-tds{background:var(--c-tds)}
+.od-bar-lines{display:grid;min-width:0;line-height:1.25}
+.od-bar-lines b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.od-due:not(.od-due-on) .od-bar-lines b{font-weight:600}
+.od-bar-sub{font-size:12px;color:var(--mint-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.od-remind{--c-it:#0a7a6b;--c-gst:#d98324;--c-tds:#4a63d8;position:absolute;z-index:200;width:min(360px,calc(100vw - 24px));background:var(--mint-surface);color:var(--mint-ink);border:1px solid var(--mint-rule);border-radius:24px;padding:20px 20px 18px;box-shadow:0 18px 40px -18px rgba(13,42,41,.35)}
+.od-rm-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--mint-muted);font-size:20px;line-height:1;cursor:pointer}
+.od-rm-x:hover{background:var(--mint-surface-2);color:var(--mint-ink)}.od-rm-x:focus-visible{outline:2px solid var(--mint-accent)}
+.od-rm-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mint-accent)}
+.od-rm-k2{color:var(--mint-muted);margin-top:14px}
+.od-rm-msg{font-size:19px;line-height:1.35;font-weight:600;margin:6px 32px 0 0}
+.od-remind ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;max-height:220px;overflow:auto}
+.od-remind li{display:flex;gap:10px;align-items:stretch}
+.od-remind li .cal-pip{width:4px;border-radius:2px;flex:none;height:auto}
+.od-remind li span{display:grid;line-height:1.3}.od-remind li b{font-size:14px}.od-remind li small{font-size:12.5px;color:var(--mint-muted)}
+.od-rm-act{display:grid;gap:8px;margin-top:18px}
+.od-rm-act button{height:44px;border-radius:999px;font:600 14px var(--font-sans);cursor:pointer;border:1px solid transparent}
+.od-rm-b1{background:var(--mint-accent);color:#fff}.dark .od-rm-b1{color:#06201c}
+.od-rm-b2{background:var(--mint-surface-2);color:var(--mint-ink);border-color:var(--mint-rule)!important}
+.od-rm-act button:focus-visible{outline:2px solid var(--mint-accent);outline-offset:2px}
+@media (min-width:1200px){.td-topnav{flex-wrap:nowrap!important}.td-topnav>#tdNav8,.td-topnav>.nav-list{flex:none}}
+@media (max-width:760px){.od-bar-wrap{margin-left:0;width:100%}.od-due{flex:1 1 0;max-width:none}}
 
 </style>
 <!-- pdfmake 0.3.16, MIT License, Copyright (c) 2014-2015 bpampuch. html-to-pdfmake 2.6.2, MIT License, Copyright (c) 2019 Aymeric. Roboto font, Apache License 2.0. Full licence texts: https://github.com/bpampuch/pdfmake and https://github.com/Aymkdn/html-to-pdfmake --><script>(function(){/*! pdfmake v0.3.16, @license MIT, @link http://pdfmake.org */
@@ -3646,7 +3700,7 @@ select.od-sample{height:40px!important;min-height:40px!important;width:auto!impo
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.13 · Updated on 13-12-2026 13:41 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.13 · Updated on 13-12-2026 18:26 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -18226,35 +18280,73 @@ tdAddScreen('gret', ['3B vs GSTR-1 vs Tally', 'GSTR-3B vs GSTR-1 vs Tally', 'Out
 // the sidebar is gone (wide tables get the full width), the brand moves to the top-left and the TallyPrime bridge box
 // opens from the connection badge. Every id, button and handler is the same element as before, only moved.
 // =====================================================================
-// Clock tile on Home (Dec 2026): local time and date in large numerals; updates on the minute, no seconds, no animation
+// Slim "today" bar beside the top menu on every tab (Dec 2026): time, date, and what is due today from the statutory calendar.
+function odCalState() { if (typeof CAL === 'undefined') return false; if (!CAL) { const t = new Date(); CAL = { y: t.getFullYear(), m: t.getMonth() + 1, sel: spIso(t), off: dlGet('td_cal_off', {}), ov: dlGet('td_cal_moved', {}), day: [] }; } return true; }
+function odDueToday() {
+  const iso = spIso(new Date()); let evs = [], nxt = null;
+  try { if (odCalState()) { evs = calEvs(iso, iso).filter(e => e.iso === iso); if (!evs.length) nxt = calEvs(iso, ixAddDays(iso, 45)).find(e => e.iso > iso) || null; } } catch (e) {}
+  let month = [];
+  try { if (odCalState()) { const n = new Date(), end = spIso(new Date(n.getFullYear(), n.getMonth() + 1, 0)); month = calEvs(iso, end).filter(e => e.iso > iso && e.iso <= end).sort((a, b) => a.iso < b.iso ? -1 : 1); } } catch (e) {}
+  return { evs, nxt, month };
+}
+const OD_RM_KEY = 'od_due_remind_until';
+function odRmGet() { try { return +localStorage.getItem(OD_RM_KEY) || 0; } catch (e) { return 0; } }
+function odRmSet(v) { try { localStorage.setItem(OD_RM_KEY, String(v)); } catch (e) {} }
+function odDueInfo() {
+  const n = new Date(), { evs, nxt, month } = odDueToday(), today = spIso(n);
+  const short = s => String(s).replace(/\s*\((monthly|annual|quarterly)\)/i, '').replace(/\s*\(AY [^)]*\)/, '');
+  const days = iso => Math.round((new Date(iso + 'T00:00:00') - new Date(today + 'T00:00:00')) / 864e5);
+  const when = iso => { const d = days(iso); return (d === 1 ? 'tomorrow' : `in ${d} days`) + ', ' + new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); };
+  return { n, evs, nxt, month, short, when };
+}
+function odBarRender() {
+  const tb = document.getElementById('odTime'), db = document.getElementById('odDue'); if (!tb || !db) return;
+  const { n, evs, month, short } = odDueInfo(), h = n.getHours(), m = String(n.getMinutes()).padStart(2, '0'), ap = h < 12 ? 'am' : 'pm';
+  const dd = n.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  tb.innerHTML = `<span class="od-bar-time"><time datetime="${String(h).padStart(2, '0')}:${m}">${(h % 12) || 12}:${m}</time><small>${ap}</small></span><span class="od-bar-date">${dd}</span>`;
+  tb.setAttribute('aria-label', `${(h % 12) || 12}:${m} ${ap}, ${dd}. Open the due-date calendar.`);
+  const c = evs.length ? evs[0].c : (month[0] || {}).c || '';
+  db.innerHTML = `<i class="cal-pip ${c ? 'c-' + c : ''}" aria-hidden="true"></i><span class="od-bar-lines"><b>${evs.length ? tdH(evs.map(e => short(e.t)).join(' · ')) + ' due today' : 'Nothing due today'}</b><span class="od-bar-sub">${month.length ? `${month.length} more due this month` : 'Nothing else this month'}</span></span>`;
+  db.setAttribute('aria-label', (evs.length ? 'Due today: ' + evs.map(e => e.t).join(', ') : 'Nothing due today') + `. ${month.length} more due this month. Show reminders.`);
+  db.classList.toggle('od-due-on', !!evs.length);
+  const pop = document.getElementById('odRemind'); if (pop && !pop.hidden) odRemindFill();
+  // a due-today reminder shows once, and again after "Remind me in 1 hour"
+  if (evs.length && Date.now() > odRmGet() && !odBarRender.shown) { odBarRender.shown = true; setTimeout(() => odRemindShow(true), 1800); }
+}
+function odRemindFill() {
+  const p = document.getElementById('odRemind'); if (!p) return; const { evs, month, nxt, short, when } = odDueInfo(), names = { it: 'Income tax', gst: 'GST', tds: 'TDS' };
+  const row = e => `<li><i class="cal-pip c-${e.c}" aria-hidden="true"></i><span><b>${tdH(short(e.t))}</b><small>${names[e.c] || ''} · ${when(e.iso)}</small></span></li>`;
+  p.innerHTML = `<button class="od-rm-x" type="button" aria-label="Close" onclick="odRemindClose()">×</button>
+    <div class="od-rm-k">${evs.length ? 'Due today' : 'Due dates'}</div>
+    <p class="od-rm-msg">${evs.length ? `${tdH(evs.map(e => short(e.t)).join(' and '))} ${evs.length > 1 ? 'are' : 'is'} due today.` : `Nothing is due today.${nxt ? ` Next: ${tdH(short(nxt.t))}, ${when(nxt.iso)}.` : ''}`}</p>
+    ${month.length ? `<div class="od-rm-k od-rm-k2">Later this month</div><ul>${month.map(row).join('')}</ul>` : ''}
+    <div class="od-rm-act"><button type="button" class="od-rm-b1" onclick="odRemindClose();showTab('deadlines');setTimeout(()=>calGo(0),60)">Open calendar</button>${evs.length ? '<button type="button" class="od-rm-b2" onclick="odRmSet(Date.now()+36e5);odBarRender.shown=false;odRemindClose(true)">Remind me in 1 hour</button>' : ''}</div>`;
+}
+function odRemindShow(auto) {
+  let p = document.getElementById('odRemind'); const db = document.getElementById('odDue'); if (!db) return;
+  if (!p) { p = document.createElement('div'); p.id = 'odRemind'; p.className = 'od-remind'; p.setAttribute('role', auto ? 'alert' : 'dialog'); p.setAttribute('aria-label', 'Due dates'); p.hidden = true; document.body.appendChild(p); }
+  odRemindFill(); const r = db.getBoundingClientRect();
+  p.style.top = (r.bottom + window.scrollY + 10) + 'px'; p.style.right = Math.max(12, document.documentElement.clientWidth - r.right) + 'px';
+  p.hidden = false; db.setAttribute('aria-expanded', 'true'); if (!auto) setTimeout(() => (p.querySelector('.od-rm-b1') || p).focus(), 30);
+}
+function odRemindClose(snoozed) {
+  const p = document.getElementById('odRemind'), db = document.getElementById('odDue'); if (p) p.hidden = true; if (db) db.setAttribute('aria-expanded', 'false');
+  if (!snoozed) { const e = new Date(); e.setHours(23, 59, 59, 999); if (odDueToday().evs.length) odRmSet(e.getTime()); }
+}
 function odClockInit() {
-  const tab = document.getElementById('tab-overview'), dash = document.getElementById('tdDash'); if (!tab || !dash || document.getElementById('odClock')) return;
-  const el = document.createElement('div'); el.id = 'odClock'; el.className = 'od-clock'; el.setAttribute('role', 'timer'); el.setAttribute('aria-live', 'off');
-  el.innerHTML = '<div class="od-clock-row"><time class="od-clock-t" id="odClockT"></time><span class="od-clock-ap" id="odClockAp"></span></div><div><div class="od-clock-d" id="odClockD"></div><div class="od-clock-s">Local time on this computer</div></div>';
-  dash.after(el);
-  const tick = () => { const n = new Date(), h = n.getHours(), m = String(n.getMinutes()).padStart(2, '0'), t = document.getElementById('odClockT'); if (!t) return;
-    t.textContent = ((h % 12) || 12) + ':' + m; t.dateTime = String(h).padStart(2, '0') + ':' + m; document.getElementById('odClockAp').textContent = h < 12 ? 'am' : 'pm';
-    document.getElementById('odClockD').textContent = n.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); el.setAttribute('aria-label', 'Time ' + ((h % 12) || 12) + ':' + m + (h < 12 ? ' am' : ' pm'));
-    setTimeout(tick, (60 - n.getSeconds()) * 1000 - n.getMilliseconds() + 50); };
+  const nav = document.querySelector('.td-topnav'); if (!nav || document.getElementById('odBar')) return;
+  const w = document.createElement('div'); w.id = 'odBar'; w.className = 'od-bar-wrap';
+  w.innerHTML = '<button type="button" id="odTime" class="od-pill od-time"></button><button type="button" id="odDue" class="od-pill od-due" aria-haspopup="dialog" aria-expanded="false"></button>';
+  nav.appendChild(w);
+  document.getElementById('odTime').onclick = () => { try { showTab('deadlines'); setTimeout(() => { if (typeof calGo === 'function') calGo(0); }, 60); } catch (e) {} };
+  document.getElementById('odDue').onclick = () => { const p = document.getElementById('odRemind'); if (p && !p.hidden) odRemindClose(true); else odRemindShow(false); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('odRemind'); if (p && !p.hidden) { odRemindClose(); document.getElementById('odDue').focus(); } } });
+  document.addEventListener('click', e => { const p = document.getElementById('odRemind'); if (p && !p.hidden && !p.contains(e.target) && !e.target.closest('#odDue')) odRemindClose(true); });
+  window.addEventListener('resize', () => { const p = document.getElementById('odRemind'); if (p && !p.hidden) odRemindShow(true); });
+  const tick = () => { odBarRender(); const n = new Date(); setTimeout(tick, (60 - n.getSeconds()) * 1000 - n.getMilliseconds() + 50); };
   tick();
 }
-// Home: lift the clock into the free space to the right of the top nav, page title and tab strip, when there is room for it
-function odClockPlace() {
-  const c = document.getElementById('odClock'), sec = document.getElementById('tab-overview'), nav = document.querySelector('.td-topnav .nav-btn:last-child') ? document.querySelector('.td-topnav') : null;
-  if (!c || !sec || !nav) return;
-  const pill = nav.querySelector('#tdNav8') || nav.firstElementChild, strip = sec.querySelector('.td-grp');
-  c.classList.remove('od-clock-up'); c.style.cssText = ''; document.body.classList.remove('od-clock-lifted');
-  if (!sec.classList.contains('active') || !pill || !strip || window.innerWidth < 1100) return;
-  const sr = sec.getBoundingClientRect(), pr = pill.getBoundingClientRect(), purpose = strip.querySelector('.td-purpose p'), gr = (purpose || strip).getBoundingClientRect();
-  const left = Math.max(pr.right, gr.right) + 20, width = sr.right - left, top = pr.top, height = strip.getBoundingClientRect().bottom - pr.top;
-  if (width < 360 || height < 120) return;
-  c.classList.add('od-clock-up'); document.body.classList.add('od-clock-lifted');
-  c.style.cssText = `position:absolute;right:0;top:${top - sr.top}px;width:auto;max-width:${width}px;height:${height}px;margin:0`;
-  if (c.scrollWidth > c.clientWidth + 1) { c.classList.remove('od-clock-up'); c.style.cssText = ''; document.body.classList.remove('od-clock-lifted'); }
-}
-(() => { let tm; const go = () => { clearTimeout(tm); tm = setTimeout(odClockPlace, 60); };
-  window.addEventListener('resize', go); document.addEventListener('DOMContentLoaded', () => setTimeout(odClockPlace, 900)); setTimeout(odClockPlace, 1200);
-  const s = window.showTab; if (typeof s === 'function' && !s.odClk) { window.showTab = function () { const r = s.apply(this, arguments); go(); setTimeout(odClockPlace, 450); return r; }; window.showTab.odClk = 1; } })();
+function odClockPlace() { odBarRender(); }
 // =====================================================================
 // STATUTORY CALENDAR (Dec 2026) — standing due dates for a CA office: income tax, GST and TDS, for a Karnataka office.
 // Each rule carries the section / rule behind it. Income-tax Act 2025 applies to income from 1 Apr 2026; the 1961 Act
