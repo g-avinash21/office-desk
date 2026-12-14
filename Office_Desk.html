@@ -3250,7 +3250,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               </div>
             </div>
 
-            <textarea id="it25Input" rows="5" placeholder="CSV: Date, Party, SectionCode, BillNo, TaxableExclGST, HasPAN(Y/N), Exemption(NONE/44AE_TRANSPORTER/REIMBURSEMENT/FORM121), DeductedOn(optional, DD-MM-YYYY, if tax was deducted later than the bill date)"></textarea>
+            <textarea id="it25Input" rows="5" placeholder="CSV: Date, Party, SectionCode, BillNo, TaxableExclGST, HasPAN(Y/N), Exemption(NONE/44AE_TRANSPORTER/REIMBURSEMENT/FORM121), DeductedOn(optional, DD-MM-YYYY, if tax was deducted later than the bill date), PAN(optional: checks the format and sets the contractor rate)"></textarea>
 
             <div class="table-wrap" style="margin-top:12px">
               <table id="it25Table">
@@ -3857,7 +3857,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.13 · Updated on 13-12-2026 19:46 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.14 · Updated on 14-12-2026 06:16 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -5535,9 +5535,12 @@ function runIt25AutoEngine() {
   lines.forEach(line => {
     const c = line.split(',').map(x => x.trim());
     if (c.length < 5) return;
-    const date = tdIsoDate(c[0]), party = c[1], sec = c[2], billNo = c[3];
+    const date = tdIsoDate(c[0]), party = c[1], billNo = c[3]; let sec = c[2];
     const baseRaw = parseFloat(c[4]) || 0;
-    const hasPan = (c[5] || 'Y').toUpperCase() !== 'N';
+    let hasPan = (c[5] || 'Y').toUpperCase() !== 'N', panNote = '';
+    const panIn = (c[8] || '').trim().toUpperCase(), panI = panIn ? odPanInfo(panIn) : null;
+    if (panI && !panI.ok) { hasPan = false; panNote = ` · ${panIn} is not a valid PAN format: no-PAN rate (s.397(2))`; }
+    if (panI && panI.ok && /^393\(1\) Sl\. 6\(i\)(-Co)?$/.test(sec)) { const want = panI.indHuf ? '393(1) Sl. 6(i)' : '393(1) Sl. 6(i)-Co'; if (want !== sec) { panNote = ` · rate set from the PAN (${panI.label}): ${panI.indHuf ? '1%' : '2%'}`; sec = want; } }
     const exemp = (c[6] || 'NONE').toUpperCase();
     const dedOn = c[7] ? (tdIsoDate(c[7]) || '') : '';
     const turnSel = (document.getElementById('it25Turn') || {}).value || '';
@@ -5628,7 +5631,7 @@ function runIt25AutoEngine() {
     totBase += effBase; totTds += totalDeduct; totCatchup += catchup; totNet += net; totInt += interest;
     it25Computed.push({
       date, party, sec, billNo, base: effBase, ytd: newYtd, rate,
-      currTds, catchup, totalDeduct, net, form: rule.form, cert: rule.cert, status, interest, intLate
+      currTds, catchup, totalDeduct, net, form: rule.form, cert: rule.cert, status: status + panNote, interest, intLate
     });
   });
 
@@ -10460,7 +10463,7 @@ function brsRun() {
   lb().forEach(b => add('Missing in Tally', b, null, -b.amt, `${b.amt > 0 ? 'Credit' : 'Debit'} in bank not entered in Tally`, 'push'));
   lt().forEach(t => add(near(t.date) || /chq|cheque/i.test(`${t.narr} ${t.type}`) ? (t.amt > 0 ? 'Deposited, not yet credited' : 'Issued, not yet presented') : 'In Tally, not in bank', null, t, t.amt,
     near(t.date) ? 'Timing: should appear in the next statement' : `${t.type} ${t.vno || ''} has no bank line in the period; check date / bank ledger`, near(t.date) ? '' : 'review'));
-  brs.items = items; brs.matches = M; brs.B = B; brs.T = T;
+  brs.items = items; brs.matches = M; brs.B = B; brs.T = T; brs.asOn = to;
   brsRender();
 }
 
@@ -10495,7 +10498,7 @@ function brsRender() {
   ix$('brsTable').querySelector('tbody').innerHTML = rows.length ? rows.slice(0, 1500).map(({ x, k }) => `<tr><td>${x.act === 'push' || x.act === 'delete' ? `<input type="checkbox" ${x.sel ? 'checked' : ''} onchange="brs.items[${k}].sel=this.checked">` : ''}</td><td><span class="badge ${cls(x.kind)}">${escXml(x.kind)}</span></td>
     <td>${x.b ? `${tdD(x.b.date)}<br><small>${escXml(String(x.b.narr).slice(0, 70))}</small>` : '—'}</td><td class="num">${x.b ? fmt(x.b.amt) : ''}</td>
     <td>${x.t ? `${tdD(x.t.date)} · ${escXml(x.t.type)} ${escXml(x.t.vno || '')}<br><small>${escXml((x.t.other || x.t.narr || '').slice(0, 60))}</small>` : '—'}</td><td class="num">${x.t ? fmt(x.t.amt) : ''}</td>
-    <td class="num">${fmt(x.effect)}</td><td><small>${escXml(x.note)}</small></td></tr>`).join('') : '<tr><td colspan="8" class="empty">No differences — the bank and Tally agree.</td></tr>';
+    <td class="num">${fmt(x.effect)}</td><td><small>${escXml(x.note)}</small>${odAgeTag((x.t || x.b || {}).date, brs.asOn)}</td></tr>`).join('') : '<tr><td colspan="8" class="empty">No differences — the bank and Tally agree.</td></tr>';
   ixBadge('badgeBrs', it.filter(i => i.act).length);
 }
 
@@ -18159,7 +18162,9 @@ async function g1Books() {
     G1.books = V.filter(v => !v.canc && (/sales|credit\s*note|debit\s*note/i.test(v.type)) && v.ents.some(e => cpCat(e.l) === 'sales')).map(v => {
       const tx = -v.ents.filter(e => cpCat(e.l) === 'sales').reduce((s, e) => s + e.a, 0), tax = -v.ents.filter(e => cpCat(e.l) === 'duty' && /gst|tax|cess/i.test(e.l) && !/input|tds|tcs|apmc|market\s*cess/i.test(e.l)).reduce((s, e) => s + e.a, 0);
       const L = P2.led && P2.led.byName[String(v.party || '').toLowerCase()], g = v.pg || (L && L.g) || '';
-      return { m: v.date.slice(0, 7), no: v.vno, d: v.date, type: v.type, party: v.party, g, tx: g1N(tx), tax: g1N(tax), cn: /credit\s*note/i.test(v.type) }; });
+      const dut = re => -v.ents.filter(e => cpCat(e.l) === 'duty' && re.test(e.l) && !/input|tds|tcs/i.test(e.l)).reduce((s, e) => s + e.a, 0);
+      return { m: v.date.slice(0, 7), no: v.vno, d: v.date, type: v.type, party: v.party, g, tx: g1N(tx), tax: g1N(tax), ig: g1N(dut(/igst|integrated/i)), cs: g1N(dut(/cgst|sgst|utgst|central|state\s*tax|union\s*territory/i)), cn: /credit\s*note/i.test(v.type) }; });
+    G1.canc = V.filter(v => v.canc && /sales|credit\s*note|debit\s*note/i.test(v.type)).map(v => ({ no: v.vno, d: v.date, type: v.type, party: v.party }));
     st.textContent = `${G1.books.length} sales / note vouchers read.`; g1Match(); g1Render();
   } catch (e) { st.textContent = ''; toast('Could not read Tally: ' + e.message, 'bad'); }
 }
@@ -18279,12 +18284,18 @@ function advTaxCalc(i) {
       i234b = R(H(Math.max(0, due - totPaid)) * .01 * bMonths); bNote = `1% × ${bMonths} month(s) from 1 Apr 2027 on ₹${R(Math.max(0, due - totPaid)).toLocaleString('en-IN')}`; }
     else bNote = 'Advance tax paid is 90% or more of the tax due: no interest under s.424';
   }
-  return { presInc, normal, special, total, std, base, rebate, relief, sur, spTax, cess: R(cess), tax, credits, due, liable, exempt, pres, rows, i234c, i234b, bNote, totPaid, balance: Math.max(0, due - totPaid) + i234b + i234c };
+  return { presInc, normal, special, total, std, base, rebate, relief, sur, spTax, cess: R(cess), tax, credits, due, liable, exempt, pres, rows, i234c, i234b, bNote, totPaid, ...(() => { const sat = n(i.sat), rd = i.retDue || '', ro = i.retOn || '', b4 = Math.floor(Math.max(0, due - totPaid - sat) / 100) * 100, m4 = (typeof odMonthsAfter === 'function') ? odMonthsAfter(rd, ro) : 0;
+    return { sat, retDue: rd, retOn: ro, b423: b4, m423: m4, i423: R(b4 * .01 * m4) }; })(), balance: 0 };
+}
+// balance = unpaid tax + interest under s.424, s.425 and s.423
+const _advTaxCalc0 = advTaxCalc;
+advTaxCalc = function (i) { const r = _advTaxCalc0(i); r.balance = Math.max(0, r.due - r.totPaid - r.sat) + r.i234b + r.i234c + r.i423; return r; };
+function _advTaxUnused() {
 }
 function advTaxRun() {
   const g = id => document.getElementById(id), v = id => parseFloat(String(g(id).value).replace(/,/g, '')) || 0;
   const pd = tdIsoDate(g('atPayDate').value) || '2027-07-31';
-  const inp = { type: g('atType').value, regime: g('atRegime').value, age: g('atAge').value, resident: g('atRes').value, salary: v('atSal'), hp: v('atHp'), biz: v('atBiz'), other: v('atOth'), special: v('atSp'), specialTax: v('atSpTax'), ded: v('atDed'), tds: v('atTds'), p1: v('atP1'), p2: v('atP2'), p3: v('atP3'), p4: v('atP4'), p5: v('atP5'), tDig: v('atTDig'), tCash: v('atTCash'), tProf: v('atTProf'), presumptive: g('atPres').checked, srExempt: g('atSr').checked, payDate: pd };
+  const inp = { type: g('atType').value, regime: g('atRegime').value, age: g('atAge').value, resident: g('atRes').value, salary: v('atSal'), hp: v('atHp'), biz: v('atBiz'), other: v('atOth'), special: v('atSp'), specialTax: v('atSpTax'), ded: v('atDed'), tds: v('atTds'), p1: v('atP1'), p2: v('atP2'), p3: v('atP3'), p4: v('atP4'), p5: v('atP5'), tDig: v('atTDig'), tCash: v('atTCash'), tProf: v('atTProf'), presumptive: g('atPres').checked, srExempt: g('atSr').checked, payDate: pd, sat: v('atSat'), retDue: g('atRetDue').value, retOn: tdIsoDate(g('atRetOn').value) || '' };
   const r = advTaxCalc(inp); window.advTaxLast = r;
   const f = x => '₹' + Math.round(x).toLocaleString('en-IN');
   const line = (a, b, c) => `<tr><td>${a}</td><td class="num">${b}</td><td class="muted" style="font-size:12px">${c || ''}</td></tr>`;
@@ -18308,9 +18319,10 @@ function advTaxRun() {
   else {
     s = `<h3 style="margin:18px 0 8px;font-size:14px">${r.pres ? 'Presumptive income: one instalment (s.58(2), s.408)' : 'Instalments (s.408); interest for deferment s.425'}</h3><div class="table-wrap"><table><thead><tr><th>Due</th><th class="num">Cumulative %</th><th class="num">This instalment</th><th class="num">Payable by then</th><th class="num">Paid by then</th><th class="num">Shortfall</th><th class="num">Interest s.425</th><th>Status</th></tr></thead><tbody>` +
       r.rows.map(x => `<tr><td>${x.when}</td><td class="num">${x.pct}%</td><td class="num">${f(x.inst)}</td><td class="num">${f(x.need)}</td><td class="num">${f(x.paid)}</td><td class="num">${f(x.short)}</td><td class="num">${f(x.int)}${x.relief ? ' <small class="muted">(relief: 12% / 36% paid)</small>' : ''}</td><td>${x.short <= 0 ? '<span class="badge b-success">Paid</span>' : '<span class="badge b-warning">Short</span>'}</td></tr>`).join('') +
-      `</tbody></table></div><p class="muted" style="font-size:12.5px;margin-top:10px">Interest for default in paying advance tax (s.424): ${r.bNote}. Interest: ${f(r.i234b)}. Interest is worked on the shortfall rounded down to the nearest ₹100, a part month counted as a full month (Rule 269, Income-tax Rules 2026). Payments made on 16 to 31 March count as advance tax for the year, but they are late for the 15 March instalment.</p>`;
+      `</tbody></table></div><p class="muted" style="font-size:12.5px;margin-top:10px">Interest for default in paying advance tax (s.424): ${r.bNote}. Interest: ${f(r.i234b)}. Interest is worked on the shortfall rounded down to the nearest ₹100, a part month counted as a full month (Rule 269, Income-tax Rules 2026). Payments made on 16 to 31 March count as advance tax for the year, but they are late for the 15 March instalment. On the challan (ITNS 280N), instalments go as Advance Tax (100); tax paid after 31 March as Self-Assessment Tax (300).</p>`;
   }
-  s += `<div class="row" style="margin-top:14px;gap:12px"><div class="stat-card" style="flex:1;min-width:200px"><div class="stat-top"><span class="stat-label">Advance tax paid</span></div><div class="stat-val">${f(r.totPaid)}</div></div><div class="stat-card" style="flex:1;min-width:200px"><div class="stat-top"><span class="stat-label">Interest (s.424 + s.425)</span></div><div class="stat-val amt-dr">${f(r.i234b + r.i234c)}</div></div><div class="stat-card" style="flex:1;min-width:200px"><div class="stat-top"><span class="stat-label">Balance to pay by the payment date</span></div><div class="stat-val">${f(r.balance)}</div></div></div>`;
+  if (r.retOn) s += `<p class="muted" style="font-size:12.5px;margin-top:6px">Return filed late (s.423): ${r.m423 ? `${f(r.i423)}: 1% × ${r.m423} month(s) after ${tdD(r.retDue)} on ${f(r.b423)} (tax less TDS/TCS, advance tax and self-assessment tax paid before the due date, rounded down to ₹100).` : `filed by the due date ${tdD(r.retDue)}: no interest.`}</p>`;
+  s += `<div class="row" style="margin-top:14px;gap:12px"><div class="stat-card" style="flex:1;min-width:200px"><div class="stat-top"><span class="stat-label">Advance tax paid</span></div><div class="stat-val">${f(r.totPaid)}</div></div><div class="stat-card" style="flex:1;min-width:200px"><div class="stat-top"><span class="stat-label">Interest (s.424 + s.425${r.i423 ? ' + s.423' : ''})</span></div><div class="stat-val amt-dr">${f(r.i234b + r.i234c + r.i423)}</div></div><div class="stat-card" style="flex:1;min-width:200px"><div class="stat-top"><span class="stat-label">Balance to pay by the payment date</span></div><div class="stat-val">${f(r.balance)}</div></div></div>`;
   if (per) {
     const o = advTaxCalc(Object.assign({}, inp, { regime: 'new' })), d = advTaxCalc(Object.assign({}, inp, { regime: 'old' }));
     const better = o.tax === d.tax ? 'Both regimes give the same tax.' : (o.tax < d.tax ? `New regime is lower by ${f(d.tax - o.tax)}.` : `Old regime is lower by ${f(o.tax - d.tax)}.`);
@@ -18345,6 +18357,7 @@ tdAddScreen('advtax', ['Advance tax', 'Advance tax calculator', 'Tax year 2026-2
 <div class="row"><div class="field"><label>Special-rate income</label><input id="atSp" inputmode="numeric" value="0"></div><div class="field"><label>Tax on special income</label><input id="atSpTax" inputmode="numeric" value="0"></div><div class="field"><label>VI-A deductions (old)</label><input id="atDed" inputmode="numeric" value="0"></div><div class="field"><label>TDS / TCS for the year</label><input id="atTds" inputmode="numeric" value="0"></div></div>
 <div class="row"><div class="field"><label>Digital turnover (6%, s.58)</label><input id="atTDig" inputmode="numeric" value="0"></div><div class="field"><label>Other turnover (8%, s.58)</label><input id="atTCash" inputmode="numeric" value="0"></div><div class="field"><label>Professional receipts (50%, s.58)</label><input id="atTProf" inputmode="numeric" value="0"></div></div>
 <div class="row"><div class="field"><label>Paid by 15 Jun</label><input id="atP1" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 Jun to 15 Sep</label><input id="atP2" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 Sep to 15 Dec</label><input id="atP3" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 Dec to 15 Mar</label><input id="atP4" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 to 31 Mar</label><input id="atP5" inputmode="numeric" value="0"></div><div class="field"><label>Balance will be paid on</label><input id="atPayDate" value="31-07-2027"></div></div>
+<div class="row"><div class="field"><label>Return due date 2027 (s.263(1))</label><select id="atRetDue"><option value="2027-07-31">31 Jul (no business)</option><option value="2027-08-31">31 Aug (business, no audit)</option><option value="2027-10-31">31 Oct (audit, company)</option><option value="2027-11-30">30 Nov (transfer pricing)</option></select></div><div class="field"><label>Return filed on (if late)</label><input id="atRetOn" placeholder="DD-MM-YYYY"></div><div class="field"><label>Self-assessment tax paid before the due date</label><input id="atSat" inputmode="numeric" value="0"></div></div>
 <div class="row"><label class="tgl"><input type="checkbox" id="atPres"> All business income is presumptive (one instalment by 15 March, s.58(2))</label><label class="tgl"><input type="checkbox" id="atSr"> Resident senior citizen with no business income (not liable)</label><button class="btn primary" onclick="advTaxRun()">Calculate</button><button class="btn" onclick="advTaxXlsx()">Export to Excel</button></div>
 <div id="atOut" style="margin-top:16px"></div>
 <p class="muted" style="font-size:12px;margin-top:14px">Estimate only. Surcharge and cess are shown at the Finance Act rates without a section reference. Not covered: tax on special-rate income, capital gains that arise after an instalment date (the instalment rule eases for them), the advance-tax rules for capital gains and dividend, and the ₹10,000 limit being tested on a different year's figures.</p>
@@ -18381,6 +18394,9 @@ function advTaxXlsx() {
   put('p1', 'Paid by 15 Jun 2026', { v: v('atP1') }); put('p2', 'Paid 16 Jun to 15 Sep', { v: v('atP2') }); put('p3', 'Paid 16 Sep to 15 Dec', { v: v('atP3') });
   put('p4', 'Paid 16 Dec to 15 Mar', { v: v('atP4') }); put('p5', 'Paid 16 to 31 Mar', { v: v('atP5') });
   put('bm', 'Months from 1 Apr 2027 to paying the balance', { v: bm }, `part month counts as a full month (Rule 269); balance date ${pd}`);
+  const rDue = g('atRetDue').value, rOn = tdIsoDate(g('atRetOn').value) || '', m423 = typeof odMonthsAfter === 'function' ? odMonthsAfter(rDue, rOn) : 0;
+  put('sat', 'Self-assessment tax paid before the return due date', { v: v('atSat') }, 'reduces interest for a late return (s.423)');
+  put('m423', 'Months the return was late', { v: m423 }, rOn ? `due ${tdD(rDue)}, filed ${tdD(rOn)}; part month counts as a full month` : 'no late filing date entered');
   rows.push([]);
   // slab table
   const slabs = flat !== undefined ? [[0, 1e15, flat]] : nw ? [[0, 400000, 0], [400000, 800000, .05], [800000, 1200000, .10], [1200000, 1600000, .15], [1600000, 2000000, .20], [2000000, 2400000, .25], [2400000, 1e15, .30]]
@@ -18429,7 +18445,8 @@ function advTaxXlsx() {
   put('paidtot', 'Advance tax paid (incl. 16 to 31 Mar)', { f: F('{p1}+{p2}+{p3}+{p4}+{p5}') });
   put('i424', 'Interest s.424 (paid below 90%)', { f: F('IF(AND({liable}=1,{paidtot}<{due}*90%),FLOOR({due}-{paidtot},100)*1%*{bm},0)') }, '1% a month from 1 Apr on the unpaid tax, rounded down to ₹100 (Rule 269)');
   put('i425', 'Interest s.425 (deferment)', { f: tI }, '12% / 36% relief applied');
-  put('bal', 'Balance to pay with interest', { f: F('MAX(0,{due}-{paidtot})+{i424}+{i425}'), bold: true });
+  put('i423', 'Interest s.423 (return filed late)', { f: F('FLOOR(MAX(0,{due}-{paidtot}-{sat}),100)*1%*{m423}') }, '1% a month after the due date under s.263(1)');
+  put('bal', 'Balance to pay with interest', { f: F('MAX(0,{due}-{paidtot}-{sat})+{i424}+{i425}+{i423}'), bold: true });
   rows.push([], [{ v: 'Estimate only. Not covered: surcharge on special-rate income, capital gains that arise after an instalment date. Check against the client\'s figures before acting.' }]);
   odXlCache(rows);
   const a = document.createElement('a'); a.href = URL.createObjectURL(TDX.book('Advance tax', rows));
@@ -18659,6 +18676,94 @@ function calInitHook() {
   if (calInitHook.done) return; calInitHook.done = true; const s = showTab;
   showTab = function (id) { const r = s.apply(this, arguments); if (id === 'deadlines') { calInit(); calGo(0); } setTimeout(() => { const n = document.getElementById('tdNav8'), b = n && n.querySelector('.nav-btn.active'); if (n && b && n.scrollWidth > n.clientWidth) n.scrollTo({ left: b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2, behavior: 'auto' }); }, 0); return r; };
 }
+// ===== Checks taken from practice notes (Dec 2026). Offline only. =====
+// PAN: 10 characters, AAAAA9999A; the 4th letter is the holder type (incometaxindia.gov.in, "How PAN is formed").
+const OD_PAN_TYPES = { P: 'individual', H: 'HUF', C: 'company', F: 'firm / LLP', A: 'AOP', T: 'trust', B: 'BOI', L: 'local authority', J: 'artificial juridical person', G: 'government' };
+function odPanInfo(p) {
+  p = String(p || '').trim().toUpperCase(); const ok = /^[A-Z]{3}[PHCFATBLJG][A-Z]\d{4}[A-Z]$/.test(p);
+  return { pan: p, ok, type: ok ? p[3] : '', label: ok ? OD_PAN_TYPES[p[3]] : '', indHuf: ok && (p[3] === 'P' || p[3] === 'H') };
+}
+
+// ---- TDS statement late fee, s.427 (Income-tax Act, 2025): Rs 200 a day, not more than the tax deductible; paid before the statement is filed.
+// Due dates: Rule 219, Income-tax Rules 2026: 31 Jul, 31 Oct, 31 Jan, 31 May.
+function odTdsDue(fy, q) { const y = +fy; return q === 1 ? `${y}-07-31` : q === 2 ? `${y}-10-31` : q === 3 ? `${y + 1}-01-31` : `${y + 1}-05-31`; }
+function odTdsFee(fy, q, filed, tds) {
+  const due = odTdsDue(fy, q), d = Math.round((new Date(filed + 'T00:00:00') - new Date(due + 'T00:00:00')) / 864e5);
+  const days = Math.max(0, d), raw = days * 200, fee = Math.min(raw, Math.max(0, +tds || 0));
+  return { due, days, raw, fee };
+}
+function odTdsFeeRun() {
+  const g = id => document.getElementById(id), fy = (typeof TDK !== 'undefined' && TDK.fy) || '2026', q = +g('odFeeQ').value, filed = tdIsoDate(g('odFeeOn').value);
+  const tds = parseFloat(String(g('odFeeTds').value).replace(/,/g, '')) || 0;
+  if (!filed) return toast('Enter the filing date as DD-MM-YYYY.', 'warn');
+  const r = odTdsFee(fy, q, filed, tds), f = x => '₹' + Math.round(x).toLocaleString('en-IN');
+  g('odFeeOut').innerHTML = r.days === 0 ? `<span class="badge b-success">Filed by the due date ${tdD(r.due)}: no fee</span>`
+    : `<b>${f(r.fee)}</b> <span class="muted">· ${r.days} day(s) late after ${tdD(r.due)} × ₹200 = ${f(r.raw)}${r.raw > r.fee ? `, limited to the TDS of ${f(tds)}` : ''}. Pay it before the statement is filed (s.427(2)).</span>`;
+}
+function odTdsFeeFill() { // TDS of the chosen quarter from the Auto-TDS results, if any
+  const g = id => document.getElementById(id), fy = +((typeof TDK !== 'undefined' && TDK.fy) || 2026), q = +g('odFeeQ').value;
+  const lo = q === 1 ? `${fy}-04-01` : q === 2 ? `${fy}-07-01` : q === 3 ? `${fy}-10-01` : `${fy + 1}-01-01`, hi = q === 1 ? `${fy}-06-30` : q === 2 ? `${fy}-09-30` : q === 3 ? `${fy}-12-31` : `${fy + 1}-03-31`;
+  const t = (typeof it25Computed !== 'undefined' ? it25Computed : []).filter(r => r.date >= lo && r.date <= hi).reduce((s, r) => s + (+r.totalDeduct || 0), 0);
+  if (t) g('odFeeTds').value = Math.round(t);
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+  const host = document.getElementById('tab-it2025tds'); if (!host || document.getElementById('odFeeCard')) return;
+  host.insertAdjacentHTML('beforeend', `<div class="card" id="odFeeCard"><div class="card-header"><div><h2 class="card-title">Late filing fee for the TDS statement</h2><p class="card-desc">₹200 a day after the due date, not more than the TDS of the quarter (s.427, Income-tax Act 2025). Due dates: 31 Jul, 31 Oct, 31 Jan, 31 May (Rule 219, Income-tax Rules 2026). Uses the year chosen at the top.</p></div></div>
+  <div class="card-content"><div class="row"><div class="field"><label>Quarter</label><select id="odFeeQ" onchange="odTdsFeeFill()"><option value="1">Q1 Apr to Jun</option><option value="2">Q2 Jul to Sep</option><option value="3">Q3 Oct to Dec</option><option value="4">Q4 Jan to Mar</option></select></div>
+  <div class="field"><label>Statement filed on</label><input id="odFeeOn" placeholder="DD-MM-YYYY"></div><div class="field"><label>TDS of the quarter (₹)</label><input id="odFeeTds" inputmode="numeric" value="0"></div>
+  <button class="btn primary" onclick="odTdsFeeRun()">Work out fee</button></div><div id="odFeeOut" style="margin-top:10px"></div>
+  <p class="muted" style="font-size:12px;margin-top:8px">Interest for late deduction or late payment is in the table above (s.398(3)). The fee is separate and is not interest.</p></div></div>`);
+}, 900));
+
+// ---- Return filed late: interest s.423 (Income-tax Act, 2025): 1% a month or part, from the due date under s.263(1) to the filing date,
+// on tax less advance tax, TDS/TCS and reliefs; self-assessment tax paid before the due date also reduces it (Circular 2/2015, per CBDT FAQ on s.423).
+function odMonthsAfter(due, filed) { if (!due || !filed || filed <= due) return 0; const s = new Date(due + 'T00:00:00'); s.setDate(s.getDate() + 1);
+  const f = new Date(filed + 'T00:00:00'); return (f.getFullYear() - s.getFullYear()) * 12 + f.getMonth() - s.getMonth() + (f.getDate() >= s.getDate() ? 1 : 0); }
+function odS423(tax, paidBefore, due, filed) { const base = Math.floor(Math.max(0, tax - paidBefore) / 100) * 100, m = odMonthsAfter(due, filed); return { base, m, int: Math.round(base * 0.01 * m) }; }
+
+// ---- GSTR-1 vs sales: checks on the Tally sales before filing (work in accounts-only companies: everything is read from ledgers) ----
+const OD_GST_RATES = [0, 0.1, 0.25, 1.5, 3, 5, 6, 12, 18, 28, 40];
+function odG1Checks() {
+  const B = (typeof G1 !== 'undefined' && G1.books) || []; if (!B.length) return [];
+  const home = String((typeof G1 !== 'undefined' && G1.gstin) || (document.getElementById('cfgGstin') || {}).value || '').toUpperCase().slice(0, 2);
+  const out = [], add = (sev, what, b, detail) => out.push({ sev, what, b, detail });
+  B.forEach(b => {
+    if (b.g && typeof gstinValid === 'function' && !gstinValid(b.g)) add('bad', 'Customer GSTIN fails the format or check digit', b, `${b.g}: likely a typing mistake; the customer will not get the credit.`);
+    if (b.g && /^\d{2}/.test(home) && b.g.slice(0, 2) !== '' && !b.cn) {
+      const same = b.g.slice(0, 2) === home;
+      if (same && Math.abs(b.ig || 0) > 0.5) add('bad', 'IGST on a sale within the state', b, `Customer is in state ${b.g.slice(0, 2)}, same as yours: CGST + SGST applies (IGST Act s.8), unless the place of supply is outside the state.`);
+      if (!same && Math.abs(b.cs || 0) > 0.5) add('bad', 'CGST + SGST on a sale to another state', b, `Customer is in state ${b.g.slice(0, 2)}, yours is ${home}: IGST applies (IGST Act s.7), unless the place of supply is in your state.`);
+    }
+    if (Math.abs(b.tx) > 1 && Math.abs(b.tax) > 0.5) {
+      const r = Math.abs(b.tax / b.tx) * 100, near = OD_GST_RATES.reduce((a, x) => Math.abs(x - r) < Math.abs(a - r) ? x : a, 0);
+      if (Math.abs(near - r) > 0.3) add('check', 'GST is not a standard rate of the taxable value', b, `${r.toFixed(2)}%: fine if the invoice has items at two rates or cess; otherwise check the tax ledgers.`);
+      else if ((near === 12 || near === 28) && b.d >= '2025-09-22') add('check', `${near}% on an invoice after 21-09-2025`, b, '12% and 28% were removed from 22-09-2025 (Notification 9/2025-CT (Rate)); check the rate.');
+    }
+    if (Math.abs(b.tx) < 0.5 && Math.abs(b.tax) > 0.5) add('bad', 'GST with no taxable value', b, 'Tax ledgers carry an amount but no sales ledger does: check the voucher.');
+    if (b.tx < -0.5 && !b.cn) add('bad', 'Minus sales that is not a credit note', b, 'A sales voucher with a negative value: book it as a credit note so GSTR-1 shows it.');
+  });
+  const seen = {}; B.forEach(b => { const k = (b.cn ? 'CN|' : 'INV|') + (typeof g1Key === 'function' ? g1Key(b.no) : b.no); if (!b.no) return; (seen[k] = seen[k] || []).push(b); });
+  Object.values(seen).filter(a => a.length > 1).forEach(a => add('bad', 'Same invoice number used twice', a[0], `${a.length} vouchers numbered ${a[0].no} (${a.map(x => tdD(x.d)).join(', ')}): an invoice number must be unique in the year (CGST Rules r.46(b)).`));
+  ((typeof G1 !== 'undefined' && G1.canc) || []).forEach(c => add('info', 'Cancelled voucher (left out of the comparison)', { d: c.d, no: c.no, type: c.type, party: c.party, g: '' }, 'Cancelled in Tally. If the invoice was issued and reported, it needs a credit note or GSTR-1 amendment, not a cancellation.'));
+  return out;
+}
+function odG1ChecksHtml() {
+  const L = odG1Checks(); if (!(typeof G1 !== 'undefined' && G1.books)) return '';
+  const H = s => tdH(String(s ?? '')), cls = { bad: 'b-destructive', check: 'b-warning', info: 'b-secondary' }, lab = { bad: 'Fix', check: 'Check', info: 'Note' };
+  const counts = { bad: L.filter(x => x.sev === 'bad').length, check: L.filter(x => x.sev === 'check').length };
+  return `<div id="odG1Checks"><h3 class="g1-h">Check before filing: Tally sales <span class="muted">(${L.length})</span></h3><p class="muted g1-why">Read from ledgers, so it works for accounts-only companies. HSN is not checked here: in accounts-only mode it sits on the sales ledger, not on each line.</p>`
+    + (L.length ? `<div style="margin:6px 0 8px"><span class="badge b-destructive">Fix: ${counts.bad}</span> <span class="badge b-warning">Check: ${counts.check}</span></div><div class="table-wrap" style="max-height:340px"><table><thead><tr><th></th><th>Check</th><th>Voucher</th><th>Date</th><th>Party</th><th>Detail</th></tr></thead><tbody>`
+      + L.map(x => `<tr><td><span class="badge ${cls[x.sev]}">${lab[x.sev]}</span></td><td>${H(x.what)}</td><td>${H(x.b.type || '')} ${H(x.b.no || '')}</td><td>${x.b.d ? tdD(x.b.d) : ''}</td><td>${H(x.b.party || '')}</td><td style="min-width:260px"><small>${H(x.detail)}</small></td></tr>`).join('') + '</tbody></table></div>'
+      : '<p><span class="badge b-success">No problems found in the Tally sales</span></p>') + '</div>';
+}
+(() => { if (typeof g1Render !== 'function') return; const inner = g1Render;
+  g1Render = function () { const r = inner.apply(this, arguments); const host = document.getElementById('g1Out'); if (host && typeof G1 !== 'undefined' && G1.books) { const old = document.getElementById('odG1Checks'); if (old) old.remove(); host.insertAdjacentHTML('afterbegin', odG1ChecksHtml()); } return r; }; })();
+
+// ---- Bank reconciliation: age of each open item (days from its date to the end of the period) ----
+function odAgeTag(d, asOn) { if (!d || !asOn) return ''; const n = Math.round((new Date(asOn + 'T00:00:00') - new Date(d + 'T00:00:00')) / 864e5); if (n < 0) return '';
+  const [cls, t] = n <= 30 ? ['b-secondary', 'current'] : n <= 60 ? ['b-warning', 'look into it'] : n <= 90 ? ['b-warning', 'overdue'] : ['b-destructive', 'stale: clear or adjust'];
+  return ` <span class="badge ${cls}" title="Age of the open item at the end of the period">${n} days · ${t}</span>`; }
+
 // UX laws pass (Dec 2026). Von Restorff: one primary button per card. Hick: sample loaders folded into one "Load sample" menu. Fitts: the main action is full size.
 function odLawsTidy(root) {
   root = root || document;
