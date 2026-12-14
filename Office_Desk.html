@@ -1731,6 +1731,106 @@ html.dark[data-od-theme="blaze"]{
 .ov2-t b{font-size:13.5px;font-weight:700;color:var(--mint-ink)}
 .ov2-t small{font-size:12px;line-height:1.35;color:var(--mint-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+/* ---- Business dashboard: calm cards (KPI row, month chart, money, expenses, parties) ---- */
+.db2{display:grid;gap:14px}
+.db2-card{background:var(--mint-surface);border:1px solid var(--mint-rule);border-radius:20px;padding:16px 18px;min-width:0;color:var(--mint-ink)}
+.db2-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--mint-ink);min-width:0}
+.db2-ico{width:18px;height:18px;flex:none;fill:none;stroke:var(--mint-muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.db2-ch{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.db2-card>.db2-h,.db2-ch{min-height:40px}
+.db2-ch>.db2-h{min-height:0}
+.db2-kpi>.db2-h{min-height:0}
+.db2-money>.db2-h+.db2-sub{margin-top:-6px}
+.db2-sub{display:block;font-size:12px;color:var(--mint-muted);margin-top:2px}
+.db2-none{color:var(--mint-muted);font-size:13px;margin:14px 0 4px}
+.db2-tag{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;color:var(--mint-muted);white-space:nowrap}
+/* KPI cards */
+.db2-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.db2-kpi{display:flex;flex-direction:column;gap:6px}
+.db2-big{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:4px}
+.db2-big.neg,.db2-list b.neg{color:#dc2626}
+.db2-cmp{display:flex;align-items:center;gap:8px;min-height:22px}
+.db2-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.db2-chip.up{background:#dcfce7;color:#166534}.db2-chip.flat{background:var(--mint-surface-2);color:var(--mint-muted)}.db2-chip.dn{background:#fee2e2;color:#991b1b}
+.dark .db2-chip.up{background:rgba(34,197,94,.16);color:#86efac}.dark .db2-chip.dn{background:rgba(239,68,68,.16);color:#fca5a5}
+.db2-vs{font-size:12px;color:var(--mint-muted);white-space:nowrap}
+.db2-ticks{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;align-items:end;height:38px;margin-top:4px}
+.db2-ticks i{display:block;height:var(--h);border-radius:3px;background:var(--c)}
+.db2-ticks i.none{background:var(--mint-rule)}.db2-ticks i.neg{background:#ef4444}
+.db2-foot{font-size:12px;color:var(--mint-muted)}
+.db2-kpi .db2-cmp .db2-vs:only-child{display:none}
+/* row 2: chart + money */
+.db2-row2{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:14px}
+.db2-seg{display:flex;gap:2px;padding:3px;height:40px;box-sizing:border-box;border-radius:999px;background:var(--mint-surface);border:1px solid var(--mint-rule)}
+.db2-seg button{height:100%;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mint-ink-2);font:600 13px var(--font-sans);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.db2-seg button:hover{color:var(--mint-accent-ink)}
+.db2-seg button[aria-pressed="true"]{background:var(--mint-accent);color:var(--mint-on-accent)}
+.db2-seg button:focus-visible{outline:2px solid var(--mint-accent-ink);outline-offset:1px}
+.db2-chart{position:relative;height:240px;margin:44px 0 0 0;display:grid;grid-template-columns:48px 1fr;gap:8px}
+.db2-axis{position:relative;height:calc(100% - 24px)}
+.db2-axis span{position:absolute;right:0;transform:translateY(-50%);font-size:11px;color:var(--mint-muted);font-variant-numeric:tabular-nums}
+.db2-plot{position:relative;height:100%;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
+.db2-grid{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--mint-rule-2);pointer-events:none}
+.db2-grid.zero{border-top-style:solid}
+.db2-plot .db2-grid{top:0}
+.db2-col{position:relative;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;font:inherit}
+.db2-col.empty{cursor:default}
+.db2-col>small{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font-size:12px;color:var(--mint-muted);height:20px;line-height:20px}
+.db2-col.on>small{color:var(--mint-ink);font-weight:700}
+.db2-bar{position:absolute;left:12%;right:12%;max-width:44px;margin:0 auto;border-radius:10px;background:color-mix(in srgb,var(--mint-ink) 8%,var(--mint-surface));transition:background .2s}
+.dark .db2-bar{background:color-mix(in srgb,var(--mint-ink) 13%,var(--mint-surface))}
+.db2-plot{height:calc(100% - 24px)}
+.db2-col{height:100%}
+.db2-col:not(.on):hover .db2-bar{background:color-mix(in srgb,var(--mint-ink) 15%,var(--mint-surface))}
+.dark .db2-col:not(.on):hover .db2-bar{background:color-mix(in srgb,var(--mint-ink) 22%,var(--mint-surface))}
+.db2-col.on .db2-bar{background:var(--c)}
+.db2-bar.neg{background:color-mix(in srgb,#ef4444 30%,var(--mint-surface))}.db2-col.on .db2-bar.neg{background:#ef4444}
+.db2-col:focus-visible{outline:2px solid var(--mint-accent-ink);outline-offset:2px;border-radius:10px}
+.db2-tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--mint-ink);color:var(--mint-surface);font:700 12px var(--font-sans);font-style:normal;padding:5px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:2}
+.db2-col.e0 .db2-tip{transform:translateX(-22%)}.db2-col.e0 .db2-tip::after{left:22%}
+.db2-col.e1 .db2-tip{transform:translateX(-78%)}.db2-col.e1 .db2-tip::after{left:78%}
+.db2-tip::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--mint-ink)}
+.db2-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:12px;padding-top:12px;border-top:1px solid var(--mint-rule);font-size:12.5px;color:var(--mint-muted)}
+.db2-sum>b{color:var(--mint-ink);margin-right:4px}
+.db2-sum span{display:inline-flex;align-items:center;gap:6px}.db2-sum span b{color:var(--mint-ink);font-variant-numeric:tabular-nums}
+.db2-sum i{width:8px;height:8px;border-radius:50%}
+.db2-money{display:flex;flex-direction:column}
+.db2-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;height:150px;margin:16px 6px 12px;align-items:end}
+.db2-pill{height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.db2-pill>small{font-size:11.5px;color:var(--mint-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.db2-ptrack{position:relative;width:44px;flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,var(--mint-surface-2) 0 6px,var(--mint-surface) 6px 12px);border:1px solid var(--mint-rule);overflow:hidden}
+.db2-ptrack i{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:var(--c);border-radius:13px}
+.db2-list{list-style:none;margin:auto 0 0;padding:8px 0 0;border-top:1px solid var(--mint-rule);display:grid;gap:2px}
+.db2-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+.db2-list li>span{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;font-size:13.5px;min-width:0}
+.db2-list li>span i{width:9px;height:9px;border-radius:50%;grid-row:span 2}
+.db2-list small{grid-column:2;font-size:11.5px;color:var(--mint-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db2-list b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* row 3: expenses + parties */
+.db2-row3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.db2-exp{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.db2-exp li>div{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px}
+.db2-exp li>div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.db2-exp li>div b{font-variant-numeric:tabular-nums}
+.db2-rail{display:block;position:relative;height:8px;border-radius:999px;background:var(--mint-surface-2);border:1px solid var(--mint-rule)}
+.db2-rail i{position:absolute;left:0;top:-1px;bottom:-1px;width:var(--w);border-radius:999px;background:linear-gradient(90deg,var(--mint-accent-soft),var(--mint-accent))}
+.db2-rail i::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--mint-surface);border:3px solid var(--mint-accent-ink);box-sizing:border-box}
+.db2-tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;table-layout:fixed}
+.db2-tbl th{font-size:12px;font-weight:600;color:var(--mint-muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--mint-rule);background:none}
+.db2-tbl td{padding:8px 6px;border-bottom:1px solid var(--mint-rule);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db2-tbl tr:last-child td{border-bottom:0}
+.db2-tbl th:first-child{width:auto}.db2-tbl th:nth-child(2){width:150px}.db2-tbl th:nth-child(3){width:116px}
+.db2-tbl th,.db2-tbl td{padding-left:12px!important;padding-right:12px!important}
+.db2-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.db2-share{display:inline-block;width:52px;height:6px;border-radius:999px;background:var(--mint-surface-2);margin-right:8px;vertical-align:middle;position:relative;overflow:hidden}
+.db2-share i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--mint-accent);border-radius:999px}
+.db2-share{background:color-mix(in srgb,var(--mint-ink) 10%,var(--mint-surface))}
+/* Lime on white is too faint for a mark on its own: give accent-filled marks a hairline in Lime light */
+html[data-od-theme="lime"]:not(.dark) .db2-col.on .db2-bar:not(.neg),html[data-od-theme="lime"]:not(.dark) .db2-ptrack i{box-shadow:inset 0 0 0 1px rgba(71,102,0,.55)}
+html[data-od-theme="lime"]:not(.dark) .db2-kpi:first-child .db2-ticks i:not(.none):not(.neg),html[data-od-theme="lime"]:not(.dark) .db2-share i,html[data-od-theme="lime"]:not(.dark) .db2-rail i{box-shadow:inset 0 0 0 1px rgba(71,102,0,.45)}
+html[data-od-theme="lime"]:not(.dark) .db2-sum span:first-of-type i{box-shadow:0 0 0 1px rgba(71,102,0,.6)}
+@media (max-width:1439px){.db2-big{font-size:24px}.db2-row2{grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr)}.db2-seg button{padding:0 9px}}
+@media (max-width:1150px){.db2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.db2-row2,.db2-row3{grid-template-columns:minmax(0,1fr)}}
+
 /* ===== Colour themes (Dec 2026): Mint (default), Lime (black + lime), Blaze (vampire black + blaze orange). Each has light and dark.
    --mint-accent fills buttons and selected states; --mint-accent-ink is the accent used for text, borders and focus rings;
    --mint-on-accent is the text on an accent fill. ===== */
@@ -3857,7 +3957,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.14 · Updated on 14-12-2026 06:16 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.14 · Updated on 14-12-2026 09:42 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -15891,7 +15991,7 @@ function dshRender() {
     ['Current ratio', D.cl ? D.ca / D.cl : 0, ' : 1', 3, DSH_COL.b], ['Receivable days', recDays, ' days', 120, DSH_COL.r],
     ['Payable days', payDays, ' days', 120, DSH_COL.y], ['Expenses to sales', Y.S ? Y.IE / Y.S * 100 : 0, '%', 30, DSH_COL.k]].map(([l, v, u, mx, c, amt]) => { const p = Math.max(0, Math.min(1, v / mx)), R = 22, L = 2 * Math.PI * R;
       return `<div class="dsh-ratio"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="${R}" class="dsh-ring-bg"/><circle cx="28" cy="28" r="${R}" class="dsh-ring" stroke="${c}" stroke-dasharray="${L}" stroke-dashoffset="${L}" style="--off:${(L * (1 - p)).toFixed(1)}"/></svg><div><b${u === 'amt' && amt < 0 ? ' class="neg"' : ''}>${u === 'amt' ? dshShort(amt) : u === '%' ? v.toFixed(1) + u : u === ' : 1' ? v.toFixed(2) + u : Math.round(v) + u}</b><span>${l}${u === 'amt' ? `<br>${v.toFixed(2)}% of sales` : ''}</span></div></div>`; }).join('')}</div>`;
-  dshStatus(`${D.co} · ${D.fy} · 1 April to ${tdD(D.end)} — dates from Office Desk's year, not Tally's period`);
+  dshStatus(`${D.co} · ${D.fy} · 1 April to ${tdD(D.end)}`);
   dshChart(); dshMonth(); dshParties(); dshBank(); dshExp(); dshCount();
   requestAnimationFrame(() => box.querySelectorAll('.dsh-ring').forEach(c => c.style.strokeDashoffset = c.style.getPropertyValue('--off')));
 }
@@ -18763,6 +18863,83 @@ function odG1ChecksHtml() {
 function odAgeTag(d, asOn) { if (!d || !asOn) return ''; const n = Math.round((new Date(asOn + 'T00:00:00') - new Date(d + 'T00:00:00')) / 864e5); if (n < 0) return '';
   const [cls, t] = n <= 30 ? ['b-secondary', 'current'] : n <= 60 ? ['b-warning', 'look into it'] : n <= 90 ? ['b-warning', 'overdue'] : ['b-destructive', 'stale: clear or adjust'];
   return ` <span class="badge ${cls}" title="Age of the open item at the end of the period">${n} days · ${t}</span>`; }
+
+// ===== Home: Business dashboard, calm card layout (Dec 2026). Same Tally figures; the whole dashboard body is redrawn. =====
+const DB2 = { key: 'S', sel: null, party: 'r' };
+const DB2_SER = { S: ['Sales', 'var(--mint-accent)'], P: ['Purchases', '#6366f1'], gp: ['Gross profit', '#16a34a'], np: ['Net profit', '#a855f7'] };
+const DB2_ICO = {
+  S: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>', P: '<path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M6 6 5 3H2"/>',
+  gp: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', np: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
+  money: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>', exp: '<path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/>', party: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>', chart: '<path d="M4 20V10m5 10V6m5 14v-8m5 8V4"/>' };
+const db2Rs = x => (x < 0 ? '−' : '') + '₹' + fmt(tdR2(Math.abs(x))); // sign before the rupee symbol
+const db2I = k => `<svg class="db2-ico" viewBox="0 0 24 24" aria-hidden="true">${DB2_ICO[k]}</svg>`;
+const db2V = (m, k) => m ? (k === 'np' ? (m.np != null ? m.np : m.mg + m.II - m.IE) : k === 'gp' ? (m.gp != null ? m.gp : m.mg) : m[k] || 0) : null;
+const db2Part = D => { const e = new Date(D.end + 'T00:00:00'); return e.getDate() !== new Date(e.getFullYear(), e.getMonth() + 1, 0).getDate(); };
+function db2Cmp(D, k) { // last full month against the one before it (a month still running is not compared)
+  const n = D.M.length, last = db2Part(D) ? n - 2 : n - 1; if (last < 1) return '';
+  const a = db2V(D.M[last], k), b = db2V(D.M[last - 1], k); if (!b) return '';
+  const p = (a - b) / Math.abs(b) * 100, up = p >= 0, flat = Math.abs(p) < 0.05;
+  return `<span class="db2-chip ${flat ? 'flat' : up ? 'up' : 'dn'}">${flat ? '→' : up ? '↗' : '↘'} ${Math.abs(p).toFixed(1)}%</span><span class="db2-vs">${dshMon(last, D.y0).slice(0, 3)} vs ${dshMon(last - 1, D.y0).slice(0, 3)}</span>`;
+}
+function db2Ticks(D, k, col) { // 12 thin bars, one a month: the trend at a glance
+  const v = Array.from({ length: 12 }, (_, i) => db2V(D.M[i], k)), mx = Math.max(...v.filter(x => x != null).map(Math.abs), 1);
+  return `<div class="db2-ticks" aria-hidden="true">${v.map((x, i) => `<i class="${x == null ? 'none' : x < 0 ? 'neg' : ''}" style="--h:${x == null ? 18 : Math.max(10, Math.abs(x) / mx * 100).toFixed(0)}%;--c:${col}" title="${dshMon(i, D.y0)}${x != null ? ': ' + db2Rs(x) : ''}"></i>`).join('')}</div>`;
+}
+function db2Kpi(D, k, sub) {
+  const [lab, col] = DB2_SER[k], tot = db2V(D.Y, k);
+  return `<div class="db2-card db2-kpi"><div class="db2-h">${db2I(k)}<span>${lab}</span></div><b class="db2-big dsh-val${tot < 0 ? ' neg' : ''}" data-v="${tot}">${dshShort(tot)}</b><div class="db2-cmp">${db2Cmp(D, k) || `<span class="db2-vs">${sub}</span>`}</div>${db2Ticks(D, k, col)}<div class="db2-foot">${sub}</div></div>`;
+}
+function db2Chart() {
+  const D = dsh.D, el = document.getElementById('db2Chart'); if (!D || !el) return;
+  const k = DB2.key, [lab, col] = DB2_SER[k], v = Array.from({ length: 12 }, (_, i) => db2V(D.M[i], k)), have = v.filter(x => x != null);
+  const mx = Math.max(...have, 0), mn = Math.min(...have, 0), span = (mx - mn) || 1, n = D.M.length;
+  const sel = DB2.sel != null && v[DB2.sel] != null ? DB2.sel : (db2Part(D) && n > 1 ? n - 2 : n - 1);
+  const step = (() => { const raw = span / 4, p = 10 ** Math.floor(Math.log10(raw || 1)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; })();
+  const top = Math.ceil(mx / step) * step || step, bot = Math.floor(mn / step) * step, rng = top - bot || 1, ticks = []; for (let t = bot; t <= top + 1e-6; t += step) ticks.push(t);
+  const y = t => (top - t) / rng * 100;
+  el.innerHTML = `<div class="db2-axis">${ticks.map(t => `<span style="top:${y(t)}%">${dshShort(t).replace('₹', '')}</span>`).join('')}</div>
+    <div class="db2-plot">${ticks.map(t => `<i class="db2-grid${Math.abs(t) < 1e-9 ? ' zero' : ''}" style="top:${y(t)}%"></i>`).join('')}
+    ${v.map((x, i) => { const on = i === sel, z = y(0), yy = x == null ? z : y(Math.max(x, 0)), h = x == null ? 0 : Math.abs(y(x) - y(0));
+      return `<button type="button" class="db2-col${on ? ' on' : ''}${x == null ? ' empty' : ''}${i === 0 ? ' e0' : i === 11 ? ' e1' : ''}" ${x == null ? 'disabled' : ''} onclick="DB2.sel=${i};db2Chart();document.querySelectorAll('#db2Chart .db2-col')[${i}].focus()" onmouseenter="DB2.hov=${i}" aria-label="${dshMon(i, D.y0)}${x != null ? ': ' + lab + ' ' + db2Rs(x) : ': no figures'}" aria-pressed="${on}">
+        <span class="db2-bar${x != null && x < 0 ? ' neg' : ''}" style="top:${yy}%;height:${Math.max(x == null ? 0 : 1.2, h)}%;--c:${col}">${on ? `<em class="db2-tip">${db2Rs(x)}</em>` : ''}</span><small>${dshMon(i, D.y0).slice(0, 3)}</small></button>`; }).join('')}</div>`;
+  const m = D.M[sel];
+  document.getElementById('db2ChartSum').innerHTML = m ? `<b>${new Date(D.y0, 3 + sel, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' })}${sel === n - 1 && db2Part(D) ? ' (so far)' : ''}</b>${['S', 'P', 'gp', 'np'].map(q => `<span><i style="background:${DB2_SER[q][1]}"></i>${DB2_SER[q][0]} <b>${db2Rs(db2V(m, q))}</b></span>`).join('')}` : '';
+  document.querySelectorAll('#db2Seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+}
+function db2Party() {
+  const D = dsh.D, el = document.getElementById('db2Party'); if (!D || !el) return; const r = DB2.party === 'r', L = (r ? D.dr : D.cr) || [], tot = r ? D.rec : D.pay;
+  document.querySelectorAll('#db2PSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === DB2.party)));
+  el.innerHTML = L.length ? `<table class="db2-tbl"><thead><tr><th>Party</th><th class="num">Balance</th><th class="num">Share</th></tr></thead><tbody>${L.slice(0, 6).map(p => `<tr><td title="${tdH(p.n)}">${tdH(p.n)}</td><td class="num">${db2Rs(p.v)}</td><td class="num"><span class="db2-share"><i style="--w:${(tot ? p.v / tot * 100 : 0).toFixed(1)}%"></i></span>${tot ? (p.v / tot * 100).toFixed(0) : 0}%</td></tr>`).join('')}</tbody></table>`
+    : `<p class="db2-none">No ${r ? 'debtors' : 'creditors'} with a balance.</p>`;
+}
+function db2Html(D) {
+  const Y = D.Y, days = Math.max(1, Math.round((new Date(D.end) - new Date(D.y0, 3, 1)) / 864e5) + 1);
+  const recDays = Y.S ? Math.round(D.rec / Y.S * days) : 0, payDays = Y.P ? Math.round(D.pay / Y.P * days) : 0, cash = D.cash + D.bank;
+  const gm = Y.S ? (Y.gp / Y.S * 100).toFixed(1) : '0', nm = Y.S ? (db2V(Y, 'np') / Y.S * 100).toFixed(1) : '0';
+  const money = [['Receivables', D.rec, '#e11d48', `${recDays} days of sales`], ['Payables', D.pay, '#f59e0b', `${payDays} days of purchases`], ['Cash & bank', cash, '#3b82f6', `Cash ${dshShort(D.cash)} · Bank ${dshShort(D.bank)}`]];
+  const mmx = Math.max(...money.map(m => Math.abs(m[1])), 1);
+  const E = D.exp || [], et = E.reduce((s, l) => s + l.v, 0), top = E.slice(0, 5), rest = et - top.reduce((s, l) => s + l.v, 0), EL = [...top, ...(rest > 0.5 ? [{ n: 'Others', v: rest }] : [])];
+  return `<div class="db2">
+  <div class="db2-kpis">${db2Kpi(D, 'S', `${D.M.length} month${D.M.length > 1 ? 's' : ''} from Tally`)}${db2Kpi(D, 'P', Y.S ? `${(Y.P / Y.S * 100).toFixed(1)}% of sales` : '')}${db2Kpi(D, 'gp', `${gm}% of sales`)}${db2Kpi(D, 'np', `${nm}% of sales`)}</div>
+  <div class="db2-row2">
+    <div class="db2-card db2-chartcard"><div class="db2-ch"><div class="db2-h">${db2I('chart')}<span>Month by month</span></div>
+      <div class="db2-seg" id="db2Seg" role="group" aria-label="Show">${Object.entries(DB2_SER).map(([q, [l]]) => `<button type="button" data-k="${q}" aria-pressed="false" onclick="DB2.key='${q}';db2Chart()">${l}</button>`).join('')}</div></div>
+      <div class="db2-chart" id="db2Chart"></div><div class="db2-sum" id="db2ChartSum"></div></div>
+    <div class="db2-card db2-money"><div class="db2-h">${db2I('money')}<span>Where the money is</span></div><span class="db2-sub">Balances on ${tdD(D.end)}</span>
+      <div class="db2-pills">${money.map(([l, v, c]) => `<div class="db2-pill" title="${l}: ${db2Rs(v)}"><span class="db2-ptrack"><i style="--h:${Math.max(4, Math.abs(v) / mmx * 100).toFixed(0)}%;--c:${c}"></i></span><small>${l}</small></div>`).join('')}</div>
+      <ul class="db2-list">${money.map(([l, v, c, s]) => `<li><span><i style="background:${c}"></i>${l}<small>${s}</small></span><b class="${v < 0 ? 'neg' : ''}">${dshShort(v)}</b></li>`).join('')}</ul></div>
+  </div>
+  <div class="db2-row3">
+    <div class="db2-card"><div class="db2-h">${db2I('exp')}<span>Main expenses</span><em class="db2-tag">${dshShort(Y.IE)} · ${Y.S ? (Y.IE / Y.S * 100).toFixed(1) : 0}% of sales</em></div>
+      ${et ? `<ul class="db2-exp">${EL.map(e => { const p = e.v / et * 100; return `<li><div><span title="${tdH(e.n)}">${tdH(e.n)}</span><b>${p.toFixed(0)}%</b></div><span class="db2-rail"><i style="--w:${p.toFixed(1)}%"></i></span></li>`; }).join('')}</ul>` : '<p class="db2-none">No indirect expenses in the year yet.</p>'}</div>
+    <div class="db2-card"><div class="db2-ch"><div class="db2-h">${db2I('party')}<span>Top parties</span></div>
+      <div class="db2-seg" id="db2PSeg" role="group" aria-label="Show"><button type="button" data-k="r" aria-pressed="true" onclick="DB2.party='r';db2Party()">Owe us</button><button type="button" data-k="y" aria-pressed="false" onclick="DB2.party='y';db2Party()">We owe</button></div></div>
+      <div id="db2Party"></div></div>
+  </div></div>`;
+}
+(() => { if (typeof dshRender !== 'function') return; const inner = dshRender;
+  dshRender = function () { const r = inner.apply(this, arguments); const D = dsh.D, body = document.getElementById('dshBody');
+    if (D && body && !dshHidden()) { body.innerHTML = db2Html(D); DB2.sel = null; db2Chart(); db2Party(); if (typeof dshCount === 'function') dshCount(); } return r; }; })();
 
 // UX laws pass (Dec 2026). Von Restorff: one primary button per card. Hick: sample loaders folded into one "Load sample" menu. Fitts: the main action is full size.
 function odLawsTidy(root) {
