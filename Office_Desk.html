@@ -3962,7 +3962,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 17:09 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 17:15 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -14151,12 +14151,12 @@ function tdXmlCheck(xml) {
   const F = tdFy(), s = F.start.replace(/-/g, ''), e = F.end.replace(/-/g, ''), seen = new Set(), known = state.tallyNames && state.tallyNames.size ? state.tallyNames : null;
   const created = new Set([...xml.matchAll(/<LEDGER\b[^>]*NAME="([^"]+)"/g)].map(m => m[1].toLowerCase().replace(/&amp;/g, '&')));
   for (const m of xml.matchAll(/<VOUCHER\b([^>]*)>([\s\S]*?)<\/VOUCHER>/g)) {
-    out.n++; const head = m[1], body = m[2], id = (head.match(/REMOTEID="([^"]*)"/) || [])[1] || '', date = (body.match(/<DATE>(\d{8})/) || [])[1] || '', no = (body.match(/<VOUCHERNUMBER>([^<]*)/) || [])[1] || '', tag = `${no || id || '#' + out.n}${date ? ' (' + date.slice(6) + '-' + date.slice(4, 6) + '-' + date.slice(0, 4) + ')' : ''}`;
+    out.n++; const head = m[1], body = m[2], id = (head.match(/REMOTEID="([^"]*)"/) || [])[1] || '', date = (body.match(/<DATE>(\d{8})/) || [])[1] || '', no = (body.match(/<VOUCHERNUMBER>([^<]*)/) || [])[1] || '', pty = ((body.match(/<PARTYLEDGERNAME>([^<]*)/) || [])[1] || '').replace(/&amp;/g, '&'), ref = ((body.match(/<REFERENCE>([^<]*)/) || [])[1] || '').replace(/&amp;/g, '&'), tag = `${pty ? pty + ' ' : ''}${ref || no || (pty ? '' : id) || '#' + out.n}${date ? ' (' + date.slice(6) + '-' + date.slice(4, 6) + '-' + date.slice(0, 4) + ')' : ''}`;
     const ents = [...body.matchAll(/<(ALLLEDGERENTRIES|LEDGERENTRIES)\.LIST>([\s\S]*?)<\/\1\.LIST>/g)].map(x => ({ l: ((x[2].match(/<LEDGERNAME>([^<]*)/) || [])[1] || '').replace(/&amp;/g, '&').trim(), a: parseFloat((x[2].match(/<AMOUNT>([^<]*)/) || [])[1] || '0') || 0 }));
     const inv = [...body.matchAll(/<ALLINVENTORYENTRIES\.LIST>([\s\S]*?)<\/ALLINVENTORYENTRIES\.LIST>/g)].reduce((t, x) => t + (parseFloat((x[1].match(/<AMOUNT>([^<]*)/) || [])[1] || '0') || 0), 0);
     const sumP = ents.reduce((t, x) => t + Math.round(x.a * 100), 0) + Math.round(inv * 100), sum = sumP / 100; // integer paise — no floating drift
     if (sumP !== 0) out.issues.push(`${tag}: does not balance (Dr − Cr = ₹${fmt(Math.abs(sum))})`);
-    if (!date) out.issues.push(`${tag}: no date`); else if (date < s || date > e) out.issues.push(`${tag}: date outside the selected year`);
+    if (!date) out.issues.push(`${tag}: no date`); else if (date < s || date > e) out.issues.push(`${tag}: date outside FY ${F.start.slice(0, 4)}-${F.end.slice(2, 4)} selected at the top`);
     if (ents.some(x => !x.l)) out.issues.push(`${tag}: a line has no ledger`);
     if (known) ents.forEach(x => { if (x.l && !known.has(x.l.toLowerCase()) && !created.has(x.l.toLowerCase())) out.notes.push(`${tag}: ledger "${x.l}" is not in ${state.company || 'Tally'}`); });
     if (id) { if (seen.has(id)) out.issues.push(`${tag}: appears twice in this batch`); seen.add(id); }
