@@ -3963,7 +3963,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 19:22 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 19:25 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -19961,7 +19961,7 @@ function tdpSpell(xml, names) { const M = tdpIndex(names), have = new Set(names.
 // change-case-all / TitleCaser (MIT): small words stay small, initials (V M S, K.R.) and short forms (GST, LLP,
 // HUF, MG, HSR) stay capital, codes with figures (GSTIN, PIN, 3RD → 3rd) are kept. A name already typed in mixed
 // case is left as it is. Tally's ledger names are never changed.
-const TC_KEEP = new Set(['GST', 'GSTIN', 'TDS', 'PAN', 'LLP', 'HUF', 'LLC', 'OPC', 'II', 'III', 'IV', 'VI', 'VII', 'VIII', 'IX', 'XI', 'XII', 'NH', 'SH', 'KIADB', 'BBMP', 'BDA', 'KSSIDC', 'MIDC', 'SIDCO', 'APMC', 'HAL', 'ITI', 'ITPL', 'BEML', 'BHEL', 'ISRO', 'RTO', 'MG', 'HSR', 'BTM', 'JP', 'RT', 'KR', 'HBR', 'HRBR', 'OMBR', 'NRI', 'RO', 'UPVC', 'PVC', 'LED', 'CCTV', 'IT', 'HDFC', 'ICICI', 'SBI', 'IDBI', 'UCO', 'IDFC', 'RBL', 'KVB', 'TVS', 'MRF', 'JCB', 'ABB', 'LG', 'HP', 'BPCL', 'HPCL', 'IOCL', 'ONGC', 'SAIL', 'NTPC', 'LIC', 'GIC', 'USA', 'UK', 'UAE', 'PO']);
+const TC_KEEP = new Set(['GST', 'CGST', 'SGST', 'IGST', 'UTGST', 'RCM', 'ITC', 'TCS', 'ESI', 'EPF', 'PF', 'ESIC', 'GSTR', 'IMS', 'FD', 'OD', 'CC', 'EMI', 'NEFT', 'RTGS', 'IMPS', 'UPI', 'ATM', 'POS', 'AMC', 'HO', 'BO', 'GSTIN', 'TDS', 'PAN', 'LLP', 'HUF', 'LLC', 'OPC', 'II', 'III', 'IV', 'VI', 'VII', 'VIII', 'IX', 'XI', 'XII', 'NH', 'SH', 'KIADB', 'BBMP', 'BDA', 'KSSIDC', 'MIDC', 'SIDCO', 'APMC', 'HAL', 'ITI', 'ITPL', 'BEML', 'BHEL', 'ISRO', 'RTO', 'MG', 'HSR', 'BTM', 'JP', 'RT', 'KR', 'HBR', 'HRBR', 'OMBR', 'NRI', 'RO', 'UPVC', 'PVC', 'LED', 'CCTV', 'IT', 'HDFC', 'ICICI', 'SBI', 'IDBI', 'UCO', 'IDFC', 'RBL', 'KVB', 'TVS', 'MRF', 'JCB', 'ABB', 'LG', 'HP', 'BPCL', 'HPCL', 'IOCL', 'ONGC', 'SAIL', 'NTPC', 'LIC', 'GIC', 'USA', 'UK', 'UAE', 'PO']);
 const TC_MAP = { PVT: 'Pvt', LTD: 'Ltd', CO: 'Co', 'M/S': 'M/s', BLDG: 'Bldg', MFG: 'Mfg', ST: 'St', RD: 'Rd', NO: 'No', 'NO.': 'No.', DIST: 'Dist', TQ: 'Tq', TK: 'Tk', PB: 'PB', PH: 'Ph', OPP: 'Opp', NR: 'Nr', CROSS: 'Cross', MAIN: 'Main', LAYOUT: 'Layout' };
 const TC_SMALL = new Set(['and', 'of', 'the', 'for', 'in', 'on', 'at', 'to', 'by', 'a', 'an', 'or', 'via', 'near', 'opp']);
 function tcWord(w, first) { const core = w.replace(/^[("'\[]+|[)"'\],.:;]+$/g, ''), pre = w.slice(0, w.indexOf(core)), post = w.slice(w.indexOf(core) + core.length); if (!core) return w;
@@ -19981,6 +19981,19 @@ function tcLetter(L) { if (!L || !L.html) return L; try {
   L.html = L.html.replace(/(<p>To,<br><b>)([\s\S]*?)(<\/b>)/, (m, a, body, c) => a + body.split('<br>').map(x => /^(GSTIN|PAN|TAN)\b/i.test(x) ? x : x.replace(/(^|>)([^<]+)/g, (q, g, t) => g + tcLine(t))).join('<br>') + c); } catch (e) {} return L; }
 (() => { if (typeof lkLetter === 'function') { const _l = lkLetter; lkLetter = function () { return tcLetter(_l.apply(this, arguments)); }; }
   if (typeof n2fuLetter === 'function') { const _n = n2fuLetter; n2fuLetter = function () { return tcLetter(_n.apply(this, arguments)); }; } })();
+
+// New ledgers made by Office Desk (party, GST, expense, asset…): an ALL-CAPS name is created in normal case, and every
+// line of the same import that uses it is changed with it. A name Tally already holds (any case) is never touched,
+// because a Create on an existing name would alter that ledger.
+function tcXml(xml) { let x = String(xml || ''); if (!/<LEDGER NAME="[^"]*" ACTION="Create"/.test(x)) return x;
+  const have = state.tallyNames || new Set(), un = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&apos;/g, "'").replace(/&amp;/g, '&'), en = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const ren = {}; for (const m of x.matchAll(/<LEDGER NAME="([^"]*)" ACTION="Create"/g)) { const n = un(m[1]), y = tcLine(n); if (y !== n && !have.has(n.toLowerCase())) ren[n] = y; }
+  Object.entries(ren).forEach(([n, y]) => { const q = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); [en(n), n.replace(/&/g, '&amp;')].filter((v, i, a) => a.indexOf(v) === i).forEach(e => {
+      x = x.replace(new RegExp(`(NAME=")${q(e)}(")`, 'g'), `$1${en(y)}$2`).replace(new RegExp(`(>)${q(e)}(<)`, 'g'), `$1${en(y).replace(/&quot;/g, '"')}$2`); }); });
+  if (Object.keys(ren).length) tcXml.last = ren; return x; }
+(() => { const F = window.fetch; window.fetch = function (u, o) { try { if (o && typeof o.body === 'string' && /\/api\/tally/.test(String(u)) && /<TALLYREQUEST>Import/i.test(o.body)) o = Object.assign({}, o, { body: tcXml(o.body) }); } catch (e) {} return F.call(this, u, o); };
+  if (typeof downloadXML === 'function') { const _d = downloadXML; downloadXML = function (name, text) { return _d.call(this, name, tcXml(text)); }; }
+  if (typeof tdAddMasters === 'function') { const _a = tdAddMasters; tdAddMasters = function () { return tcXml(_a.apply(this, arguments)); }; } })();
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
