@@ -3963,7 +3963,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 18:21 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 18:39 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -16174,7 +16174,7 @@ function n2fuRender() {
     </div><div class="field" style="margin-top:8px"><label>Write to</label><div class="td-seg td-seg-sm" role="radiogroup"><label class="td-seg-radio"><input type="radio" name="n2fuOnly" value="all" ${C.only === 'all' ? 'checked' : ''} onchange="n2fuSaveCfg()"><span class="td-seg-name">All needing action</span></label><label class="td-seg-radio"><input type="radio" name="n2fuOnly" value="old" ${C.only === 'old' ? 'checked' : ''} onchange="n2fuSaveCfg()"><span class="td-seg-name">Only urgent (time limit / Rule 37A)</span></label></div></div>
   <div class="n2fu-grid"><div><div class="table-wrap" style="max-height:520px"><table><thead><tr><th><input type="checkbox" ${nP === G.length ? 'checked' : ''} onchange="n2fuAll(this.checked)"></th><th>Supplier</th><th class="num">Bills</th><th class="num">GST</th><th>Worst</th><th>Letters sent</th><th></th></tr></thead><tbody>${G.map(g => { const A = (n2fu.addr || {})[g.party] || {}, last = g.sent[g.sent.length - 1];
       return `<tr class="${g.k === n2fu.sel ? 'n2fu-on' : ''}" onclick="if(event.target.closest('input,a,button'))return;n2fu.sel=this.dataset.k;n2fuRender()" data-k="${tdH(g.k)}" style="cursor:pointer"><td><input type="checkbox" ${n2fu.pick[g.k] ? 'checked' : ''} onchange="n2fu.pick[this.closest('tr').dataset.k]=this.checked;n2fuRender()"></td><td><b>${tdH(g.party)}</b><br><small class="muted">${tdH(g.ctin || 'no GSTIN')}${A.email ? ' · ' + tdH(A.email) : ''}</small></td><td class="num">${g.rows.length}</td><td class="num">₹${fmt(g.itc)}</td><td>${badge(g.worst)}</td><td>${g.sent.length ? `${g.sent.length} · last ${tdD(last.d)}` : '<span class="muted">none</span>'}</td><td class="n2fu-act"><button class="btn sm od-wa" title="Open WhatsApp Web with this letter, to the mobile in the Tally ledger" onclick="n2fuWa('${tdH(g.k)}')">WhatsApp</button></td></tr>`; }).join('')}</tbody></table></div>
-    <div class="row" style="margin-top:10px"><button class="btn primary sm" onclick="n2fuDoc()">Download ${nP} letter${nP === 1 ? '' : 's'} (Word)</button><button class="btn sm" onclick="n2fuPrint()">Save as PDF</button><button class="btn ghost sm" onclick="n2fuUndo()">Undo last send</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn primary sm" onclick="n2fuDoc()">Download ${nP} letter${nP === 1 ? '' : 's'} (Word)</button><button class="btn sm" onclick="n2fuPrint()">Save as PDF</button><button class="btn sm" title="The same letter in other words (winkNLP). Figures, dates and sections stay as they are." onclick="lkrNext('n2a')">Rephrase${L0 && L0.style ? ' · ' + (L0.style + 1) + '/' + LKR_N : ''}</button><button class="btn ghost sm" onclick="n2fuUndo()">Undo last send</button></div>
     <small class="muted">Downloading or printing counts as sent: the next letter to that supplier becomes the next reminder and quotes this one. Addresses, e-mail and mobile come from the supplier's ledger in Tally.</small></div>
     <div><div class="n2fu-ph">Preview · ${tdH(g0.party)}${L0.rem > 1 ? ` · ${['', 'first', 'second', 'third', 'fourth', 'fifth'][L0.rem] || L0.rem + 'th'} reminder` : ''}</div><div class="n2fu-paper"><style>.n2fu-paper ${N2FU_CSS.replace(/}(?=.)/g, '}.n2fu-paper ')}</style>${L0.html}</div></div></div>`;
 }
@@ -16359,7 +16359,7 @@ function lkRender(key) {
   box.innerHTML = `<div class="form-grid n2fu-cfg"><div class="field"><label>Letter from</label><input value="${tdH(C.from)}" onchange="lkCfgSet('from',this.value,'${key}')"></div><div class="field"><label>Signed by</label><input value="${tdH(C.sign)}" placeholder="Name" onchange="lkCfgSet('sign',this.value,'${key}')"></div><div class="field"><label>Designation</label><input value="${tdH(C.desig)}" onchange="lkCfgSet('desig',this.value,'${key}')"></div><div class="field"><label>Reply within (days)</label><input type="number" min="1" value="${C.days}" style="width:90px" onchange="lkCfgSet('days',+this.value||7,'${key}')"></div></div>
   <div class="n2fu-grid"><div><div class="table-wrap" style="max-height:520px"><table><thead><tr><th><input type="checkbox" ${nP === G.length ? 'checked' : ''} onchange="lkAll('${key}',this.checked)"></th><th>${kit.partyLabel}</th><th class="num">Bills</th><th class="num">${kit.amtLabel}</th><th>Matter</th><th>Letters sent</th><th></th></tr></thead><tbody>${G.map(g => { const s = log[g.k] || [], last = s[s.length - 1], A = lkAddr(g.party, g.gstin);
     return `<tr class="${g.k === LK.sel[key] ? 'n2fu-on' : ''}" data-k="${tdH(g.k)}" style="cursor:pointer" onclick="if(event.target.closest('input,button'))return;LK.sel['${key}']=this.dataset.k;lkRender('${key}')"><td><input type="checkbox" ${P[g.k] ? 'checked' : ''} onchange="LK.pick['${key}'][this.closest('tr').dataset.k]=this.checked;lkRender('${key}')"></td><td><b>${tdH(g.party)}</b><br><small class="muted">${tdH(g.gstin || '')}${A.email ? ' · ' + tdH(A.email) : ''}</small></td><td class="num">${g.rows.length}</td><td class="num">₹${fmt(tdR2(g.amt))}</td><td>${badge(g)}</td><td>${s.length ? `${s.length} · last ${tdD(last.d)}` : '<span class="muted">none</span>'}</td><td class="n2fu-act"><button class="btn sm od-wa" title="Open WhatsApp Web with this letter, to the mobile in the Tally ledger" onclick="lkWa('${key}',this.closest('tr').dataset.k)">WhatsApp</button></td></tr>`; }).join('')}</tbody></table></div>
-    <div class="row" style="margin-top:10px"><button class="btn primary sm" onclick="lkDoc('${key}')">Download ${nP} letter${nP === 1 ? '' : 's'} (Word)</button><button class="btn sm" onclick="lkPrint('${key}')">Save as PDF</button><button class="btn ghost sm" onclick="lkUndo('${key}')">Undo last send</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn primary sm" onclick="lkDoc('${key}')">Download ${nP} letter${nP === 1 ? '' : 's'} (Word)</button><button class="btn sm" onclick="lkPrint('${key}')">Save as PDF</button><button class="btn sm" title="The same letter in other words (winkNLP). Figures, dates and sections stay as they are." onclick="lkrNext('${key}')">Rephrase${L0 && L0.style ? ' · ' + (L0.style + 1) + '/' + LKR_N : ''}</button><button class="btn ghost sm" onclick="lkUndo('${key}')">Undo last send</button></div>
     <small class="muted">The subject and paragraphs follow the matters found for each ${kit.partyLabel.toLowerCase()}. Downloading, printing or copying counts as sent; the next letter becomes the next reminder and quotes this one.</small></div>
     <div><div class="n2fu-ph">Preview · ${tdH(g0.party)}${L0.rem > 1 ? ` · ${lkOrd(L0.rem).toLowerCase()} reminder` : ''}</div><div class="n2fu-paper"><style>.n2fu-paper ${N2FU_CSS.replace(/}(?=.)/g, '}.n2fu-paper ')}</style>${L0.html}</div></div></div>`;
 }
@@ -19454,12 +19454,13 @@ const p2Due3b = d => { if (!d) return true; const x = new Date(d.slice(0, 7) + '
   const _a = n2Add; n2Add = function (o) { try { if (o && o.per) (n2.loaded = n2.loaded || new Set()).add(o.per); } catch (e) {} return _a.apply(this, arguments); };
   const _c = n2Clear; n2Clear = function () { n2.loaded = new Set(); return _c.apply(this, arguments); };
   if (typeof N2_ORDER !== 'undefined') N2_ORDER['2A not loaded'] = 2.5;
-  const _r = n2Run; n2Run = function () { const r = _r.apply(this, arguments); try { const L = n2.loaded || new Set(); if (n2.res && L.size) { let n = 0;
+  const _r = n2Run; n2Run = function () { const r = _r.apply(this, arguments); try { const L = n2.loaded || new Set(), none = !L.size && !Object.keys(n2.a2 || {}).length; if (n2.res && (L.size || none)) { let n = 0;
     n2.res.rows.forEach(x => { if (!/^(Not in 2A|Time limit over)$/.test(x.st)) return; const m = String(x.date || '').slice(0, 7); if (!m) return;
       // a bill number carrying an earlier year (1340/2025-26 dated 01-04-2026) means the supplier's date was not entered in Tally
       const fyN = (String(x.no || '').match(/(?<!\d)(?:20)?(\d{2})\s*[-\/]\s*(?:20)?(\d{2})(?!\d)/) || []), y0 = +m.slice(0, 4) - (+m.slice(5, 7) < 4 ? 1 : 0), yN = fyN[1] && +fyN[2] === +fyN[1] + 1 ? 2000 + +fyN[1] : 0;
       if (yN && yN < y0) { x.st = '2A not loaded'; x.why = `Bill no. says FY ${yN}-${String(yN + 1).slice(2)} but the date in Tally is ${tdD(x.date)}: enter the supplier's invoice date in the voucher, and load the 2A of that year, before writing to the supplier.`; n++; return; }
       if (L.has(m)) return;
+      if (none) { x.st = '2A not loaded'; x.why = 'No GSTR-2A is loaded yet, so it is not known whether the supplier uploaded this bill. Load the 2A (step 1) before writing to the supplier.'; n++; return; }
       x.st = '2A not loaded'; x.why = `The GSTR-2A of ${n2PerLabel(m)} is not loaded, so it is not known whether the supplier uploaded this bill. Load that month's 2A before writing to the supplier.`; n++; });
     if (n) n2Render(); } } catch (e) {} return r; }; })();
 
@@ -19879,6 +19880,57 @@ function odWaOpen(text, mob, party) { let p = String(mob || '').replace(/\D/g, '
 function n2fuWa(k) { const o = n2fuOne(k); if (!o) return; const [g, L] = o; odWaOpen(L.plain, L.mob, g.party); try { n2fuMark([[g, L]]); n2fuRender(); } catch (e) {} }
 function lkWa(key, k) { const kit = LK.kits[key], g = (kit.groups() || []).find(x => x.k === k); if (!g) return; const x = lkLetter(kit, g, lkRef(kit, 0)), A = lkAddr(g.party, g.gstin);
   odWaOpen(x.plain, x.mob || A.mob, g.party); try { lkMark(key, [[g, x]]); } catch (e) {} }
+
+// ---- Rephrase: the same letter in other words. ----
+// winkNLP splits each paragraph into sentences and tags the words; every sentence is matched to a bank of
+// fixed office phrasings and given another one. Only the wording changes: figures, dates, invoice numbers,
+// sections and GSTINs are carried over from the original sentence (they are capture groups, never retyped).
+// The wording is kept per supplier, so the Word file, PDF and WhatsApp all send what the preview shows.
+// A reminder moves to the next wording by itself, so a second letter never reads like a copy of the first.
+const LKR_KEY = 'od_lkstyle_v1', LKR_N = 3;
+const lkrAll = () => { try { return JSON.parse(localStorage.getItem(LKR_KEY) || '{}'); } catch (e) { return {}; } };
+const lkrGet = id => +((lkrAll()[lkdCo()] || {})[id] || 0);
+function lkrSet(id, n) { const A = lkrAll(), C = A[lkdCo()] = A[lkdCo()] || {}; C[id] = n % LKR_N; try { localStorage.setItem(LKR_KEY, JSON.stringify(A)); } catch (e) {} }
+// [pattern, wording 1, wording 2]; wording 0 is the original sentence
+const LKR_BANK = [
+  [/This is further to our (letters?) (.+?), to which we have not had a response(, and the invoices are still not reflected)?\./, (m, a, b, c) => `We refer to our ${a} ${b}, for which no reply has been received${c ? ' so far, and the invoices still do not appear' : ''}.`, (m, a, b, c) => `We wrote to you by our ${a} ${b} but have not heard from you since${c ? '; the invoices are still not reflected' : ''}.`],
+  [/We have purchased from you against the invoices listed below\./, () => 'The invoices listed below are for our purchases from you.', () => 'We have bought from you under the invoices listed below.'],
+  [/On checking our GSTR-2A as on (.+?), these invoices are not correctly reflected, and so we cannot take the input tax credit on them (\(section 16\(2\)\(aa\) of the CGST Act, 2017\))\./, (m, d, s) => `Our GSTR-2A as on ${d} does not show these invoices correctly, so the input tax credit on them is not available to us ${s}.`, (m, d, s) => `When we checked our GSTR-2A as on ${d}, these invoices were missing or shown differently; until they appear, we cannot claim input tax credit on them ${s}.`],
+  [/We have the following purchase invoices from you on which GST has been charged\./, () => 'GST has been charged to us on the following invoices of yours.', () => 'The following invoices from you carry GST.'],
+  [/Kindly do the needful and confirm to us by (.+?)(\. Please treat this as urgent)?$/, (m, d, u) => `Please take the necessary action and confirm to us by ${d}${u ? '. This needs your urgent attention' : ''}`, (m, d, u) => `We request your confirmation by ${d}${u ? '. We request your immediate attention' : ''}`],
+  [/If you have already uploaded these invoices, please send us the period and the date of filing so that we can check again\./, () => 'In case these invoices are already uploaded, kindly share the return period and the date of filing so that we can verify.', () => 'If the invoices are already reported, let us know the period and the filing date and we will check again.'],
+  [/^Thank you\.$/, () => 'Thanking you.', () => 'We look forward to your early reply.'],
+  [/As on (.+?) they are still not in our GSTR-2B\./, (m, d) => `They are still not in our GSTR-2B as on ${d}.`, (m, d) => `Our GSTR-2B as on ${d} still does not show them.`],
+  [/Your GSTR-1 for (.+?) shows other invoices raised on us, but not the ones listed below\./, (m, p) => `Other invoices raised on us appear in your GSTR-1 for ${p}; the ones listed below do not.`, (m, p) => `Your GSTR-1 for ${p} has been filed with other invoices to us, but leaves out the ones below.`],
+  [/Only (\d+) day\(s\) are left to the last date for this credit under section 16\(4\) \((.+?)\); after that it is lost to us\./, (m, n, d) => `The last date for this credit under section 16(4) is ${d}, only ${n} day(s) away; after that we lose it.`, (m, n, d) => `We can take this credit only till ${d} under section 16(4), ${n} day(s) from today.`],
+  [/We do not have your GSTIN on record for the invoices marked (.+?)\./, (m, x) => `Your GSTIN is not available with us for the invoices marked ${x}.`, (m, x) => `For the invoices marked ${x}, your GSTIN is not in our records.`],
+  [/ at the earliest\./, () => ' as early as possible.', () => ' without delay.'],
+  [/; otherwise we will deduct it from the amount payable to you\./, () => ', failing which it will be adjusted against the amount payable to you.', () => '; if not, we will adjust it against the amount due to you.'],
+];
+// a sentence that starts with a request ("Please report…", "Kindly send…"): winkNLP checks the next word is a verb
+const LKR_ASK = [s => s, s => 'Kindly ' + s, s => 'We request you to ' + s];
+function lkrAsk(sent, n) { const m = sent.match(/^(Please|Kindly) (\S+)([\s\S]*)$/); if (!m) return null;
+  let verb = /^[a-z]+$/.test(m[2]); try { if (TD_WINK) { const d = TD_WINK.nlp.readDoc(m[2] + m[3]), p = d.tokens().out(TD_WINK.its.pos); verb = p[0] === 'VERB' || (verb && p[0] !== 'NOUN' && p[0] !== 'PROPN'); } } catch (e) {}
+  if (!verb) return null; const rest = m[2] + m[3]; return n === 1 ? (m[1] === 'Kindly' ? 'Please ' + rest : 'Kindly ' + rest) : 'We request you to ' + rest; }
+// sentences of a paragraph: winkNLP when loaded, else split after . ? ! (abbreviations like "s." and "No." stay joined)
+function lkrSents(txt) { try { if (TD_WINK) { const S = TD_WINK.nlp.readDoc(txt).sentences().out(); if (S.length && S.join('').replace(/\s/g, '') === txt.replace(/\s/g, '')) return S; } } catch (e) {}
+  return txt.split(/(?<=[.?!])\s+(?=[A-Z])/).reduce((a, s) => { if (a.length && /\b(s|No|Rs|vide|u\/s|i\.e|e\.g|viz)\.$/i.test(a[a.length - 1])) a[a.length - 1] += ' ' + s; else a.push(s); return a; }, []); }
+function lkrSentence(s, n) { if (!n) return s; for (const [re, ...V] of LKR_BANK) if (re.test(s)) return s.replace(re, V[n - 1]); return lkrAsk(s, n) || s; }
+// one paragraph of the letter's HTML: the words are rephrased as plain text, then <b>/<i> marks go back around the same words
+function lkrPara(inner, n) { if (/<(?!\/?(b|i)>)/.test(inner)) return inner; const W = []; inner.replace(/<(b|i)>([^<]*)<\/\1>/g, (m, t, w) => { W.push([t, w]); return m; });
+  const bare = inner.replace(/<[^>]+>/g, ''), nw = lkrSents(bare).map(s => lkrSentence(s.trim(), n)).join(' '); if (nw === bare.trim()) return inner;
+  let r = nw; W.forEach(([t, w]) => { if (w && r.includes(w)) r = r.replace(w, `<${t}>${w}</${t}>`); }); return r; }
+function lkrApply(L, n) { if (!L) return L; if (!n) { L.style = 0; return L; } try {
+  if (L.html) L.html = L.html.replace(/<p>((?:(?!<\/?p[ >]|<table|<br>).)+?)<\/p>/gs, (m, inner) => /^(Dear |To,|Yours |Subject)/.test(inner) ? m : `<p>${lkrPara(inner, n)}</p>`);
+  if (L.plain) L.plain = L.plain.split('\n\n').map(p => /^(Dear |Regards)/.test(p) || /\n\d+\. /.test(p) ? p : lkrSents(p).map(s => lkrSentence(s.trim(), n)).join(' ')).join('\n\n'); } catch (e) {} L.style = n; return L; }
+const lkrEff = (id, rem) => (lkrGet(id) + Math.max(0, (rem || 1) - 1)) % LKR_N;
+(() => { if (typeof lkLetter === 'function') { const _l = lkLetter; lkLetter = function (kit, g) { const L = _l.apply(this, arguments); return lkrApply(L, lkrEff(lkdId(kit.key, g), L && L.rem)); }; }
+  if (typeof n2fuLetter === 'function') { const _n = n2fuLetter; n2fuLetter = function (g) { const L = _n.apply(this, arguments); return lkrApply(L, lkrEff(lkdId('n2a', g), L && L.rem)); }; } })();
+// the button: next wording for the supplier in the preview
+function lkrNext(key) { let g = null; try { if (key === 'n2a') g = n2fuGroups().find(x => x.k === n2fu.sel); else { const kit = LK.kits[key]; g = kit && (kit.groups() || []).find(x => x.k === LK.sel[key]); } } catch (e) {}
+  if (!g) return; const id = lkdId(key, g); lkrSet(id, lkrGet(id) + 1);
+  const go = () => { if (key === 'n2a') n2fuRender(); else lkRender(key); const n = key === 'n2a' ? n2fuLetter(g, '').style : lkLetter(LK.kits[key], g, '').style; toast(`${g.party}: wording ${n + 1} of ${LKR_N}${n ? '' : ' (the original)'}. Figures, dates and sections are unchanged.`, 'ok'); };
+  tdWink().then(go, go); }
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
