@@ -3963,7 +3963,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 18:39 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 19:19 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -19931,6 +19931,30 @@ function lkrNext(key) { let g = null; try { if (key === 'n2a') g = n2fuGroups().
   if (!g) return; const id = lkdId(key, g); lkrSet(id, lkrGet(id) + 1);
   const go = () => { if (key === 'n2a') n2fuRender(); else lkRender(key); const n = key === 'n2a' ? n2fuLetter(g, '').style : lkLetter(LK.kits[key], g, '').style; toast(`${g.party}: wording ${n + 1} of ${LKR_N}${n ? '' : ' (the original)'}. Figures, dates and sections are unchanged.`, 'ok'); };
   tdWink().then(go, go); }
+
+// Ledger names before a voucher push. Tally treats "SGST @ 9%" and "SGST @  9%" as two names, and a
+// <LEDGER ACTION="Create"> for a name it already holds alters that ledger. So before any push that looks like it
+// needs a new ledger, the ledger names are read again from Tally (names only, one light read), each voucher
+// line gets Tally's own spelling (spaces and case ignored, only when exactly one ledger matches), and a ledger
+// is never created when Tally already has it under any spacing.
+const tdpKey = n => String(n || '').replace(/&amp;/g, '&').toLowerCase().replace(/\s+/g, '');
+function tdpIndex(names) { const M = {}; names.forEach(n => { const k = tdpKey(n); (M[k] = M[k] || new Set()).add(n); }); return M; }
+async function tdpFreshNames() { const x = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>OdLedNames</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="OdLedNames"><TYPE>Ledger</TYPE><FETCH>NAME</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+  const d = new DOMParser().parseFromString(await sendTallyXml(x), 'text/xml');
+  return [...d.querySelectorAll('LEDGER')].map(n => (n.getAttribute('NAME') || (n.querySelector('NAME') || {}).textContent || '').trim()).filter(Boolean); }
+function tdpSpell(xml, names) { const M = tdpIndex(names), have = new Set(names.map(n => n.toLowerCase())), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return xml.replace(/<LEDGERNAME>([^<]*)<\/LEDGERNAME>/g, (all, raw) => { const n = raw.replace(/&amp;/g, '&').trim(); if (have.has(n.toLowerCase())) { const ex = names.find(x => x.toLowerCase() === n.toLowerCase()); return ex === n ? all : `<LEDGERNAME>${esc(ex)}</LEDGERNAME>`; }
+    const S = M[tdpKey(n)]; return S && S.size === 1 ? `<LEDGERNAME>${esc([...S][0])}</LEDGERNAME>` : all; }); }
+(() => { const _s = sendTallyXml;
+  sendTallyXml = async function (xml) { let x = String(xml || '');
+    if (/<VOUCHER\b/i.test(x) && !/ACTION="Delete"/i.test(x) && state.live && typeof tdMissingLedgers === 'function') { try {
+      const m = tdMissingLedgers(typeof tdFixLedgerNames === 'function' ? tdFixLedgerNames(x) : x);
+      if (m.make.length || m.unsure.length) { const N = await tdpFreshNames(); if (N.length) { state.tallyNames = new Set(N.map(n => n.toLowerCase())); N.forEach(n => { if (!state.ledgers.some(l => l.name === n)) state.ledgers.push({ name: n, parent: '', closing: 0 }); }); if (typeof tdLedgerMap === 'function') tdLedgerMap.c = null; x = tdpSpell(x, N); tdpSpell.names = N; } }
+    } catch (e) {} arguments[0] = x; }
+    return _s.apply(this, arguments); };
+  // last line of defence: never send a Create for a ledger Tally already holds under another spacing
+  if (typeof tdAddMasters === 'function') { const _a = tdAddMasters; tdAddMasters = function (xml, make) { const names = tdpSpell.names || [...(state.ledgers || [])].map(l => l.name), M = tdpIndex(names);
+    const keep = (make || []).filter(m => !M[tdpKey(m.name)]); if (keep.length < (make || []).length) toast(`Not created (Tally already has it): ${(make || []).filter(m => M[tdpKey(m.name)]).map(m => m.name).join(', ')}`, 'warn'); return _a.call(this, xml, keep); }; } })();
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
