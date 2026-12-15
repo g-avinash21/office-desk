@@ -3963,7 +3963,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 18:07 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 18:21 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -8128,8 +8128,8 @@ function tdIso(d) { return /^\d{8}$/.test(d || '') ? `${d.slice(0, 4)}-${d.slice
 function tdDateFilter(name, from, to) { const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], L = iso => { const [y, m, d] = String(iso).slice(0, 10).split('-'); return `${+d}-${M[+m - 1]}-${y}`; };
   return [`<FILTER>${name}</FILTER>`, `<SYSTEM TYPE="Formulae" NAME="${name}">$Date &gt;= $$Date:"${L(from)}" AND $Date &lt;= $$Date:"${L(to)}"</SYSTEM>`]; }
 async function tdCollection(type, fetch, from, to) {
-  const sv = `<SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${from ? `<SVFROMDATE>${parseDateToTally(from)}</SVFROMDATE>` : ''}${to ? `<SVTODATE>${parseDateToTally(to)}</SVTODATE>` : ''}`;
-  const flt = from && to && /^vouchers?$/i.test(type) ? tdDateFilter('TDFetchIn', from, to) : ['', ''];
+  const useF = from && to && /^vouchers?$/i.test(type), sv = `<SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${!useF && from ? `<SVFROMDATE>${parseDateToTally(from)}</SVFROMDATE>` : ''}${!useF && to ? `<SVTODATE>${parseDateToTally(to)}</SVTODATE>` : ''}`;
+  const flt = useF ? tdDateFilter('TDFetchIn', from, to) : ['', ''];
   const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDFetch</ID></HEADER><BODY><DESC><STATICVARIABLES>${sv}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDFetch" ISMODIFY="No"><TYPE>${type}</TYPE><FETCH>${fetch}</FETCH>${flt[0]}</COLLECTION>${flt[1]}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
   const text = await sendTallyXml(xml);
   return new DOMParser().parseFromString(text.replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''), 'text/xml');
@@ -8337,7 +8337,9 @@ async function tdPushChunks(label, blocks, remoteIds, total, chunk) {
   for (let k = 0; k < n; k++) {
     const part = blocks.slice(k * chunk, (k + 1) * chunk), ids = remoteIds.slice(k * chunk, (k + 1) * chunk);
     const xml = env(part), amt = total ? tdR2(total * part.length / blocks.length) : 0;
-    try { await sendTallyXml(xml); recordHistory(`${label} ${k + 1}/${n}`, ids, amt, 'PUSHED'); pushed++; }
+    try { const res = String(await sendTallyXml(xml) || ''), num = t => +((res.match(new RegExp('<' + t + '>\\s*(\\d+)')) || [])[1] || 0), lines = [...res.matchAll(/<LINEERROR>([^<]*)</g)].map(m => m[1].replace(/&apos;/g, "'").replace(/&amp;/g, '&'));
+      const L = window.tdLastPush = window.tdLastPush && window.tdLastPush.k === label ? window.tdLastPush : { k: label, created: 0, altered: 0, errors: 0, lines: [] }; L.created += num('CREATED'); L.altered += num('ALTERED'); L.errors += num('ERRORS') + lines.length; L.lines.push(...lines);
+      recordHistory(`${label} ${k + 1}/${n}`, ids, amt, lines.length || num('ERRORS') ? 'PARTLY REFUSED' : 'PUSHED'); pushed++; }
     catch (e) {
       for (let j = k; j < n; j++) downloadXML(`${label.replace(/\W+/g, '_')}_part${j + 1}of${n}.xml`, env(blocks.slice(j * chunk, (j + 1) * chunk)));
       recordHistory(`${label} ${k + 1}-${n}/${n} (XML)`, remoteIds.slice(k * chunk), 0, 'OFFLINE_XML');
@@ -8345,7 +8347,9 @@ async function tdPushChunks(label, blocks, remoteIds, total, chunk) {
       return pushed;
     }
   }
-  toast(`${label}: pushed ${pushed} chunk(s) (${blocks.length} voucher(s)).`, 'ok');
+  const LP = window.tdLastPush; window.tdLastPush = null;
+  if (LP && (LP.errors || LP.created < blocks.length)) { toast(`${label}: Tally took ${LP.created} of ${blocks.length} voucher(s)${LP.lines.length ? ' · Tally said: ' + [...new Set(LP.lines)].slice(0, 3).join(' · ') : ''}`, 'bad'); window.tdPushRefused = { label, created: LP.created, total: blocks.length, lines: [...new Set(LP.lines)] }; }
+  else { window.tdPushRefused = null; toast(`${label}: pushed ${pushed} chunk(s) (${blocks.length} voucher(s)).`, 'ok'); }
   return pushed;
 }
 
@@ -17815,7 +17819,7 @@ function p2MarkBooks() {
   B.forEach(v => { if (v.gst) { byNo[v.gst + '|' + p2Loose(v.no)] = v; if (v.vno) byNo[v.gst + '|' + p2Loose(v.vno)] = byNo[v.gst + '|' + p2Loose(v.vno)] || v; }
     const fy = x => p2Loose(String(x || '').replace(/[\/-]?\s*(fy)?\s*\d{2}(\d{2})?\s*-\s*\d{2}(\d{2})?\s*$/i, '')); if (v.gst && v.no) byNo[v.gst + '|' + fy(v.no)] = byNo[v.gst + '|' + fy(v.no)] || v; // 3623/2026-27 = 3623
     const t = Math.abs((v.ents.find(e => e.l === v.party) || { a: 0 }).a) || v.amt || 0; byAmt.push({ v, t }); });
-  P2.inv.forEach(o => { if (o.st === 'dup') return; if (o.st === 'tally') { o.st = 'ready'; o.tick = true; o.why = ''; }
+  P2.inv.forEach(o => { if (o.st === 'dup') return; if (o.st === 'tally' || o.st === 'sent') { const was = o.st; o.st = 'ready'; o.tick = true; o.why = was === 'sent' && window.tdPushRefused ? `Pushed, but Tally did not take it: ${window.tdPushRefused.lines.join(' · ') || 'no reason given'}` : ''; }
     const hit = byNo[o.g + '|' + p2Loose(o.no)] || byNo[o.g + '|' + p2Loose(String(o.no).replace(/[\/-]?\s*(fy)?\s*\d{2}(\d{2})?\s*-\s*\d{2}(\d{2})?\s*$/i, ''))];
     if (hit) { o.st = 'tally'; o.tick = false; o.why = `In Tally: ${hit.vt} ${hit.vno} dated ${tdD(hit.vd)} (${hit.party})`; return; }
     const pg = p2Party(o).n.toLowerCase(), near = byAmt.find(x => (x.v.gst === o.g || x.v.party.toLowerCase() === pg) && x.t > 0 && Math.abs(x.t - (o.rc ? o.tx : o.tot)) <= 1 && Math.min(Math.abs((new Date(x.v.d) - new Date(o.d)) / 864e5), Math.abs((new Date(x.v.vd) - new Date(o.d)) / 864e5)) <= 60);
@@ -19491,7 +19495,11 @@ function p2iApply() { const per = p2Period(), pm = per ? per.slice(2) + '-' + pe
   P2.inv.forEach(o => { if (o.src === '2A' && o.follow) { o.itc = null; return; } const R = o.itc = (o.st === 'dup' ? null : p2iRule(o)); if (!R) return;
     if (R.k === 'no') { if (o.st === 'ready' || o.st === 'check') { o.st = 'check'; o.tick = false; } o.why = R.why + (o.st === 'tally' ? ' (already in Tally: keep its GST in the expense, not in input tax)' : ''); }
     else if (!/^(Check s\.17\(5\)|ITC allowed: you|ITC blocked \()/.test(String(o.why || ''))) o.why = R.why + (o.why ? ' · ' + o.why : ''); }); }
-(() => { const _d = p2Dedupe; p2Dedupe = function () { const r = _d.apply(this, arguments); try { p2iApply(); const k = o => (o.src === '2A' && o.st === 'dup') ? 1 : 0; P2.inv.sort((a, b) => k(a) - k(b)); } catch (e) {} return r; }; // 2A copies of 2B bills go to the bottom
+// invoice total to the nearest rupee (27,599.98 → 27,600): the supplier's invoice value when it is within ₹1, else rounded; the
+// difference goes to the company's round-off ledger (ROUND OFF / Round Off / Rounding …, found by name in Tally)
+function p2Round() { P2.inv.forEach(o => { if (o.rc || !o.parts) return; const sum = tdR2(o.parts.reduce((s, p) => s + p.tx + p.ig + p.cg + p.sg + p.ce, 0)), v = +o.v || 0;
+  const t = v && Math.abs(v - sum) <= 1 ? tdR2(v) : Math.round(sum); if (Math.abs(t - sum) < 1.0001) o.tot = t; }); }
+(() => { const _d = p2Dedupe; p2Dedupe = function () { const r = _d.apply(this, arguments); try { p2Round(); p2iApply(); const k = o => (o.src === '2A' && o.st === 'dup') ? 1 : 0; P2.inv.sort((a, b) => k(a) - k(b)); } catch (e) {} return r; }; // 2A copies of 2B bills go to the bottom
   const _m = p2MarkBooks; p2MarkBooks = function () { const r = _m.apply(this, arguments); try { p2iApply(); } catch (e) {} return r; }; })();
 // the box on the workflow panel: what is claimed, what is not, and where it goes in GSTR-3B
 function p2iBox() { const two = P2.inv.filter(o => o.src === '2B'); if (!two.length) return '';
@@ -19600,6 +19608,26 @@ function p2cSetLed(v) { const m = p2cGet(); m.led = v || ''; p2cPut(m); p2Render
   const _pl = p2Plan; p2Plan = function (o) { const r = _pl.apply(this, arguments); if (o && p2cIs(o)) { const L = p2cLed(); r.lines.forEach(l => { if (l.n === L.n && l.kind === 'pur') l.kind = 'fa'; }); } return r; }; })();
 function p2cSetHtml() { const FA = p2cFA(), cur = p2cLed().n, opts = [...new Set([...FA.map(l => l.n), cur])];
   return `<label>Fixed asset ledger for capital goods <select onchange="p2cSetLed(this.value)">${opts.map(n => `<option${n === cur ? ' selected' : ''}>${tdH(n)}</option>`).join('')}</select></label>${FA.some(l => l.n === cur) ? '' : ' <small>(not in Tally: created under Fixed Assets when you push)</small>'}`; }
+// A capital-goods bill already in Tally under a purchase ledger: "Move to <asset ledger>" re-enters it. Tally's XML cannot change a
+// line of an existing voucher reliably (an Alter can add a second voucher), so: delete the voucher by its number, enter it again
+// with the asset ledger, check both answers, and if the new entry is refused put the original back exactly as it was.
+function p2cTallyVch(o) { const B = (P2.hist && P2.hist.bills) || [], k = grCore(o.no);
+  return B.find(v => v.gst === o.g && (grCore(v.no) === k || grCore(v.vno) === k) && /purchase/i.test(v.vt)) || null; }
+function p2cNeedsMove(o) { if (!o || o.st !== 'tally' || !p2cIs(o)) return false; const v = p2cTallyVch(o), L = p2cLed().n, LB = (P2.led || {}).byName || {}; if (!v) return false;
+  return !v.ents.some(e => e.l === L) && v.ents.some(e => (LB[e.l.toLowerCase()] || {}).pur); }
+function p2cVchXml(v, swap) { const LB = (P2.led || {}).byName || {}, E = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), d = String(v.vd || '').replace(/-/g, ''), rd = String(v.d || v.vd || '').replace(/-/g, '');
+  const lines = v.ents.map(e => { const n = swap && (LB[e.l.toLowerCase()] || {}).pur ? swap : e.l, party = e.l === v.party, a = tdR2(e.a);
+    return `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${E(n)}</LEDGERNAME><ISDEEMEDPOSITIVE>${a < 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE>${party ? '<ISPARTYLEDGER>Yes</ISPARTYLEDGER>' : ''}<AMOUNT>${a.toFixed(2)}</AMOUNT>${party && a > 0 ? `<BILLALLOCATIONS.LIST><NAME>${E(v.no || v.vno)}</NAME><BILLTYPE>New Ref</BILLTYPE><AMOUNT>${a.toFixed(2)}</AMOUNT></BILLALLOCATIONS.LIST>` : ''}</ALLLEDGERENTRIES.LIST>`; }).join('');
+  return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER VCHTYPE="${E(v.vt)}" ACTION="Create" OBJVIEW="Accounting Voucher View"><DATE>${d}</DATE><REFERENCEDATE>${rd}</REFERENCEDATE><REFERENCE>${E(v.no || '')}</REFERENCE><VOUCHERTYPENAME>${E(v.vt)}</VOUCHERTYPENAME><PARTYLEDGERNAME>${E(v.party)}</PARTYLEDGERNAME>${v.gst ? `<PARTYGSTIN>${v.gst}</PARTYGSTIN>` : ''}<ISINVOICE>No</ISINVOICE><PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><NARRATION>Inv ${E(v.no || v.vno)}${swap ? ' (capital goods)' : ''}</NARRATION>${lines}</VOUCHER></TALLYMESSAGE>`; }
+async function p2cMove(i) { const o = P2.inv[i], v = o && p2cTallyVch(o), L = p2cLed().n; if (!v || !state.live || P2.busy) return toast(!state.live ? 'Connect Tally first.' : 'Bill not found in Tally.', 'warn');
+  if (!confirm(`Move ${o.nm || v.party} bill ${o.no} (voucher ${v.vno}, ${tdD(v.vd)}) to "${L}"?\n\nOffice Desk deletes that voucher and enters it again with ${L} in place of the purchase ledger (same date, party, GST and bill). The voucher number may change.`)) return;
+  P2.busy = true; P2.msg = 'Moving to ' + L + '…'; p2Render(); const num = (r, t) => +((String(r).match(new RegExp('<' + t + '>\\s*(\\d+)')) || [])[1] || 0);
+  try { const d = String(v.vd).replace(/-/g, ''), del = `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER DATE="${d}" TAGNAME="VoucherNumber" TAGVALUE="${String(v.vno).replace(/"/g, '')}" VCHTYPE="${v.vt}" ACTION="Delete"><DATE>${d}</DATE><VOUCHERTYPENAME>${v.vt}</VOUCHERTYPENAME><VOUCHERNUMBER>${v.vno}</VOUCHERNUMBER></VOUCHER></TALLYMESSAGE>`;
+    const r1 = await sendTallyXml(p2Env('Vouchers', [del])); if (num(r1, 'DELETED') !== 1) throw new Error('Tally did not delete the old voucher — nothing changed');
+    const r2 = await sendTallyXml(p2Env('Vouchers', [p2cVchXml(v, L)]));
+    if (num(r2, 'CREATED') !== 1) { const r3 = await sendTallyXml(p2Env('Vouchers', [p2cVchXml(v, null)])); throw new Error(`Tally refused the new entry${(String(r2).match(/<LINEERROR>([^<]*)/) || [])[1] ? ': ' + String(r2).match(/<LINEERROR>([^<]*)/)[1] : ''} — ${num(r3, 'CREATED') === 1 ? 'the original was put back' : 'PUT THE ORIGINAL BACK BY HAND: ' + v.party + ' ' + (v.no || v.vno) + ' ' + tdD(v.vd)}`); }
+    toast(`${v.party} ${o.no}: now booked to ${L}.`, 'ok'); P2.checked = ''; }
+  catch (e) { P2.err = e.message; toast(e.message, 'bad'); } finally { P2.busy = false; p2Render(); setTimeout(() => p2Check(true), 1200); } }
 
 // 2A / 2B → Tally: one simple page. Stat cards on top, one bill list (2B bills, Tally bills the supplier has not filed,
 // 2A bills left out of the 2B), one Push button and one Excel. ITC for 3B, letters, settings and ledger details fold away below.
@@ -19616,14 +19644,15 @@ function p2uRows() {
     const r = recBy[key(o.g, o.no)], it = o.itc || null; let st, todo = '', b = 0;
     if (o.st === 'sent') { st = 'sent'; todo = 'Sent to Tally: check again to confirm'; }
     else if (it && it.k === 'no') { st = 'noitc'; todo = o.st === 'tally' ? 'In Tally. No ITC (office rule): keep its GST in the expense' : 'Do not enter. Bank / payment-app charge: no ITC (office rule)'; }
-    else if (o.st === 'ready') { st = 'enter'; todo = 'Tick and push to Tally'; }
+    else if (o.st === 'ready') { st = 'enter'; const rf = (String(o.why || '').match(/Pushed, but Tally did not take it:.*$/) || [])[0]; todo = rf ? rf + '. Fix it in Tally, then push again' : 'Tick and push to Tally'; }
     else if (o.st === 'tally') { st = r && r.bucket !== 'EXACT' && r.bucket !== 'IMS_2B_ONLY' ? 'diff' : 'match'; b = r ? Math.abs(r.booksTax || 0) : p2uTax(o); todo = st === 'diff' ? p2rTodo(r) : 'Nothing to do'; }
     else { st = 'check'; todo = String(o.why || 'Check this bill').replace(/ — /g, ': '); }
-    if (it && it.k === 'chk' && st !== 'noitc') todo = 'Vehicle bill: truck, tipper or tractor → ITC allowed; car → blocked (s.17(5)(a)/(ab)). ' + (st === 'enter' ? 'Then push.' : '');
+    if (it && it.k === 'chk' && st !== 'noitc' && !/did not take it/.test(todo)) todo = 'Vehicle bill: truck, tipper or tractor → ITC allowed; car → blocked (s.17(5)(a)/(ab)). ' + (st === 'enter' ? 'Then push.' : '');
     if (it && it.k === 'blk') todo = 'ITC blocked (s.17(5)): GST goes into the cost, reverse in 3B Table 4(B)(1). ' + (st === 'enter' ? 'Push as usual.' : '');
     const per = p2Period(); if (st === 'enter' && per && o.d && o.d.slice(0, 7) < per.slice(2) + '-' + per.slice(0, 2)) todo += `. Dated ${tdD(o.d)}, filed late: ITC in the ${p2MonTxt(p2Mon(per))} 3B`;
     const cg = typeof p2cIs === 'function' && p2cIs(o);
-    if (cg && st !== 'noitc') todo = `Capital goods: booked to ${p2cLed().n}. ITC allowed (s.2(19), s.16 CGST Act); no depreciation on the GST part if ITC is taken (s.16(3))` + (st === 'enter' ? '. Push.' : '');
+    if (cg && st !== 'noitc' && typeof p2cNeedsMove === 'function' && p2cNeedsMove(o)) todo = `Capital goods, but in Tally under a purchase ledger: click Move to ${p2cLed().n}. ITC stays the same (s.16 CGST Act)`;
+    else if (cg && st !== 'noitc') todo = `Capital goods: booked to ${p2cLed().n}. ITC allowed (s.2(19), s.16 CGST Act); no depreciation on the GST part if ITC is taken (s.16(3))` + (st === 'enter' ? '. Push.' : '');
     else if (st === 'enter' && typeof p2cLooks === 'function' && (p2cLooks(o) || o.tx >= 100000)) todo = (p2cLooks(o) ? 'Machinery supplier' : 'Big bill') + ': if this is a machine or other capital goods, click Capital goods. ' + todo;
     R.push({ i, o, st, cg, nm: o.nm || p2Party(o).n, g: o.g, no: o.no, d: o.d, p: p2uTax(o) * (o.kind === 'CN' ? -1 : 1), b: b * (o.kind === 'CN' ? -1 : 1), todo, it }); });
   rec.filter(r => r.bucket === 'BOOKS_ONLY').forEach(r => R.push({ st: r.docType === 'CN' ? 'cn' : 'notfiled', nm: r.tradeName, g: r.ctin, no: r.rawDocNo, d: r.docDate, p: 0, b: p2rB(r), todo: p2rTodo(r) }));
@@ -19642,7 +19671,7 @@ function p2uHtml() {
   const F = { all: () => true, enter: r => r.st === 'enter', todo: r => !['match', 'sent', 'enter'].includes(r.st) || (r.it && r.it.k === 'chk'), ok: r => ['match', 'sent'].includes(r.st) };
   const L = R.filter(F[P2U.f] || F.all).filter(r => !q || (r.nm + ' ' + r.no + ' ' + r.g).toLowerCase().includes(q)), pages = Math.max(1, Math.ceil(L.length / P2U.per)); if (P2U.pg > pages) P2U.pg = pages;
   const V = L.slice((P2U.pg - 1) * P2U.per, P2U.pg * P2U.per), card = (t, v, s, f) => `<button type="button" class="p2u-stat${P2U.f === f ? ' on' : ''}" onclick="P2U.f='${f}';P2U.pg=1;p2uPaint()"><span>${t}</span><b>${v}</b><small>${s}</small></button>`;
-  const cgb = r => r.o && r.st === 'enter' ? (r.cg ? `<button type="button" class="p2u-b" onclick="p2cSet(P2.inv[${r.i}],false)">Undo capital goods</button>` : `<button type="button" class="p2u-b ${p2cLooks(r.o) || r.o.tx >= 100000 ? 'hint' : 'cgq'}" onclick="p2cSet(P2.inv[${r.i}],true)" title="Book to the fixed asset ledger instead of purchases">Capital goods</button>`) : '';
+  const cgb = r => r.o && (r.st === 'match' || r.st === 'diff') && typeof p2cNeedsMove === 'function' && p2cNeedsMove(r.o) ? `<button type="button" class="p2u-b hint" onclick="p2cMove(${r.i})">Move to ${tdH(p2cLed().n)}</button>` : r.o && (r.st === 'match' || r.st === 'diff') && !r.cg && (p2cLooks(r.o) || r.o.tx >= 100000) ? `<button type="button" class="p2u-b cgq" onclick="p2cSet(P2.inv[${r.i}],true)">Capital goods</button>` : r.o && r.st === 'enter' ? (r.cg ? `<button type="button" class="p2u-b" onclick="p2cSet(P2.inv[${r.i}],false)">Undo capital goods</button>` : `<button type="button" class="p2u-b ${p2cLooks(r.o) || r.o.tx >= 100000 ? 'hint' : 'cgq'}" onclick="p2cSet(P2.inv[${r.i}],true)" title="Book to the fixed asset ledger instead of purchases">Capital goods</button>`) : '';
   const act = r => cgb(r) + act0(r), act0 = r => { if (r.it && r.it.k === 'chk') return `<button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','ok')">Allowed</button><button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','blk')">Blocked</button>`;
     if (r.it && (r.it.k === 'ok' || r.it.k === 'blk')) return `<button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','')">Undo ${r.it.k === 'ok' ? 'allowed' : 'blocked'}</button>`;
     if (['notfiled', 'follow'].includes(r.st)) return `<button type="button" class="p2u-b" onclick="p2uOpen('p2uLet')">Letter</button>`; return ''; };
