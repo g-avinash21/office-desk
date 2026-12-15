@@ -460,6 +460,8 @@ td.kb-note{color:var(--mint-accent-ink)!important;cursor:help}
 .modal{position:relative}.modal-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--muted-foreground);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}.modal-x:hover{color:var(--foreground);background:var(--muted)}
 #gaT3 td,#gaT3 th,#gaCmp td,#gaCmp th{white-space:nowrap;font-size:12px}.ga-tot td{font-weight:700;background:var(--muted)}
 .td-ls{display:block;font-size:11px;margin-top:2px;color:var(--muted-foreground)}.td-ls.ok{color:var(--success)}.td-ls.bad{color:var(--destructive);font-weight:600}
+.od-tbusy{margin-left:8px;font-size:12px;color:var(--mint-muted,var(--muted-foreground));white-space:nowrap;font-variant-numeric:tabular-nums}.od-tbusy[hidden]{display:none}
+.od-pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:8px 0 0;font-size:12.5px;color:var(--mint-muted,var(--muted-foreground));font-variant-numeric:tabular-nums}.od-bk-d{margin:0 0 6px;font-size:12.5px;color:var(--mint-muted,var(--muted-foreground))}table td{font-variant-numeric:tabular-nums}
 </style>
 
 <style id="td-flat">
@@ -2334,7 +2336,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <button class="btn sm" onclick="trApplyType()">Apply to Selected Rows</button>
               <label class="switch-wrap" style="align-self:flex-end"><input type="checkbox" id="trCreateVt" checked /><span class="switch"></span><span>Create voucher type if missing</span></label>
               <label class="switch-wrap" style="align-self:flex-end"><input type="checkbox" id="trCreateLed" checked /><span class="switch"></span><span>Create missing ledgers</span></label>
-              <div class="field"><label>Chunk size</label><input id="trChunk" type="number" value="100" min="10" max="2000" style="width:80px" /></div>
+              <div class="field"><label>Chunk size</label><input id="trChunk" type="number" value="50" min="10" max="50" style="width:80px" /></div>
               <button class="btn success sm" onclick="trPush()">Push Selected in Chunks</button>
               <button class="btn sm" onclick="trDownloadChunks()">Download Chunk Files</button>
             </div>
@@ -3963,7 +3965,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 19:44 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 21:34 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -3985,6 +3987,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     <div class="field"><label>Bridge URL</label><input id="bmUrl" /></div>
     <div class="field"><label>TallyPrime HTTP Port</label><input id="bmPort" type="number" /></div>
     <pre id="bmResult" style="font:12px var(--font-mono);white-space:pre-wrap;margin:0 0 12px"></pre>
+    <div class="field od-bk"><label>Office Desk data on this computer</label><p class="od-bk-d">Settings, learned rules, letter logs and ITC choices. Keep a copy, or move them to another PC. Ctrl+S also downloads it.</p><div class="row" style="margin:0"><button type="button" class="btn ghost sm" onclick="odBackup()">Download backup</button><button type="button" class="btn ghost sm" onclick="odRestorePick()">Restore from backup</button></div></div>
     <div class="row" style="justify-content:space-between;margin:0">
       <button class="btn sm" onclick="downloadBridgeScripts()">Set up Office Desk Auto (once per PC)</button>
       <div class="row" style="margin:0"><button class="btn ghost sm" onclick="saveBridgeModal();closeBridgeModal()">Save</button><button class="btn primary sm" onclick="testBridge()">Test Connection</button></div>
@@ -4852,7 +4855,7 @@ function renderDaybook() {
     updateDbTotals();
     return;
   }
-  tb.innerHTML = vis.map(({ r, i }) => `<tr>
+  tb.innerHTML = odPaged('db', vis).map(({ r, i }) => `<tr>
     <td><input type="checkbox" ${r.sel ? 'checked' : ''} onchange="dbToggleOne(${i}, this.checked)" /></td>
     <td>${escXml(r.date)}</td><td><code>${escXml(r.vno)}</code></td>
     <td><span class="badge b-primary">${escXml(r.type)}</span></td>
@@ -4862,6 +4865,7 @@ function renderDaybook() {
     <td style="max-width:240px;color:var(--muted-foreground)">${escXml(r.narr || '') || '<span class="badge b-warning">none</span>'}</td>
     <td><span class="badge ${r.status.includes('Uncertain')?'b-warning':(r.status.includes('Re-saved')||r.status==='Posted'||r.status==='Tally'?'b-success':'b-info')}">${escXml(r.status)}</span></td>
   </tr>`).join('');
+  odPager('db', document.getElementById('daybookTable'), renderDaybook);
   updateDbTotals();
 }
 
@@ -8333,6 +8337,7 @@ async function tdVouchers(from, to) {
 }
 async function tdPushChunks(label, blocks, remoteIds, total, chunk) {
   const env = b => `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>\n${b.join('\n')}\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+  chunk = Math.min(Math.max(1, +chunk || 50), 50); // never more than 50 vouchers in one envelope
   const n = Math.ceil(blocks.length / chunk); let pushed = 0;
   for (let k = 0; k < n; k++) {
     const part = blocks.slice(k * chunk, (k + 1) * chunk), ids = remoteIds.slice(k * chunk, (k + 1) * chunk);
@@ -9138,8 +9143,8 @@ function mbRender() {
   const only = ix$('mbOnly').value, all = [];
   banks.filter(b => !sel.value || b === sel.value).forEach(b => mbBanks[b].rows.forEach((r, i) => all.push({ b, r, i })));
   const show = all.filter(({ r }) => !only || (only === 'gap' ? r.gap : only === 'flag' ? (r.flags || []).length : r.score < 0.75));
-  ix$('mbTable').querySelector('tbody').innerHTML = show.length ? show.slice(0, 800).map(({ b, r, i }) => `<tr><td><small>${escXml(b)}</small></td><td>${tdD(r.date)}</td><td style="max-width:320px"><small>${escXml(r.narr)}</small>${r.ibNote ? `<br><span class="badge ${r.pairSkip ? 'b-secondary' : r.ibAuto ? 'b-info' : 'b-warning'}">${escXml(r.ibNote)}</span>` : ''}</td><td class="num">${r.wd ? fmt(r.wd) : ''}</td><td class="num">${r.dep ? fmt(r.dep) : ''}</td><td class="num">${r.bal === null ? '' : fmt(r.bal)}</td><td><input list="dlLedgers" value="${escXml(r.ledger)}" style="width:190px" onchange="mbSetLedger('${escXml(b).replace(/'/g, "\\'")}',${i},this.value)"></td><td><select onchange="mbBanks['${escXml(b).replace(/'/g, "\\'")}'].rows[${i}].type=this.value">${['Receipt', 'Payment', 'Contra', 'Journal'].map(t => `<option${t === r.type ? ' selected' : ''}>${t}</option>`).join('')}</select></td><td>${tlFlagsHtml(b, i, r, '')}</td></tr>`).join('') : '<tr><td colspan="9" class="empty">No rows.</td></tr>';
-  ixBadge('badgeMb', all.length);
+  ix$('mbTable').querySelector('tbody').innerHTML = show.length ? odPaged('mb', show).map(({ b, r, i }) => `<tr><td><small>${escXml(b)}</small></td><td>${tdD(r.date)}</td><td style="max-width:320px"><small>${escXml(r.narr)}</small>${r.ibNote ? `<br><span class="badge ${r.pairSkip ? 'b-secondary' : r.ibAuto ? 'b-info' : 'b-warning'}">${escXml(r.ibNote)}</span>` : ''}</td><td class="num">${r.wd ? fmt(r.wd) : ''}</td><td class="num">${r.dep ? fmt(r.dep) : ''}</td><td class="num">${r.bal === null ? '' : fmt(r.bal)}</td><td><input list="dlLedgers" value="${escXml(r.ledger)}" style="width:190px" onchange="mbSetLedger('${escXml(b).replace(/'/g, "\\'")}',${i},this.value)"></td><td><select onchange="mbBanks['${escXml(b).replace(/'/g, "\\'")}'].rows[${i}].type=this.value">${['Receipt', 'Payment', 'Contra', 'Journal'].map(t => `<option${t === r.type ? ' selected' : ''}>${t}</option>`).join('')}</select></td><td>${tlFlagsHtml(b, i, r, '')}</td></tr>`).join('') : '<tr><td colspan="9" class="empty">No rows.</td></tr>';
+  odPager('mb', ix$('mbTable'), mbRender); ixBadge('badgeMb', all.length);
 }
 function mbSetLedger(b, i, v) {
   const r = mbBanks[b].rows[i]; r.ledger = v.trim(); r.score = 1; r.src = 'Manual';
@@ -10025,7 +10030,7 @@ function pdRenderRows() {
   pdSummaryHtml();
   const rows = b.rows.map((r, i) => ({ r, i })).filter(({ r }) => (!b.from || r.date >= b.from) && (!b.to || r.date <= b.to)).filter(({ r }) => !q || (q === 'flag' ? (r.gap || (r.flags || []).length || r.score < 0.75) : q === 'sus' ? /suspense/i.test(r.ledger) : true));
   const esc = s => escXml(s).replace(/'/g, "\\'");
-  ix$('pdTable').querySelector('tbody').innerHTML = rows.slice(0, 1000).map(({ r, i }) => `<tr><td>${tdD(r.date)}</td><td><span class="badge b-info" style="white-space:nowrap">${pdMode(r)}</span></td><td style="max-width:360px"><small>${escXml(r.narr)}</small>${r.ref ? ` <small class="mono">· ${escXml(r.ref)}</small>` : ''}<br><small style="color:var(--mint-accent-ink)">${escXml(mbNarr(pdLast, r).replace(/ \[Bank:.*$/, ''))}</small></td><td class="num">${r.wd ? fmt(r.wd) : ''}</td><td class="num">${r.dep ? fmt(r.dep) : ''}</td><td class="num">${r.bal === null ? '' : fmt(r.bal)}</td><td><input list="dlLedgers" value="${escXml(r.ledger)}" style="width:190px" onchange="mbSetLedger('${esc(pdLast)}',${i},this.value);pdRenderRows()"></td><td>${tlFlagsHtml(pdLast, i, r, 'pdRenderRows()')}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">Nothing flagged.</td></tr>';
+  ix$('pdTable').querySelector('tbody').innerHTML = odPaged('pd', rows).map(({ r, i }) => `<tr><td>${tdD(r.date)}</td><td><span class="badge b-info" style="white-space:nowrap">${pdMode(r)}</span></td><td style="max-width:360px"><small>${escXml(r.narr)}</small>${r.ref ? ` <small class="mono">· ${escXml(r.ref)}</small>` : ''}<br><small style="color:var(--mint-accent-ink)">${escXml(mbNarr(pdLast, r).replace(/ \[Bank:.*$/, ''))}</small></td><td class="num">${r.wd ? fmt(r.wd) : ''}</td><td class="num">${r.dep ? fmt(r.dep) : ''}</td><td class="num">${r.bal === null ? '' : fmt(r.bal)}</td><td><input list="dlLedgers" value="${escXml(r.ledger)}" style="width:190px" onchange="mbSetLedger('${esc(pdLast)}',${i},this.value);pdRenderRows()"></td><td>${tlFlagsHtml(pdLast, i, r, 'pdRenderRows()')}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">Nothing flagged.</td></tr>'; odPager('pd', ix$('pdTable'), pdRenderRows);
 }
 async function pdAuto() { // one click: read → detect → verify → push
   await pdConvert(); const b = pdLast && mbBanks[pdLast]; if (!b) return;
@@ -10610,10 +10615,10 @@ function brsRender() {
   const f = ix$('brsFilter').value, rows = it.map((x, k) => ({ x, k })).filter(({ x }) => !f || x.kind === f);
   const opt = ['', ...new Set(it.map(i => i.kind))]; ix$('brsFilter').innerHTML = opt.map(o => `<option value="${escXml(o)}"${o === f ? ' selected' : ''}>${o ? `${escXml(o)} (${it.filter(i => i.kind === o).length})` : `All differences (${it.length})`}</option>`).join('');
   const cls = k => /Missing|Duplicate|twice|Wrong/.test(k) ? 'b-destructive' : /Amount|not in bank/.test(k) ? 'b-warning' : 'b-secondary';
-  ix$('brsTable').querySelector('tbody').innerHTML = rows.length ? rows.slice(0, 1500).map(({ x, k }) => `<tr><td>${x.act === 'push' || x.act === 'delete' ? `<input type="checkbox" ${x.sel ? 'checked' : ''} onchange="brs.items[${k}].sel=this.checked">` : ''}</td><td><span class="badge ${cls(x.kind)}">${escXml(x.kind)}</span></td>
+  ix$('brsTable').querySelector('tbody').innerHTML = rows.length ? odPaged('brs', rows).map(({ x, k }) => `<tr><td>${x.act === 'push' || x.act === 'delete' ? `<input type="checkbox" ${x.sel ? 'checked' : ''} onchange="brs.items[${k}].sel=this.checked">` : ''}</td><td><span class="badge ${cls(x.kind)}">${escXml(x.kind)}</span></td>
     <td>${x.b ? `${tdD(x.b.date)}<br><small>${escXml(String(x.b.narr).slice(0, 70))}</small>` : '—'}</td><td class="num">${x.b ? fmt(x.b.amt) : ''}</td>
     <td>${x.t ? `${tdD(x.t.date)} · ${escXml(x.t.type)} ${escXml(x.t.vno || '')}<br><small>${escXml((x.t.other || x.t.narr || '').slice(0, 60))}</small>` : '—'}</td><td class="num">${x.t ? fmt(x.t.amt) : ''}</td>
-    <td class="num">${fmt(x.effect)}</td><td><small>${escXml(x.note)}</small>${odAgeTag((x.t || x.b || {}).date, brs.asOn)}</td></tr>`).join('') : '<tr><td colspan="8" class="empty">No differences — the bank and Tally agree.</td></tr>';
+    <td class="num">${fmt(x.effect)}</td><td><small>${escXml(x.note)}</small>${odAgeTag((x.t || x.b || {}).date, brs.asOn)}</td></tr>`).join('') : '<tr><td colspan="8" class="empty">No differences — the bank and Tally agree.</td></tr>'; odPager('brs', ix$('brsTable'), brsRender);
   ixBadge('badgeBrs', it.filter(i => i.act).length);
 }
 
@@ -11437,7 +11442,7 @@ function tdConnState(why) {
   TDK.lastKind = why; state.live = false; const b = ix$('connStatus'); if (!b) return;
   b.className = 'conn-badge'; b.innerHTML = `<span class="conn-dot"></span><span>${why === 'tally' ? 'Tally not answering' : 'Offline'}</span>`;
 }
-async function tdTallyRaw(xml, port) {
+async function tdTallyRaw(xml, port) { if (window.tdQueueRun && !tdTallyRaw.inQ) return window.tdQueueRun(async () => { tdTallyRaw.inQ = true; try { return await tdTallyRaw(xml, port); } finally { tdTallyRaw.inQ = false; } });
   const bridge = (ix$('bridgeUrl').value || 'http://127.0.0.1:9190').replace(/\/$/, '');
   const h = { 'Content-Type': 'application/xml' }; if (port && port !== '9000') h['X-Tally-Port'] = port;
   const r = await _tdFetch(`${bridge}/api/tally`, { method: 'POST', headers: h, body: xml }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text();
@@ -12205,15 +12210,16 @@ fetchFromTallyPort9000 = async function () {
 // ---- Keep TallyPrime responsive: one request at a time, identical reads shared, long voucher ranges read month by month, no auto-reads on opening a tab ----
 (() => {
   let queue = Promise.resolve(), busy = 0; const shared = new Map(), inner = window.fetch;
+  window.tdQueueRun = fn => { const q = queue.then(fn, fn); queue = q.catch(() => {}).then(() => new Promise(r => setTimeout(r, typeof TDQ === 'object' ? TDQ.gap : 150))); return q; };
   const badge = () => { const b = ix$('connStatus'); if (b) b.classList.toggle('busy', busy > 0); };
   window.fetch = function (url, opt) {
     if (!(typeof url === 'string' && /\/api\/tally$/.test(url) && opt && typeof opt.body === 'string')) return inner(url, opt);
     const isExport = /<TALLYREQUEST>\s*Export/i.test(opt.body), key = isExport ? opt.body : null;
     if (key && shared.has(key)) return shared.get(key).then(r => r.clone());
-    const run = () => { busy++; badge(); const quick = /<ID>(AllLedgers|TDCompanies|\$\$String)<\/ID>/.test(opt.body), ac = new AbortController(), t = setTimeout(() => ac.abort(), quick ? 30000 : isExport ? 120000 : 300000);
+    const run = () => { busy++; badge(); try { if (typeof tdqRun === 'function') tdqRun(opt.body); } catch (e) {} const quick = /<ID>(AllLedgers|TDCompanies|\$\$String)<\/ID>/.test(opt.body), ac = new AbortController(), t = setTimeout(() => ac.abort(), quick ? 30000 : isExport ? 120000 : 300000);
       const go = () => inner(url, { ...opt, signal: opt.signal || ac.signal });
       return go().catch(async e => { if (isExport && e.name !== 'AbortError' && /not connected/i.test(e.message)) { await new Promise(r => setTimeout(r, 2500)); return go(); } throw e; }).catch(e => { if (e.name === 'AbortError') { if (quick) tdConnState('tally'); throw new Error(quick ? 'TallyPrime is not answering — close any open Tally screen or message box, and check the bridge window is not in “Select” mode (press Esc in it)' : 'Tally took too long to answer — try a shorter period'); } throw e; }).finally(() => { clearTimeout(t); busy--; badge(); }); };
-    const p = queue.then(run, run); queue = p.catch(() => {});
+    const p = queue.then(run, run); queue = p.catch(() => {}).then(() => new Promise(r => setTimeout(r, typeof TDQ === 'object' ? TDQ.gap : 150)));
     if (key) { shared.set(key, p); p.finally(() => shared.delete(key)).catch(() => {}); return p.then(r => r.clone()); }
     return p;
   };
@@ -16213,6 +16219,14 @@ const grLev = (a, b) => { a = String(a || ''); b = String(b || ''); if (a === b)
   let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
 const grNameKey = s => String(s || '').toUpperCase().replace(/\b(M\/S|PVT|PRIVATE|LTD|LIMITED|AND|&|THE|CO|COMPANY|ENTERPRISES?|TRADERS?)\b/g, '').replace(/[^A-Z0-9]/g, '');
 const grSwapped = (a, b) => { const d = x => String(Math.round(Math.abs(x) * 100)).split('').sort().join(''); return Math.abs(a - b) > 1 && d(a) === d(b); };
+// candidates for grRepair: bills of P dated within 31 days of b (in P's own order). A bill with no date never pairs;
+// a date that cannot be read counts as 0 days apart, as grDaysBetween treats it, so those are always included.
+function grNearBy(P, b) { const D = s => { const t = Date.parse(s + 'T00:00:00Z'); return isNaN(t) ? null : t / 864e5; };
+  let ix = grNearBy.c; if (!ix || ix.P !== P || ix.n !== P.length) { const all = P.map((p, i) => ({ p, i, d: p.docDate ? D(p.docDate) : undefined }));
+    ix = grNearBy.c = { P, n: P.length, dated: all.filter(x => typeof x.d === 'number').sort((x, y) => x.d - y.d), odd: all.filter(x => x.d === null) }; }
+  if (!b.docDate) return []; const d = D(b.docDate); if (d === null) return P;
+  const A = ix.dated; let lo = 0, hi = A.length; while (lo < hi) { const m = (lo + hi) >> 1; if (A[m].d < d - 31) lo = m + 1; else hi = m; }
+  const out = ix.odd.slice(); for (let k = lo; k < A.length && A[k].d <= d + 31; k++) out.push(A[k]); return out.sort((x, y) => x.i - y.i).map(x => x.p); }
 function grRepair(out, cfg) {
   const tol = Math.max(1, +cfg.nearTol || 1), days = (a, b) => (a && b ? Math.abs(grDaysBetween(a, b)) : 99);
   const qBooks = out.quarantined.filter(q => q.flags.length === 1 && /^Invalid GSTIN/.test(q.flags[0]) && (q.booksTax || !q.portalTax));
@@ -16231,8 +16245,9 @@ function grRepair(out, cfg) {
   B.forEach(({ r: b, from }) => {
     if (b._done) return;
     let best = null, bs = -1, nBest = 0;
-    P.forEach(p => { if (used.has(p) || p.docType !== b.docType) return;
+    grNearBy(P, b).forEach(p => { if (used.has(p) || p.docType !== b.docType) return;
       const gSame = b.ctin === p.ctin, gClose = !gSame && (grLev(b.ctin, p.ctin) <= 3 || (b.ctin && p.ctin && b.ctin.slice(2, 12) === p.ctin.slice(2, 12))), nClose2 = !gSame && grNameKey(b.tradeName) && grNameKey(b.tradeName) === grNameKey(p.tradeName);
+      if (!gSame && !gClose && !nClose2) return;
       const nSame = b.normDocNo === p.normDocNo, nClose = !nSame && ((x => x(b.rawDocNo).length >= 6 && x(p.rawDocNo).length >= 6 && grLev(x(b.rawDocNo), x(p.rawDocNo)) <= 1)(v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '')) || grLev(b.normDocNo, p.normDocNo) <= 2 || (b.normDocNo.replace(/\D/g, '').slice(-4).length === 4 && b.normDocNo.replace(/\D/g, '').slice(-4) === p.normDocNo.replace(/\D/g, '').slice(-4)) || (typeof grCore === 'function' && grCore(b.rawDocNo).length >= 2 && grCore(b.rawDocNo) === grCore(p.rawDocNo)) || (Math.min(b.normDocNo.length, p.normDocNo.length) >= 5 && 1 - grLev(b.normDocNo, p.normDocNo) / Math.max(b.normDocNo.length, p.normDocNo.length) >= 0.8));
       const tSame = Math.abs(b.booksTax - p.portalTax) <= tol, dg = days(b.docDate, p.docDate);
       const ok = (!gSame && (gClose || nClose2) && (nSame || nClose) && dg <= 31) || (gSame && nClose && dg <= 10 && (tSame || (typeof grCore === 'function' && grCore(b.rawDocNo).length >= 3 && grCore(b.rawDocNo) === grCore(p.rawDocNo))));
@@ -20010,6 +20025,85 @@ function tcXml(xml) { let x = String(xml || ''); if (!/<LEDGER NAME="[^"]*" ACTI
 (() => { const F = window.fetch; window.fetch = function (u, o) { try { if (o && typeof o.body === 'string' && /\/api\/tally/.test(String(u)) && /<TALLYREQUEST>Import/i.test(o.body)) o = Object.assign({}, o, { body: tcXml(o.body) }); } catch (e) {} return F.call(this, u, o); };
   if (typeof downloadXML === 'function') { const _d = downloadXML; downloadXML = function (name, text) { return _d.call(this, name, tcXml(text)); }; }
   if (typeof tdAddMasters === 'function') { const _a = tdAddMasters; tdAddMasters = function () { return tcXml(_a.apply(this, arguments)); }; } })();
+
+// ---- Tally load control (stage 1) ----
+// One request at a time already (the queue above). Added here: a short breather after each reply so TallyPrime's own
+// screen stays free for typing, a plain "Reading Tally: <period>" note while a read runs, and no import ever larger than
+// 50 vouchers in one go (bigger ones are sent in parts, in order, and Tally's answers are added up).
+const TDQ = { gap: 150, max: 50, waiting: 0 };
+function tdqLabel(body) { const b = String(body || ''); if (/<TALLYREQUEST>\s*Import/i.test(b)) { const n = (b.match(/<VOUCHER\b/g) || []).length; return n ? `Sending ${n} voucher${n > 1 ? 's' : ''} to Tally` : 'Sending to Tally'; }
+  const M = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 }, f = s => { let m = String(s).match(/^(\d{4})(\d{2})(\d{2})$/); if (m) return `${m[3]}-${m[2]}-${m[1]}`; m = String(s).match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/); return m ? `${m[1].padStart(2, '0')}-${String(M[m[2]] || 0).padStart(2, '0')}-${m[3]}` : s; };
+  const d = [...b.matchAll(/\$\$Date:"([^"]+)"/g)].map(x => x[1]), a = (b.match(/<SVFROMDATE>(\d{8})</) || [])[1], z = (b.match(/<SVTODATE>(\d{8})</) || [])[1];
+  const from = d[0] || a, to = d[1] || z; return from && to ? `Reading Tally: ${f(from)} to ${f(to)}` : 'Reading Tally'; }
+function tdqRun(body) { tdqShow(tdqLabel(body)); } // called by the queue when a request actually starts
+function tdqShow(txt) { let el = ix$('odTallyBusy'); const badge = ix$('connStatus'); if (!badge) return;
+  if (!el) { el = document.createElement('span'); el.id = 'odTallyBusy'; el.className = 'od-tbusy'; el.setAttribute('role', 'status'); badge.insertAdjacentElement('afterend', el); }
+  el.textContent = txt ? txt + (TDQ.waiting > 1 ? ` · ${TDQ.waiting - 1} waiting` : '') + '…' : ''; el.hidden = !txt; }
+(() => { const inner = window.fetch;
+  window.fetch = function (url, opt) { if (!(typeof url === 'string' && /\/api\/tally$/.test(url) && opt && typeof opt.body === 'string')) return inner.apply(this, arguments);
+    TDQ.waiting++; if (TDQ.waiting === 1) tdqShow(tdqLabel(opt.body));
+    return inner.apply(this, arguments).finally(() => { TDQ.waiting = Math.max(0, TDQ.waiting - 1); setTimeout(() => { if (!TDQ.waiting) tdqShow(''); }, TDQ.gap); }); }; })();
+// an import with more than 50 vouchers: sent in parts of 50 (masters and other messages stay in their place, in order)
+function tdqSplit(xml, max) { const m = String(xml).match(/^([\s\S]*?<REQUESTDATA>)([\s\S]*)(<\/REQUESTDATA>[\s\S]*)$/i); if (!m) return null;
+  const msgs = m[2].match(/<TALLYMESSAGE\b[\s\S]*?<\/TALLYMESSAGE>/g) || []; if (msgs.join('').length < m[2].replace(/\s+$/, '').trim().length * 0.98) return null; // something besides TALLYMESSAGEs: leave whole
+  const parts = []; let cur = [], nv = 0; msgs.forEach(t => { const v = /<VOUCHER\b/.test(t); if (v && nv >= max) { parts.push(cur); cur = []; nv = 0; } cur.push(t); if (v) nv++; }); if (cur.length) parts.push(cur);
+  return parts.length > 1 ? parts.map(p => m[1] + '\n' + p.join('\n') + '\n' + m[3]) : null; }
+function tdqMerge(answers) { const tags = ['CREATED', 'ALTERED', 'DELETED', 'LASTVCHID', 'LASTMID', 'COMBINED', 'IGNORED', 'ERRORS', 'CANCELLED', 'EXCEPTIONS'], sum = {};
+  answers.forEach(a => tags.forEach(t => { const x = (String(a).match(new RegExp(`<${t}>\\s*(-?\\d+)`)) || [])[1]; if (x != null) sum[t] = /^LAST/.test(t) ? +x : (sum[t] || 0) + +x; }));
+  const lines = answers.flatMap(a => [...String(a).matchAll(/<LINEERROR>[^<]*<\/LINEERROR>/g)].map(x => x[0]));
+  return `<RESPONSE>${tags.filter(t => t in sum).map(t => `<${t}>${sum[t]}</${t}>`).join('')}${lines.join('')}</RESPONSE>`; }
+(() => { const _s = sendTallyXml;
+  sendTallyXml = async function (xml) { const x = String(xml || '');
+    if (/<TALLYREQUEST>\s*Import/i.test(x) && (x.match(/<VOUCHER\b/g) || []).length > TDQ.max) { const parts = tdqSplit(x, TDQ.max);
+      if (parts) { const ans = []; for (let k = 0; k < parts.length; k++) { tdqShow(`Sending part ${k + 1} of ${parts.length} to Tally`); try { ans.push(String(await _s.call(this, parts[k]) || '')); }
+          catch (e) { if (!ans.length) throw e; const done = ans.reduce((n, a) => n + (+((a.match(/<CREATED>\s*(\d+)/) || [])[1] || 0)), 0);
+            throw new Error(`${e.message} — stopped after part ${k} of ${parts.length} (${done} voucher(s) already created; check Tally before sending again)`); } }
+        return tdqMerge(ans); } }
+    return _s.apply(this, arguments); }; })();
+
+// ---- Stage 2: data on this computer, long tables, keys ----
+// Settings, learned rules, letter logs and ITC choices live in this browser's storage. "Download backup" saves them
+// to one file and "Restore" brings them back on another PC or after the browser is reset. A copy is also kept in the
+// browser's database (IndexedDB) and offered back if the normal storage is ever found empty. If the storage fills up,
+// old push history and undo copies are shortened (the full copy goes to IndexedDB first) instead of failing silently.
+const OD_KEY = k => /^(od_|td_|tallydesk|opentally_)/.test(k || '');
+function odStoreDump() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OD_KEY(k)) o[k] = localStorage.getItem(k); } return o; }
+const odIdb = () => new Promise((res, rej) => { const r = indexedDB.open('office-desk', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function odIdbPut(k, v) { const d = await odIdb(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+async function odIdbGet(k) { const d = await odIdb(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+let odMirrorT = 0; function odMirrorSoon() { clearTimeout(odMirrorT); odMirrorT = setTimeout(() => { const keys = odStoreDump(); if (Object.keys(keys).length) odIdbPut('snapshot', { at: new Date().toISOString(), keys }).catch(() => {}); }, 3000); }
+function odBackup() { const keys = odStoreDump(), n = Object.keys(keys).length; if (!n) return toast('Nothing saved on this computer yet.', 'warn');
+  const d = new Date(), name = `Office_Desk_backup_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'Office Desk', saved: d.toISOString(), keys }, null, 1)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast(`Backup downloaded: ${n} saved item(s) (settings, rules, letter logs, ITC choices). No Tally data is in it.`, 'ok'); }
+function odRestoreApply(o, how) { const keys = o && o.keys, n = keys ? Object.keys(keys).filter(OD_KEY).length : 0; if (!n) return toast('This is not an Office Desk backup.', 'bad');
+  const when = o.saved || o.at ? new Date(o.saved || o.at).toLocaleString('en-IN') : 'an unknown date';
+  if (!confirm(`Restore ${n} saved item(s) from ${how} (saved ${when})?\n\nItems with the same name on this computer are replaced. Office Desk reloads afterwards.`)) return;
+  let ok = 0; Object.entries(keys).forEach(([k, v]) => { if (!OD_KEY(k)) return; try { localStorage.setItem(k, v); ok++; } catch (e) {} });
+  toast(`Restored ${ok} item(s). Reloading…`, 'ok'); setTimeout(() => location.reload(), 900); }
+function odRestorePick() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+  i.onchange = async () => { const f = i.files[0]; if (!f) return; try { odRestoreApply(JSON.parse(await f.text()), f.name); } catch (e) { toast('Could not read that file: ' + e.message, 'bad'); } }; i.click(); }
+function odTrimLogs() { const cut = (k, n, f) => { try { const v = localStorage.getItem(k); if (!v) return; const a = JSON.parse(v); if (!Array.isArray(a) || a.length <= n) return; odIdbPut('trimmed:' + k + ':' + Date.now(), v).catch(() => {}); localStorage.removeItem(k); Storage.prototype._odSet.call(localStorage, k, JSON.stringify((f ? a.map(f) : a).slice(0, n))); } catch (e) {} };
+  cut('opentally_history', 20, b => { const c = { ...b }; delete c.report; return c; }); cut('td_gfx_undo', 2); }
+(() => { const P = Storage.prototype, set = P.setItem, del = P.removeItem; P._odSet = set; let warned = 0;
+  P.setItem = function (k, v) { if (this !== localStorage) return set.call(this, k, v);
+    try { const r = set.call(this, k, v); if (OD_KEY(k)) odMirrorSoon(); return r; }
+    catch (e) { if (!/quota/i.test((e && (e.name + ' ' + e.message)) || '')) throw e; odTrimLogs();
+      try { const r = set.call(this, k, v); odMirrorSoon(); return r; } catch (e2) { if (!warned++) toast('This browser’s storage for Office Desk is full. Download a backup (⚙ → Office Desk data), then clear old items.', 'bad'); throw e2; } } };
+  P.removeItem = function (k) { const r = del.call(this, k); if (this === localStorage && OD_KEY(k)) odMirrorSoon(); return r; }; })();
+// normal storage empty but a copy in IndexedDB: offer it back once
+setTimeout(async () => { try { if (Object.keys(odStoreDump()).length > 2 || sessionStorage.getItem('od_restore_asked')) return; const s = await odIdbGet('snapshot');
+  if (s && s.keys && Object.keys(s.keys).length > 2) { sessionStorage.setItem('od_restore_asked', '1'); odRestoreApply(s, 'the copy kept in this browser'); } } catch (e) {} }, 2500);
+// long tables: 200 rows a page, with Previous / Next under the table (nothing is cut off any more)
+function odPaged(id, arr, size = 200) { const G = window.OD_PG = window.OD_PG || {}, L = G[id] = G[id] || { p: 0 }; if (L.total !== arr.length) L.p = 0; L.total = arr.length; L.size = size; L.n = Math.max(1, Math.ceil(arr.length / size)); if (L.p >= L.n) L.p = L.n - 1; return arr.slice(L.p * size, L.p * size + size); }
+function odPager(id, table, redraw) { const L = (window.OD_PG || {})[id]; if (!table) return; const wrap = table.closest('.table-wrap,.table-frame') || table; let el = ix$('odpg-' + id);
+  if (!L || L.n <= 1) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'odpg-' + id; el.className = 'od-pager'; wrap.insertAdjacentElement('afterend', el); }
+  const a = L.p * L.size + 1, b = Math.min(L.total, (L.p + 1) * L.size), f = x => x.toLocaleString('en-IN');
+  el.innerHTML = `<span>Rows ${f(a)} to ${f(b)} of ${f(L.total)}</span><button type="button" class="btn ghost sm" data-d="-1" ${L.p ? '' : 'disabled'}>Previous</button><button type="button" class="btn ghost sm" data-d="1" ${L.p < L.n - 1 ? '' : 'disabled'}>Next</button>`;
+  el.onclick = e => { const d = +((e.target.closest('button') || {}).dataset || {}).d; if (!d) return; L.p = Math.min(L.n - 1, Math.max(0, L.p + d)); redraw(); wrap.scrollTop = 0; }; }
+// keys: Ctrl+S downloads the backup (instead of saving the page); Esc already closes open dialogs
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); odBackup(); } });
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;

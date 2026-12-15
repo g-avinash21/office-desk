@@ -1,0 +1,29 @@
+# Changelog
+
+Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
+
+## 2026-12-15 (evening)
+- **Tally stays responsive:** a short gap after every Tally reply, company scans join the same one-at-a-time line, a note beside the connection badge says what is being read ("Reading Tally: 01-10-2026 to 31-10-2026"), and no push ever sends more than 50 vouchers in one go (bigger ones go in parts and Tally's answers are added up).
+- **2B reconciliation about 7 times faster on large runs** (9,400 invoices: 7.2 s → 1.1 s). Results unchanged on the 18,709-invoice check.
+- **Long tables** (Day Book, bank statements, payment detail, BRS) show 200 rows a page with Previous / Next. Before, rows after 800, 1,000 or 1,500 were not shown at all.
+- **Backup and restore** of Office Desk's saved data (⚙ → Office Desk data on this computer, or Ctrl+S). A copy is kept in IndexedDB and offered back if the browser's storage is found empty. If storage fills up, old push history is shortened instead of saves failing silently.
+- Figures in every table line up (tabular numbers).
+- Tests: `tests/office-desk.test.js` (`node --test`) and a GitHub check on every push. `README.md`, `SECURITY.md`, this file.
+
+## 2026-12-15
+- 2B reconciliation: no pairing on GST and date alone (shown as "Possible pair", unticked); one wrong character pairs only with the same GST; a year right after the number (99/26-27) is read correctly; the duplicate warning is never hidden by ITC notes.
+- New ledgers: ALL-CAPS names created in normal case; ledgers already in Tally never touched.
+- Letters: ALL-CAPS supplier name and address in normal case; **Rephrase** (three wordings per supplier, figures unchanged); WhatsApp button; the next letter answers the supplier's last reply; no letters when no GSTR-2A is loaded.
+- Push to Tally: ledger names re-read before a push that seems to need a new ledger and spelt as Tally has them; Tally's reason shown when it refuses a voucher.
+- 2B import: Move to asset ledger for capital goods; totals rounded to the rupee through the round-off ledger; Tally's period no longer changes when Office Desk reads it.
+- 2A / 2B → Tally redesigned as one page (stat cards, one bill list, Excel, push), following the office's monthly workflow (2A till the 11th, 2B from the 14th); GSTR-2B reconciliation embedded; ITC rules (bank and payment-app charges, s.17(5) flags); capital goods (s.2(19), s.16(3)).
+- Not in 2A · 180 days: IGST purchase ledgers read as purchases; "uploaded next year" uses the supplier's invoice date.
+- Tally reads: a date filter Tally honours (was sending the whole year); GST and Tally safety (no automatic heavy reads, week or month-sized reads).
+
+## 2026-12-14
+- Business dashboard (KPI cards, month chart, top parties).
+- Practice checks: GSTR-1 sales checks, PAN in Auto-TDS, TDS late fee, late-return interest, BRS ageing.
+
+## 2026-12-13
+- Mint redesign: top navigation, Home, statutory due-date calendar (GST, income tax, TDS; FY 2026-27 and 2027-28), consistent forms and tables; themes (Mint, Lime, Blaze; light and dark).
+- Time and due-date pills on every tab with a reminder card; Save as PDF (offline); TDS fixes, GST rates, advance tax calculator.

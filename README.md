@@ -1,29 +1,77 @@
 # Office Desk
 
+[![tests](https://github.com/g-avinash21/office-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/g-avinash21/office-desk/actions/workflows/ci.yml)
 
 **Open the tool:** https://g-avinash21.github.io/office-desk/ (or download `Office_Desk.html`).
 
-Offline, single-file workbench for a CA office on TallyPrime — bank statements to Tally, bank reconciliation, suspense clearing, GST abstract (GSTR-3B vs books), purchases not in GSTR-2A (180 days), TDS (Income-tax Act 2025), PDF tools and a compliance health check. Concept by Avinash G.
+Offline, single-file workbench for a CA office on TallyPrime: bank statements to Tally, bank reconciliation, suspense clearing, GST abstract (GSTR-3B vs books), GSTR-2A / 2B to Tally with reconciliation, supplier letters, purchases not in GSTR-2A (180 days), TDS (Income-tax Act 2025), PDF tools and a compliance health check. Concept by Avinash G.
+
+## How it connects to TallyPrime
+
+```mermaid
+flowchart LR
+  A["Office_Desk.html<br/>(Chrome or Edge)"] -- "XML, one request at a time" --> B["Office Desk Auto<br/>127.0.0.1:9190"]
+  B -- "XML" --> C["TallyPrime<br/>127.0.0.1:9000"]
+  C -- "reply" --> B -- "reply" --> A
+```
+
+```
+ Office_Desk.html  ──►  Office Desk Auto (127.0.0.1:9190)  ──►  TallyPrime (127.0.0.1:9000)
+   one request at a time        forwards on this PC only              HTTP port, Both / Server
+```
+
+Everything stays on the PC. TallyPrime does not let a web page read its replies, so `Office Desk Auto.bat` passes the XML along and only accepts calls from this file, localhost pages and the tool's own GitHub page.
+
+**Keeping TallyPrime responsive**
+- Requests go to Tally one at a time, with a short gap after each reply so Tally's own screen stays free for typing. Identical reads are shared.
+- Long voucher reads go month by month, and the reports fetch only the fields Office Desk uses.
+- Pushes never send more than 50 vouchers in one go. Tally's reply is checked (`CREATED`, `ERRORS`, `LINEERROR`) before anything is marked as pushed, and the vouchers are read back afterwards.
+- Ledger names are matched to Tally's own spelling (spaces and case), and a ledger Tally already holds is never created again.
+- A small note beside the connection badge says what is being read ("Reading Tally: 01-10-2026 to 31-10-2026").
+
+## GSTR-2B reconciliation
+
+Checked against a commercial reconciliation tool's output on 18,709 invoices from the office's own clients (2026):
+
+| | Invoices |
+|---|---|
+| Same result | 18,580 (99.3%) |
+| Bills found in Tally that the other tool called "Not in Books" (books entered after its run) | 72 |
+| Typing differences Office Desk pairs and the other tool leaves apart (TOSO / T0SO, PFD / PDF, NE/277 / NE/2177) | 40 |
+| Pairs with completely different bill numbers: shown here as "Possible pair" for a person to check, never matched automatically | 16 |
+| Same bill entered twice in the books file | 1 |
+
+Matching: same supplier GSTIN (or same PAN for a branch), bill number with the year and prefixes taken off, GST within ₹1, dates within 5 days. One wrong character pairs only when the GST agrees. A 9,400-invoice run takes about one second.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `Office_Desk.html` | The tool. Open in Chrome or Edge. |
-| `Office_Desk_Auto.zip` | The tool + `Office Desk Auto.bat` (connects to TallyPrime on port 9000). Unzip once and run the .bat. (If TallyPrime allows a direct browser connection, the .bat is not needed.) |
+| `Office_Desk.html` / `index.html` | The tool (the same file twice; `index.html` is what the GitHub page serves). Open in Chrome or Edge. |
+| `Office_Desk_Auto.zip` | The tool + `Office Desk Auto.bat` (connects to TallyPrime on port 9000). Unzip once and run the .bat. |
 | `Office_Desk_MCP.zip` | Optional MCP server so an AI assistant can read your books and draft entries or ledgers that you approve. Kill switch (`read_only`), blocked ledgers, duplicate refusal, read-back from Tally after posting. See `MCP Setup.txt` inside. |
-| `Office_Desk_AI_Pack.tdpack` | Optional AI pack (≈19 MB). Install inside the tool: Bank Statement → Tally → Learning Engine → Install from pack file. |
+| `Office_Desk_AI_Pack.tdpack` | Optional AI pack (about 19 MB). Install inside the tool: Bank Statement → Tally → Learning Engine → Install from pack file. |
 | `Office_Desk_Handbook.pdf` | Plain-language guide to every module. |
+| `tests/office-desk.test.js` | Regression tests (`node --test`, no dependencies). They run on every push. |
+| `CHANGELOG.md`, `SECURITY.md`, `DESIGN.md`, `CREDITS.md` | Changes, what leaves the PC, design rules, credits. |
 
 ## Start
 
-1. In TallyPrime: F1 Help → Settings → Connectivity → TallyPrime acts as Server, port 9000.
+1. In TallyPrime: F1 Help → Settings → Connectivity → TallyPrime acts as Both / Server, port 9000.
 2. Unzip `Office_Desk_Auto.zip`, run `Office Desk Auto.bat` and keep its window open.
 3. Open `Office_Desk.html`, click the status badge at the top and Sync. Pick the company and year.
 
-Everything runs on your computer; nothing is uploaded. The only internet use is the optional "Download & install" of the AI pack.
+Settings, learned rules, letter logs and ITC choices are kept in the browser on that PC. ⚙ → **Office Desk data on this computer** (or Ctrl+S) downloads a backup; **Restore from backup** brings it back on another PC.
+
+## Tests
+
+```
+node --test
+```
+
+The tests read `Office_Desk.html` itself: every script must compile, `index.html` and `Office_Desk.html` must be the same file, and the rules behind the screens are checked (year taken off bill numbers, 2B candidate window, supplier-name case, ledger spelling, 50-voucher push parts, the Tally progress note, Rephrase keeping figures, table pages, backup keys). The screens themselves are tested in a real browser before each release.
 
 ## Open-source parts
-Tesseract.js 5, tesseract.js-core and the English model (Apache-2.0) · jsQR (Apache-2.0) · simple-statistics (ISC) · Razorpay IFSC bank data (MIT) · kharchalens narration clean-up idea (MIT) · AI pack: all-MiniLM-L6-v2 (Apache-2.0) with ONNX Runtime Web (MIT).
+Tesseract.js 5, tesseract.js-core and the English model (Apache-2.0) · jsQR (Apache-2.0) · simple-statistics (ISC) · Razorpay IFSC bank data (MIT) · kharchalens narration clean-up idea (MIT) · winkNLP (MIT) · PDF.js (Apache-2.0) · pdfmake (MIT) · AI pack: all-MiniLM-L6-v2 (Apache-2.0) with ONNX Runtime Web (MIT). Supplier-name casing follows the approach of change-case-all and TitleCaser (MIT). Full list in `CREDITS.md`.
 
 UI elements: liquid radio by xyzswas (MIT), segmented radio by Yaya12085 (MIT), orbit radio by risabbir (MIT) — from Uiverse.io, adapted.

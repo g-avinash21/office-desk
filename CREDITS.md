@@ -15,6 +15,8 @@ described as doing.
 | KedarDamale/Automated-Reconcillation | Reconciliation separating date-only differences | Same invoice and tax with only the date different is marked "timing, not value". |
 | Pritish-23/ITC-Guard | ITC risk tagging and supplier follow-up | Risk scoring already existed. |
 | SGFGOV/sgf-gstin-validator | GSTIN format and checksum | GSTIN checksum check already existed. |
+| danielhaim1/TitleCaser, btxtiger/change-case-all | Title and sentence case with exceptions | ALL-CAPS supplier names and new ledger names in normal case, with short forms (GST, LLP, MG) and initials kept. Written afresh. |
+| dave8172/tally-aiagent, puneetkeshav/tally-integration | Safe writes to TallyPrime (described) | Ledger names checked against Tally's own spelling before a push; Tally's reply checked before marking pushed. Written afresh. |
 | resilient-tech/india-compliance | Indian GST features for ERPNext | Reference only. |
 | aerele/reconciler | Supplier-wise and document-wise GSTR-2B view | Reference only. |
 | S-Addithya/GST-Graph-Reconciliation-Engine | Risk levels across GSTR-1, 2B and 3B | Reference only. |
