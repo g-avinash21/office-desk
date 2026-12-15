@@ -35,13 +35,13 @@ Checked against a commercial reconciliation tool's output on 18,709 invoices fro
 
 | | Invoices |
 |---|---|
-| Same result | 18,580 (99.3%) |
+| Same result | 18,557 (99.2%) |
 | Bills found in Tally that the other tool called "Not in Books" (books entered after its run) | 72 |
-| Typing differences Office Desk pairs and the other tool leaves apart (TOSO / T0SO, PFD / PDF, NE/277 / NE/2177) | 40 |
-| Pairs with completely different bill numbers: shown here as "Possible pair" for a person to check, never matched automatically | 16 |
+| Typing differences of one character, or the same number in another format, that Office Desk pairs and the other tool leaves apart (TOSO / T0SO, NE/277 / NE/2177, 545 / SVT-545/26-27) | 40 |
+| Bills the other tool matched "with AI" although the numbers differ by two or more characters (H-227 / H-167, 4989 / 4991, 3586 / 3856): Office Desk never matches these by itself; 14 are shown as "Possible pair", the rest stay as separate bills | 39 |
 | Same bill entered twice in the books file | 1 |
 
-Matching: same supplier GSTIN (or same PAN for a branch), bill number with the year and prefixes taken off, GST within ₹1, dates within 5 days. One wrong character pairs only when the GST agrees. A 9,400-invoice run takes about one second.
+Matching: same supplier GSTIN (or same PAN for a branch), bill number with the year and prefixes taken off, GST within ₹1, dates within 5 days. A bill number may be off by **one character at most** (and only when the GST agrees). Two or more characters off, like H-227 and H-167, is shown as **"Possible pair"** and left unticked: two real bills of the same amount must not hide each other, or one is never entered and the other is never chased. A 9,400-invoice run takes about one second.
 
 ## Files
 
@@ -69,7 +69,7 @@ Settings, learned rules, letter logs and ITC choices are kept in the browser on 
 node --test
 ```
 
-The tests read `Office_Desk.html` itself: every script must compile, `index.html` and `Office_Desk.html` must be the same file, and the rules behind the screens are checked (year taken off bill numbers, 2B candidate window, supplier-name case, ledger spelling, 50-voucher push parts, the Tally progress note, Rephrase keeping figures, table pages, backup keys). The screens themselves are tested in a real browser before each release.
+The tests read `Office_Desk.html` itself: every script must compile, `index.html` and `Office_Desk.html` must be the same file, and the rules behind the screens are checked (year taken off bill numbers, 2B candidate window, H-227 vs H-167 never matched (Possible pair), one-character typos still matched, supplier-name case, ledger spelling, 50-voucher push parts, the Tally progress note, Rephrase keeping figures, table pages, backup keys). The screens themselves are tested in a real browser before each release.
 
 ## Open-source parts
 Tesseract.js 5, tesseract.js-core and the English model (Apache-2.0) · jsQR (Apache-2.0) · simple-statistics (ISC) · Razorpay IFSC bank data (MIT) · kharchalens narration clean-up idea (MIT) · winkNLP (MIT) · PDF.js (Apache-2.0) · pdfmake (MIT) · AI pack: all-MiniLM-L6-v2 (Apache-2.0) with ONNX Runtime Web (MIT). Supplier-name casing follows the approach of change-case-all and TitleCaser (MIT). Full list in `CREDITS.md`.

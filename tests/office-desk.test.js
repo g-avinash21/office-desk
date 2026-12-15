@@ -26,7 +26,7 @@ function grab(name) {
   throw new Error(`could not cut out ${name}`);
 }
 function sandbox(names, extra = {}) {
-  const ctx = vm.createContext({ console, Date, Math, JSON, RegExp, String, Number, Array, Object, Set, Map, Symbol, isNaN, parseFloat, parseInt, TD_WINK: null, ...extra });
+  const ctx = vm.createContext({ document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] }, console, Date, Math, JSON, RegExp, String, Number, Array, Object, Set, Map, Symbol, isNaN, parseFloat, parseInt, TD_WINK: null, ...extra });
   ctx.window = ctx;
   for (const n of names) vm.runInContext(grab(n).replace(/^(\s*)(const|let) /, '$1var '), ctx, { filename: n });
   return ctx;
@@ -128,4 +128,35 @@ test('settings backup keeps only Office Desk items', () => {
   const { OD_KEY } = sandbox(['OD_KEY']);
   for (const k of ['od_itc_dec_v1', 'td_mb_rules', 'tallydesk_bridge_url', 'opentally_history']) assert.ok(OD_KEY(k), k);
   for (const k of ['itc_desk_settings', 'findesk', 'other_tool', '']) assert.ok(!OD_KEY(k), k);
+});
+
+// ---- 2B matching rules, run through the real engine taken out of the page ----
+const ENGINE = ['GrAppState', 'grFmtD', 'grSwapped', 'grFormatINR', 'grRound2', 'grSanitizeAmount', 'grNormalizeDocNo', 'grNormalizeDate', 'grIsValidGstin', 'canonicalizeRecord', 'assignSequenceOrdinals', 'grDaysBetween', 'computeRisk', 'tdD', 'grLev', 'grCore', 'grDigits', 'grNearBy', 'reconcileDatasets', 'grRepair', 'grMaybe'];
+function reco(bookNo, portalNo, { bookGst = 900, portalGst = 900, bookDate = '2026-07-03', portalDate = '2026-07-04' } = {}) {
+  const ctx = sandbox(ENGINE), g = '29AYSPN4925H1ZR';
+  const B = [{ id: 'B1', ctin: g, rawDocNo: bookNo, docDate: bookDate, taxableValue: bookGst / 0.18, igst: 0, cgst: bookGst / 2, sgst: bookGst / 2, cess: 0 }];
+  const P = [{ id: 'P1', ctin: g, tradeName: 'Supplier', rawDocNo: portalNo, docDate: portalDate, taxableValue: portalGst / 0.18, igst: 0, cgst: portalGst / 2, sgst: portalGst / 2, cess: 0 }];
+  const cfg = { activeGstin: '', period: '', periods: null, exactTol: 1, nearTol: 1, dateDriftDays: 5, filerType: 'MONTHLY', post14th: 'YES', reversalLedger: 'ITC Reversal', inputGstLedger: 'Input GST', evalDate: '2026-12-15' };
+  const out = ctx.reconcileDatasets({ books: B, ims: [], gstr2b: P, gstr2a: [] }, cfg); ctx.grRepair(out, cfg); ctx.grMaybe(out, cfg);
+  return out.rows.map(r => ({ bucket: r.bucket, maybe: !!r.maybe, flags: [...(r.flags || [])].join(' | ') }));
+}
+const paired = rows => rows.length === 1 && /EXACT|NEAR/.test(rows[0].bucket);
+
+test('2B: H-227 vs H-167 (two digits off, same GST, one day apart) is a Possible pair, never matched', () => {
+  const rows = reco('H-227', 'H-167');
+  assert.equal(rows.length, 2, 'both bills stay separate');
+  assert.equal(rows.map(r => r.bucket).sort().join(','), 'BOOKS_ONLY,IMS_2B_ONLY');
+  assert.ok(rows.every(r => r.maybe && /Possible pair/.test(r.flags)), 'both are marked Possible pair');
+  for (const [a, b] of [['4989', '4991'], ['566', '570'], ['3586', '3856'], ['KHE/26-27/181', 'KHE/26-27/177'], ['CR-63', '328']]) assert.ok(!paired(reco(a, b)), `${a} vs ${b} must not be matched`);
+});
+
+test('2B: one character off with the same GST is still matched', () => {
+  for (const [a, b] of [['TOSO/12', 'T0SO/12'], ['NE/277', 'NE/2177'], ['SRS500597', 'SRS00597']]) assert.ok(paired(reco(a, b)), `${a} vs ${b}`);
+  for (const [a, b] of [['99/26-27', '99'], ['SVT-545/26-27', '545'], ['INV-847', 'INV2627-847'], ['EAM 26', 'EAM-26']]) assert.ok(paired(reco(a, b)), `${a} vs ${b}: same number, other format`);
+  assert.ok(!paired(reco('TOSO/12', 'T0SO/12', { portalGst: 450 })), 'one character off but a different GST: not matched');
+});
+
+test('2B screen: a Possible pair bill is left unticked so it is not pushed by mistake', () => {
+  assert.ok(HTML.includes("else if (o.st === 'ready' && r && r.maybe) { st = 'enter'; if (!o._p2rHold) { o._p2rHold = 1; o.tick = false; }"));
+  assert.ok(HTML.includes("if (o.st === 'ready' && r && r.maybe && !todo.startsWith('Possible pair')) { if (!o._p2rHold) { o._p2rHold = 1; o.tick = false; }"), 'the note survives the ITC notes');
 });

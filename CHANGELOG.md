@@ -2,6 +2,10 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-15 (night)
+- **2B reconciliation: automatic matching only when the bill number is off by one character at most** (TOSO / T0SO, NE/277 / NE/2177, SRS500597 / SRS00597) and the GST agrees. The same number in another format (545 and SVT-545/26-27, INV-847 and INV2627-847) still matches. Two or more characters off (H-227 / H-167) is shown as **Possible pair**, unticked, even with the same GST and date, so two separate bills of the same amount cannot hide each other. The Possible pair note now also shows on vehicle and other ITC-checked bills.
+- Test added: H-227 vs H-167 with the same GST one day apart lands in Possible pair and is never matched.
+
 ## 2026-12-15 (evening)
 - **Tally stays responsive:** a short gap after every Tally reply, company scans join the same one-at-a-time line, a note beside the connection badge says what is being read ("Reading Tally: 01-10-2026 to 31-10-2026"), and no push ever sends more than 50 vouchers in one go (bigger ones go in parts and Tally's answers are added up).
 - **2B reconciliation about 7 times faster on large runs** (9,400 invoices: 7.2 s → 1.1 s). Results unchanged on the 18,709-invoice check.

@@ -3965,7 +3965,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 21:34 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 22:03 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -16221,6 +16221,9 @@ const grNameKey = s => String(s || '').toUpperCase().replace(/\b(M\/S|PVT|PRIVAT
 const grSwapped = (a, b) => { const d = x => String(Math.round(Math.abs(x) * 100)).split('').sort().join(''); return Math.abs(a - b) > 1 && d(a) === d(b); };
 // candidates for grRepair: bills of P dated within 31 days of b (in P's own order). A bill with no date never pairs;
 // a date that cannot be read counts as 0 days apart, as grDaysBetween treats it, so those are always included.
+// the figures of a bill number without the financial year and leading zeros: SVT-545/26-27 and 545 are the same bill
+function grDigits(v) { let x = String(v || '').toUpperCase(); const c = [...x.matchAll(/(?<!\d)(?=((?:20)?(\d{2})\s*[-\/]\s*(?:20)?(\d{2}))(?!\d))/g)].filter(m => +m[3] === +m[2] + 1);
+  if (c.length) { const m = c[c.length - 1]; x = x.slice(0, m.index) + ' ' + x.slice(m.index + m[1].length); } return x.replace(/\D/g, '').replace(/^0+/, ''); }
 function grNearBy(P, b) { const D = s => { const t = Date.parse(s + 'T00:00:00Z'); return isNaN(t) ? null : t / 864e5; };
   let ix = grNearBy.c; if (!ix || ix.P !== P || ix.n !== P.length) { const all = P.map((p, i) => ({ p, i, d: p.docDate ? D(p.docDate) : undefined }));
     ix = grNearBy.c = { P, n: P.length, dated: all.filter(x => typeof x.d === 'number').sort((x, y) => x.d - y.d), odd: all.filter(x => x.d === null) }; }
@@ -16249,8 +16252,9 @@ function grRepair(out, cfg) {
       const gSame = b.ctin === p.ctin, gClose = !gSame && (grLev(b.ctin, p.ctin) <= 3 || (b.ctin && p.ctin && b.ctin.slice(2, 12) === p.ctin.slice(2, 12))), nClose2 = !gSame && grNameKey(b.tradeName) && grNameKey(b.tradeName) === grNameKey(p.tradeName);
       if (!gSame && !gClose && !nClose2) return;
       const nSame = b.normDocNo === p.normDocNo, nClose = !nSame && ((x => x(b.rawDocNo).length >= 6 && x(p.rawDocNo).length >= 6 && grLev(x(b.rawDocNo), x(p.rawDocNo)) <= 1)(v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '')) || grLev(b.normDocNo, p.normDocNo) <= 2 || (b.normDocNo.replace(/\D/g, '').slice(-4).length === 4 && b.normDocNo.replace(/\D/g, '').slice(-4) === p.normDocNo.replace(/\D/g, '').slice(-4)) || (typeof grCore === 'function' && grCore(b.rawDocNo).length >= 2 && grCore(b.rawDocNo) === grCore(p.rawDocNo)) || (Math.min(b.normDocNo.length, p.normDocNo.length) >= 5 && 1 - grLev(b.normDocNo, p.normDocNo) / Math.max(b.normDocNo.length, p.normDocNo.length) >= 0.8));
+      const near1 = nSame || (x => grLev(x(b.rawDocNo), x(p.rawDocNo)) <= 1)(v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '')) || grLev(b.normDocNo, p.normDocNo) <= 1 || (grCore(b.rawDocNo).length >= 3 && grCore(b.rawDocNo) === grCore(p.rawDocNo)) || (grDigits(b.rawDocNo).length >= 2 && grDigits(b.rawDocNo) === grDigits(p.rawDocNo));
       const tSame = Math.abs(b.booksTax - p.portalTax) <= tol, dg = days(b.docDate, p.docDate);
-      const ok = (!gSame && (gClose || nClose2) && (nSame || nClose) && dg <= 31) || (gSame && nClose && dg <= 10 && (tSame || (typeof grCore === 'function' && grCore(b.rawDocNo).length >= 3 && grCore(b.rawDocNo) === grCore(p.rawDocNo))));
+      const ok = (!gSame && (gClose || nClose2) && near1 && dg <= 31) || (gSame && near1 && dg <= 10 && (tSame || (typeof grCore === 'function' && grCore(b.rawDocNo).length >= 3 && grCore(b.rawDocNo) === grCore(p.rawDocNo))));
       if (!ok) return; const sc = (nSame ? 4 : nClose ? 2 : 0) + (tSame ? 3 : 0) + (gSame ? 3 : gClose ? 1 : 0) - dg / 10;
       if (sc > bs + 0.5) nBest = 1; else if (sc > bs - 0.5) nBest++;
       if (sc > bs) { bs = sc; best = { p, gSame, nSame, tSame, dg }; } });
@@ -16277,7 +16281,7 @@ function grRepair(out, cfg) {
 // possible pairs, for a person to check (never matched by themselves): bill in Tally not in 2B and bill in 2B not in Tally,
 // same supplier (GSTIN, or same PAN), same kind of document, GST within the tolerance, dates within 5 days
 function grMaybe(out, cfg) { const tol = Math.max(1, +cfg.nearTol || 1), B = out.rows.filter(r => r.bucket === 'BOOKS_ONLY'), P = out.rows.filter(r => r.bucket === 'IMS_2B_ONLY' && !r.booksTax), used = new Set();
-  B.forEach(b => { const c = P.filter(p => !used.has(p) && p.docType === b.docType && p.ctin && b.ctin && p.ctin.slice(2, 12) === b.ctin.slice(2, 12) && Math.abs(Math.abs(b.booksTax) - Math.abs(p.portalTax)) <= tol && b.docDate && p.docDate && Math.abs(grDaysBetween(b.docDate, p.docDate)) <= 5);
+  B.forEach(b => { const c = P.filter(p => !used.has(p) && p.docType === b.docType && p.ctin && b.ctin && p.ctin.slice(2, 12) === b.ctin.slice(2, 12) && Math.abs(Math.abs(b.booksTax) - Math.abs(p.portalTax)) <= tol && b.docDate && p.docDate && Math.abs(grDaysBetween(b.docDate, p.docDate)) <= (grLev(b.normDocNo || '', p.normDocNo || '') <= 2 || (grCore(b.rawDocNo).length >= 3 && grCore(b.rawDocNo).slice(0, -1) === grCore(p.rawDocNo).slice(0, -1)) ? 10 : 5));
     if (c.length !== 1) return; const p = c[0]; used.add(p);
     p.maybe = { no: b.rawDocNo, d: b.docDate }; b.maybe = { no: p.rawDocNo, d: p.docDate };
     (p.flags = p.flags || []).push(`Possible pair: Tally has '${b.rawDocNo}' dated ${tdD(b.docDate)} with the same GST, and it is not in the 2B. If it is this bill, correct the bill no. in Tally instead of entering it again`);
@@ -19681,6 +19685,7 @@ function p2uRows() {
     if (it && it.k === 'chk' && st !== 'noitc' && !/did not take it/.test(todo)) todo = 'Vehicle bill: truck, tipper or tractor → ITC allowed; car → blocked (s.17(5)(a)/(ab)). ' + (st === 'enter' ? 'Then push.' : '');
     if (it && it.k === 'blk') todo = 'ITC blocked (s.17(5)): GST goes into the cost, reverse in 3B Table 4(B)(1). ' + (st === 'enter' ? 'Push as usual.' : '');
     const per = p2Period(); if (st === 'enter' && per && o.d && o.d.slice(0, 7) < per.slice(2) + '-' + per.slice(0, 2)) todo += `. Dated ${tdD(o.d)}, filed late: ITC in the ${p2MonTxt(p2Mon(per))} 3B`;
+    if (o.st === 'ready' && r && r.maybe && !todo.startsWith('Possible pair')) { if (!o._p2rHold) { o._p2rHold = 1; o.tick = false; } todo = `Possible pair: Tally has '${r.maybe.no}' dated ${tdD(r.maybe.d)} with the same GST, not in the 2B. If it is this bill, correct the bill no. in Tally; if not, tick and push. ` + (todo.startsWith('Possible pair') ? '' : todo); }
     if (dupe && !todo.includes('Probably in Tally')) todo = dupe.trim().replace(/[.\s]+$/, '') + ': if it is the same bill, correct the bill no. in Tally and do not push. ' + todo;
     const cg = typeof p2cIs === 'function' && p2cIs(o);
     if (cg && st !== 'noitc' && typeof p2cNeedsMove === 'function' && p2cNeedsMove(o)) todo = `Capital goods, but in Tally under a purchase ledger: click Move to ${p2cLed().n}. ITC stays the same (s.16 CGST Act)`;
