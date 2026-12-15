@@ -3962,7 +3962,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 16:50 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 17:09 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -17835,7 +17835,7 @@ function p2Xml(sel, on) {
       + P.lines.map(l => `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${p2H(l.n)}</LEDGERNAME><ISDEEMEDPOSITIVE>${(sg * l.a > 0) ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE><AMOUNT>${a(-sg * l.a)}</AMOUNT></ALLLEDGERENTRIES.LIST>`).join('')
       + `</VOUCHER></TALLYMESSAGE>`); });
   const masters = Object.entries(newL).map(([n, m]) => { const N = p2H(n), head = { ig: 'Integrated Tax', cg: 'Central Tax', sg: 'State Tax', ce: 'Cess' }[m.kind];
-    const parent = m.kind === 'party' ? 'Sundry Creditors' : m.kind === 'pur' ? 'Purchase Accounts' : m.kind === 'ro' ? 'Indirect Expenses' : 'Duties &amp; Taxes';
+    const parent = m.kind === 'party' ? 'Sundry Creditors' : m.kind === 'fa' ? 'Fixed Assets' : m.kind === 'pur' ? 'Purchase Accounts' : m.kind === 'ro' ? 'Indirect Expenses' : 'Duties &amp; Taxes';
     return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><LEDGER NAME="${N}" ACTION="Create"><NAME.LIST><NAME>${N}</NAME></NAME.LIST><PARENT>${parent}</PARENT>`
       + (m.kind === 'party' ? `<ISBILLWISEON>Yes</ISBILLWISEON><GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE><PARTYGSTIN>${m.g}</PARTYGSTIN><COUNTRYNAME>India</COUNTRYNAME>${m.st ? `<LEDSTATENAME>${p2H(m.st)}</LEDSTATENAME>` : ''}<LEDGSTREGDETAILS.LIST><APPLICABLEFROM>20170701</APPLICABLEFROM><GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE>${m.st ? `<STATE>${p2H(m.st)}</STATE>` : ''}<GSTIN>${m.g}</GSTIN></LEDGSTREGDETAILS.LIST>` : '')
       + (head ? `<TAXTYPE>GST</TAXTYPE><GSTDUTYHEAD>${head}</GSTDUTYHEAD>` : '') + `</LEDGER></TALLYMESSAGE>`; });
@@ -19560,6 +19560,26 @@ document.addEventListener('DOMContentLoaded', () => { setTimeout(() => { const t
   const lk = ix$('lkBox_p2'); const lc = lk && lk.closest('.card'); if (lc) t.insertBefore(c, lc); else t.appendChild(c); p2ReconPaint();
   const st = document.createElement('style'); st.textContent = '.p2r-sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.p2r-tot{font-size:12.5px;margin-left:6px}.p2r-bar{display:flex;gap:16px;align-items:center;margin:6px 0 10px;font-size:13px}.p2r-bar .btn{margin-left:auto}.p2r-bar input[type=text],.p2r-bar input:not([type]){padding:3px 6px;border:1px solid var(--mint-rule,#cde3da);border-radius:8px;font:inherit}.p2r-w{font-size:12px;min-width:260px;max-width:420px}.p2r-t .mut{font-size:11px;opacity:.7}.p2r-list{margin:0 0 8px 18px;font-size:13.5px;line-height:1.7}.p2r-empty{font-size:13px;opacity:.8;padding:6px 0}'; document.head.appendChild(st); }, 0); });
 
+// Capital goods on the 2B → Tally screen: a bill marked "Capital goods" is booked to a fixed asset ledger (e.g. Plant & Machinery)
+// instead of the purchase ledger. Remembered per client and supplier. ITC on capital goods is allowed (s.2(19), s.16 CGST Act;
+// plant and machinery is outside s.17(5)(c)/(d)); depreciation is not allowed on the GST part if ITC is taken (s.16(3)).
+const P2C_KEY = 'od_capg_v1', p2cAll = () => { try { return JSON.parse(localStorage.getItem(P2C_KEY) || '{}'); } catch (e) { return {}; } };
+const p2cMe = () => (P2.gstin || '') || 'co:' + (state.company || ''), p2cGet = () => { const A = p2cAll(), m = A[p2cMe()] || {}; m.sup = m.sup || {}; m.bill = m.bill || {}; return m; };
+function p2cPut(m) { const A = p2cAll(); A[p2cMe()] = m; try { localStorage.setItem(P2C_KEY, JSON.stringify(A)); } catch (e) {} }
+const p2cKey = o => o.g + '|' + grCore(o.no);
+function p2cIs(o) { const m = p2cGet(), k = p2cKey(o); return k in m.bill ? !!m.bill[k] : !!m.sup[o.g]; }
+const P2C_HINT = /\b(machines?|machinery|machine\s*tools?|engineers?|engineering|equipments?|automation|fabricators?|hydraulics?|industries)\b/i;
+const p2cLooks = o => P2C_HINT.test(String(o.nm || p2Party(o).n || ''));
+function p2cFA() { const L = (P2.led && P2.led.all) || []; return L.filter(l => typeof p2Under === 'function' && p2Under(L, l.p, /^fixed assets$/)); }
+function p2cLed() { const m = p2cGet(), FA = p2cFA(); if (m.led) return { n: m.led, isNew: !FA.some(l => l.n === m.led) && !(P2.led && P2.led.byName[m.led.toLowerCase()]) };
+  const pick = FA.find(l => /machin|plant/i.test(l.n)) || null; return pick ? { n: pick.n, isNew: false } : { n: 'Plant & Machinery', isNew: true }; }
+function p2cSet(o, on) { const m = p2cGet(); m.bill[p2cKey(o)] = !!on; m.sup[o.g] = !!on; p2cPut(m); p2Render(); }
+function p2cSetLed(v) { const m = p2cGet(); m.led = v || ''; p2cPut(m); p2Render(); }
+(() => { const _p = p2PurLed; p2PurLed = function (o, p) { if (o && p2cIs(o)) { const L = p2cLed(); return { n: L.n, isNew: L.isNew, how: 'capital goods' }; } return _p.apply(this, arguments); };
+  const _pl = p2Plan; p2Plan = function (o) { const r = _pl.apply(this, arguments); if (o && p2cIs(o)) { const L = p2cLed(); r.lines.forEach(l => { if (l.n === L.n && l.kind === 'pur') l.kind = 'fa'; }); } return r; }; })();
+function p2cSetHtml() { const FA = p2cFA(), cur = p2cLed().n, opts = [...new Set([...FA.map(l => l.n), cur])];
+  return `<label>Fixed asset ledger for capital goods <select onchange="p2cSetLed(this.value)">${opts.map(n => `<option${n === cur ? ' selected' : ''}>${tdH(n)}</option>`).join('')}</select></label>${FA.some(l => l.n === cur) ? '' : ' <small>(not in Tally: created under Fixed Assets when you push)</small>'}`; }
+
 // 2A / 2B → Tally: one simple page. Stat cards on top, one bill list (2B bills, Tally bills the supplier has not filed,
 // 2A bills left out of the 2B), one Push button and one Excel. ITC for 3B, letters, settings and ledger details fold away below.
 // It only re-presents what the check and the reconciliation found; pushing still goes through p2Push (Tally asks to confirm).
@@ -19581,7 +19601,10 @@ function p2uRows() {
     if (it && it.k === 'chk' && st !== 'noitc') todo = 'Vehicle bill: truck, tipper or tractor → ITC allowed; car → blocked (s.17(5)(a)/(ab)). ' + (st === 'enter' ? 'Then push.' : '');
     if (it && it.k === 'blk') todo = 'ITC blocked (s.17(5)): GST goes into the cost, reverse in 3B Table 4(B)(1). ' + (st === 'enter' ? 'Push as usual.' : '');
     const per = p2Period(); if (st === 'enter' && per && o.d && o.d.slice(0, 7) < per.slice(2) + '-' + per.slice(0, 2)) todo += `. Dated ${tdD(o.d)}, filed late: ITC in the ${p2MonTxt(p2Mon(per))} 3B`;
-    R.push({ i, o, st, nm: o.nm || p2Party(o).n, g: o.g, no: o.no, d: o.d, p: p2uTax(o) * (o.kind === 'CN' ? -1 : 1), b: b * (o.kind === 'CN' ? -1 : 1), todo, it }); });
+    const cg = typeof p2cIs === 'function' && p2cIs(o);
+    if (cg && st !== 'noitc') todo = `Capital goods: booked to ${p2cLed().n}. ITC allowed (s.2(19), s.16 CGST Act); no depreciation on the GST part if ITC is taken (s.16(3))` + (st === 'enter' ? '. Push.' : '');
+    else if (st === 'enter' && typeof p2cLooks === 'function' && (p2cLooks(o) || o.tx >= 100000)) todo = (p2cLooks(o) ? 'Machinery supplier' : 'Big bill') + ': if this is a machine or other capital goods, click Capital goods. ' + todo;
+    R.push({ i, o, st, cg, nm: o.nm || p2Party(o).n, g: o.g, no: o.no, d: o.d, p: p2uTax(o) * (o.kind === 'CN' ? -1 : 1), b: b * (o.kind === 'CN' ? -1 : 1), todo, it }); });
   rec.filter(r => r.bucket === 'BOOKS_ONLY').forEach(r => R.push({ st: r.docType === 'CN' ? 'cn' : 'notfiled', nm: r.tradeName, g: r.ctin, no: r.rawDocNo, d: r.docDate, p: 0, b: p2rB(r), todo: p2rTodo(r) }));
   return R; }
 function p2uStats(R) { const s = k => R.filter(r => k.includes(r.st)), sum = (L, f) => tdR2(L.reduce((t, r) => t + f(r), 0));
@@ -19598,7 +19621,8 @@ function p2uHtml() {
   const F = { all: () => true, enter: r => r.st === 'enter', todo: r => !['match', 'sent', 'enter'].includes(r.st) || (r.it && r.it.k === 'chk'), ok: r => ['match', 'sent'].includes(r.st) };
   const L = R.filter(F[P2U.f] || F.all).filter(r => !q || (r.nm + ' ' + r.no + ' ' + r.g).toLowerCase().includes(q)), pages = Math.max(1, Math.ceil(L.length / P2U.per)); if (P2U.pg > pages) P2U.pg = pages;
   const V = L.slice((P2U.pg - 1) * P2U.per, P2U.pg * P2U.per), card = (t, v, s, f) => `<button type="button" class="p2u-stat${P2U.f === f ? ' on' : ''}" onclick="P2U.f='${f}';P2U.pg=1;p2uPaint()"><span>${t}</span><b>${v}</b><small>${s}</small></button>`;
-  const act = r => { if (r.it && r.it.k === 'chk') return `<button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','ok')">Allowed</button><button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','blk')">Blocked</button>`;
+  const cgb = r => r.o && r.st === 'enter' ? (r.cg ? `<button type="button" class="p2u-b" onclick="p2cSet(P2.inv[${r.i}],false)">Undo capital goods</button>` : `<button type="button" class="p2u-b ${p2cLooks(r.o) || r.o.tx >= 100000 ? 'hint' : 'cgq'}" onclick="p2cSet(P2.inv[${r.i}],true)" title="Book to the fixed asset ledger instead of purchases">Capital goods</button>`) : '';
+  const act = r => cgb(r) + act0(r), act0 = r => { if (r.it && r.it.k === 'chk') return `<button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','ok')">Allowed</button><button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','blk')">Blocked</button>`;
     if (r.it && (r.it.k === 'ok' || r.it.k === 'blk')) return `<button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','')">Undo ${r.it.k === 'ok' ? 'allowed' : 'blocked'}</button>`;
     if (['notfiled', 'follow'].includes(r.st)) return `<button type="button" class="p2u-b" onclick="p2uOpen('p2uLet')">Letter</button>`; return ''; };
   const pill = st => { const x = P2U_ST[st] || [st, '']; return `<span class="p2u-pill ${x[1]}"><i></i>${x[0]}</span>`; };
@@ -19612,13 +19636,14 @@ function p2uHtml() {
       <span class="p2u-sp"></span><button type="button" class="p2u-b" onclick="p2uXlsx()">Download Excel</button><button type="button" class="p2u-b" ${S.enter ? '' : 'disabled'} onclick="p2Push(true)" title="Import by hand: Gateway of Tally → Import → Vouchers">XML</button>
       <button type="button" class="btn primary p2u-push" ${S.enter && P2.checked && state.live && !P2.busy ? '' : 'disabled'} onclick="p2Push()">Push ${S.enter || ''} to Tally</button></div>
     <div class="p2u-tw"><table class="p2u-t"><thead><tr><th style="width:34px"><input type="checkbox" ${V.some(r => r.st === 'enter') && V.filter(r => r.st === 'enter').every(r => r.o.tick) ? 'checked' : ''} onchange="p2uTickAll(this.checked)"></th><th>Supplier</th><th>Bill no.</th><th>Date</th><th class="n">GST in 2B</th><th class="n">GST in Tally</th><th>Status</th><th>What to do</th><th></th></tr></thead><tbody>
-    ${V.map(r => `<tr><td>${r.st === 'enter' ? `<input type="checkbox" ${r.o.tick ? 'checked' : ''} onchange="P2.inv[${r.i}].tick=this.checked;p2Render()">` : ''}</td><td><b>${tdH(r.nm || '')}</b><small>${r.g || ''}</small></td><td>${tdH(String(r.no || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / '))}</td><td>${tdD(r.d)}</td><td class="n">${r.p ? fmt(r.p) : '–'}</td><td class="n">${r.b ? fmt(r.b) : '–'}</td><td>${pill(r.st)}</td><td class="p2u-todo">${tdH(r.todo)}</td><td class="p2u-act">${act(r)}</td></tr>`).join('') || `<tr><td colspan="9" class="p2u-none">Nothing here.</td></tr>`}</tbody></table></div>
+    ${V.map(r => `<tr><td>${r.st === 'enter' ? `<input type="checkbox" ${r.o.tick ? 'checked' : ''} onchange="P2.inv[${r.i}].tick=this.checked;p2Render()">` : ''}</td><td><b>${tdH(r.nm || '')}</b><small>${r.g || ''}</small></td><td>${tdH(String(r.no || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / '))}</td><td>${tdD(r.d)}</td><td class="n">${r.p ? fmt(r.p) : '–'}</td><td class="n">${r.b ? fmt(r.b) : '–'}</td><td>${pill(r.st)}${r.cg ? '<div style="margin-top:4px"><span class="p2u-pill mute"><i></i>Capital goods</span></div>' : ''}</td><td class="p2u-todo">${tdH(r.todo)}</td><td class="p2u-act">${act(r)}</td></tr>`).join('') || `<tr><td colspan="9" class="p2u-none">Nothing here.</td></tr>`}</tbody></table></div>
     <div class="p2u-foot"><span>Show <select onchange="P2U.per=+this.value;P2U.pg=1;p2uPaint()">${[10, 25, 50, 100].map(n => `<option${n === P2U.per ? ' selected' : ''}>${n}</option>`).join('')}</select> bills per page · ${L.length} bill(s)</span>
       <span class="p2u-pages">${pages > 1 ? Array.from({ length: pages }, (_, k) => `<button type="button" class="${k + 1 === P2U.pg ? 'on' : ''}" onclick="P2U.pg=${k + 1};p2uPaint()">${k + 1}</button>`).join('') : ''}</span></div>`; }
 function p2uTickAll(on) { p2uRows().filter(r => r.st === 'enter').forEach(r => { P2.inv[r.i].tick = on; }); p2Render(); }
 function p2uOpen(id) { const d = ix$(id); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
 function p2uPaint(keepFocus) { const h = ix$('p2uMain'); if (!h) return; const a = document.activeElement, was = a && a.classList && a.classList.contains('p2u-q'), pos = was ? a.selectionStart : 0;
-  h.innerHTML = p2uHtml(); const box = ix$('p2uItc'); if (box) box.innerHTML = (typeof p2iBox === 'function' && p2iBox()) || '<div class="p2u-none">Load the GSTR-2B to see the ITC.</div>';
+  h.innerHTML = p2uHtml(); const ls = ix$('p2uLetS'); if (ls) { const n = new Set(p2uRows().filter(r => ['notfiled', 'follow'].includes(r.st)).map(r => r.g)).size; ls.innerHTML = n ? `Letters to suppliers · <span class="p2u-pill bad"><i></i>${n} supplier(s) to write to</span>` : 'Letters to suppliers · none needed this month'; }
+  const cs = ix$('p2cSet'); if (cs && typeof p2cSetHtml === 'function') cs.innerHTML = p2cSetHtml(); const box = ix$('p2uItc'); if (box) box.innerHTML = (typeof p2iBox === 'function' && p2iBox()) || '<div class="p2u-none">Load the GSTR-2B to see the ITC.</div>';
   if (was) { const q = h.querySelector('.p2u-q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } } }
 function p2uXlsx() { if (!P2.inv.length) return toast('Load the GSTR-2B first.', 'warn'); const R = p2uRows(), S = p2uStats(R), B = v => ({ v, bold: true }), co = String(TDK.company || state.company || 'Client'), per = p2Period();
   const rows = [[{ v: `GSTR-2B → TALLY · ${co.toUpperCase()} · ${per ? p2MonTxt(p2Mon(per)) : ''}`, title: true }], [{ v: `GSTIN ${P2.gstin || ''} · made ${tdD(spIso(new Date()))} · ITC you can claim ₹${fmt(S.claim)} (2B ₹${fmt(S.all)} less no-ITC ₹${fmt(S.no)})` }], [],
@@ -19630,13 +19655,13 @@ function p2uXlsx() { if (!P2.inv.length) return toast('Load the GSTR-2B first.',
 document.addEventListener('DOMContentLoaded', () => { setTimeout(() => { const t = ix$('tab-gstr2b'), card = ix$('p2Card'); if (!t || !card || ix$('p2u')) return;
   const u = document.createElement('div'); u.id = 'p2u'; u.innerHTML = `<div class="card p2u-card"><div id="p2uMain"></div></div>
     <details class="card p2u-fold" id="p2uItcF"><summary>ITC for GSTR-3B · what to claim, what not, and the table to use</summary><div id="p2uItc"></div></details>
-    <details class="card p2u-fold" id="p2uLet"><summary>Letters to suppliers · bills they have not filed</summary><div id="p2uLetIn"></div></details>
+    <details class="card p2u-fold" id="p2uLet"><summary id="p2uLetS">Letters to suppliers · bills they have not filed</summary><div id="p2uLetIn"></div></details>
     <details class="card p2u-fold" id="p2uSet"><summary>Settings · voucher date, GST and date difference allowed</summary><div id="p2uSetIn" class="p2u-set"></div></details>
     <details class="card p2u-fold" id="p2uAdv"><summary>Ledgers and new suppliers · which Tally ledgers each bill goes to</summary><div id="p2uAdvIn"></div></details>`;
   t.insertBefore(u, t.firstChild);
   const lk = ix$('lkBox_p2'), lkc = lk && lk.closest('.card'); if (lkc) { ix$('p2uLetIn').appendChild(lkc); lkc.classList.add('p2u-inner'); }
   const on = ix$('p2On'); if (on) { const l = document.createElement('label'); l.innerHTML = 'Voucher date in Tally '; l.appendChild(on); ix$('p2uSetIn').appendChild(l); }
-  const tl = document.createElement('div'); tl.innerHTML = `<label>GST difference allowed ₹ <input id="p2uTax" value="${p2rTol().tax}" style="width:60px" onchange="ix$('p2rTax')?(ix$('p2rTax').value=this.value):0;try{localStorage.setItem(P2R_TK,JSON.stringify({tax:this.value,days:ix$('p2uDays').value}))}catch(e){};P2R.key='';p2Render()"></label> <label>Date difference allowed <input id="p2uDays" value="${p2rTol().days}" style="width:50px" onchange="try{localStorage.setItem(P2R_TK,JSON.stringify({tax:ix$('p2uTax').value,days:this.value}))}catch(e){};P2R.key='';p2Render()"> days</label>`; ix$('p2uSetIn').appendChild(tl);
+  const tl = document.createElement('div'); tl.innerHTML = `<label>GST difference allowed ₹ <input id="p2uTax" value="${p2rTol().tax}" style="width:60px" onchange="ix$('p2rTax')?(ix$('p2rTax').value=this.value):0;try{localStorage.setItem(P2R_TK,JSON.stringify({tax:this.value,days:ix$('p2uDays').value}))}catch(e){};P2R.key='';p2Render()"></label> <label>Date difference allowed <input id="p2uDays" value="${p2rTol().days}" style="width:50px" onchange="try{localStorage.setItem(P2R_TK,JSON.stringify({tax:ix$('p2uTax').value,days:this.value}))}catch(e){};P2R.key='';p2Render()"> days</label>`; ix$('p2uSetIn').appendChild(tl); const cs = document.createElement('div'); cs.id = 'p2cSet'; ix$('p2uSetIn').appendChild(cs);
   const box = ix$('p2Box'); if (box) ix$('p2uAdvIn').appendChild(box);
   card.style.display = 'none'; const rc = ix$('p2rCard'); if (rc) rc.style.display = 'none'; const wf = ix$('p2Wf'); if (wf) wf.style.display = 'none';
   u.addEventListener('dragover', e => e.preventDefault()); u.addEventListener('drop', e => { e.preventDefault(); p2Load(e.dataTransfer.files); });
@@ -19650,7 +19675,7 @@ document.addEventListener('DOMContentLoaded', () => { setTimeout(() => { const t
 .p2u-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.p2u-seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--mint-surface,#f1f5f3)}.p2u-seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}.p2u-seg{border:1px solid var(--mint-rule,#d7e5df)}.p2u-seg button.on{background:var(--primary,#0f766e);color:#fff;font-weight:600}
 .p2u-q{height:32px;width:260px;padding:0 12px;border:1px solid var(--mint-rule,#d7e5df);border-radius:8px;font:inherit;font-size:13px;background:var(--mint-surface,#f6faf8)}.p2u-sp{flex:1}.p2u-push{height:34px}.p2u-push[disabled]{opacity:.45}
 .p2u-tw{border:1px solid var(--mint-rule,#e3ece8);border-radius:12px;overflow:auto}.p2u-t{width:100%;border-collapse:collapse;font-size:13px}.p2u-t th{background:var(--mint-surface,#f5f8f7);font-weight:500;text-align:left;padding:10px 12px;font-size:12.5px;white-space:nowrap}.p2u-t td{padding:11px 12px;border-top:1px solid var(--mint-rule,#edf2f0);vertical-align:middle}.p2u-t td b{font-weight:500;display:block}.p2u-t td small{font-size:11px;opacity:.6}.p2u-t td:nth-child(4){white-space:nowrap}.p2u-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.p2u-t tr:hover td{background:var(--mint-surface,#f8fbfa)}
-.p2u-todo{font-size:12.5px;max-width:380px}.p2u-act{white-space:nowrap;text-align:right}.p2u-act .p2u-b{height:28px;font-size:12px;margin-left:4px}.p2u-none{text-align:center;opacity:.6;padding:18px!important}
+.p2u-todo{font-size:12.5px;max-width:380px}.p2u-act{white-space:nowrap;text-align:right}.p2u-act .cgq{visibility:hidden}.p2u-t tr:hover .cgq{visibility:visible}.p2u-act .p2u-b.hint{border-color:#f59e0b;background:#fff7e6}.p2u-act .p2u-b{height:28px;font-size:12px;margin-left:4px}.p2u-none{text-align:center;opacity:.6;padding:18px!important}
 .p2u-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:7px;font-size:12px;white-space:nowrap}.p2u-pill i{width:6px;height:6px;border-radius:50%;background:currentColor}.p2u-pill.ok{background:#e8f7ee;color:#15803d}.p2u-pill.warn{background:#fff4e0;color:#b45309}.p2u-pill.bad{background:#fdecec;color:#c2410c}.p2u-pill.mute{background:#eef1f0;color:#5b6663}
 .p2u-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12.5px;opacity:.85}.p2u-foot select{margin:0 4px;height:26px;border-radius:6px;border:1px solid var(--mint-rule,#d7e5df);font:inherit}.p2u-pages button{min-width:28px;height:28px;margin-left:4px;border:1px solid var(--mint-rule,#d7e5df);border-radius:7px;background:var(--card,#fff);font:inherit;cursor:pointer}.p2u-pages button.on{background:var(--primary,#0f766e);color:#fff;border-color:transparent}
 .p2u-fold{padding:0;margin-top:12px}.p2u-fold>summary{padding:16px 22px;cursor:pointer;font-weight:600;font-size:14px;list-style:none}.p2u-fold>summary::before{content:'▸ ';opacity:.6}.p2u-fold[open]>summary::before{content:'▾ '}.p2u-fold>div{padding:0 22px 18px}.p2u-inner{box-shadow:none!important;border:0!important;margin:0!important}.p2u-set{display:flex;gap:24px;flex-wrap:wrap;font-size:13px;align-items:center}.p2u-set input,.p2u-set select{margin-left:6px;height:30px;padding:0 8px;border:1px solid var(--mint-rule,#d7e5df);border-radius:8px;font:inherit}
