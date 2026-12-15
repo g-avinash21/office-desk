@@ -3963,7 +3963,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 19:19 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 19:22 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -19955,6 +19955,32 @@ function tdpSpell(xml, names) { const M = tdpIndex(names), have = new Set(names.
   // last line of defence: never send a Create for a ledger Tally already holds under another spacing
   if (typeof tdAddMasters === 'function') { const _a = tdAddMasters; tdAddMasters = function (xml, make) { const names = tdpSpell.names || [...(state.ledgers || [])].map(l => l.name), M = tdpIndex(names);
     const keep = (make || []).filter(m => !M[tdpKey(m.name)]); if (keep.length < (make || []).length) toast(`Not created (Tally already has it): ${(make || []).filter(m => M[tdpKey(m.name)]).map(m => m.name).join(', ')}`, 'warn'); return _a.call(this, xml, keep); }; } })();
+
+// Supplier names and addresses in letters: ALL-CAPS from Tally is turned into normal case for the letter only
+// ("SRI LAKSHMI MOTORS SERVICES PVT LTD" → "Sri Lakshmi Motors Services Pvt Ltd"). Rules in the spirit of
+// change-case-all / TitleCaser (MIT): small words stay small, initials (V M S, K.R.) and short forms (GST, LLP,
+// HUF, MG, HSR) stay capital, codes with figures (GSTIN, PIN, 3RD → 3rd) are kept. A name already typed in mixed
+// case is left as it is. Tally's ledger names are never changed.
+const TC_KEEP = new Set(['GST', 'GSTIN', 'TDS', 'PAN', 'LLP', 'HUF', 'LLC', 'OPC', 'II', 'III', 'IV', 'VI', 'VII', 'VIII', 'IX', 'XI', 'XII', 'NH', 'SH', 'KIADB', 'BBMP', 'BDA', 'KSSIDC', 'MIDC', 'SIDCO', 'APMC', 'HAL', 'ITI', 'ITPL', 'BEML', 'BHEL', 'ISRO', 'RTO', 'MG', 'HSR', 'BTM', 'JP', 'RT', 'KR', 'HBR', 'HRBR', 'OMBR', 'NRI', 'RO', 'UPVC', 'PVC', 'LED', 'CCTV', 'IT', 'HDFC', 'ICICI', 'SBI', 'IDBI', 'UCO', 'IDFC', 'RBL', 'KVB', 'TVS', 'MRF', 'JCB', 'ABB', 'LG', 'HP', 'BPCL', 'HPCL', 'IOCL', 'ONGC', 'SAIL', 'NTPC', 'LIC', 'GIC', 'USA', 'UK', 'UAE', 'PO']);
+const TC_MAP = { PVT: 'Pvt', LTD: 'Ltd', CO: 'Co', 'M/S': 'M/s', BLDG: 'Bldg', MFG: 'Mfg', ST: 'St', RD: 'Rd', NO: 'No', 'NO.': 'No.', DIST: 'Dist', TQ: 'Tq', TK: 'Tk', PB: 'PB', PH: 'Ph', OPP: 'Opp', NR: 'Nr', CROSS: 'Cross', MAIN: 'Main', LAYOUT: 'Layout' };
+const TC_SMALL = new Set(['and', 'of', 'the', 'for', 'in', 'on', 'at', 'to', 'by', 'a', 'an', 'or', 'via', 'near', 'opp']);
+function tcWord(w, first) { const core = w.replace(/^[("'\[]+|[)"'\],.:;]+$/g, ''), pre = w.slice(0, w.indexOf(core)), post = w.slice(w.indexOf(core) + core.length); if (!core) return w;
+  const U = core.toUpperCase(); let r;
+  if (TC_MAP[U] || TC_MAP[U + post.slice(0, 1)]) r = TC_MAP[U];
+  else if (TC_KEEP.has(U)) r = U;
+  else if (/^[A-Z]{1,4}\.\d/i.test(core)) { const k = core.match(/^([A-Z]{1,4}\.)(.*)$/i); r = (TC_MAP[k[1].toUpperCase()] || k[1][0].toUpperCase() + k[1].slice(1).toLowerCase()) + k[2]; } // NO.12 → No.12
+  else if (/\d/.test(core)) r = /^\d+(ST|ND|RD|TH)$/i.test(core) ? core.toLowerCase() : core;   // 3RD → 3rd; GSTIN, PIN, KA01AB1234 kept
+  else if (/^[A-Z]$/i.test(core) || /^([A-Z]\.)+[A-Z]?\.?$/i.test(core)) r = U;                     // V M S, K.R., R.A.K
+  else if (!first && TC_SMALL.has(core.toLowerCase())) r = core.toLowerCase();
+  else r = core.split(/([-\/&'.])/).map(p => /^[A-Za-z]/.test(p) ? p[0].toUpperCase() + p.slice(1).toLowerCase() : p).join('');
+  return pre + r + post; }
+function tcLine(s) { const t = String(s || ''), L = t.replace(/[^A-Za-z]/g, ''); if (L.length < 3 || L.replace(/[^A-Z]/g, '').length / L.length < 0.8) return t; // only lines that are mostly capitals
+  return t.split(/(\s+)/).map((w, i) => /^\s+$/.test(w) ? w : tcWord(w, i === 0)).join(''); }
+// the "To," block of a letter (name and address lines; the GSTIN line is left), and the name in the plain/WhatsApp text
+function tcLetter(L) { if (!L || !L.html) return L; try {
+  L.html = L.html.replace(/(<p>To,<br><b>)([\s\S]*?)(<\/b>)/, (m, a, body, c) => a + body.split('<br>').map(x => /^(GSTIN|PAN|TAN)\b/i.test(x) ? x : x.replace(/(^|>)([^<]+)/g, (q, g, t) => g + tcLine(t))).join('<br>') + c); } catch (e) {} return L; }
+(() => { if (typeof lkLetter === 'function') { const _l = lkLetter; lkLetter = function () { return tcLetter(_l.apply(this, arguments)); }; }
+  if (typeof n2fuLetter === 'function') { const _n = n2fuLetter; n2fuLetter = function () { return tcLetter(_n.apply(this, arguments)); }; } })();
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
