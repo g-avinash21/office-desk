@@ -3962,7 +3962,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 17:15 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 17:43 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -12182,7 +12182,7 @@ fetchFromTallyPort9000 = async function () {
         books.push({ companyGstin: me, ctin: j.ctin, tradeName: j.party, docType: 'INV', rawDocNo: g('REFERENCE') || g('VOUCHERNUMBER'), docDate: tdIso(g('REFERENCEDATE') || g('DATE')), returnPeriod: per, gstAssblValue: j.tx, igst: j.ig, cgst: j.cg, sgst: j.sg, cess: j.ce, viaJournal: true }); return; }
       if (!/purchase|debit\s*note|rejection\s*out/i.test(vt)) return;
       if (/debit\s*note/i.test(vt) && (() => { const e = tdEntries(v); return e.some(x => /output/i.test(x.l)) && !e.some(x => /input/i.test(x.l)); })()) return; // debit note raised on a customer: a sale, not a purchase
-      const ents = tdEntries(v), party = g('PARTYLEDGERNAME'), head = re => tdR2(ents.filter(e => re.test(e.l)).reduce((s, e) => s + Math.abs(e.a), 0));
+      const ents = tdEntries(v), party = g('PARTYLEDGERNAME'), head = re => tdR2(ents.filter(e => re.test(e.l) && !/pur|sale|expense|charges|rcm|reverse/i.test(e.l) && e.l !== party).reduce((s, e) => s + Math.abs(e.a), 0));
       const igst = head(/igst|integrated/i), cgst = head(/cgst|central/i), sgst = head(/sgst|utgst|state/i), cess = head(/cess/i), ro = tdR2(ents.filter(e => /round/i.test(e.l)).reduce((s, e) => s - e.a, 0));
       const tot = Math.abs((ents.find(e => e.l === party) || { a: 0 }).a), taxable = tdR2(tot - igst - cgst - sgst - cess - ro); // works for item invoices too
       const ctin = g('PARTYGSTIN') || gstinOf[party] || ''; if (!ctin) noGstin++;
@@ -14260,7 +14260,7 @@ function tdPrimary(name) { // top group: "Bengaluru Route 3" → "sundry debtors
   for (let i = 0; g && i < 12; i++) { top = g; g = state.groupParent[g] || ''; if (g === top) break; }
   return top;
 }
-const tdInTally = n => !!(state.tallyNames && state.tallyNames.size && state.tallyNames.has(String(n || '').trim().toLowerCase()));
+const tdInTally = n => { if (!(state.tallyNames && state.tallyNames.size)) return false; const k = String(n || '').trim().toLowerCase(); if (state.tallyNames.has(k)) return true; const w = k.replace(/\s+/g, ''); for (const t of state.tallyNames) if (t.replace(/\s+/g, '') === w) return true; return false; };
 const TD_GST_RATES = [0, 0.05, 0.1, 0.125, 0.25, 0.5, 0.75, 1, 1.5, 2.5, 3, 3.75, 5, 6, 7.5, 9, 12, 14, 18, 20, 28, 40];
 const tdRateIn = n => { const m = String(n).match(/(\d+(?:\.\d+)?)\s*%/); return m && TD_GST_RATES.includes(+m[1]) ? +m[1] : null; }; // a % that is not a GST rate ("RMC @ 0.60%") is not a GST rate
 
@@ -15237,7 +15237,7 @@ async function n2Fetch() {
         B.push({ kind: 'INV', party: j.party, ctin: j.ctin, no: g('REFERENCE') || g('VOUCHERNUMBER'), vno: g('VOUCHERNUMBER'), date: tdIso(g('REFERENCEDATE') || g('DATE')), vdate: tdIso(g('DATE')), tx: j.tx, ig: j.ig, cg: j.cg, sg: j.sg, ce: j.ce, vt }); return; }
       if (!/purchase|debit\s*note/i.test(vt)) return;
       if (/debit\s*note/i.test(vt) && (() => { const e = tdEntries(v); return e.some(x => /output/i.test(x.l)) && !e.some(x => /input/i.test(x.l)); })()) return; // debit note raised on a customer: a sale, not a purchase
-      const ents = tdEntries(v), party = g('PARTYLEDGERNAME'), head = re => tdR2(ents.filter(e => re.test(e.l)).reduce((s, e) => s + Math.abs(e.a), 0));
+      const ents = tdEntries(v), party = g('PARTYLEDGERNAME'), head = re => tdR2(ents.filter(e => re.test(e.l) && !/pur|sale|expense|charges|rcm|reverse/i.test(e.l) && e.l !== party).reduce((s, e) => s + Math.abs(e.a), 0));
       const ig = head(/igst|integrated/i), cg = head(/cgst|central/i), sg = head(/sgst|utgst|state/i), ce = head(/cess/i); if (!(ig + cg + sg + ce)) return; // no GST claimed: nothing to check
       const tot = Math.abs((ents.find(e => e.l === party) || { a: 0 }).a), ro = tdR2(ents.filter(e => /round/i.test(e.l)).reduce((s, e) => s - e.a, 0));
       B.push({ kind: /debit\s*note/i.test(vt) ? 'CN' : 'INV', party, ctin: (g('PARTYGSTIN') || gstinOf[party] || '').toUpperCase(), no: g('REFERENCE') || g('VOUCHERNUMBER'), vno: g('VOUCHERNUMBER'), date: tdIso(g('REFERENCEDATE') || g('DATE')), vdate: tdIso(g('DATE')), tx: tdR2(tot - ig - cg - sg - ce - ro), ig, cg, sg, ce, vt }); });
@@ -15259,7 +15259,7 @@ function n2Run() {
     if (!b.ctin) { r.st = 'No GSTIN'; r.why = 'Supplier GSTIN not in the Tally ledger — add it, then check again.'; return out.push(r); }
     let hit = A[b.ctin + '|' + n2Key(b.no) + '|' + b.kind]; let how = 'number';
     if (!hit) { const c = (byG[b.ctin] || []).find(([k, o]) => !used.has(k) && o.kind === b.kind && Math.abs(tdR2(o.ig + o.cg + o.sg + o.ce) - itc) <= 1 && Math.abs((new Date(o.date) - new Date(b.date)) / 864e5) <= 5); if (c) { hit = c[1]; how = 'amount'; } }
-    if (hit) { used.add(hit.ctin + '|' + n2Key(hit.no) + '|' + hit.kind); r.a = hit; const fyOf = d => +d.slice(0, 4) - (+d.slice(5, 7) < 4 ? 1 : 0), late = hit.per && b.date && fyOf(hit.per + '-01') !== fyOf(b.date), dif = tdR2(itc - tdR2(hit.ig + hit.cg + hit.sg + hit.ce));
+    if (hit) { used.add(hit.ctin + '|' + n2Key(hit.no) + '|' + hit.kind); r.a = hit; const fyOf = d => +d.slice(0, 4) - (+d.slice(5, 7) < 4 ? 1 : 0), late = hit.per && (hit.date || b.date) && fyOf(hit.per + '-01') !== fyOf(hit.date || b.date), dif = tdR2(itc - tdR2(hit.ig + hit.cg + hit.sg + hit.ce));
       r.st = hit.cfs === 'N' ? 'Supplier not filed' : hit.cfs3b === 'N' ? 'Supplier 3B not filed' : Math.abs(dif) > 1 ? 'Tax differs' : late ? 'Uploaded next year' : 'In 2A';
       const fy = b.date ? (+b.date.slice(5, 7) >= 4 ? +b.date.slice(0, 4) : +b.date.slice(0, 4) - 1) : 0, s30 = fy ? `${fy + 1}-09-30` : '', n30 = fy ? `${fy + 1}-11-30` : '';
       r.why = [how === 'amount' ? `In 2A as invoice ${hit.no} (number differs in Tally)` : '', hit.per ? `in 2A of ${n2PerLabel(hit.per)}${hit.filed ? ' (filed ' + hit.filed + ')' : ''}` : '', Math.abs(dif) > 1 ? `ITC in Tally ₹${fmt(itc)} vs 2A ₹${fmt(tdR2(itc - dif))}` : '', hit.cfs === 'N' ? 'the supplier saved the invoice but has not filed GSTR-1 — it will not reach your GSTR-2B: do not take the ITC yet (s.16(2)(aa))' : '', r.st === 'Supplier 3B not filed' ? (asOn > s30 ? `the supplier has not filed GSTR-3B for that period by ${tdD(s30)} — reverse the ITC taken in Table 4(B)(2) of a 3B filed by ${tdD(n30)} (Rule 37A; interest if later); re-claim when the supplier files` : `GSTR-1 filed but GSTR-3B not yet filed by the supplier — if still not filed by ${tdD(s30)}, the ITC taken must be reversed by ${tdD(n30)} (Rule 37A)`) : '', late ? 'uploaded in the next year — ITC goes in that year\'s 3B (within the s.16(4) date)' : '', hit.cancel ? 'cancelled ' + hit.cancel : ''].filter(Boolean).join(' · ');
@@ -15269,7 +15269,7 @@ function n2Run() {
     out.push(r);
   });
   // in 2A but not in Tally — only for the months the purchases were read
-  const extra = Object.entries(A).filter(([k, o]) => !used.has(k) && (!n2.from || ((o.date || '') >= n2.from && (o.date || '') <= n2.to))).map(([, o]) => o);
+  const b0 = (n2.books || []).map(b => b.vdate || b.date).filter(Boolean).sort()[0] || '', from0 = b0 && (!n2.from || b0 > n2.from) ? b0.slice(0, 7) + '-01' : n2.from; const extra = Object.entries(A).filter(([k, o]) => !used.has(k) && (!from0 || ((o.date || '') >= from0 && (!n2.to || (o.date || '') <= n2.to)))).map(([, o]) => o);
   n2.res = { rows: out, extra, asOn }; n2Render();
 }
 const N2_ORDER = { 'Time limit over': 0, 'Supplier 3B not filed': 1, 'Not in 2A': 2, 'No GSTIN': 3, 'Tax differs': 4, 'Supplier not filed': 5, 'Uploaded next year': 6, 'In 2A': 7 };
@@ -19437,6 +19437,12 @@ const p2Due3b = d => { if (!d) return true; const x = new Date(d.slice(0, 7) + '
 
 // any source (JSON, Excel, CSV): a supplier's GSTR-3B counts as "not filed" only after its due date
 (() => { const _a = n2Add; n2Add = function (o) { if (o && o.cfs3b === 'N' && !p2Due3b(o.per || o.date || '')) o = { ...o, cfs3b: '' }; return _a.call(this, o); }; })();
+// "In 2A, not in Tally": bank / payment-app charges have no ITC by the office rule and come in through the bank statement; listed apart
+(() => { const _r = n2Run; n2Run = function () { const r = _r.apply(this, arguments); try { if (n2.res && typeof p2iCfg === 'function') {
+  const words = String(p2iCfg().names || '').split(',').map(w => w.trim()).filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*')), re = words.length ? new RegExp('\\b(' + words.join('|') + ')\\b', 'i') : null;
+  if (re) { const no = n2.res.extra.filter(o => re.test(o.name || '')); if (no.length) { n2.res.extra = n2.res.extra.filter(o => !no.includes(o)); n2.res.extraNo = no; n2Render(); } } } } catch (e) {} return r; };
+  const _d = n2Render; n2Render = function () { const r = _d.apply(this, arguments); try { const t = ix$('n2Extra'), N = n2.res && n2.res.extraNo; if (t && N && N.length) { const tb = t.querySelector('tbody') || t; const tr = document.createElement('tr'); const gst = tdR2(N.reduce((s, o) => s + (+o.ig || 0) + (+o.cg || 0) + (+o.sg || 0), 0));
+    tr.innerHTML = `<td colspan="6" style="font-size:12.5px;opacity:.8">${N.length} bank / payment-app charge(s) left out (GST ₹${fmt(gst)}): no ITC by the office rule, booked from the bank statement · ${[...new Set(N.map(o => tdH(o.name)))].join(', ')}</td>`; tb.appendChild(tr); } } catch (e) {} return r; }; })();
 
 // ITC rules on the 2B check:
 //  · office rule: no ITC on bank / payment-app charges (and, if set, on bills with tiny GST). These come in through the bank
