@@ -2609,8 +2609,8 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
 
       <section id="tab-n2a" class="tab">
         <div class="kpi-grid"><div class="stat-card"><div class="stat-top"><span class="stat-label">Purchase bills with GST (Tally)</span></div><div class="stat-val" id="n2K1">—</div><div class="stat-foot"><span>count · ITC</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">Found in GSTR-2A</span></div><div class="stat-val" id="n2K2">—</div><div class="stat-foot"><span>incl. differences</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">Not in GSTR-2A</span></div><div class="stat-val" id="n2K3">—</div><div class="stat-foot"><span>count · ITC at risk</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">Over 180 days / time limit</span></div><div class="stat-val" id="n2K4">—</div><div class="stat-foot"><span>reverse in 3B 4(B)(2)</span></div></div></div>
-        <div class="card"><div class="card-header"><div><h2 class="card-title">1 · GSTR-2A files &amp; Tally purchases</h2><p class="card-desc">Drop the GSTR-2A JSON / Excel of every month (zips are fine; months add up). Purchases are read from 1 October of the previous year to the year-end at the top, so last year's bills still not uploaded are caught too.</p></div>
-          <div class="toolbar"><button class="btn primary sm" onclick="n2Folder()">Open GSTR-2A folder</button><label class="btn sm" style="cursor:pointer">Load GSTR-2A files<input type="file" multiple accept=".json,.zip,.xlsx" style="display:none" onchange="n2Files(this)"></label><button class="btn success sm" id="n2Dl" onclick="n2Xlsx()" disabled style="opacity:.45">Download Excel</button><button class="btn ghost sm" onclick="n2Clear()">Clear</button></div></div>
+        <div class="card"><div class="card-header"><div><h2 class="card-title">1 · GSTR-2A files &amp; Tally purchases</h2><p class="card-desc">Drop the GSTR-2A of every month: JSON, Excel or the portal CSV (zips are fine; months add up). Purchases are read from 1 October of the previous year to the year-end at the top, so last year's bills still not uploaded are caught too.</p></div>
+          <div class="toolbar"><button class="btn primary sm" onclick="n2Folder()">Open GSTR-2A folder</button><label class="btn sm" style="cursor:pointer">Load GSTR-2A files<input type="file" multiple accept=".json,.zip,.xlsx,.csv" style="display:none" onchange="n2Files(this)"></label><button class="btn success sm" id="n2Dl" onclick="n2Xlsx()" disabled style="opacity:.45">Download Excel</button><button class="btn ghost sm" onclick="n2Clear()">Clear</button></div></div>
           <div class="card-content"><div class="row"><div class="field"><label>As on</label><input id="n2AsOn" style="width:130px" placeholder="DD-MM-YYYY" onchange="n2Run()"></div><div class="field"><label>Show</label><select id="n2Only" onchange="n2Render()"><option value="open">Needs action</option><option value="">All bills</option><option value="Over 180 days">Bills over 180 days old</option><option>Time limit over</option><option>Not in 2A</option><option>Tax differs</option><option>Uploaded next year</option><option>In 2A</option></select></div></div><div id="n2Status" class="muted" style="margin-top:8px"></div></div></div>
         <div class="card"><div class="card-header"><div><h2 class="card-title">2 · Tally bills vs GSTR-2A</h2><p class="card-desc">Matched on supplier GSTIN + invoice number; if the number differs, on GSTIN + tax (±₹1) + date (±5 days).</p></div></div><div class="card-content"><div class="table-wrap"><table id="n2Table"></table></div></div></div>
         <div class="card"><div class="card-header"><div><h2 class="card-title">3 · In GSTR-2A, not in Tally</h2><p class="card-desc">Bills the suppliers uploaded for these months that are not entered in Tally. To book them, load the portal CSV on <a href="#" onclick="showTab('gstr2b');return false">2A / 2B to Tally</a>: it leaves out the ones already entered and pushes the rest.</p></div></div><div class="card-content"><div class="table-wrap"><table id="n2Extra"></table></div></div></div>
@@ -3957,7 +3957,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 14:55 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 16:23 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -4012,7 +4012,7 @@ const TAB_META = {
   daybook: ['Day Book Power Tools', 'Day Book Bulk Operations & Negative Cash Audit', 'Selected Row Totals, Bulk Replace Ledger, Bulk Change Date/Type, Auto Cash Settlement, Re-Save Uncertain & Negative Cash Guard.'],
   fifo: ['Auto FIFO Bill Clearer', 'Auto Clear Bill-Wise Outstanding (FIFO)', 'Eliminate On-Account balances by allocating Receipts, Payments & Advances strictly in chronological FIFO order.'],
   it2025tds: ['IT Act 2025 Auto-TDS', 'Income-tax Act, 2025 Auto-TDS & Catch-Up Engine', 'Sections 392, 393(1), 393(3), 394(1), 397(2) No-PAN, 393(10) Gross-Up, 398(3) Interest & Form 138/140/141/143 mapping.'],
-  gstr2b: ['GSTR-2A/2B → Tally', 'Purchases from GSTR-2A / 2B', 'Book purchase bills and supplier credit notes from the portal CSV: duplicates and bills already in Tally are left out.'],
+  gstr2b: ['GSTR-2A / 2B → Tally', 'Purchases: GSTR-2A / 2B → Tally', 'Till the 11th load the GSTR-2A, from the 14th the GSTR-2B: bills already in Tally are left out, the rest is booked with one click, and what is missing goes to vendor follow-up.'],
   gstrrecon: ['GSTR-2B/2A/IMS Recon', 'IMS + GSTR-2B + GSTR-2A + Tally Books Reconciliation', '1-to-1 sequence pairing, date drift, s.16(2)(aa), IMS Accept/Reject/Pending, CN 1-period cap, post-14th 2B recomputation, Mod-36 GSTIN verifier & SHA-256 seal.'],
   tds26as: ['Form 26AS TDS Reco', 'Form 26AS vs. Books TDS Reconciliation', 'Match Customer TANs, detect Missing or Partial TDS entries, and 1-click generate TDS Receivable Journal XML.'],
   mcp: ['AI / MCP Approval Gate', 'Two-Phase Commit (2PC) Governance & Local AI', 'HMAC-signed human approval gate for AI / MCP writes plus local Ollama console.']
@@ -13501,7 +13501,7 @@ async function tdAiPortable(inp) {
     splitter: ['Voucher Batch Desk', 'Voucher Batch Desk', 'Make many balanced vouchers from one instruction: monthly spreads or daily splits: check them, then push.'],
     gstrrecon: ['GSTR-2B/2A/IMS Recon', 'GST Purchase Reconciliation (2B / 2A / IMS)', 'Match purchase bills in Tally with the GST portal files and see what credit is safe to take.'],
     it2025tds: ['IT Act 2025 Auto-TDS', 'TDS under the Income-tax Act 2025', 'Works out TDS by section and limit, and posts missed (catch-up) deductions.'],
-    gstr2b: ['GSTR-2A/2B → Tally', 'Purchases from GSTR-2A / 2B', 'Book purchase bills and supplier credit notes from the portal CSV: duplicates and bills already in Tally are left out.'],
+    gstr2b: ['GSTR-2A / 2B → Tally', 'Purchases: GSTR-2A / 2B → Tally', 'Till the 11th load the GSTR-2A, from the 14th the GSTR-2B: bills already in Tally are left out, the rest is booked with one click, and what is missing goes to vendor follow-up.'],
     history: ['Push History & Undo', 'Push History & Undo', 'Every push is logged: undo a whole batch if it went wrong.'],
     mcp: ['AI / MCP Approval Gate', 'AI Drafts: You Approve', 'Entries prepared by an AI assistant wait here; nothing reaches Tally until you approve.'],
     daybook: ['Day Book Power Tools', 'Day Book Bulk Changes', 'Change ledgers, dates or voucher types in many vouchers at once, and check for negative cash.'],
@@ -16118,13 +16118,13 @@ function n2fuRef(g, n) { const ini = String(n2fuCfg().from || 'CO').replace(/[^A
 function n2fuLetter(g, ref) {
   const C = n2fuCfg(), today = tdD(spIso(new Date())), A = (n2fu.addr || {})[g.party] || {}, co = n2fu.co || {}, rem = g.sent.length + 1, asOn = tdD(n2.res.asOn), days = +C.days || 7;
   const reply = tdD(ixAddDays(spIso(new Date()), days)), S = new Set(g.rows.map(r => r.st)), tot = k => tdR2(g.rows.reduce((s, r) => s + (+r[k] || 0), 0));
-  const ord = n => ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth'][n] || n + 'th', tag = rem === 1 ? '' : ` — ${ord(rem)} Reminder`, final = S.has('Time limit over');
+  const ord = n => ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth'][n] || n + 'th', tag = rem === 1 ? '' : `: ${ord(rem)} Reminder`, final = S.has('Time limit over');
   const noG = S.has('No GSTIN') && S.size === 1;
-  const subj = noG ? `Request for your GSTIN for our purchase invoices${tag}` : final ? `Invoices not uploaded in GSTR-1 — input tax credit lost; request for reimbursement${tag}` : `Invoices not reflected in our GSTR-2A — request to upload in GSTR-1${tag}`;
+  const subj = noG ? `Request for your GSTIN for our purchase invoices${tag}` : final ? `Invoices not uploaded in GSTR-1: input tax credit lost; request for reimbursement${tag}` : `Invoices not reflected in our GSTR-2A: request to upload in GSTR-1${tag}`;
   const H = s => tdH(String(s == null ? '' : s)), money = v => fmt(tdR2(v || 0));
   const prev = g.sent.length ? `<p>This is further to our ${g.sent.length === 1 ? 'letter' : 'letters'} ${g.sent.map(x => `${H(x.ref)} dated ${tdD(x.d)}`).join(', ')}, to which we have not had a response, and the invoices are still not reflected.</p>` : '';
   const hasI = g.rows.some(r => +r.ig), hasL = g.rows.some(r => +r.cg || +r.sg) || !hasI;
-  const rows = g.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${H(r.no)}</td><td class="d">${tdD(r.date)}</td><td class="n">${money(r.tx)}</td>${hasI ? `<td class="n">${money(r.ig)}</td>` : ''}${hasL ? `<td class="n">${money(r.cg)}</td><td class="n">${money(r.sg)}</td>` : ''}<td class="n">${money(r.itc)}</td><td>${H(r.st === 'Tax differs' ? 'GST differs in 2A' : r.st === 'Supplier not filed' ? 'Return not filed' : r.st === 'No GSTIN' ? 'GSTIN not known' : r.st === 'Time limit over' ? 'Not uploaded — s.16(4) date over' : r.st === 'Supplier 3B not filed' ? 'GSTR-3B not filed by you' : 'Not uploaded')}</td></tr>`).join('');
+  const rows = g.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${H(r.no)}</td><td class="d">${tdD(r.date)}</td><td class="n">${money(r.tx)}</td>${hasI ? `<td class="n">${money(r.ig)}</td>` : ''}${hasL ? `<td class="n">${money(r.cg)}</td><td class="n">${money(r.sg)}</td>` : ''}<td class="n">${money(r.itc)}</td><td>${H(r.st === 'Tax differs' ? 'GST differs in 2A' : r.st === 'Supplier not filed' ? 'Return not filed' : r.st === 'No GSTIN' ? 'GSTIN not known' : r.st === 'Time limit over' ? 'Not uploaded: s.16(4) date over' : r.st === 'Supplier 3B not filed' ? 'GSTR-3B not filed by you' : 'Not uploaded')}</td></tr>`).join('');
   const asks = [];
   if (S.has('Not in 2A')) asks.push(`Please report the invoices marked <b>“Not uploaded”</b> in your GSTR-1 / IFF for the current tax period and file your GSTR-3B, so that they reflect in our GSTR-2A/2B.`);
   if (S.has('Supplier 3B not filed')) asks.push(`For the invoices marked <b>“GSTR-3B not filed by you”</b>, you have reported them in GSTR-1 but not filed your GSTR-3B for that period, so the tax has not been paid. Under Rule 37A we have to reverse this credit if your GSTR-3B is not filed by 30 September after the year. Please file it at the earliest.`);
@@ -16145,7 +16145,7 @@ function n2fuLetter(g, ref) {
   ${asks.map(a => `<p>${a}</p>`).join('')}
   <p>Kindly do the needful and confirm to us by <b>${reply}</b>${final || rem > 1 ? '. Please treat this as urgent' : ''}. If you have already uploaded these invoices, please send us the period and the date of filing so that we can check again.</p>
   <p>Thank you.</p><p>Yours faithfully,<br>For <b>${H(C.from)}</b></p><p class="sig"><br><br>${H(C.sign || '')}${C.sign ? '<br>' : ''}${H(C.desig || 'Authorised Signatory')}</p>`;
-  const plain = `Dear Sir/Madam,\n\n${noG ? 'Please share your GSTIN for these invoices:' : `The following invoices are not reflected in our GSTR-2A as on ${asOn}. Please upload them in your GSTR-1 / IFF and file GSTR-3B${final ? ' (s.16(4) date is over for some — please reimburse the GST or issue a commercial credit note)' : ''}:`}\n${g.rows.map((r, i) => `${i + 1}. Inv ${r.no} dt ${tdD(r.date)} — GST ₹${money(r.itc)}`).join('\n')}\nTotal GST: ₹${money(g.itc)}\n\nPlease confirm by ${reply}.\n\nRegards,\n${C.sign ? C.sign + '\n' : ''}${C.from}`;
+  const plain = `Dear Sir/Madam,\n\n${noG ? 'Please share your GSTIN for these invoices:' : `The following invoices are not reflected in our GSTR-2A as on ${asOn}. Please upload them in your GSTR-1 / IFF and file GSTR-3B${final ? ' (s.16(4) date is over for some: please reimburse the GST or issue a commercial credit note)' : ''}:`}\n${g.rows.map((r, i) => `${i + 1}. Inv ${r.no} dt ${tdD(r.date)}: GST ₹${money(r.itc)}`).join('\n')}\nTotal GST: ₹${money(g.itc)}\n\nPlease confirm by ${reply}.\n\nRegards,\n${C.sign ? C.sign + '\n' : ''}${C.from}`;
   return { html, subj, plain, ref, rem, email: A.email, mob: A.mob };
 }
 const N2FU_CSS = `body{font-family:'Times New Roman',serif;font-size:12pt;color:#000}.lh{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;font-size:10.5pt}.lh-n{font-size:16pt;font-weight:bold;letter-spacing:.5px}
@@ -16223,7 +16223,7 @@ function grRepair(out, cfg) {
     let best = null, bs = -1, nBest = 0;
     P.forEach(p => { if (used.has(p) || p.docType !== b.docType) return;
       const gSame = b.ctin === p.ctin, gClose = !gSame && (grLev(b.ctin, p.ctin) <= 3 || (b.ctin && p.ctin && b.ctin.slice(2, 12) === p.ctin.slice(2, 12))), nClose2 = !gSame && grNameKey(b.tradeName) && grNameKey(b.tradeName) === grNameKey(p.tradeName);
-      const nSame = b.normDocNo === p.normDocNo, nClose = !nSame && (grLev(b.normDocNo, p.normDocNo) <= 2 || (b.normDocNo.replace(/\D/g, '').slice(-4).length === 4 && b.normDocNo.replace(/\D/g, '').slice(-4) === p.normDocNo.replace(/\D/g, '').slice(-4)));
+      const nSame = b.normDocNo === p.normDocNo, nClose = !nSame && (grLev(b.normDocNo, p.normDocNo) <= 2 || (b.normDocNo.replace(/\D/g, '').slice(-4).length === 4 && b.normDocNo.replace(/\D/g, '').slice(-4) === p.normDocNo.replace(/\D/g, '').slice(-4)) || (typeof grCore === 'function' && grCore(b.rawDocNo).length >= 2 && grCore(b.rawDocNo) === grCore(p.rawDocNo)) || (Math.min(b.normDocNo.length, p.normDocNo.length) >= 5 && 1 - grLev(b.normDocNo, p.normDocNo) / Math.max(b.normDocNo.length, p.normDocNo.length) >= 0.8));
       const tSame = Math.abs(b.booksTax - p.portalTax) <= tol, dg = days(b.docDate, p.docDate);
       const ok = (!gSame && (gClose || nClose2) && (nSame || nClose) && dg <= 31) || (!gSame && (gClose || nClose2) && tSame && dg <= 5) || (gSame && !nSame && tSame && dg <= 5) || (gSame && nClose && dg <= 10);
       if (!ok) return; const sc = (nSame ? 4 : nClose ? 2 : 0) + (tSame ? 3 : 0) + (gSame ? 3 : gClose ? 1 : 0) - dg / 10;
@@ -17866,7 +17866,7 @@ function p2Render() {
   const chip = (t, n, cls) => n ? `<span class="badge ${cls}" style="margin-right:6px">${t}: ${n}</span>` : '';
   const pb = ix$('p2PushBtn'); if (pb) { pb.disabled = P2.busy || !sel.length || !state.live || !P2.checked; pb.textContent = `Push ${sel.length} missing to Tally`; pb.style.opacity = pb.disabled ? '.45' : ''; }
   const dl = ix$('p2Dl'); if (dl) { const ok = I.length && !P2.busy; dl.disabled = !ok; dl.style.opacity = ok ? '' : '.45'; dl.style.cursor = ok ? '' : 'not-allowed'; dl.textContent = !I.length ? 'Download Excel' : ok ? 'Download Excel' : 'Working…'; }
-  host.innerHTML = !I.length ? `<div class="muted" style="padding:22px;text-align:center">Load the CSV downloaded from the GST portal (GSTR-2A / 2B → B2B invoices → download CSV). More than one file can be loaded together: repeats across files are caught.</div>`
+  host.innerHTML = !I.length ? `<div class="muted" style="padding:22px;text-align:center">Load the GSTR-2A or GSTR-2B from the GST portal (JSON, Excel or the B2B CSV). More than one file can be loaded together: repeats across files are caught.</div>`
     : `<div style="margin:6px 0 8px">${chip('Ready', c('ready'), 'b-success')}${chip('Already in Tally', c('tally'), 'b-info')}${chip('Duplicates', c('dup'), 'b-destructive')}${chip('Check', c('check'), 'b-warning')}${chip('Sent', c('sent'), 'b-success')}
       <span class="muted">· ${P2.files.map(f => p2H(f.name)).join(', ')} · ticked ₹${fmt(tdR2(sel.reduce((s, o) => s + (o.rc ? o.tx : o.tot), 0)))}</span></div>`
     + (Object.keys(newP).length ? `<details class="card" style="padding:10px 12px;margin-bottom:10px;border-color:var(--warning,#d97706)" ${P2._open ? 'open' : ''} ontoggle="P2._open=this.open"><summary style="cursor:pointer"><b>Suppliers not in Tally (${Object.keys(newP).length})</b> — named by GSTIN unless you type a name (click to open)</summary><div class="muted" style="margin-top:6px">A ledger is created for each under Sundry Creditors with its GSTIN and state. The portal CSV has no names — type the name, or pick an existing ledger (its invoices then go to that ledger).</div>
@@ -17881,7 +17881,7 @@ function p2Render() {
   const st = ix$('p2Status'); if (st) { st.innerHTML = p2H(P2.msg) + (P2.err ? `<div style="color:var(--destructive,#dc2626);margin-top:4px">${p2H(P2.err)}</div>` : ''); }
 }
 (() => { const go = () => { const sec = ix$('tab-gstr2b'); if (!sec || ix$('p2Box')) return;
-  sec.innerHTML = `<div class="card" id="p2Card"><div class="card-header"><div><h2 class="card-title">GSTR-2A / 2B → Tally purchases</h2><p class="card-desc">Load the portal CSV: duplicates are found, bills already in Tally are left out, and the supplier, purchase, GST and round-off ledgers are picked from Tally by themselves (missing ones are created). One click pushes the rest. TDS u/s 194Q is on the Auto-TDS screen.</p></div>
+  sec.innerHTML = `<div class="card" id="p2Card"><div class="card-header"><div><h2 class="card-title">GSTR-2A / 2B → Tally purchases</h2><p class="card-desc">Load the GSTR-2A (till the 11th) or GSTR-2B (from the 14th): JSON, Excel or CSV from the portal. Bills already in Tally are left out (same bill no., or same amount within ₹1), supplier, purchase, GST and round-off ledgers are picked from Tally, and one click books the rest. TDS u/s 194Q is on the Auto-TDS screen.</p></div>
     <div class="row" style="margin:0;gap:8px;align-items:center"><label class="btn sm" style="cursor:pointer">Load portal file<input type="file" multiple accept=".csv,.txt,.json,.xlsx" style="display:none" onchange="p2Load(this.files);this.value=''"></label>
       <select id="p2On" class="sm" title="Date the purchase voucher gets in Tally: the supplier's invoice date, or the last day of that month (when ITC is booked month-end)" style="height:32px"><option value="inv">Voucher date: invoice date</option><option value="eom">Voucher date: last day of the month</option></select>
       <button class="btn sm" onclick="p2Push(true)">Download XML</button><button class="btn primary sm" id="p2PushBtn" onclick="p2Push()" title="Only the bills not yet in Tally (Ready) are pushed">Push to Tally</button><button class="btn success sm" id="p2Dl" onclick="p2Xlsx()" disabled style="opacity:.45">Working…</button><button class="btn sm" onclick="p2Clear()">Clear</button></div></div>
@@ -18053,7 +18053,7 @@ const TD_SECTIONS = [
   { key: 'home', label: 'Home', icon: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>', tabs: [['overview', 'Overview'], ['deadlines', 'Client deadlines'], ['guide', 'Guide & handbook']] },
   { key: 'bank', label: 'Bank', icon: '<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>', tabs: [['pdf', 'Statement → Tally'], ['mb', 'Analyse statements'], ['brs', 'Bank reconciliation'], ['suspense', 'Suspense clearing']] },
   { key: 'vouchers', label: 'Vouchers', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>', tabs: [['splitter', 'Batch entry'], ['bulk', 'Bulk sales / UPI'], ['mexp', 'Monthly expenses'], ['stage', 'Staging gate'], ['daybook', 'Day book changes']] },
-  { key: 'gst', label: 'GST', icon: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', def: 'gabs', tabs: [['gstr2b', '2B → Tally (import)'], ['gabs', 'GST Abstract (3B vs books)'], ['gstr1', 'GSTR-1 vs sales'], ['gret', '3B vs GSTR-1 vs Tally']] },
+  { key: 'gst', label: 'GST', icon: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', def: 'gabs', tabs: [['gabs', 'GST Abstract (3B vs books)'], ['gstr2b', '2A / 2B → Tally (import)'], ['n2a', 'Not in 2A · 180 days (follow-up)'], ['gstr1', 'GSTR-1 vs sales'], ['gret', '3B vs GSTR-1 vs Tally']] },
   { key: 'tds', label: 'TDS & income tax', icon: '<circle cx="12" cy="12" r="8.5"/><path d="M9 9h6M9 12.5h6M12 9v8"/>', tabs: [['it2025tds', 'Auto-TDS'], ['tds26as', '26AS reconciler'], ['advtax', 'Advance tax']] },
   { key: 'parties', label: 'Parties', icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/>', tabs: [['dues', 'Outstandings & receipts'], ['fifo', 'FIFO bill clearing'], ['msme', 'MSME 43B(h) ageing']] },
   { key: 'reports', label: 'Reports & audit', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', tabs: [['vfs', 'Vertical financials'], ['depr', 'Depreciation'], ['comp', 'Audit pack & health check']] },
@@ -19305,10 +19305,11 @@ const P2R_KEY = 'od_itc_later_v1', p2RegGet = () => { try { return JSON.parse(lo
   const I = P2.inv, B = (P2.hist && P2.hist.bills) || [], S = p2Stage(), two = I.filter(o => o.src === '2B'); if (!two.length || !S.M) return r;
   const y = S.M.getFullYear(), m = S.M.getMonth(), inMon = d => { const x = new Date(d + 'T00:00:00'); return x.getFullYear() === y && x.getMonth() === m; };
   const byG = {}; two.forEach(o => { (byG[o.g] = byG[o.g] || []).push(o); }); const pName = {}; two.forEach(o => { pName[(p2Party(o).n || '').toLowerCase()] = o.g; });
+  P2W.inMon = B.filter(v => inMon(v.vd) && /purchase/i.test(v.vt)).length;
   B.forEach(v => { if (!inMon(v.vd) || !/purchase/i.test(v.vt)) return; const g = v.gst || pName[(v.party || '').toLowerCase()] || ''; if (!g) return; // no GSTIN: exempt / unregistered bill, left alone
     const amt = Math.abs((v.ents.find(e => e.l === v.party) || { a: 0 }).a) || v.amt || 0, L = byG[g] || [];
     const hit = L.some(o => [v.no, v.vno].some(x => x && (p2Loose(x) === p2Loose(o.no) || p2Fy(x) === p2Fy(o.no))) || (amt > 0 && Math.abs(amt - (o.rc ? o.tx : o.tot)) <= 1));
-    if (!hit) P2W.extra.push({ g, party: v.party, vno: v.vno, no: v.no, vd: v.vd, d: v.d, amt: tdR2(amt) }); });
+    if (!hit) P2W.extra.push({ g, party: v.party, vno: v.vno, no: v.no, vd: v.vd, d: v.d, amt: tdR2(amt), tax: tdR2(Math.abs((v.ents || []).filter(e => /igst|cgst|sgst|utgst/i.test(e.l) && !/pur|sale|expense|charges|rcm|reverse/i.test(e.l)).reduce((s, e) => s + (+e.a || 0), 0))) }); });
   const me = (P2.gstin || '') || 'co:' + (state.company || ''), R = p2RegGet(), reg = R[me] = R[me] || {}, mon = p2Period();
   P2W.extra.forEach(x => { const k = x.g + '|' + p2Fy(x.no || x.vno); reg[k] = reg[k] || { ...x, from: mon }; });
   Object.entries(reg).forEach(([k, x]) => { if (x.claimed || x.from === mon) return; const o = two.find(o => o.g + '|' + p2Fy(o.no) === k);
@@ -19317,20 +19318,26 @@ const P2R_KEY = 'od_itc_later_v1', p2RegGet = () => { try { return JSON.parse(lo
 
 // the workflow panel: where we are this month, what is left for staff
 function p2WfHtml() {
-  const S = p2Stage(), I = P2.inv; if (!I.length || !S.M) return '';
+  const I = P2.inv;
+  if (!I.length) { const n = new Date(), day = n.getDate(), M = new Date(n.getFullYear(), n.getMonth() - 1, 1), mon = p2MonTxt(M);
+    const what = day <= 11 ? `<b>Today: load the GSTR-2A of ${mon}</b> (till the 11th). All its bills not yet in Tally are booked.` : day < 14 ? `<b>The 2A window for ${mon} closed on the 11th.</b> The GSTR-2B of ${mon} comes on the 14th: load it then.` : `<b>Today: load the GSTR-2B of ${mon}.</b> Bills in 2B but not in Tally are booked; bills in Tally but not in 2B wait as "ITC later"; 2A bills not in 2B go to vendor follow-up.`;
+    return `<div class="p2w"><div class="p2w-steps"><div class="p2w-step${day <= 11 ? ' on' : ''}"><b>1 · GSTR-2A → Tally</b><span>from the 1st to the 11th</span></div><div class="p2w-step${day >= 14 ? ' on' : ''}"><b>2 · GSTR-2B check</b><span>from the 14th</span></div></div><div class="p2w-box">${what}</div></div>`; }
+  const S = p2Stage(); if (!S.M) return '';
   const has2B = I.some(o => o.src === '2B'), has2A = I.some(o => o.src === '2A'), mon = p2MonTxt(S.M), fol = I.filter(o => o.follow), money = x => '₹' + fmt(tdR2(x));
   const step = (on, done, t, s) => `<div class="p2w-step${on ? ' on' : ''}${done ? ' done' : ''}"><b>${t}</b><span>${s}</span></div>`;
   let h = `<div class="p2w"><div class="p2w-steps">${step(has2A && !has2B, has2B, `1 · 2A → Tally (till ${tdD(spIso(S.d11)).slice(0, 5)})`, S.after11 ? 'window closed for ' + mon : 'all 2A bills of ' + mon)}${step(has2B, false, `2 · 2B check (from ${tdD(spIso(S.d14)).slice(0, 5)})`, has2B ? '2B loaded' : S.from14 ? 'load the GSTR-2B of ' + mon : 'opens on the 14th')}</div>`;
   if (has2B && P2.checked) {
+    { const me = (P2.gstin || '') || 'co:' + (state.company || ''), lim = ixAddDays(spIso(new Date()), -180), old = Object.values(p2RegGet()[me] || {}).filter(x => !x.claimed && (x.d || x.vd) && (x.d || x.vd) < lim);
+      if (old.length) h += `<div class="p2w-box warn"><b>Waiting over 180 days (${old.length}):</b> bills put on "ITC later" that are still not in any 2B. Follow up on <a href="#" onclick="showTab('n2a');return false">Not in 2A · 180 days</a>: it shows the s.16(4) last date and makes the reminder letters.</div>`; }
     if (P2W.claimNow.length) h += `<div class="p2w-box ok"><b>Claim now (${P2W.claimNow.length}):</b> bills deferred earlier are in this 2B. ITC ${money(P2W.claimNow.reduce((s, x) => s + x.tax, 0))}: ${P2W.claimNow.slice(0, 8).map(x => `${tdH(x.party)} ${tdH(x.no || x.vno)}`).join(', ')}${P2W.claimNow.length > 8 ? '…' : ''}</div>`;
     h += P2W.extra.length ? `<div class="p2w-box"><b>In Tally, not in ${mon} 2B (${P2W.extra.length}) · ITC later:</b> vouchers stay as they are; credit only when the bill shows in a 2B (s.16(2)(aa) CGST Act). Office Desk checks them against the next 2Bs.
-      The supplier has not reported these: follow up.<table class="table p2w-t"><thead><tr><th>Supplier</th><th>Bill no.</th><th>Date</th><th class="num">Amount</th><th></th></tr></thead><tbody>${P2W.extra.map(x => { const msg = `Dear ${x.party}, your bill ${x.no || x.vno} dated ${tdD(x.d || x.vd)} for ₹${fmt(x.amt)} is not in our GSTR-2B for ${mon}. Please report it in your GSTR-1 so that we can take the credit. Thank you.`;
-        return `<tr><td>${tdH(x.party)}<small> ${x.g}</small></td><td>${tdH(x.no || x.vno)}</td><td>${tdD(x.d || x.vd)}</td><td class="num">${fmt(x.amt)}</td><td><button type="button" class="btn sm" data-msg="${tdH(msg)}" onclick="navigator.clipboard.writeText(this.dataset.msg);toast('Message copied.','ok')">Copy message</button></td></tr>`; }).join('')}</tbody></table></div>`
-      : `<div class="p2w-box ok">Every ${mon} purchase bill in Tally with a supplier GSTIN is in the 2B.</div>`; }
+      The supplier has not reported these: letters below.<table class="table p2w-t"><thead><tr><th>Supplier</th><th>Bill no.</th><th>Date</th><th class="num">Amount</th></tr></thead><tbody>${P2W.extra.map(x => { const msg = `Dear ${x.party}, your bill ${x.no || x.vno} dated ${tdD(x.d || x.vd)} for ₹${fmt(x.amt)} is not in our GSTR-2B for ${mon}. Please report it in your GSTR-1 so that we can take the credit. Thank you.`;
+        return `<tr><td>${tdH(x.party)}<small> ${x.g}</small></td><td>${tdH(x.no || x.vno)}</td><td>${tdD(x.d || x.vd)}</td><td class="num">${fmt(x.amt)}</td></tr>`; }).join('')}</tbody></table></div>`
+      : P2W.inMon ? `<div class="p2w-box ok">Every ${mon} purchase bill in Tally with a supplier GSTIN is in the 2B.</div>` : `<div class="p2w-box">No ${mon} purchase bills in Tally yet: every 2B bill below is to be booked.</div>`; }
   if (fol.length) { const by = {}; fol.forEach(o => { const k = o.g; (by[k] = by[k] || { nm: o.nm || p2Party(o).n, L: [] }).L.push(o); });
-    h += `<div class="p2w-box warn"><b>In 2A, not in 2B (${fol.length}) · vendor follow-up:</b> not imported, no ITC yet.<table class="table p2w-t"><thead><tr><th>Supplier</th><th>Bills</th><th class="num">GST</th><th></th></tr></thead><tbody>${Object.entries(by).map(([g, x]) => { const tax = x.L.reduce((s, o) => s + o.parts.reduce((t, p) => t + p.ig + p.cg + p.sg, 0), 0);
+    h += `<div class="p2w-box warn"><b>In 2A, not in 2B (${fol.length}) · vendor follow-up:</b> not imported, no ITC yet: letters below.<table class="table p2w-t"><thead><tr><th>Supplier</th><th>Bills</th><th class="num">GST</th></tr></thead><tbody>${Object.entries(by).map(([g, x]) => { const tax = x.L.reduce((s, o) => s + o.parts.reduce((t, p) => t + p.ig + p.cg + p.sg, 0), 0);
       const msg = `Dear ${x.nm}, the following bills are not in our GSTR-2B for ${mon}: ${x.L.map(o => `${o.no} dt ${tdD(o.d)}`).join(', ')}. Please file / correct your GSTR-1 so that we can take the credit. Thank you.`;
-      return `<tr><td>${tdH(x.nm)}<small> ${g}</small></td><td>${x.L.map(o => tdH(o.no)).join(', ')}</td><td class="num">${fmt(tdR2(tax))}</td><td><button type="button" class="btn sm" data-msg="${tdH(msg)}" onclick="navigator.clipboard.writeText(this.dataset.msg);toast('Message copied.','ok')">Copy message</button></td></tr>`; }).join('')}</tbody></table></div>`; }
+      return `<tr><td>${tdH(x.nm)}<small> ${g}</small></td><td>${x.L.map(o => tdH(o.no)).join(', ')}</td><td class="num">${fmt(tdR2(tax))}</td></tr>`; }).join('')}</tbody></table></div>`; }
   return h + '</div>';
 }
 (() => { const _r = p2Render; p2Render = function () { const r = _r.apply(this, arguments), host = ix$('p2Box'); if (!host) return r;
@@ -19341,6 +19348,183 @@ function p2WfHtml() {
 .p2w-step b{color:var(--mint-ink);font-size:13.5px}.p2w-step span{font-size:12.5px}.p2w-step.on{border-color:var(--mint-accent-ink);box-shadow:inset 3px 0 0 var(--mint-accent)}.p2w-step.done b::after{content:" ✓";color:var(--mint-accent-ink)}
 .p2w-box{border:1px solid var(--mint-rule);border-radius:14px;padding:10px 14px;font-size:13px;background:var(--mint-surface)}.p2w-box.ok{border-color:#86efac}.p2w-box.warn{border-color:#fcd34d}
 .p2w-t{margin-top:8px;font-size:12.5px}.p2w-t small{color:var(--mint-muted);margin-left:6px}.p2w-t .num{text-align:right}`; document.head.appendChild(st); })();
+// Letters to suppliers, as on the reconciliation screen: bills not in GSTR-2B (ours in Tally, and 2A bills the 2B left out)
+function p2LetterRows() { const mon = p2Period(), rows = [];
+  P2W.extra.forEach(x => rows.push({ bucket: 'BOOKS_ONLY', ctin: x.g, tradeName: x.party, rawDocNo: x.no || x.vno, docDate: x.d || x.vd, booksTax: +x.tax || 0, portalTax: 0, diffTax: +x.tax || 0 }));
+  P2.inv.filter(o => o.follow).forEach(o => { const tax = tdR2(o.parts.reduce((s, p) => s + p.ig + p.cg + p.sg, 0)); rows.push({ bucket: 'BOOKS_ONLY', ctin: o.g, tradeName: o.nm || p2Party(o).n, rawDocNo: o.no, docDate: o.d, booksTax: tax, portalTax: 0, diffTax: tax }); });
+  return rows; }
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try {
+  if (typeof LK_G2B === 'undefined' || typeof lkMount !== 'function') return;
+  const kit = { ...LK_G2B, key: 'p2', tab: 'tab-gstr2b', file: 'GSTR2B_vendor_follow_up',
+    desc: 'Made from the 2B check above: bills in Tally that are not in GSTR-2B, and GSTR-2A bills the 2B left out. One letter per supplier: copy it as e-mail or WhatsApp message, or save as PDF. For older bills still not uploaded (180 days, s.16(4) last date), use <a href="#" onclick="showTab(\'n2a\');return false">Not in 2A · 180 days</a>.',
+    empty: () => P2.inv.some(o => o.src === '2B') && P2.checked ? 'No supplier needs a letter: every bill is in GSTR-2B.' : 'Load the GSTR-2B and let Tally be checked: letters are made from the result.',
+    groups: () => { const keep = GrAppState.results; GrAppState.results = p2LetterRows(); try { const per = p2Period(); return LK_G2B.groups().map(g => ({ ...g, per })); } finally { GrAppState.results = keep; } } };
+  lkMount(kit);
+  const st = document.createElement('style'); st.textContent = '.n2fu-act{white-space:normal!important;min-width:120px}.n2fu-act .btn{display:block;width:100%;margin:2px 0;white-space:nowrap}'; document.head.appendChild(st);
+  const _r = p2Render; p2Render = function () { const r = _r.apply(this, arguments); try { lkRender('p2'); } catch (e) {} return r; };
+} catch (e) {} }, 0));
+// 180-day follow-up: supplier bills not paid within 180 days of the invoice date
+// CGST s.16(2) second proviso + Rule 37(2) (as substituted by Notfn 19/2022-CT): add the ITC on the unpaid part to output tax in the 3B
+// of the month after the month in which the 180 days end (Table 4(B)(2)), with interest u/s 50; take it back when paid (Table 4(A)(5)).
+const P2R37 = { rows: null, asOn: '', err: '' };
+function p2R37Mon(iso) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + 180); return new Date(d.getFullYear(), d.getMonth() + 1, 1); }
+async function p2R37Run() {
+  if (P2R37.busy) return; if (!state.live) return toast('Connect to Tally first (click the status badge at the top).', 'warn');
+  P2R37.busy = true; P2R37.err = ''; p2R37Paint('Reading open supplier bills from Tally…');
+  try {
+    if (!Object.keys(state.groupParent || {}).length) await tdLoadGroups();
+    let LB = (P2.led && P2.led.byName) || null, cred;
+    if (LB) cred = n => !!(LB[n.toLowerCase()] || {}).cred;
+    else { const d = await tdCollection('Ledger', 'Name,Parent'), M = {}; d.querySelectorAll('LEDGER').forEach(l => { const n = (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(); if (n) M[n.toLowerCase()] = (l.querySelector('PARENT')?.textContent || '').trim().toLowerCase(); });
+      cred = n => { let g = M[n.toLowerCase()] || ''; for (let i = 0; g && i < 12; i++) { if (g === 'sundry creditors') return true; g = (state.groupParent[g] || '').toLowerCase(); } return false; }; }
+    const today = spIso(new Date()), B = (await tdBills()).filter(b => b.date && b.bal > 0.5 && cred(b.party));
+    const H = {}; ((P2.hist && P2.hist.bills) || []).forEach(v => { const tot = Math.abs((v.ents.find(e => e.l === v.party) || { a: 0 }).a) || v.amt || 0, tax = Math.abs(v.ents.filter(e => /igst|cgst|sgst|utgst/i.test(e.l) && !/pur|sale|expense|charges|rcm|reverse/i.test(e.l)).reduce((s, e) => s + (+e.a || 0), 0)); if (tot && tax) [v.no, v.vno].forEach(n => { if (n) H[v.party.toLowerCase() + '|' + p2Loose(n)] = tax / tot; }); });
+    P2R37.rows = B.map(b => { const age = ixDays(b.date, today), f = H[b.party.toLowerCase() + '|' + p2Loose(b.name)]; return { ...b, age, end: ixAddDays(b.date, 180), mon: p2R37Mon(b.date), itc: f != null ? tdR2(b.bal * f) : null }; })
+      .filter(r => r.age > 150).sort((a, b) => b.age - a.age);
+    P2R37.asOn = today;
+  } catch (e) { P2R37.err = 'Tally did not give the bills: ' + (e.message || e); }
+  P2R37.busy = false; p2R37Paint();
+}
+function p2R37Paint(msg) {
+  const el = ix$('p2R37Box'); if (!el) return; if (msg) { el.innerHTML = `<p class="muted">${msg}</p>`; return; }
+  if (P2R37.err) { el.innerHTML = `<p class="muted">${tdH(P2R37.err)}</p>`; return; }
+  const R = P2R37.rows; if (!R) { el.innerHTML = `<p class="muted">Reads the open supplier bills (bill-wise) from Tally, once. Bills older than 150 days are listed: pay them before day 180, or reverse the credit.</p>`; return; }
+  const over = R.filter(r => r.age > 180), soon = R.filter(r => r.age <= 180), mon = d => d.toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+  const tab = (L, last) => `<div class="table-wrap"><table><thead><tr><th>Supplier</th><th>Bill</th><th>Bill date</th><th class="num">Days</th><th class="num">Unpaid</th><th class="num">ITC on unpaid</th><th>${last}</th></tr></thead><tbody>${L.map(r => `<tr><td>${tdH(r.party)}</td><td>${tdH(r.name)}</td><td>${tdD(r.date)}</td><td class="num">${r.age}</td><td class="num">${fmt(tdR2(r.bal))}</td><td class="num">${r.itc == null ? '<span class="muted" title="This bill is not in the purchases read for the 2B check: GST share = unpaid × GST ÷ bill total">open the bill</span>' : fmt(r.itc)}</td><td>${r.age > 180 ? 'GSTR-3B of ' + mon(r.mon) : 'pay by ' + tdD(r.end)}</td></tr>`).join('')}</tbody></table></div>`;
+  const sum = L => fmt(tdR2(L.reduce((s, r) => s + r.bal, 0)));
+  el.innerHTML = `<p class="muted">As on ${tdD(P2R37.asOn)}: ${soon.length} bill(s) to pay within 180 days (₹${sum(soon)}), ${over.length} bill(s) unpaid beyond 180 days (₹${sum(over)}).</p>`
+    + (soon.length ? `<h3 class="p2w-h">Pay before day 180 · follow up with the client</h3>${tab(soon, 'Pay by')}` : '')
+    + (over.length ? `<h3 class="p2w-h">Unpaid beyond 180 days · reverse the credit</h3><p class="muted">Add the ITC on the unpaid part to output tax in Table 4(B)(2) of the GSTR-3B named, with interest u/s 50; take it back in Table 4(A)(5) once paid (s.16(2) second proviso, Rule 37). Not for reverse-charge bills.</p>${tab(over, 'Reverse in')}` : '')
+    + (!R.length ? '<p class="muted">No supplier bill is older than 150 days.</p>' : '');
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try {
+  const t = ix$('tab-gstr2b'), lk = ix$('lkBox_p2'); if (!t || ix$('p2R37Box')) return; const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML = `<div class="card-header"><div><h2 class="card-title">180-day follow-up · supplier payments</h2><p class="card-desc">ITC stays only if the supplier is paid within 180 days of the invoice date (s.16(2) second proviso, Rule 37). Open bills come from Tally's bill-wise details.</p></div><div class="toolbar"><button class="btn primary sm" onclick="p2R37Run()">Check unpaid bills</button></div></div><div class="card-content"><div id="p2R37Box"></div></div>`;
+  const lc = lk && lk.closest('.card'); lc ? t.insertBefore(c, lc) : t.appendChild(c); p2R37Paint();
+} catch (e) {} }, 0));
+
+// "Not in 2A · 180 days" also takes the portal's GSTR-2A CSV (MyReport_..._registered_persons (n).csv), the file the office downloads every month
+// GSTR-3B of a month is due on the 20th of the next (s.39(7), Rule 61(5)); before that "3B not filed" is not a problem yet
+const p2Due3b = d => { if (!d) return true; const x = new Date(d.slice(0, 7) + '-01T00:00:00'); x.setMonth(x.getMonth() + 1); x.setDate(20); return spIso(new Date()) > spIso(x); };
+(() => { const _f = n2Files; n2Files = async function (inp) {
+  const all = [...inp.files], csv = all.filter(f => /\.csv$/i.test(f.name)), rest = all.filter(f => !/\.csv$/i.test(f.name)); let n = 0;
+  for (const f of csv) { try { const L = p2Parse(await f.text(), f.name); if (!L.length) throw new Error('no invoices found');
+      L.forEach(o => { const s = k => tdR2(o.parts.reduce((a, p) => a + (+p[k] || 0), 0)), yn = x => /^y/i.test(x || '') ? 'Y' : /^n/i.test(x || '') ? 'N' : '';
+        n2Add({ kind: o.kind, ctin: o.g, name: o.nm || '', no: o.no, date: o.d, val: o.v, tx: s('tx'), ig: s('ig'), cg: s('cg'), sg: s('sg'), ce: s('ce'), per: (o.d || '').slice(0, 7), filed: '', cfs: yn(o.f1), cfs3b: yn(o.f3), rc: o.rc ? 'Y' : 'N', file: f.name }); n++; });
+      n2.files.push(f.name); } catch (e) { toast(`${f.name}: ${e.message}`, 'bad'); } }
+  if (rest.length) { const dt = new DataTransfer(); rest.forEach(f => dt.items.add(f)); await _f.call(this, { files: dt.files, value: '' }); }
+  else { try { inp.value = ''; } catch (e) {} if (n) toast(`${n} supplier invoice(s)/note(s) added from GSTR-2A, ${Object.keys(n2.a2).length} in all.`, 'ok'); n2Run(); } }; })();
+
+// any source (JSON, Excel, CSV): a supplier's GSTR-3B counts as "not filed" only after its due date
+(() => { const _a = n2Add; n2Add = function (o) { if (o && o.cfs3b === 'N' && !p2Due3b(o.per || o.date || '')) o = { ...o, cfs3b: '' }; return _a.call(this, o); }; })();
+
+// ITC rules on the 2B check:
+//  · office rule: no ITC on bank / payment-app charges (and, if set, on bills with tiny GST). These come in through the bank
+//    statement as an expense, so they are not imported as purchase bills and their GST is left out of the claim.
+//  · s.17(5) CGST Act: suppliers whose name points to a blocked head (cars, food, insurance, club, travel, works contract,
+//    gifts) are flagged to confirm. They stay importable: whether credit is blocked depends on the use (a tipper is allowed, a car is not).
+const P2I_KEY = 'od_itc_rules_v1';
+const P2I_DEF = { names: 'bank, phonepe, phone pe, paytm, razorpay, google pay, gpay, bharatpe, cashfree, payu, billdesk, ccavenue, pine labs, amazon pay, mswipe, instamojo', upto: '' };
+const p2iCfg = () => { try { return { ...P2I_DEF, ...JSON.parse(localStorage.getItem(P2I_KEY) || '{}') }; } catch (e) { return { ...P2I_DEF }; } };
+function p2iSave() { const g = id => (ix$(id) || {}).value || ''; try { localStorage.setItem(P2I_KEY, JSON.stringify({ names: g('p2iNames'), upto: g('p2iUpto') })); } catch (e) {} p2Dedupe(); if (P2.checked) p2MarkBooks(); p2Render(); }
+const P2I_BLOCK = [
+  [/\b(motors?|automobiles?|auto\s*mobiles?|tyres?|tires?|car\s*(care|wash|world)|service\s*station|maruti|hyundai|toyota|honda|mahindra|tata\s*motors|kia|skoda|renault)\b/i, 's.17(5)(a)/(ab)', 'Vehicle purchase, repair, tyres or insurance: allowed for goods vehicles (trucks, tippers, tractors used in the business); blocked for cars and other vehicles carrying 13 persons or fewer'],
+  [/\b(hotels?|restaurants?|caterers?|catering|bakery|bakers|sweets|resorts?|dhaba|food|canteen|cafe)\b/i, 's.17(5)(b)(i)', 'Food, beverages and outdoor catering: blocked unless used for the same kind of supply or required by law to be given to employees'],
+  [/\b(insurance|assurance)\b/i, 's.17(5)(b)(i) / (ab)', 'Insurance: life and health insurance blocked (unless required by law for employees); insurance of a blocked vehicle blocked; insurance of goods vehicles, stock, plant allowed'],
+  [/\b(club|gym|fitness|spa|salon|beauty)\b/i, 's.17(5)(b)(i)/(ii)', 'Club, health and fitness, beauty treatment: blocked'],
+  [/\b(travels?|tours?|cabs?|taxi|holidays?)\b/i, 's.17(5)(b)(i)/(iii)', 'Rent-a-cab and travel benefits to employees: blocked unless required by law or used for the same kind of supply'],
+  [/\b(builders?|constructions?|developers?|contractors?|interiors?)\b/i, 's.17(5)(c)/(d)', 'Works contract / goods and services for building an immovable property on own account: blocked, except plant and machinery'],
+  [/\b(jewell?ers?|gifts?|novelt(y|ies)|crackers)\b/i, 's.17(5)(h)', 'Gifts and free samples: blocked']];
+const P2I_DEC = 'od_itc_dec_v1', p2iMe = () => (P2.gstin || '') || 'co:' + (state.company || '');
+const p2iDecs = () => { try { return JSON.parse(localStorage.getItem(P2I_DEC) || '{}'); } catch (e) { return {}; } };
+function p2iDecide(g, v) { const D = p2iDecs(), me = p2iMe(); D[me] = D[me] || {}; if (v) D[me][g] = v; else delete D[me][g]; try { localStorage.setItem(P2I_DEC, JSON.stringify(D)); } catch (e) {} p2Dedupe(); if (P2.checked) p2MarkBooks(); p2Render(); }
+function p2iRule(o) { const C = p2iCfg(), nm = String(o.nm || p2Party(o).n || ''), tax = tdR2(o.parts.reduce((s, p) => s + p.ig + p.cg + p.sg + p.ce, 0));
+  const words = String(C.names || '').split(',').map(w => w.trim()).filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*'));
+  if (words.length && new RegExp('\\b(' + words.join('|') + ')\\b', 'i').test(nm)) return { k: 'no', law: 'Office rule', why: 'Bank / payment-app charges: no ITC taken (office rule). Booked from the bank statement as an expense, so not imported here' };
+  if (+C.upto > 0 && tax > 0 && tax <= +C.upto) return { k: 'no', law: 'Office rule', why: `GST ₹${fmt(tax)} is within ₹${fmt(+C.upto)}: no ITC taken (office rule)` };
+  const dec = (p2iDecs()[p2iMe()] || {})[o.g];
+  for (const [re, law, why] of P2I_BLOCK) if (re.test(nm)) return dec === 'ok' ? { k: 'ok', law, why: `ITC allowed: you confirmed this supplier is for business use not blocked by ${law} (e.g. goods vehicles)` } : dec === 'blk' ? { k: 'blk', law, why: `ITC blocked (${law}): you confirmed it; book the GST into the cost, not input tax` } : { k: 'chk', law, why: `Check ${law}: ${why}` };
+  return null; }
+function p2iApply() { const per = p2Period(), pm = per ? per.slice(2) + '-' + per.slice(0, 2) : '';
+  P2.inv.forEach(o => { if (o.src === '2B' && pm && o.d && o.d.slice(0, 7) < pm && o.st === 'ready' && !/came in the/.test(o.why || '')) o.why = `Dated ${tdD(o.d)} but came in the ${p2MonTxt(p2Mon(per))} 2B (filed late by the supplier): ITC goes in the ${p2MonTxt(p2Mon(per))} GSTR-3B (s.16(2)(aa)); voucher date as chosen above` + (o.why ? ' · ' + o.why : ''); });
+  P2.inv.forEach(o => { if (o.src === '2A' && o.follow) { o.itc = null; return; } const R = o.itc = (o.st === 'dup' ? null : p2iRule(o)); if (!R) return;
+    if (R.k === 'no') { if (o.st === 'ready' || o.st === 'check') { o.st = 'check'; o.tick = false; } o.why = R.why + (o.st === 'tally' ? ' (already in Tally: keep its GST in the expense, not in input tax)' : ''); }
+    else if (!/^(Check s\.17\(5\)|ITC allowed: you|ITC blocked \()/.test(String(o.why || ''))) o.why = R.why + (o.why ? ' · ' + o.why : ''); }); }
+(() => { const _d = p2Dedupe; p2Dedupe = function () { const r = _d.apply(this, arguments); try { p2iApply(); const k = o => (o.src === '2A' && o.st === 'dup') ? 1 : 0; P2.inv.sort((a, b) => k(a) - k(b)); } catch (e) {} return r; }; // 2A copies of 2B bills go to the bottom
+  const _m = p2MarkBooks; p2MarkBooks = function () { const r = _m.apply(this, arguments); try { p2iApply(); } catch (e) {} return r; }; })();
+// the box on the workflow panel: what is claimed, what is not, and where it goes in GSTR-3B
+function p2iBox() { const two = P2.inv.filter(o => o.src === '2B'); if (!two.length) return '';
+  const tax = o => tdR2(o.parts.reduce((s, p) => s + p.ig + p.cg + p.sg + p.ce, 0)), sum = L => tdR2(L.reduce((s, o) => s + tax(o), 0)), money = x => '₹' + fmt(tdR2(x));
+  const no = two.filter(o => o.itc && o.itc.k === 'no'), chk = two.filter(o => o.itc && o.itc.k === 'chk'), blk = two.filter(o => o.itc && o.itc.k === 'blk'), okd = two.filter(o => o.itc && o.itc.k === 'ok'), all = sum(two), C = p2iCfg();
+  const row = (o, btn) => `<tr><td>${tdH(o.nm || p2Party(o).n)}<small> ${o.g}</small></td><td>${tdH(o.no)}</td><td class="num">${fmt(tax(o))}</td><td>${tdH(o.itc.law)}</td>${btn ? `<td style="white-space:nowrap">${btn === 'ask' ? `<button type="button" class="btn sm" onclick="p2iDecide('${o.g}','ok')">Allowed: goods vehicle / business</button> <button type="button" class="btn ghost sm" onclick="p2iDecide('${o.g}','blk')">Blocked</button>` : `<button type="button" class="btn ghost sm" onclick="p2iDecide('${o.g}','')">Undo</button>`}</td>` : ''}</tr>`;
+  return `<div class="p2w-box"><b>ITC in this 2B:</b> ${money(all)} in all${no.length ? ` · not taken (office rule) ${money(sum(no))}` : ''}${blk.length ? ` · blocked s.17(5) ${money(sum(blk))}` : ''}${chk.length ? ` · to confirm under s.17(5) ${money(sum(chk))}` : ''} · <b>claim ${money(all - sum(no) - sum(blk))}</b>${chk.length ? ' less whatever of the s.17(5) list is blocked' : ''}.
+    ${no.length ? `<div style="margin-top:6px">Not taken: GSTR-3B Table 4(A)(5) fills itself from the 2B, so either enter 4(A)(5) less ${money(sum(no))}, or show it in Table 4(B)(2) (Circular 170/02/2022-GST, para 4).</div><table class="table p2w-t"><thead><tr><th>Supplier</th><th>Bill</th><th class="num">GST</th><th>Why</th></tr></thead><tbody>${no.map(row).join('')}</tbody></table>` : ''}
+    ${chk.length ? `<div style="margin-top:6px">Confirm the use of these (remembered for this client): if blocked, reverse in Table 4(B)(1) (Circular 170/02/2022-GST, para 4; s.17(5) CGST Act).</div><table class="table p2w-t"><thead><tr><th>Supplier</th><th>Bill</th><th class="num">GST</th><th>Head</th><th></th></tr></thead><tbody>${chk.map(o => row(o, 'ask')).join('')}</tbody></table>` : ''}
+    ${blk.length ? `<div style="margin-top:6px">Blocked (you confirmed): reverse ${money(sum(blk))} in Table 4(B)(1) (Circular 170/02/2022-GST, para 4).</div><table class="table p2w-t"><tbody>${blk.map(o => row(o, 'undo')).join('')}</tbody></table>` : ''}
+    ${okd.length ? `<div style="margin-top:6px">Allowed (you confirmed business use, remembered for this client): ${okd.map(o => tdH(o.nm || p2Party(o).n) + ' ' + tdH(o.no)).join(', ')} <button type="button" class="btn ghost sm" onclick="${[...new Set(okd.map(o => o.g))].map(g => `p2iDecide('${g}','')`).join(';')}">Undo</button></div>` : ''}
+    <div class="p2i-set"><label>No ITC for suppliers named <input id="p2iNames" value="${tdH(C.names)}" onchange="p2iSave()" style="width:420px"></label><label>and bills with GST up to ₹ <input id="p2iUpto" value="${tdH(C.upto)}" placeholder="off" onchange="p2iSave()" style="width:70px"></label></div></div>`; }
+function p2iPushBox() { if (!P2.inv.some(o => o.src === '2B')) return ''; const sel = P2.inv.filter(o => o.tick), tot = tdR2(sel.reduce((s, o) => s + (o.rc ? o.tx : o.tot), 0)), on = state.live && P2.checked && !P2.busy && sel.length;
+  const why = !state.live ? 'Connect Tally first (Office Desk Auto).' : !P2.checked ? 'Tally is being checked for bills already entered…' : !sel.length ? 'Nothing left to book: every 2B bill is in Tally or set aside.' : `Books the ticked bills as Purchase vouchers in ${tdH(TDK.company || state.company || 'Tally')}. Bank charges and other "no ITC" bills are not ticked. You confirm before anything is sent.`;
+  return `<div class="p2w-box ok" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button type="button" class="btn success" ${on ? '' : 'disabled style="opacity:.45"'} onclick="p2Push(false)">Push ${sel.length} bill${sel.length === 1 ? '' : 's'} to Tally${sel.length ? ' · ₹' + fmt(tot) : ''}</button><button type="button" class="btn sm" ${sel.length ? '' : 'disabled style="opacity:.45"'} onclick="p2Push(true)">Download XML instead</button><span style="font-size:12.5px">${why}</span></div>`; }
+(() => { const _w = p2WfHtml; p2WfHtml = function () { const h = _w.apply(this, arguments); if (!h) return h; const b = p2iBox() + p2iPushBox(); return b ? h.replace(/<\/div>$/, b + '</div>') : h; }; })();
+document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.p2i-set{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:inherit}.p2i-set input{margin-left:6px;padding:4px 8px;border:1px solid var(--mint-rule,#cde3da);border-radius:8px;font:inherit}'; document.head.appendChild(st); });
+
+// GSTR-2B reconciliation inside the 2A / 2B → Tally screen.
+// Uses the same engine as the recon tab (reconcileDatasets + grRepair for typing errors), fed from what this screen already
+// has: the 2B (and IMS) file and the Tally purchase bills read for the check. Nothing more is read from Tally.
+// Fuzzy pairing (grRepair): GSTIN one to three characters off or same PAN, invoice no. up to two characters off, same last
+// four digits, same number once the prefix and the financial year are taken off (SVT-545/26-27 = 545), digits in a
+// different order, supplier amendments (B2BA / CDNRA).
+const grCore = s => { let x = String(s || '').toUpperCase().replace(/(?<!\d)(?:20)?(\d{2})\s*[-\/]\s*(?:20)?(\d{2})(?!\d)/g, (m, a, b) => (+b === +a + 1 ? ' ' : m));
+  const d = x.match(/\d+/g); return d ? d[d.length - 1].replace(/^0+/, '') : ''; };
+const P2R = { out: null, key: '', open: true, show: 'act' };
+const P2R_TK = 'od_2brecon_tol_v1', p2rTol = () => { try { const o = JSON.parse(localStorage.getItem(P2R_TK) || '{}'); return { tax: o.tax === undefined || o.tax === '' ? 1 : +o.tax, days: o.days === undefined || o.days === '' ? 5 : +o.days }; } catch (e) { return { tax: 1, days: 5 }; } };
+function p2rTolSave() { try { localStorage.setItem(P2R_TK, JSON.stringify({ tax: ix$('p2rTax').value, days: ix$('p2rDays').value })); } catch (e) {} P2R.key = ''; p2Render(); }
+function p2ReconRun() {
+  const per = p2Period(), two = P2.inv.filter(o => o.src === '2B' || o.src === 'IMS'); P2R.out = null; if (!per || !two.length || !P2.checked || !P2.hist) return null;
+  const y = +per.slice(2), m = +per.slice(0, 2) - 1, inMon = d => { const x = new Date(d + 'T00:00:00'); return x.getFullYear() === y && x.getMonth() === m; };
+  const LB = (P2.led || {}).byName || {}, key2B = new Set(two.map(o => o.g + '|' + grCore(o.no)));
+  const books = [], seen = new Set();
+  (P2.hist.bills || []).forEach((v, i) => { const g = v.gst || ''; if (!g) return; if (!inMon(v.vd) && !key2B.has(g + '|' + grCore(v.no))) return; // the month's bills, and bills of other months that are in this 2B
+    const h = { ig: 0, cg: 0, sg: 0, ce: 0 }; let tx = 0;
+    (v.ents || []).forEach(e => { const l = LB[e.l.toLowerCase()], n = e.l.toLowerCase(), byName = !/pur|sale|expense|charges/.test(n) && (/cess/.test(n) ? 'ce' : /igst|integrated/.test(n) ? 'ig' : /cgst|central/.test(n) ? 'cg' : /sgst|utgst|state tax/.test(n) ? 'sg' : ''); const k = l && l.duty ? p2Head(l) : byName; if (k && h[k] !== undefined) h[k] += Math.abs(e.a); else if ((l && l.pur) || /purchase|pur\b/.test(n)) tx += Math.abs(e.a); });
+    const cn = /debit\s*note/i.test(v.vt), id = 'B' + i; if (seen.has(id)) return; seen.add(id);
+    books.push({ id, ctin: g, tradeName: v.party, rawDocNo: v.no || v.vno, docDate: v.d || v.vd, docType: cn ? 'CN' : 'INV', igst: tdR2(h.ig), cgst: tdR2(h.cg), sgst: tdR2(h.sg), cess: tdR2(h.ce), taxableValue: tdR2(tx) }); });
+  const gstr2b = two.filter(o => o.src === '2B').map((o, i) => { const s = k => tdR2(o.parts.reduce((t, p) => t + (+p[k] || 0), 0));
+    return { id: 'P' + i, ctin: o.g, tradeName: o.nm || p2Party(o).n, rawDocNo: o.no, docDate: o.d, docType: o.kind === 'CN' ? 'CN' : o.kind === 'DN' ? 'DN' : 'INV', igst: s('ig'), cgst: s('cg'), sgst: s('sg'), cess: s('ce'), taxableValue: s('tx'), rcm: !!o.rc, imsStatus: o.ims || 'NO_ACTION', amended: !!o.am, origDocNo: o.am || '' }; });
+  const cfg = { ...getConfig(), activeGstin: P2.gstin || '', period: per, periods: null, exactTol: p2rTol().tax, nearTol: p2rTol().tax, dateDriftDays: p2rTol().days, evalDate: spIso(new Date()) };
+  try { P2R.out = reconcileDatasets({ books, ims: [], gstr2b, gstr2a: [] }, cfg); } catch (e) { P2R.out = { rows: [], quarantined: [], err: e.message }; }
+  // ITC rules from the 2B check travel with the rows
+  P2R.out.rows.forEach(r => { const o = two.find(o => o.g === r.ctin && String(r.rawDocNo).split(' / ').some(n => grCore(n) === grCore(o.no))); if (o && o.itc) r.itc = o.itc; });
+  P2R.out.rows.forEach(r => { if (r.bucket === 'BOOKS_ONLY' && r.docType === 'CN') { r.flags = [`Supplier's credit note: in Tally, not in this 2B (not yet filed by the supplier, or kept pending in IMS). If it is in IMS, accept it so the 2B shows it; a credit note can be kept pending for one tax period only (GSTN IMS advisory). Meanwhile take ITC as per Tally, lower by ₹${fmt(Math.abs(r.booksTax))}, not the higher 2B figure (s.34 / s.16 CGST Act)`, ...(r.flags || []).filter(f => !/^Not in GSTR-2B/.test(f))]; r.imsAction = 'Accept the credit note in IMS'; } });
+  P2R.out.rows.forEach(r => { const d = tdR2((r.booksTax || 0) - (r.portalTax || 0)); if (r.bucket === 'NEAR' && Math.abs(d) > cfg.exactTol && !(r.flags || []).some(f => /GST in Tally|Tax Head|differs/i.test(f))) (r.flags = r.flags || []).push(`GST in Tally ₹${fmt(r.booksTax)} vs 2B ₹${fmt(r.portalTax)}: difference ₹${fmt(Math.abs(d))} is above the ₹${fmt(cfg.exactTol)} allowed; check the bill and correct Tally or ask the supplier to amend`); });
+  P2R.out.books = books.length; P2R.out.portal = gstr2b.length; return P2R.out; }
+const P2R_LAB = { EXACT: ['Matched', 'b-success'], NEAR: ['Matched, check', 'b-warning'], AMEND_CN_DN: ['Credit / debit note', 'b-warning'], BOOKS_ONLY: ['Only in Tally', 'b-destructive'], IMS_2B_ONLY: ['Only in 2B', 'b-destructive'], '2A_ONLY': ['Only in 2A', 'b-info'], QUARANTINE: ['Check data', 'b-destructive'] };
+const p2rSg = r => (r.docType === 'CN' ? -1 : 1), p2rB = r => p2rSg(r) * Math.abs(r.booksTax || 0), p2rP = r => p2rSg(r) * Math.abs(r.portalTax || 0);
+function p2ReconHtml() {
+  const O = P2R.out; if (!O) return P2.inv.some(o => o.src === '2B') ? `<div class="p2r-empty">${P2.checked ? 'Load the GSTR-2B to reconcile.' : 'The reconciliation runs once Tally is checked (above).'}</div>` : '<div class="p2r-empty">Load the GSTR-2B and let Tally be checked: the reconciliation fills itself.</div>';
+  const R = [...O.rows, ...(O.quarantined || [])], c = {}; R.forEach(r => c[r.bucket] = (c[r.bucket] || 0) + 1);
+  const sum = (L, k) => tdR2(L.reduce((s, r) => s + (k === 'booksTax' ? p2rB(r) : k === 'portalTax' ? p2rP(r) : (+r[k] || 0)), 0)), money = x => (x < 0 ? '-' : '') + '₹' + fmt(tdR2(Math.abs(x)));
+  const act = R.filter(r => r.bucket !== 'EXACT' || (r.flags || []).some(f => !/^Format:/.test(f)));
+  const L = (P2R.show === 'all' ? R : act).slice().sort((a, b) => (b.risk || 0) - (a.risk || 0) || Math.abs(b.diffTax || 0) - Math.abs(a.diffTax || 0));
+  const chips = Object.keys(P2R_LAB).filter(k => c[k]).map(k => `<span class="badge ${P2R_LAB[k][1]}">${P2R_LAB[k][0]}: ${c[k]}</span>`).join(' ');
+  const what = r => { const F = (r.flags || []).filter(f => !/^Format:/.test(f)); if (r.itc) F.unshift(r.itc.why); return F.map(f => tdH(String(f).replace(/ — /g, ': '))).join('<br>') || (r.bucket === 'EXACT' ? 'Same bill no., date and GST' : ''); };
+  return `<div class="p2r-sum">${chips} <span class="p2r-tot">GST in Tally ${money(sum(R, 'booksTax'))} · in 2B ${money(sum(R, 'portalTax'))} · difference ${money(sum(R, 'booksTax') - sum(R, 'portalTax'))}</span></div>
+    <div class="p2r-bar"><label><input type="radio" name="p2rShow" ${P2R.show === 'act' ? 'checked' : ''} onchange="P2R.show='act';p2ReconPaint()"> Needs action (${act.length})</label><label><input type="radio" name="p2rShow" ${P2R.show === 'all' ? 'checked' : ''} onchange="P2R.show='all';p2ReconPaint()"> All (${R.length})</label><label>GST difference allowed ₹ <input id="p2rTax" value="${p2rTol().tax}" onchange="p2rTolSave()" style="width:56px"></label><label>Date difference allowed <input id="p2rDays" value="${p2rTol().days}" onchange="p2rTolSave()" style="width:44px"> days</label><button type="button" class="btn sm" onclick="p2ReconCsv()">Download Excel (CSV)</button></div>
+    ${L.length ? `<div class="table-wrap"><table class="table p2r-t"><thead><tr><th>Result</th><th>Supplier</th><th>Bill no. (Tally / 2B)</th><th>Date</th><th class="num">GST in Tally</th><th class="num">GST in 2B</th><th class="num">Difference</th><th>What to do</th></tr></thead><tbody>
+    ${L.map(r => { const lb = P2R_LAB[r.bucket] || [r.bucket, '']; return `<tr><td><span class="badge ${lb[1]}">${lb[0]}</span>${r.repaired ? '<div class="mut">fuzzy match</div>' : ''}</td><td>${tdH(r.tradeName || '')}<div class="mut">${r.ctin || ''}</div></td><td>${tdH(String(r.rawDocNo || ''))}</td><td>${tdD(r.docDate)}</td><td class="num">${fmt(p2rB(r))}</td><td class="num">${fmt(p2rP(r))}</td><td class="num">${fmt(tdR2(p2rB(r) - p2rP(r)))}</td><td class="p2r-w">${what(r)}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="p2r-empty">Every bill matches: same number, date and GST in Tally and in the 2B.</div>'}`; }
+function p2ReconPaint() { const b = ix$('p2rBox'); if (b) b.innerHTML = p2ReconHtml(); }
+function p2ReconCsv() { const O = P2R.out; if (!O) return; const R = [...O.rows, ...(O.quarantined || [])], q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const lines = [['Result', 'Supplier', 'GSTIN', 'Bill no. (Tally / 2B)', 'Date', 'GST in Tally', 'GST in 2B', 'Difference', 'Fuzzy match', 'What to do'].join(',')]
+    .concat(R.map(r => [(P2R_LAB[r.bucket] || [r.bucket])[0], r.tradeName, r.ctin, r.rawDocNo, tdD(r.docDate), p2rB(r), p2rP(r), tdR2(p2rB(r) - p2rP(r)), r.repaired ? 'Yes' : '', [r.itc ? r.itc.why : '', ...(r.flags || [])].filter(Boolean).join(' | ')].map(q).join(',')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' })); a.download = `GSTR2B_reconciliation_${P2.gstin || 'client'}_${p2Period()}.csv`; document.body.appendChild(a); a.click(); a.remove(); }
+(() => { const _r = p2Render; p2Render = function () { const r = _r.apply(this, arguments);
+  try { const k = [P2.checked, P2.inv.length, P2.inv.filter(o => o.tick).length, JSON.stringify(p2iDecs()[p2iMe()] || {}), p2iCfg().names, p2iCfg().upto].join('|'); if (k !== P2R.key) { P2R.key = k; p2ReconRun(); } p2ReconPaint(); } catch (e) { console.warn('p2Recon', e); }
+  return r; }; })();
+document.addEventListener('DOMContentLoaded', () => { setTimeout(() => { const t = ix$('tab-gstr2b'); if (!t || ix$('p2rCard')) return; const c = document.createElement('div'); c.className = 'card'; c.id = 'p2rCard';
+  c.innerHTML = `<div class="card-header"><div><h2 class="card-title">GSTR-2B reconciliation</h2><p class="card-desc">Tally purchase bills of the month against the GSTR-2B, bill by bill. Exact matches first on GSTIN + bill no. + date + GST; then fuzzy: bill no. with a different prefix or year (SVT-545/26-27 = 545), one or two characters off, digits swapped, GSTIN off by a character or a branch of the same PAN, and supplier amendments. ITC can be taken only for bills in the 2B (s.16(2)(aa) CGST Act).</p></div></div><div class="card-content"><div id="p2rBox"></div></div>`;
+  const lk = ix$('lkBox_p2'); const lc = lk && lk.closest('.card'); if (lc) t.insertBefore(c, lc); else t.appendChild(c); p2ReconPaint();
+  const st = document.createElement('style'); st.textContent = '.p2r-sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.p2r-tot{font-size:12.5px;margin-left:6px}.p2r-bar{display:flex;gap:16px;align-items:center;margin:6px 0 10px;font-size:13px}.p2r-bar .btn{margin-left:auto}.p2r-bar input[type=text],.p2r-bar input:not([type]){padding:3px 6px;border:1px solid var(--mint-rule,#cde3da);border-radius:8px;font:inherit}.p2r-w{font-size:12px;min-width:260px;max-width:420px}.p2r-t .mut{font-size:11px;opacity:.7}.p2r-empty{font-size:13px;opacity:.8;padding:6px 0}'; document.head.appendChild(st); }, 0); });
 
 // UX laws pass (Dec 2026). Von Restorff: one primary button per card. Hick: sample loaders folded into one "Load sample" menu. Fitts: the main action is full size.
 function odLawsTidy(root) {
