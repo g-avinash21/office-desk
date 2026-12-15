@@ -3957,7 +3957,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 10:30 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 13:40 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -6340,6 +6340,7 @@ function assignSequenceOrdinals(list) {
   return list;
 }
 
+const grFmtD = d => String(d || '').split('-').reverse().join('-');
 function reconcileDatasets(inputs, cfg) {
   const all = [
     ...(inputs.books || []).map((r, i) => canonicalizeRecord(r, "BOOKS", i)),
@@ -6419,6 +6420,8 @@ function reconcileDatasets(inputs, cfg) {
         Math.abs(grDaysBetween(b.docDate, p.docDate)) <= (cfg.dateDriftDays ?? 5) && Math.abs(grRound2(b.totalTax - p.totalTax)) <= cfg.nearTol
       );
     }
+    let dateOff = false;
+    if (!pMatch) { pMatch = portalRaw.find(p => !usedPortal.has(p.id) && p.ctin === b.ctin && p.normDocNo === b.normDocNo && Math.abs(grRound2(b.totalTax - p.totalTax)) <= cfg.nearTol); dateOff = !!pMatch; }
 
     if (pMatch) {
       usedPortal.add(pMatch.id);
@@ -6427,6 +6430,7 @@ function reconcileDatasets(inputs, cfg) {
       const bucket = isSpecialDoc ? "AMEND_CN_DN" : (Math.abs(diffTax) <= cfg.exactTol && b.docDate === pMatch.docDate ? "EXACT" : "NEAR");
       const f = flagsFor(b, pMatch);
       if (b.rawDocNo !== pMatch.rawDocNo) f.push(`Format: '${b.rawDocNo}' vs '${pMatch.rawDocNo}'`);
+      if (dateOff || (b.docDate && pMatch.docDate && b.docDate !== pMatch.docDate && !f.some(x => /date/i.test(x)))) f.push(`Invoice date in Tally ${grFmtD(b.docDate)} vs supplier's ${grFmtD(pMatch.docDate)}: correct the supplier invoice date in the Tally voucher`);
       if (pMatch.amended) f.push(`Amended by supplier (B2BA/CDNRA)${pMatch.origDocNo ? ` — original no. ${pMatch.origDocNo}` : ''}: Tally should carry the revised values`);
       const igstDiff = grRound2(b.igst - pMatch.igst);
       const cgstDiff = grRound2(b.cgst - pMatch.cgst);
@@ -8114,14 +8118,19 @@ function tdIndiaDefaults() {
 // ---- Tally auto-retrieval (via bridge) ----
 const tdR2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 function tdIso(d) { return /^\d{8}$/.test(d || '') ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : (d || ''); }
+// Tally honours a date range on vouchers only through a filter with literal dates (see note 20 in the build)
+function tdDateFilter(name, from, to) { const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], L = iso => { const [y, m, d] = String(iso).slice(0, 10).split('-'); return `${+d}-${M[+m - 1]}-${y}`; };
+  return [`<FILTER>${name}</FILTER>`, `<SYSTEM TYPE="Formulae" NAME="${name}">$Date &gt;= $$Date:"${L(from)}" AND $Date &lt;= $$Date:"${L(to)}"</SYSTEM>`]; }
 async function tdCollection(type, fetch, from, to) {
   const sv = `<SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${from ? `<SVFROMDATE>${parseDateToTally(from)}</SVFROMDATE>` : ''}${to ? `<SVTODATE>${parseDateToTally(to)}</SVTODATE>` : ''}`;
-  const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDFetch</ID></HEADER><BODY><DESC><STATICVARIABLES>${sv}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDFetch" ISMODIFY="No"><TYPE>${type}</TYPE><FETCH>${fetch}</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+  const flt = from && to && /^vouchers?$/i.test(type) ? tdDateFilter('TDFetchIn', from, to) : ['', ''];
+  const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDFetch</ID></HEADER><BODY><DESC><STATICVARIABLES>${sv}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDFetch" ISMODIFY="No"><TYPE>${type}</TYPE><FETCH>${fetch}</FETCH>${flt[0]}</COLLECTION>${flt[1]}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
   const text = await sendTallyXml(xml);
   return new DOMParser().parseFromString(text.replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''), 'text/xml');
 }
 function tdEntries(v) {
-  return [...v.querySelectorAll('ALLLEDGERENTRIES\\.LIST, LEDGERENTRIES\\.LIST')].map(e => ({ l: (e.querySelector('LEDGERNAME')?.textContent || '').trim(), a: parseFloat(e.querySelector('AMOUNT')?.textContent || '0') || 0 }));
+  const all = v.querySelectorAll('ALLLEDGERENTRIES\\.LIST'), L = all.length ? all : v.querySelectorAll('LEDGERENTRIES\\.LIST');
+  return [...L].map(e => ({ l: (e.querySelector('LEDGERNAME')?.textContent || '').trim(), a: parseFloat(e.querySelector('AMOUNT')?.textContent || '0') || 0 }));
 }
 function tdFyStart(iso) { const d = new Date(iso + 'T00:00:00'); const y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-04-01`; }
 async function tdBills() {
@@ -11638,7 +11647,7 @@ function grSimplify() {
     <div class="card-content">
       <div class="gr-steps">
         <div class="gr-step"><b>1 · Return period</b><select id="grPeriodSel" onchange="ix$('cfgPeriod').value=this.value"></select><small>Company GSTIN and ledgers: <a href="#" onclick="ix$('grMore').open=true;return false">settings</a></small></div>
-        <div class="gr-step"><b>2 · Tally purchases</b><div class="toolbar"><label class="btn sm" style="cursor:pointer" title="Only if Tally is not open: Purchase Register for the month, exported to Excel">Load Tally export<input type="file" accept=".xlsx,.csv,.txt,.xml" style="display:none" onchange="grBooksFile(this)"></label></div><span id="grBooksChip" class="badge b-secondary">nothing loaded</span></div>
+        <div class="gr-step"><b>2 · Tally purchases</b><div class="toolbar"><label class="btn sm" style="cursor:pointer" title="Only if Tally is not open: Purchase Register for the month, exported to Excel">Load Tally export<input type="file" multiple accept=".xlsx,.csv,.txt,.xml" style="display:none" onchange="grBooksFile(this)"></label></div><span id="grBooksChip" class="badge b-secondary">nothing loaded</span></div>
         <div class="gr-step"><b>3 · Portal data</b><div class="toolbar"><label class="btn primary sm" style="cursor:pointer">Load 2B / 2A / IMS files<input type="file" multiple accept=".json,.xlsx,.csv,.txt,.pdf" style="display:none" onchange="grPortalFiles(this)"></label></div><small>JSON or Excel from the GST portal (several at once is fine)</small><span id="grPortalChip" class="badge b-secondary">nothing loaded</span></div>
         <div class="gr-step"><b>4 · Reconcile</b><button class="btn success" onclick="grGo()">Reconcile</button><small>s.16(2)(aa), IMS actions, 180-day check, reversal XML</small></div>
       </div>
@@ -11978,13 +11987,19 @@ grPortalFiles = async function (inp) {
       const h = grid.findIndex(r => r.some(c => /gstin of supplier/i.test(c))), H = grid[h] || [], ri = H.findIndex(c => /^rate/i.test(c)), gi = H.findIndex(c => /gstin/i.test(c)), ni = H.findIndex(c => /(invoice|note)\s*(number|no)/i.test(c));
       const rated = new Set(grid.slice(h + 1).filter(r => ri >= 0 && /^\d/.test(r[ri] || '')).map(r => r[gi] + '|' + r[ni]));
       const body = grid.slice(h + 1).filter(r => !(ri >= 0 && !/^\d/.test(r[ri] || '') && rated.has(r[gi] + '|' + r[ni])));
-      const is2a = /gstr-?2a/i.test(grid.slice(0, h).join(' ')) || /2a/i.test(f.name), kind = H.some(c => /note\s*type/i.test(c)) ? 'cdnr' : 'b2b', key = is2a ? 'gstr2a' : 'gstr2b';
+      const isIms = /\bims\b/i.test(grid.slice(0, h).join(' ')) || /(^|[^a-z])ims([^a-z]|$)/i.test(f.name), is2a = !isIms && (/gstr-?2a/i.test(grid.slice(0, h).join(' ')) || /2a/i.test(f.name)), kind = H.some(c => /note\s*type/i.test(c)) ? 'cdnr' : 'b2b', key = isIms ? 'ims' : is2a ? 'gstr2a' : 'gstr2b';
       const fi = H.findIndex(c => /gstr-?1.*filing status/i.test(c)), recs = grSheetRecs([...grid.slice(0, h + 1), ...body], kind);
       if (fi >= 0) { const nf = new Set(body.filter(r => /^n/i.test(r[fi] || '')).map(r => String(r[gi]).toUpperCase() + '|' + r[ni])); recs.forEach(x => { if (nf.has(x.ctin + '|' + x.rawDocNo)) x.supplierFiled = false; }); }
+      if (isIms) { // IMS: the action on each invoice; invoices of a later return period wait for that month's 2B
+        const si = H.findIndex(c => /^status$/i.test(c)), pi = H.findIndex(c => /source return period/i.test(c)), ym = v => { const m = String(v || '').match(/(\d{1,2})\D?(\d{4})/); return m ? m[2] + m[1].padStart(2, '0') : ''; };
+        const cur = ym(ix$('cfgPeriod').value.trim()), ST = {}; body.forEach(r => { ST[String(r[gi]).toUpperCase() + '|' + r[ni]] = [String(r[si] || 'No Action').trim().toUpperCase().replace(/\s+/g, '_'), ym(r[pi])]; });
+        const later = recs.filter(x => { const v = ST[x.ctin + '|' + x.rawDocNo]; return v && cur && v[1] && v[1] > cur; });
+        later.forEach(x => recs.splice(recs.indexOf(x), 1)); recs.forEach(x => { const v = ST[x.ctin + '|' + x.rawDocNo]; if (v) x.imsStatus = v[0]; });
+        if (later.length) toast(`${f.name}: ${later.length} invoice(s) are of a later return period and were left out.`, 'warn'); }
       if (!recs.length) throw new Error('no invoices in this CSV');
       GrAppState.rawInputs[key] = [...(GrAppState.rawInputs[key] || []).filter(x => !recs.some(y => y.ctin === x.ctin && y.rawDocNo === x.rawDocNo)), ...recs]; GrAppState.isSampleData = false;
       const nf = recs.filter(x => x.supplierFiled === false).length;
-      toast(`${f.name}: ${recs.length} ${kind === 'cdnr' ? 'note' : 'invoice'}(s) for ${is2a ? 'GSTR-2A' : 'GSTR-2B'}${nf ? ` — ${nf} not yet filed by the supplier (GSTR-1/IFF status N)` : ''}.`, 'ok');
+      toast(`${f.name}: ${recs.length} ${kind === 'cdnr' ? 'note' : 'invoice'}(s) for ${isIms ? 'IMS' : is2a ? 'GSTR-2A' : 'GSTR-2B'}${nf ? ` — ${nf} not yet filed by the supplier (GSTR-1/IFF status N)` : ''}.`, 'ok');
       rest.splice(rest.indexOf(f), 1);
     } catch (e) { toast(`${f.name}: ${e.message}`, 'bad'); rest.splice(rest.indexOf(f), 1); } }
   for (const f of xl) {
@@ -12312,7 +12327,7 @@ const tdSleep = ms => new Promise(r => setTimeout(r, ms));
 async function tdLedgerColl(led, fetch, from, to, opt = {}) {
   const one = async (s, e) => {
     const sv = `<SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${parseDateToTally(s)}</SVFROMDATE><SVTODATE>${parseDateToTally(e)}</SVTODATE>`;
-    const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDLedVch</ID></HEADER><BODY><DESC><STATICVARIABLES>${sv}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDLedVch" ISMODIFY="No"><TYPE>Vouchers : Ledger</TYPE><CHILDOF>${escXml(led)}</CHILDOF><FETCH>${fetch}</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+    const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDLedVch</ID></HEADER><BODY><DESC><STATICVARIABLES>${sv}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDLedVch" ISMODIFY="No"><TYPE>Vouchers : Ledger</TYPE><CHILDOF>${escXml(led)}</CHILDOF><FETCH>${fetch}</FETCH>${tdDateFilter('TDLedVchIn', s, e)[0]}</COLLECTION>${tdDateFilter('TDLedVchIn', s, e)[1]}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
     const t = await sendTallyXml(xml); if (/<LINEERROR>/i.test(t)) throw new Error((t.match(/<LINEERROR>([^<]*)/) || [])[1]);
     return new DOMParser().parseFromString(t.replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''), 'text/xml');
   };
@@ -15519,7 +15534,12 @@ ga.byMode = ga.byMode || {};
       ga.noRate = (all > 0 && (tx - rated) / all > 0.2) || (pAll > 0 && (pur - pRated) / pAll > 0.2) ? tdR2(Math.max(tx - rated, 0) + Math.max(pur - pRated, 0)) || 1 : 0;
       if (!ga.noRate) return;
       // the ledger names cannot give correct figures: read every bill (tax actually charged, exempt where no GST was charged)
-      ga.status(`Sales / purchase ledgers carry no GST rate in their name — reading every bill so that taxable, exempt and GST are the actual figures…`); }
+      ga.status(`Sales / purchase ledgers carry no GST rate in their name — taking the GST from the GST ledgers themselves…`);
+      { const m3a = String(ga.fy || '').match(/(\d{2,4})/), y0a = m3a ? (+m3a[1] < 100 ? 2000 + +m3a[1] : +m3a[1]) : +tdFy().start.slice(0, 4);
+        try { await gaGstFromLedgers(B, months, y0a); } catch (e) { ga.status('Could not read the GST ledgers: ' + e.message + '. The tax below is from the ledger names only.'); return; }
+        if (ga.abort) return; ga.noRate = 0; ga.booksAt = { ...(ga.booksAt || {}), mode: 'acc', kind: 'sales from the Profit & Loss; GST from the GST ledgers (credits = output tax, debits = ITC)' };
+        ga.byMode.acc = { books: B, at: ga.booksAt, co: state.company }; gaRender();
+        ga.status(`Books read from ${state.company || 'Tally'}: sales from the Profit & Loss, GST from the GST ledgers month by month (the sales / purchase ledgers carry no GST rate in their name).`); return; } }
     const auto = mode === 'acc';
     const m3 = String(ga.fy || '').match(/(\d{2,4})/), y0 = m3 ? (+m3[1] < 100 ? 2000 + +m3[1] : +m3[1]) : +tdFy().start.slice(0, 4);
     const R = await gaRateBooks(y0, months, 'inv'); if (ga.abort) return; // item rates when Tally has them; else the rate is worked out from the tax charged
@@ -17256,7 +17276,7 @@ const gfxKey = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').repl
 const gfxTax = r => tdR2((+r.igst || 0) + (+r.cgst || 0) + (+r.sgst || 0) + (+r.cess || 0));
 function gfxFind() {
   const R = GrAppState.rawInputs, B = (R.books || []).filter(b => b.vch && b.docType === 'INV'), P = [...(R.gstr2b || []), ...(R.gstr2a || [])].filter(p => (p.docType || 'INV') === 'INV');
-  if (!B.length) return toast('Fetch the purchases from Tally first (step 2 · Fetch from Tally) — corrections need the Tally vouchers.', 'warn');
+  if (!B.length) return toast('Click Reconcile with Tally open first: corrections need the Tally vouchers (a Tally export file cannot be corrected from here).', 'warn');
   if (!P.length) return toast('Load the GSTR-2B / 2A file first.', 'warn');
   const pk = p => p.ctin + '|' + gfxKey(p.rawDocNo), seenP = new Set(), uniq = P.filter(p => !seenP.has(pk(p)) && seenP.add(pk(p)));
   const pBy = new Map(uniq.map(p => [pk(p), p])), used = new Set(), out = [];
@@ -17688,13 +17708,13 @@ async function p2ReadBooks() { // purchase bills in Tally from the first invoice
   let s = ds[0].slice(0, 8) + '01'; const end0 = ixAddDays(ds[ds.length - 1], 62), end = end0 < today ? end0 : today, V = [];
   // light read: bill headers only (no ledger lines) — this is what keeps Tally from freezing; the ledger lines are read
   // afterwards for the latest 2 weeks only, just to learn which purchase / GST ledgers the company uses
-  const fld = 'Date,VoucherNumber,Reference,ReferenceDate,VoucherTypeName,PartyLedgerName,PartyGSTIN,IsCancelled,IsOptional';
+  const fld = 'Date,VoucherNumber,Reference,ReferenceDate,VoucherTypeName,PartyLedgerName,PartyGSTIN,IsCancelled,IsOptional,Amount'; // Amount = voucher total, still a light read
   const fldFull = fld + ',AllLedgerEntries.LedgerName,AllLedgerEntries.Amount,LedgerEntries.LedgerName,LedgerEntries.Amount';
   while (s <= end) { const y = +s.slice(0, 4), m = +s.slice(5, 7), last0 = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10), wk = ixAddDays(s, 6), last = wk < last0 ? wk : last0, to = last < end ? last : end; // a week at a time: small reads keep Tally from freezing
     P2.msg = `Checking ${TDK.company || state.company || 'Tally'} for bills already entered — ${tdD(s)} to ${tdD(to)}…`; p2Render();
     const doc = await Promise.race([tdCollection('Voucher', fld, s, to), new Promise((_, j) => setTimeout(() => j(new Error(`Tally did not answer for ${tdD(s)} – ${tdD(to)} within 60 seconds`)), 60000))]);
     doc.querySelectorAll('VOUCHER').forEach(v => { const g = t => (v.querySelector(t)?.textContent || '').trim(); if (/yes/i.test(g('ISCANCELLED')) || /yes/i.test(g('ISOPTIONAL'))) return;
-      V.push({ vt: g('VOUCHERTYPENAME'), no: g('REFERENCE') || g('VOUCHERNUMBER'), vno: g('VOUCHERNUMBER'), d: tdIso(g('REFERENCEDATE') || g('DATE')), vd: tdIso(g('DATE')), party: g('PARTYLEDGERNAME'), pg: g('PARTYGSTIN').toUpperCase(), ents: tdEntries(v) }); });
+      V.push({ vt: g('VOUCHERTYPENAME'), no: g('REFERENCE') || g('VOUCHERNUMBER'), vno: g('VOUCHERNUMBER'), d: tdIso(g('REFERENCEDATE') || g('DATE')), vd: tdIso(g('DATE')), party: g('PARTYLEDGERNAME'), pg: g('PARTYGSTIN').toUpperCase(), ents: tdEntries(v), amt: Math.abs(parseFloat((v.querySelector(':scope > AMOUNT')?.textContent || '0').replace(/,/g, '')) || 0) }); });
     s = ixAddDays(to, 1); await new Promise(r => setTimeout(r, 600)); }
   // (no ledger-line read: it froze Tally on big companies; purchase / GST ledgers are picked by name and rate instead)
   // learn: which purchase / GST ledgers this company uses for each rate, per supplier and overall
@@ -17787,11 +17807,12 @@ async function p2Check(force) {
 function p2MarkBooks() {
   const B = (P2.hist && P2.hist.bills) || [], byNo = {}, byAmt = [];
   B.forEach(v => { if (v.gst) { byNo[v.gst + '|' + p2Loose(v.no)] = v; if (v.vno) byNo[v.gst + '|' + p2Loose(v.vno)] = byNo[v.gst + '|' + p2Loose(v.vno)] || v; }
-    const t = Math.abs((v.ents.find(e => e.l === v.party) || { a: 0 }).a); byAmt.push({ v, t }); });
+    const fy = x => p2Loose(String(x || '').replace(/[\/-]?\s*(fy)?\s*\d{2}(\d{2})?\s*-\s*\d{2}(\d{2})?\s*$/i, '')); if (v.gst && v.no) byNo[v.gst + '|' + fy(v.no)] = byNo[v.gst + '|' + fy(v.no)] || v; // 3623/2026-27 = 3623
+    const t = Math.abs((v.ents.find(e => e.l === v.party) || { a: 0 }).a) || v.amt || 0; byAmt.push({ v, t }); });
   P2.inv.forEach(o => { if (o.st === 'dup') return; if (o.st === 'tally') { o.st = 'ready'; o.tick = true; o.why = ''; }
-    const hit = byNo[o.g + '|' + p2Loose(o.no)];
+    const hit = byNo[o.g + '|' + p2Loose(o.no)] || byNo[o.g + '|' + p2Loose(String(o.no).replace(/[\/-]?\s*(fy)?\s*\d{2}(\d{2})?\s*-\s*\d{2}(\d{2})?\s*$/i, ''))];
     if (hit) { o.st = 'tally'; o.tick = false; o.why = `In Tally: ${hit.vt} ${hit.vno} dated ${tdD(hit.vd)} (${hit.party})`; return; }
-    const pg = p2Party(o).n.toLowerCase(), near = byAmt.find(x => (x.v.gst === o.g || x.v.party.toLowerCase() === pg) && Math.abs(x.t - (o.rc ? o.tx : o.tot)) <= 1 && Math.abs((new Date(x.v.d) - new Date(o.d)) / 864e5) <= 5);
+    const pg = p2Party(o).n.toLowerCase(), near = byAmt.find(x => (x.v.gst === o.g || x.v.party.toLowerCase() === pg) && x.t > 0 && Math.abs(x.t - (o.rc ? o.tx : o.tot)) <= 1 && Math.min(Math.abs((new Date(x.v.d) - new Date(o.d)) / 864e5), Math.abs((new Date(x.v.vd) - new Date(o.d)) / 864e5)) <= 60);
     if (near && o.st === 'ready') { o.st = 'check'; o.tick = false; o.why = `Probably in Tally under another number: ${near.v.vt} ${near.v.vno} (ref ${near.v.no || '—'}) dated ${tdD(near.v.vd)}, same amount`; } });
 }
 function p2Auto() { if (P2.inv.length && state.live && !P2.busy && !P2.checked && !P2.err) p2Check(); }
@@ -17915,7 +17936,7 @@ function tdfXml(P, from, to) {
     + `<LINE NAME="TDFlatL1"><FIELDS>TDFvs,${P.V.map((_, i) => 'TDFv' + i).join(',')}</FIELDS>${P.E.length ? '<EXPLODE>TDFlatP2</EXPLODE>' : ''}</LINE>`
     + (P.E.length ? `<PART NAME="TDFlatP2"><LINES>TDFlatL2</LINES><REPEAT>TDFlatL2 : AllLedgerEntries</REPEAT><SCROLLED>Vertical</SCROLLED></PART><LINE NAME="TDFlatL2"><FIELDS>${P.E.map((_, i) => 'TDFe' + i).join(',')}</FIELDS></LINE>` : '')
     + `<FIELD NAME="TDFvs"><SET>"1"</SET><XMLTAG>VS</XMLTAG></FIELD>${vf}${ef}`
-    + `<COLLECTION NAME="TDFlatC"><TYPE>Voucher</TYPE><FETCH>${fetch}</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+    + `<COLLECTION NAME="TDFlatC"><TYPE>Voucher</TYPE><FETCH>${fetch}</FETCH>${tdDateFilter('TDFlatIn', from, to)[0]}</COLLECTION>${tdDateFilter('TDFlatIn', from, to)[1]}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
 }
 const tdfUn = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#\d+;/g, '').replace(/&amp;/g, '&').replace(/ñ/g, '').trim();
 function tdfParse(text, P) { // flat rows → the same VOUCHER document the old way gives
@@ -18941,7 +18962,12 @@ function db2Html(D) {
 // Before: any problem showed "Bridge not reachable" and an empty result was silent.
 fetchFromTallyPort9000 = async function () {
   if (fetchFromTallyPort9000.busy) return toast('Already reading Tally. Please wait.', 'warn');
-  fetchFromTallyPort9000.busy = true; try { grChipBusy(true); return await grFetchOnce(); } finally { fetchFromTallyPort9000.busy = false; grChipBusy(false); }
+  fetchFromTallyPort9000.busy = true; try { grChipBusy(true);
+    const L = typeof grPeriodList === 'function' ? grPeriodList() : null; if (!L) return await grFetchOnce();
+    const all = []; for (const p of L) { ix$('cfgPeriod').value = p; await grFetchOnce(); (GrAppState.rawInputs.books || []).forEach(b => all.push({ ...b, returnPeriod: p })); } // quarter / FY: month by month
+    GrAppState.rawInputs.books = all; ix$('cfgPeriod').value = L[0];
+    toast(`${all.length} purchase invoice(s) from Tally for ${(ix$('grPeriodSel').selectedOptions[0] || {}).textContent}.`, all.length ? 'ok' : 'warn');
+  } finally { fetchFromTallyPort9000.busy = false; grChipBusy(false); }
 };
 async function grFetchOnce() {
   const st = document.getElementById('tallyStatus'), set = (c, t) => { if (st) { st.className = c; st.innerText = t; } };
@@ -18949,13 +18975,14 @@ async function grFetchOnce() {
   const per = document.getElementById('cfgPeriod').value.trim(), mm = parseInt(per.slice(0, 2), 10), yy = parseInt(per.slice(2), 10);
   if (!(mm >= 1 && mm <= 12 && yy > 2000)) { set('nf-chip chip-err', 'BAD PERIOD'); return toast('Return period must be MMYYYY.', 'warn'); }
   const from = `${yy}-${String(mm).padStart(2, '0')}-01`, to = `${yy}-${String(mm).padStart(2, '0')}-${new Date(yy, mm, 0).getDate()}`;
+  const today = spIso(new Date()); if (from > today) { GrAppState.rawInputs.books = []; return; } // a month still to come: nothing to read
   const co = (typeof TDK !== 'undefined' && TDK.company) ? TDK.company : 'the open company';
   let doc;
   try { // a week at a time, with a pause between: small reads are what keep Tally from freezing (as in 2A / 2B → Tally)
     doc = new DOMParser().parseFromString('<ENVELOPE></ENVELOPE>', 'text/xml');
-    for (let a = from; a <= to; a = ixAddDays(a, 7)) { const b = ixAddDays(a, 6) < to ? ixAddDays(a, 6) : to;
+    const stop = to < today ? to : today; for (let a = from; a <= stop; a = ixAddDays(a, 7)) { const b = ixAddDays(a, 6) < stop ? ixAddDays(a, 6) : stop;
       const c = ix$('grBooksChip'); if (c) c.textContent = `reading Tally ${tdD(a).slice(0, 5)} to ${tdD(b).slice(0, 5)}…`;
-      const d = await tdCollection('Voucher', 'Date,VoucherNumber,Reference,VoucherTypeName,PartyLedgerName,PartyGSTIN,IsCancelled,IsOptional,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount,LedgerEntries.LedgerName,LedgerEntries.Amount', a, b);
+      const d = await tdCollection('Voucher', 'Date,VoucherNumber,Reference,ReferenceDate,VoucherTypeName,PartyLedgerName,PartyGSTIN,IsCancelled,IsOptional,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount,LedgerEntries.LedgerName,LedgerEntries.Amount', a, b);
       d.querySelectorAll('VOUCHER').forEach(v => doc.documentElement.appendChild(doc.importNode(v, true)));
       await new Promise(r => setTimeout(r, 250)); } }
   catch (e) {
@@ -18971,11 +18998,12 @@ async function grFetchOnce() {
     const ents = tdEntries(v), party = g(v, 'PARTYLEDGERNAME');
     const isPur = /purchase|debit note/i.test(vt) || (/journal/i.test(vt) && party && gstDr(ents)); // purchases booked as journals
     if (!isPur) return;
-    const head = re => tdR2(ents.filter(e => re.test(e.l) && e.a < 0).reduce((s, e) => s - e.a, 0));
-    const igst = head(/igst/i), cgst = head(/cgst/i), sgst = head(/sgst|utgst/i), cess = head(/cess/i);
-    const taxable = tdR2(ents.filter(e => e.l !== party && e.a < 0 && !/igst|cgst|sgst|utgst|cess|round\s*off|tds/i.test(e.l)).reduce((s, e) => s - e.a, 0));
+    const isTax = l => /igst|cgst|sgst|utgst|cess|integrated|central tax|state tax/i.test(l) && !/purchase|sale|expense|freight|charges/i.test(l); // "Igst Purchase @ 5%" is a purchase ledger (Swathi Bricks)
+    const head = re => tdR2(ents.filter(e => re.test(e.l) && isTax(e.l) && e.a < 0).reduce((s, e) => s - e.a, 0));
+    const igst = head(/igst|integrated/i), cgst = head(/cgst|central/i), sgst = head(/sgst|utgst|state/i), cess = head(/cess/i);
+    const taxable = tdR2(ents.filter(e => e.l !== party && e.a < 0 && !isTax(e.l) && !/round\s*off|\btds\b/i.test(e.l)).reduce((s, e) => s - e.a, 0));
     books.push({ companyGstin: document.getElementById('cfgGstin').value.trim(), ctin: g(v, 'PARTYGSTIN') || (state.ledgerGstin || {})[party] || '',
-      tradeName: party, docType: /debit note/i.test(vt) ? 'CN' : 'INV', rawDocNo: g(v, 'REFERENCE') || g(v, 'VOUCHERNUMBER'), docDate: tdIso(g(v, 'DATE')),
+      tradeName: party, docType: /debit note/i.test(vt) ? 'CN' : 'INV', rawDocNo: g(v, 'REFERENCE') || g(v, 'VOUCHERNUMBER'), docDate: tdIso(g(v, 'REFERENCEDATE') || g(v, 'DATE')), // supplier invoice date, else voucher date
       returnPeriod: per, gstAssblValue: taxable, igst, cgst, sgst, cess });
   });
   GrAppState.rawInputs.books = books; GrAppState.isSampleData = false;
@@ -19057,10 +19085,11 @@ function grHeadLedger(base, head) {
 // 2B recon: hide what the office does not use (GSTIN verifier, vendor ranking, SHA-256 seal, anonymised JSON, entity alias)
 (() => { const st = document.createElement('style');
   st.textContent = `#sec-gstin-verifier,#sec-vendors,#tab-gstrrecon .m-subbar button[onclick*="sec-gstin-verifier"],#tab-gstrrecon .m-subbar button[onclick*="sec-vendors"],
-  #sec-seal button[onclick="finaliseAndSeal()"],#btnReopen,#sec-seal button[onclick="exportDiagnosticJson()"],#sealBanner{display:none!important}`;
+  #sec-seal button[onclick="finaliseAndSeal()"],#btnReopen,#sec-seal button[onclick="exportDiagnosticJson()"],#sealBanner,#tab-gstrrecon .m-subbar,#sec-seal .m-card-meta,#sec-summary .m-card-meta,#t4SummaryLine{display:none!important}`;
   document.head.appendChild(st);
   const go = () => { const a = ix$('cfgEntityLabel'); if (a && a.parentElement) a.parentElement.style.display = 'none';
-    const h = document.querySelector('#sec-seal .m-card-title'); if (h) h.textContent = h.textContent.replace(/SHA-256 Sealing,\s*Working Papers\s*(&|&amp;)\s*Audit Trail/, 'Working papers & audit trail'); };
+    const h = document.querySelector('#sec-seal .m-card-title'); if (h) h.textContent = 'Export'; 
+    document.querySelectorAll('#sec-summary *').forEach(e => { if (e.children.length) return; e.textContent = e.textContent.replace('Books Tax (Sanitized)', 'Tax in books').replace('2B + IMS Tax (Static)', 'Tax in 2B'); }); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : setTimeout(go, 0); })();
 // ===== 2A / 2B → Tally: also takes the portal's JSON and Excel (Dec 2026) =====
 async function p2PortalRecs(f) { // same reading as the 2B / 2A / IMS recon tab
@@ -19082,6 +19111,7 @@ function p2FromRec(r, file, i) {
     parts: [{ r: rt, tx: tdR2(tx), ig: tdR2(ig), cg: tdR2(cg), sg: tdR2(sg), ce: tdR2(ce) }], dupRows: [], mixed: tx > 0 && Math.abs(rr - rt) > 0.3 };
 }
 (() => { const _d = p2Dedupe; p2Dedupe = function () { const r = _d.apply(this, arguments);
+    P2.inv.forEach(o => { if (o.st === 'check' && /a second copy\? \(no separate IRN/.test(o.why || '')) { o.st = 'ready'; o.tick = true; o.why = o.why.replace(/ — a second copy\? \(no separate IRN to tell them apart\)/, ': a different invoice number, so it is booked separately'); } }); // a different invoice no. in the supplier's GSTR-1 is a separate bill
     P2.inv.forEach(o => { if (o.mixed && o.st === 'ready') { o.st = 'check'; o.tick = false; o.why = 'More than one GST rate on this bill (the JSON / Excel gives only totals): enter it by hand, or load the portal CSV which has the rate-wise lines'; } }); return r; };
   const _l = p2Load; p2Load = async function (files) {
     const F = [...(files || [])], csv = F.filter(f => /\.(csv|txt)$/i.test(f.name)), other = F.filter(f => !/\.(csv|txt)$/i.test(f.name));
@@ -19090,6 +19120,126 @@ function p2FromRec(r, file, i) {
     for (const f of other) { try { const got = (await p2PortalRecs(f)).map((r, i) => p2FromRec(r, f.name, i)); add.push(...got); P2.files.push({ name: f.name, n: got.length }); toast(`${f.name}: ${got.length} invoice(s).`, 'ok'); }
       catch (e) { toast(`${f.name}: ${e.message}`, 'bad'); } }
     P2.inv.push(...add); P2._nm = null; p2Dedupe(); P2.checked = ''; P2.err = ''; P2.msg = `${add.length} invoice(s) read.`; p2Render(); p2Auto(); }; })();
+
+// ===== 2B recon: Tally's own "GSTR-2B Reconciliation - Voucher Register" export (Excel or XML) as the books side (Dec 2026) =====
+// Built on Swathi Bricks, Nov 2026: one file per party ("Vouchers of: NAME (GSTIN)"), books rows carry the Tally voucher no.,
+// and for Mismatched vouchers the next row is the portal invoice (supplier's no. and date). XML has no GSTIN and no section names.
+const grT2bNum = v => { const x = parseFloat(String(v ?? '').replace(/[₹,\s]/g, '')); return isFinite(x) ? Math.abs(x) : 0; };
+const grT2bDate = v => { const s = String(v ?? '').trim(); if (/^\d{5}(\.\d+)?$/.test(s)) return new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5).toISOString().slice(0, 10);
+  const m = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/); if (m) { const y = m[3].length === 2 ? 2000 + +m[3] : +m[3], mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()) / 3 + 1;
+    return `${y}-${String(mo).padStart(2, '0')}-${m[1].padStart(2, '0')}`; } return tdIsoDate(s); };
+function grT2bIs(buf, name) { // true for Tally's GSTR-2B reconciliation export
+  const u = new Uint8Array(buf.slice(0, 2)), t = u[0] === 0xFF && u[1] === 0xFE ? new TextDecoder('utf-16le').decode(buf.slice(0, 4000)) : new TextDecoder().decode(buf.slice(0, 4000));
+  return /GSTRVCHNUMBER/.test(t) || /gstr-?2b reconciliation/i.test(name); }
+async function grT2bRead(buf) {
+  const u = new Uint8Array(buf.slice(0, 4)), out = { gstin: '', party: '', rows: [] };
+  if (u[0] === 0x50 && u[1] === 0x4b) { // Excel
+    const g = (await tdXlsxBook(buf))[0].grid; let sec = '';
+    for (const r of g) { const c = (r || []).map(x => String(x ?? '').trim());
+      if (/^vouchers of/i.test(c[0])) { const m = c[1].match(/^(.*?)\s*\((\d{2}[A-Z0-9]{13})\)\s*$/i); if (m) { out.party = m[1]; out.gstin = m[2].toUpperCase(); } else out.party = c[1]; continue; }
+      if (!c[0] && c[1] && !c.slice(2).some(Boolean)) { sec = c[1]; continue; }
+      if (!/^\d{5}$/.test(c[0]) && !/^\d{1,2}-[A-Za-z]{3}-\d{2,4}$/.test(c[0])) continue;
+      out.rows.push({ sec, d: grT2bDate(c[0]), part: c[1], type: c[2], no: c[3], tx: grT2bNum(c[4]), ig: grT2bNum(c[5]), cg: grT2bNum(c[6]), sg: grT2bNum(c[7]), ce: grT2bNum(c[8]) }); }
+  } else { // XML (UTF-16)
+    const t = u[0] === 0xFF && u[1] === 0xFE ? new TextDecoder('utf-16le').decode(buf) : new TextDecoder().decode(buf);
+    const get = (blk, tag) => ((blk.match(new RegExp(`<${tag}>([^<]*)</${tag}>`)) || [])[1] || '').replace(/&amp;/g, '&').trim();
+    t.split(/(?=<GSTRDATE>)/).slice(1).forEach(b => { const f = /<GSTRFETCH/.test(b), p = f ? 'GSTRFETCH' : 'GSTR';
+      out.rows.push({ sec: '', d: grT2bDate(get(b, 'GSTRDATE')), part: get(b, 'GSTRVCHPARTICULARS'), type: get(b, 'GSTRVCHTYPE'), no: get(b, 'GSTRVCHNUMBER'),
+        tx: grT2bNum(get(b, p + 'TAXABLEAMOUNT')), ig: grT2bNum(get(b, p + 'IGSTAMOUNT')), cg: grT2bNum(get(b, p + 'CGSTAMOUNT')), sg: grT2bNum(get(b, p + 'SGSTAMOUNT')), ce: grT2bNum(get(b, p + 'CESSAMOUNT')) }); });
+    out.party = (out.rows.find(r => r.part) || {}).part || '';
+  }
+  // a books row (has a voucher type) followed by a portal row with no party = Tally's "Mismatched" pair
+  out.rows.forEach((r, i) => { r.books = !!r.type; const n = out.rows[i + 1]; if (r.books && n && !n.type && !n.part) { r.pair = n; n.paired = true; } });
+  return out;
+}
+const grT2bNm = s => String(s || '').toUpperCase().replace(/\b(M\/S|PVT|PRIVATE|LTD|LIMITED|LLP|AND|&)\b/g, '').replace(/[^A-Z0-9]/g, '');
+function grT2bBuild() { // books records from the Tally files, tied to the portal invoice numbers
+  const T = GrAppState.rawInputs._t2b || []; if (!T.length) return;
+  const P = [...(GrAppState.rawInputs.gstr2b || []), ...(GrAppState.rawInputs.gstr2a || [])], used = new Set(), me = ix$('cfgGstin').value.trim().toUpperCase(), per = ix$('cfgPeriod').value.trim();
+  const tax = o => (+o.igst || 0) + (+o.cgst || 0) + (+o.sgst || 0), books = [];
+  T.forEach(F => {
+    const gst = F.gstin || ((P.find(p => grT2bNm(p.tradeName) === grT2bNm(F.party)) || {}).ctin || '');
+    const mine = P.filter(p => p.ctin === gst), take = p => { used.add(p); return p; };
+    const rows = F.rows.filter(r => r.books), pairFirst = [...rows.filter(r => r.pair), ...rows.filter(r => !r.pair)];
+    pairFirst.forEach(r => {
+      const t = r.ig + r.cg + r.sg; let p = null, note = '';
+      if (r.pair) { p = mine.find(x => !used.has(x) && String(x.rawDocNo).trim() === r.pair.no); note = `Tally shows voucher ${r.no} as Mismatched against invoice ${r.pair.no} (${tdD(r.pair.d)}): the amounts agree, so correct the supplier invoice no. / date on the voucher`; }
+      if (!p) p = mine.filter(x => !used.has(x) && Math.abs((+x.gstAssblValue || 0) - r.tx) <= 1 && Math.abs(tax(x) - t) <= 1)
+        .sort((a, b) => Math.abs(new Date(a.docDate) - new Date(r.d)) - Math.abs(new Date(b.docDate) - new Date(r.d)))[0] || null;
+      if (p) take(p); else note = note || `Tally voucher ${r.no}: no portal invoice with the same GSTIN and amounts`;
+      books.push({ companyGstin: me, ctin: gst, tradeName: F.party, docType: /credit note|debit note/i.test(r.type) ? 'CN' : 'INV', rawDocNo: p ? p.rawDocNo : r.no, docDate: p ? p.docDate : r.d,
+        returnPeriod: p && p.returnPeriod ? p.returnPeriod : per, gstAssblValue: tdR2(r.tx), igst: tdR2(r.ig), cgst: tdR2(r.cg), sgst: tdR2(r.sg), cess: tdR2(r.ce), tallyVch: r.no, tallyDate: r.d, tallyNote: note });
+    });
+  });
+  GrAppState.rawInputs.books = books; GrAppState.isSampleData = false;
+}
+(() => {
+  const _b = grBooksFile; grBooksFile = async function (inp) {
+    const files = [...(inp.files || [])], t2b = [], other = [];
+    for (const f of files) { const buf = await f.arrayBuffer(); (grT2bIs(buf, f.name) ? t2b : other).push([f, buf]); }
+    if (!t2b.length) return _b.apply(this, arguments);
+    inp.value = ''; const T = GrAppState.rawInputs._t2b = (GrAppState.rawInputs._t2b || []);
+    for (const [f, buf] of t2b) { try { const F = await grT2bRead(buf); F.file = f.name;
+        const i = T.findIndex(x => x.party === F.party); if (i >= 0) T.splice(i, 1, F); else T.push(F); // a newer export of the same party replaces the old one
+        toast(`${f.name}: ${F.rows.filter(r => r.books).length} Tally voucher(s) of ${F.party || 'the party'}.`, 'ok'); } catch (e) { toast(`${f.name}: ${e.message}`, 'bad'); } }
+    grT2bBuild(); grChips();
+  };
+  const _g = grGo; grGo = async function () {
+    if ((GrAppState.rawInputs._t2b || []).length) grT2bBuild();
+    const r = await _g.apply(this, arguments);
+    return r; };
+  const _rd = reconcileDatasets; reconcileDatasets = function (inputs, cfg) {
+    // IMS and GSTR-2B list the same invoices: IMS gives only the action, so it is laid onto the 2B rows (no double counting)
+    if ((inputs.ims || []).length && (inputs.gstr2b || []).length) { const k = x => String(x.ctin).toUpperCase() + '|' + String(x.rawDocNo).trim().toUpperCase(), I = new Map(inputs.ims.map(x => [k(x), x]));
+      const g2b = inputs.gstr2b.map(x => { const m = I.get(k(x)); return m && m.imsStatus ? { ...x, imsStatus: m.imsStatus } : x; }), inB = new Set(inputs.gstr2b.map(k));
+      inputs = { ...inputs, gstr2b: g2b, ims: inputs.ims.filter(x => !inB.has(k(x))) }; }
+    const out = _rd.call(this, inputs, cfg);
+    const B = (GrAppState.rawInputs.books || []).filter(b => b.tallyNote);
+    const T = GrAppState.rawInputs._t2b || [], cov = new Set((GrAppState.rawInputs.books || []).map(b => b.ctin));
+    if (T.length) (out.rows || []).forEach(x => { if (!cov.has(x.ctin) && Array.isArray(x.flags) && !x.flags.some(f => /No Tally export/.test(f))) x.flags.unshift('No Tally export loaded for this supplier, so not compared (Tally\'s GSTR-2B report was loaded party by party)'); });
+    if (B.length) (out.rows || []).forEach(x => { const b = B.find(b => b.ctin === x.ctin && String(x.rawDocNo).split(' / ').includes(String(b.rawDocNo))); if (b && Array.isArray(x.flags) && !x.flags.includes(b.tallyNote)) x.flags.push(b.tallyNote); });
+    return out; };
+  const _c = grClear; if (typeof _c === 'function') grClear = function () { GrAppState.rawInputs._t2b = []; return _c.apply(this, arguments); };
+})();
+
+// ===== GST Abstract, Accounting mode: when sales/purchase ledgers carry no GST rate (MR Aqua: "Local Sales", "IGST PURCHASES"),
+// the tax is taken from the GST ledgers themselves, bill by bill but reading only the ledger lines (light):
+//  · a bill with a sales ledger (or a Sales / Credit Note voucher): GST credited = output tax, GST debited (returns) reduces it
+//  · any other bill (Purchase, Journal with a purchase or expense): GST debited = ITC, GST credited (reversal) reduces it
+//  · a voucher with only GST / ITC / GST payable / bank lines (set-off, transfer, payment) moves tax already counted: left out
+// Checked on MR Aqua 2025-26 (Apr, May) against the GSTR-3B: output CGST/SGST/IGST equal; ITC equal except a purchase
+// entered by Journal that the 3B did not claim (shown as a difference, which it is).
+async function gaGstLedMonth(a, b, k) {
+  const out = { i: 0, c: 0, s: 0 }, it = { i: 0, c: 0, s: 0 }, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const d0 = new Date(a + 'T00:00:00Z'), last = new Date(b + 'T00:00:00Z').getUTCDate(), y = d0.getUTCFullYear(), m = d0.getUTCMonth();
+  const kids = (el, tag) => [...el.children].filter(c => c.tagName.toUpperCase() === tag), kid = (el, tag) => (kids(el, tag)[0]?.textContent || '').trim();
+  const ymd = d => `${y}${String(m + 1).padStart(2, '0')}${String(d).padStart(2, '0')}`, H = state.ledHead || {};
+  const head = n => { if (/pur|sale|expense|charges|rcm|reverse/i.test(n)) return ''; const h = H[n.toLowerCase()]; if (h && h !== 'z') return h;
+    return /igst|integrated/i.test(n) ? 'i' : /cgst|central/i.test(n) ? 'c' : /sgst|utgst|state tax/i.test(n) ? 's' : ''; };
+  const taxish = n => !!head(n) || (/\bgst\b|\bitc\b|input tax|output tax|payable|electronic|set\s*-?off|liabilit/i.test(n) && !/pur|sale/i.test(n));
+  const money = n => /bank|cash/i.test(tdPrimary(n) || '') || /\bbank\b|^cash$/i.test(n);
+  for (let d1 = 1; d1 <= last; d1 += 8) { const d2 = Math.min(d1 + 7, last);
+    ga.status(`Reading the GST ledgers for ${GA_MON[k]} ${d1}–${d2} from ${state.company || 'Tally'}…`);
+    const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDGaGst</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDGaGst" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>Date,VoucherTypeName,IsCancelled,IsOptional,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount</FETCH><FILTER>TDGaGstDays</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="TDGaGstDays">$Date &gt;= $$Date:"${d1}-${MON[m]}-${y}" AND $Date &lt;= $$Date:"${d2}-${MON[m]}-${y}"</SYSTEM></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+    const doc = new DOMParser().parseFromString(String(await sendTallyXml(xml)).replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''), 'text/xml');
+    doc.querySelectorAll('VOUCHER').forEach(v => { const dt = kid(v, 'DATE'); if (dt && (dt < ymd(d1) || dt > ymd(d2))) return;
+      if (/^yes$/i.test(kid(v, 'ISCANCELLED')) || /^yes$/i.test(kid(v, 'ISOPTIONAL'))) return;
+      const ents = kids(v, 'ALLLEDGERENTRIES.LIST').map(e => ({ n: kid(e, 'LEDGERNAME'), a: parseFloat(kid(e, 'AMOUNT')) || 0 })).filter(e => e.n && e.a);
+      if (!ents.some(e => head(e.n)) || ents.every(e => taxish(e.n) || money(e.n))) return;
+      const vt = kid(v, 'VOUCHERTYPENAME'), sale = /sale|credit\s*note/i.test(vt) || ents.some(e => /sale/i.test(e.n) || /sales/i.test(tdPrimary(e.n) || ''));
+      ents.forEach(e => { const h = head(e.n); if (!h) return; if (sale) out[h] += e.a; else it[h] -= e.a; }); }); // Tally: credit positive, debit negative
+    await new Promise(r => setTimeout(r, 120)); }
+  return { out, it };
+}
+async function gaGstFromLedgers(B, months, y0) {
+  if (!Object.keys(state.ledHead || {}).length) { try { await tdLoadDutyHeads(); } catch (e) {} }
+  if (!state.groupParent || !Object.keys(state.groupParent).length) { try { await tdLoadGroups(); } catch (e) {} }
+  for (const k of months) { if (ga.abort) return; const s = new Date(Date.UTC(y0, 3 + k, 1)), e = new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 1, 0));
+    const { out, it } = await gaGstLedMonth(s.toISOString().slice(0, 10), e.toISOString().slice(0, 10), k), o = B[k] || (B[k] = {});
+    Object.assign(o, { ig: tdR2(out.i), cg: tdR2(out.c), sg: tdR2(out.s), itIg: tdR2(it.i + (+o.rcIg || 0)), itCg: tdR2(it.c + (+o.rcCg || 0)), itSg: tdR2(it.s + (+o.rcSg || 0)), taxSrc: 'GST ledgers' });
+    o.rateS = {}; o.rateP = {}; // the rate-wise split from ledger names is not reliable for this company
+    await new Promise(r => setTimeout(r, 300)); }
+}
 
 // UX laws pass (Dec 2026). Von Restorff: one primary button per card. Hick: sample loaders folded into one "Load sample" menu. Fitts: the main action is full size.
 function odLawsTidy(root) {
