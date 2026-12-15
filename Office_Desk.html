@@ -1830,6 +1830,11 @@ html[data-od-theme="lime"]:not(.dark) .db2-kpi:first-child .db2-ticks i:not(.non
 html[data-od-theme="lime"]:not(.dark) .db2-sum span:first-of-type i{box-shadow:0 0 0 1px rgba(71,102,0,.6)}
 @media (max-width:1439px){.db2-big{font-size:24px}.db2-row2{grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr)}.db2-seg button{padding:0 9px}}
 @media (max-width:1150px){.db2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.db2-row2,.db2-row3{grid-template-columns:minmax(0,1fr)}}
+/* Where the money is: donut */
+.db2-donut{display:flex;justify-content:center;padding:6px 0 2px}.db2-donut svg{width:210px;height:210px;overflow:visible}
+.db2-sl{cursor:pointer;transition:transform .22s ease,filter .22s ease}.db2-sl:hover{transform:translate(var(--dx),var(--dy));filter:drop-shadow(0 4px 8px rgba(0,0,0,.18))}
+.db2-sl text{fill:#fff;font-size:11px;font-weight:600;text-anchor:middle;pointer-events:none}
+.db2-dc1,.db2-dc2{pointer-events:none}.db2-dc1{font-size:17px;font-weight:700;text-anchor:middle;fill:currentColor}.db2-dc2{font-size:10.5px;text-anchor:middle;fill:currentColor;opacity:.6}
 
 /* ===== Colour themes (Dec 2026): Mint (default), Lime (black + lime), Blaze (vampire black + blaze orange). Each has light and dark.
    --mint-accent fills buttons and selected states; --mint-accent-ink is the accent used for text, borders and focus rings;
@@ -3957,7 +3962,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 16:23 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 16:50 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -16225,7 +16230,7 @@ function grRepair(out, cfg) {
       const gSame = b.ctin === p.ctin, gClose = !gSame && (grLev(b.ctin, p.ctin) <= 3 || (b.ctin && p.ctin && b.ctin.slice(2, 12) === p.ctin.slice(2, 12))), nClose2 = !gSame && grNameKey(b.tradeName) && grNameKey(b.tradeName) === grNameKey(p.tradeName);
       const nSame = b.normDocNo === p.normDocNo, nClose = !nSame && (grLev(b.normDocNo, p.normDocNo) <= 2 || (b.normDocNo.replace(/\D/g, '').slice(-4).length === 4 && b.normDocNo.replace(/\D/g, '').slice(-4) === p.normDocNo.replace(/\D/g, '').slice(-4)) || (typeof grCore === 'function' && grCore(b.rawDocNo).length >= 2 && grCore(b.rawDocNo) === grCore(p.rawDocNo)) || (Math.min(b.normDocNo.length, p.normDocNo.length) >= 5 && 1 - grLev(b.normDocNo, p.normDocNo) / Math.max(b.normDocNo.length, p.normDocNo.length) >= 0.8));
       const tSame = Math.abs(b.booksTax - p.portalTax) <= tol, dg = days(b.docDate, p.docDate);
-      const ok = (!gSame && (gClose || nClose2) && (nSame || nClose) && dg <= 31) || (!gSame && (gClose || nClose2) && tSame && dg <= 5) || (gSame && !nSame && tSame && dg <= 5) || (gSame && nClose && dg <= 10);
+      const ok = (!gSame && (gClose || nClose2) && (nSame || nClose) && dg <= 31) || (!gSame && (gClose || nClose2) && tSame && dg <= 5) || (gSame && !nSame && tSame && dg <= 5) || (gSame && nClose && dg <= 10 && (tSame || (typeof grCore === 'function' && grCore(b.rawDocNo).length >= 3 && grCore(b.rawDocNo) === grCore(p.rawDocNo)) || (Math.min(b.normDocNo.length, p.normDocNo.length) >= 6 && grLev(b.normDocNo, p.normDocNo) <= 1 && Math.min(grCore(b.rawDocNo).length, grCore(p.rawDocNo).length) >= 5)));
       if (!ok) return; const sc = (nSame ? 4 : nClose ? 2 : 0) + (tSame ? 3 : 0) + (gSame ? 3 : gClose ? 1 : 0) - dg / 10;
       if (sc > bs + 0.5) nBest = 1; else if (sc > bs - 0.5) nBest++;
       if (sc > bs) { bs = sc; best = { p, gSame, nSame, tSame, dg }; } });
@@ -18902,6 +18907,21 @@ function db2Ticks(D, k, col) { // 12 thin bars, one a month: the trend at a glan
   const v = Array.from({ length: 12 }, (_, i) => db2V(D.M[i], k)), mx = Math.max(...v.filter(x => x != null).map(Math.abs), 1);
   return `<div class="db2-ticks" aria-hidden="true">${v.map((x, i) => `<i class="${x == null ? 'none' : x < 0 ? 'neg' : ''}" style="--h:${x == null ? 18 : Math.max(10, Math.abs(x) / mx * 100).toFixed(0)}%;--c:${col}" title="${dshMon(i, D.y0)}${x != null ? ': ' + db2Rs(x) : ''}"></i>`).join('')}</div>`;
 }
+// donut: each balance's share, the slice under the mouse moves out and its amount shows in the middle
+function db2Donut(money) {
+  const L = money.map(([l, v, c]) => ({ l, v: Math.abs(v), raw: v, c })).filter(x => x.v > 0.5), T = L.reduce((s, x) => s + x.v, 0);
+  const net = money.reduce((s, [l, v]) => s + (/payable/i.test(l) ? -v : v), 0);
+  if (!T) return '<p class="db2-none">No balances yet.</p>';
+  const R = 78, r = 48, cx = 100, cy = 100; let a0 = -Math.PI / 2;
+  const P = (a, rad) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+  const sl = L.map((x, i) => { const f = x.v / T, a1 = a0 + Math.max(f, 0.0001) * Math.PI * 2 - (L.length > 1 ? 0.012 : 0), mid = (a0 + a1) / 2, big = a1 - a0 > Math.PI ? 1 : 0;
+    const [x1, y1] = P(a0, R), [x2, y2] = P(a1, R), [x3, y3] = P(a1, r), [x4, y4] = P(a0, r);
+    const d = L.length === 1 ? `M${cx - R},${cy}a${R},${R} 0 1,0 ${2 * R},0a${R},${R} 0 1,0 ${-2 * R},0M${cx - r},${cy}a${r},${r} 0 1,1 ${2 * r},0a${r},${r} 0 1,1 ${-2 * r},0` : `M${x1},${y1}A${R},${R} 0 ${big},1 ${x2},${y2}L${x3},${y3}A${r},${r} 0 ${big},0 ${x4},${y4}Z`;
+    const [lx, ly] = P(mid, (R + r) / 2), pct = (f * 100).toFixed(f < 0.1 ? 1 : 0);
+    const out = `<g class="db2-sl" style="--dx:${(Math.cos(mid) * 7).toFixed(1)}px;--dy:${(Math.sin(mid) * 7).toFixed(1)}px" onmouseenter="db2DonutC(this,'${x.l}','${dshShort(x.raw)}')" onmouseleave="db2DonutC(this)"><path d="${d}" fill="${x.c}" fill-rule="evenodd"/>${f >= 0.06 ? `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}">${pct}%</text>` : ''}</g>`;
+    a0 = a1 + (L.length > 1 ? 0.012 : 0); return out; }).join('');
+  return `<div class="db2-donut"><svg viewBox="0 0 200 200" role="img" aria-label="Share of receivables, payables and cash">${sl}<text class="db2-dc1" x="100" y="96" data-d="${dshShort(net)}">${dshShort(net)}</text><text class="db2-dc2" x="100" y="114" data-d="Net position">Net position</text></svg></div>`; }
+function db2DonutC(g, l, v) { const s = g.ownerSVGElement, a = s.querySelector('.db2-dc1'), b = s.querySelector('.db2-dc2'); a.textContent = v || a.dataset.d; b.textContent = l || b.dataset.d; }
 function db2Kpi(D, k, sub) {
   const [lab, col] = DB2_SER[k], tot = db2V(D.Y, k);
   return `<div class="db2-card db2-kpi"><div class="db2-h">${db2I(k)}<span>${lab}</span></div><b class="db2-big dsh-val${tot < 0 ? ' neg' : ''}" data-v="${tot}">${dshShort(tot)}</b><div class="db2-cmp">${db2Cmp(D, k) || `<span class="db2-vs">${sub}</span>`}</div>${db2Ticks(D, k, col)}<div class="db2-foot">${sub}</div></div>`;
@@ -18943,7 +18963,7 @@ function db2Html(D) {
       <div class="db2-seg" id="db2Seg" role="group" aria-label="Show">${Object.entries(DB2_SER).map(([q, [l]]) => `<button type="button" data-k="${q}" aria-pressed="false" onclick="DB2.key='${q}';db2Chart()">${l}</button>`).join('')}</div></div>
       <div class="db2-chart" id="db2Chart"></div><div class="db2-sum" id="db2ChartSum"></div></div>
     <div class="db2-card db2-money"><div class="db2-h">${db2I('money')}<span>Where the money is</span></div><span class="db2-sub">Balances on ${tdD(D.end)}</span>
-      <div class="db2-pills">${money.map(([l, v, c]) => `<div class="db2-pill" title="${l}: ${db2Rs(v)}"><span class="db2-ptrack"><i style="--h:${Math.max(4, Math.abs(v) / mmx * 100).toFixed(0)}%;--c:${c}"></i></span><small>${l}</small></div>`).join('')}</div>
+      ${db2Donut(money)}
       <ul class="db2-list">${money.map(([l, v, c, s]) => `<li><span><i style="background:${c}"></i>${l}<small>${s}</small></span><b class="${v < 0 ? 'neg' : ''}">${dshShort(v)}</b></li>`).join('')}</ul></div>
   </div>
   <div class="db2-row3">
@@ -19428,7 +19448,7 @@ const P2I_DEF = { names: 'bank, phonepe, phone pe, paytm, razorpay, google pay, 
 const p2iCfg = () => { try { return { ...P2I_DEF, ...JSON.parse(localStorage.getItem(P2I_KEY) || '{}') }; } catch (e) { return { ...P2I_DEF }; } };
 function p2iSave() { const g = id => (ix$(id) || {}).value || ''; try { localStorage.setItem(P2I_KEY, JSON.stringify({ names: g('p2iNames'), upto: g('p2iUpto') })); } catch (e) {} p2Dedupe(); if (P2.checked) p2MarkBooks(); p2Render(); }
 const P2I_BLOCK = [
-  [/\b(motors?|automobiles?|auto\s*mobiles?|tyres?|tires?|car\s*(care|wash|world)|service\s*station|maruti|hyundai|toyota|honda|mahindra|tata\s*motors|kia|skoda|renault)\b/i, 's.17(5)(a)/(ab)', 'Vehicle purchase, repair, tyres or insurance: allowed for goods vehicles (trucks, tippers, tractors used in the business); blocked for cars and other vehicles carrying 13 persons or fewer'],
+  [/\b(motors?|automobiles?|auto\s*mobiles?|tyres?|tires?|car\s*(care|wash|world)|service\s*station|maruti|hyundai|toyota|honda|mahindra|tata\s*motors|kia|skoda|renault)\b/i, 's.17(5)(a)/(ab)', 'Vehicle bill: truck, tipper or tractor → ITC allowed; car → ITC blocked. Mark it in the ITC box above'],
   [/\b(hotels?|restaurants?|caterers?|catering|bakery|bakers|sweets|resorts?|dhaba|food|canteen|cafe)\b/i, 's.17(5)(b)(i)', 'Food, beverages and outdoor catering: blocked unless used for the same kind of supply or required by law to be given to employees'],
   [/\b(insurance|assurance)\b/i, 's.17(5)(b)(i) / (ab)', 'Insurance: life and health insurance blocked (unless required by law for employees); insurance of a blocked vehicle blocked; insurance of goods vehicles, stock, plant allowed'],
   [/\b(club|gym|fitness|spa|salon|beauty)\b/i, 's.17(5)(b)(i)/(ii)', 'Club, health and fitness, beauty treatment: blocked'],
@@ -19499,32 +19519,143 @@ function p2ReconRun() {
   P2R.out.rows.forEach(r => { if (r.bucket === 'BOOKS_ONLY' && r.docType === 'CN') { r.flags = [`Supplier's credit note: in Tally, not in this 2B (not yet filed by the supplier, or kept pending in IMS). If it is in IMS, accept it so the 2B shows it; a credit note can be kept pending for one tax period only (GSTN IMS advisory). Meanwhile take ITC as per Tally, lower by ₹${fmt(Math.abs(r.booksTax))}, not the higher 2B figure (s.34 / s.16 CGST Act)`, ...(r.flags || []).filter(f => !/^Not in GSTR-2B/.test(f))]; r.imsAction = 'Accept the credit note in IMS'; } });
   P2R.out.rows.forEach(r => { const d = tdR2((r.booksTax || 0) - (r.portalTax || 0)); if (r.bucket === 'NEAR' && Math.abs(d) > cfg.exactTol && !(r.flags || []).some(f => /GST in Tally|Tax Head|differs/i.test(f))) (r.flags = r.flags || []).push(`GST in Tally ₹${fmt(r.booksTax)} vs 2B ₹${fmt(r.portalTax)}: difference ₹${fmt(Math.abs(d))} is above the ₹${fmt(cfg.exactTol)} allowed; check the bill and correct Tally or ask the supplier to amend`); });
   P2R.out.books = books.length; P2R.out.portal = gstr2b.length; return P2R.out; }
-const P2R_LAB = { EXACT: ['Matched', 'b-success'], NEAR: ['Matched, check', 'b-warning'], AMEND_CN_DN: ['Credit / debit note', 'b-warning'], BOOKS_ONLY: ['Only in Tally', 'b-destructive'], IMS_2B_ONLY: ['Only in 2B', 'b-destructive'], '2A_ONLY': ['Only in 2A', 'b-info'], QUARANTINE: ['Check data', 'b-destructive'] };
+const P2R_LAB = { EXACT: ['Matches', 'b-success'], NEAR: ['Entered, but differs', 'b-warning'], AMEND_CN_DN: ['Credit / debit note', 'b-warning'], BOOKS_ONLY: ['Supplier has not filed', 'b-destructive'], IMS_2B_ONLY: ['Not entered in Tally', 'b-destructive'], '2A_ONLY': ['Only in 2A', 'b-info'], QUARANTINE: ['Check details', 'b-destructive'] };
 const p2rSg = r => (r.docType === 'CN' ? -1 : 1), p2rB = r => p2rSg(r) * Math.abs(r.booksTax || 0), p2rP = r => p2rSg(r) * Math.abs(r.portalTax || 0);
+// plain words: what the row is, and the one thing to do
+function p2rLab(r) { if (r.bucket === 'BOOKS_ONLY' && r.docType === 'CN') return ['Credit note not in 2B', 'b-warning']; if (r.bucket === 'NEAR' && r.repaired) return ['Entered, typing difference', 'b-warning']; return P2R_LAB[r.bucket] || [r.bucket, '']; }
+function p2rTodo(r) { const per = p2Period(), mon = per ? p2MonTxt(p2Mon(per)) : 'this month', late = per && r.docDate && r.docDate.slice(0, 7) < per.slice(2) + '-' + per.slice(0, 2);
+  const clean = f => String(f).replace(/ — /g, ': ');
+  if (r.bucket === 'EXACT') return 'Nothing to do';
+  if (r.bucket === 'IMS_2B_ONLY') { if (r.itc && r.itc.k === 'no') return 'Do not enter. Bank / payment-app charge: no ITC (office rule)';
+    let t = 'Enter in Tally (Push button above)'; if (r.itc && r.itc.k === 'chk') t += '. Vehicle bill: truck or goods vehicle → ITC allowed; car → ITC blocked (s.17(5)(a)/(ab)). Mark it above';
+    if (r.itc && r.itc.k === 'blk') t += '. ITC blocked (you marked it): GST goes into the cost'; if (late) t += `. Dated ${tdD(r.docDate)} but filed late: ITC in the ${mon} 3B (s.16(2)(aa))`; return t; }
+  if (r.bucket === 'BOOKS_ONLY' && r.docType === 'CN') return `Accept it in IMS if it is there. Till then take ITC as per Tally (₹${fmt(Math.abs(r.booksTax))} lower than the 2B)`;
+  if (r.bucket === 'BOOKS_ONLY') return 'Ask the supplier to file it in GSTR-1 (letter below). No ITC till it shows in a 2B (s.16(2)(aa))';
+  const F = (r.flags || []).filter(f => !/^Format:|^Unbooked|^Tentative/.test(f)).map(clean); return F.length ? F.join('. ') : 'Check the bill'; }
 function p2ReconHtml() {
-  const O = P2R.out; if (!O) return P2.inv.some(o => o.src === '2B') ? `<div class="p2r-empty">${P2.checked ? 'Load the GSTR-2B to reconcile.' : 'The reconciliation runs once Tally is checked (above).'}</div>` : '<div class="p2r-empty">Load the GSTR-2B and let Tally be checked: the reconciliation fills itself.</div>';
-  const R = [...O.rows, ...(O.quarantined || [])], c = {}; R.forEach(r => c[r.bucket] = (c[r.bucket] || 0) + 1);
-  const sum = (L, k) => tdR2(L.reduce((s, r) => s + (k === 'booksTax' ? p2rB(r) : k === 'portalTax' ? p2rP(r) : (+r[k] || 0)), 0)), money = x => (x < 0 ? '-' : '') + '₹' + fmt(tdR2(Math.abs(x)));
+  const O = P2R.out; if (!O) return P2.inv.some(o => o.src === '2B') ? `<div class="p2r-empty">${P2.checked ? 'Load the GSTR-2B to compare.' : 'Waiting for the Tally check above.'}</div>` : '<div class="p2r-empty">Load the GSTR-2B above: the comparison fills itself.</div>';
+  const R = [...O.rows, ...(O.quarantined || [])], money = x => (x < 0 ? '-' : '') + '₹' + fmt(tdR2(Math.abs(x)));
+  const n = k => R.filter(r => r.bucket === k), gst = (L, f) => tdR2(L.reduce((s, r) => s + f(r), 0)), mon = p2MonTxt(p2Mon(p2Period()));
+  const ok = n('EXACT'), notIn = n('IMS_2B_ONLY'), notFiled = n('BOOKS_ONLY'), diff = R.filter(r => !['EXACT', 'IMS_2B_ONLY', 'BOOKS_ONLY'].includes(r.bucket));
+  const line = (L, txt, f) => L.length ? `<li><b>${L.length}</b> ${txt}${f ? ` · GST ${money(gst(L, f))}` : ''}</li>` : '';
+  const head = !O.books ? `<div class="p2w-box warn">No ${mon} purchase bills are in Tally yet, so every 2B bill shows as "Not entered in Tally". Push them with the button above, then this list shows only real problems.</div>` : '';
   const act = R.filter(r => r.bucket !== 'EXACT' || (r.flags || []).some(f => !/^Format:/.test(f)));
-  const L = (P2R.show === 'all' ? R : act).slice().sort((a, b) => (b.risk || 0) - (a.risk || 0) || Math.abs(b.diffTax || 0) - Math.abs(a.diffTax || 0));
-  const chips = Object.keys(P2R_LAB).filter(k => c[k]).map(k => `<span class="badge ${P2R_LAB[k][1]}">${P2R_LAB[k][0]}: ${c[k]}</span>`).join(' ');
-  const what = r => { const F = (r.flags || []).filter(f => !/^Format:/.test(f)); if (r.itc) F.unshift(r.itc.why); return F.map(f => tdH(String(f).replace(/ — /g, ': '))).join('<br>') || (r.bucket === 'EXACT' ? 'Same bill no., date and GST' : ''); };
-  return `<div class="p2r-sum">${chips} <span class="p2r-tot">GST in Tally ${money(sum(R, 'booksTax'))} · in 2B ${money(sum(R, 'portalTax'))} · difference ${money(sum(R, 'booksTax') - sum(R, 'portalTax'))}</span></div>
-    <div class="p2r-bar"><label><input type="radio" name="p2rShow" ${P2R.show === 'act' ? 'checked' : ''} onchange="P2R.show='act';p2ReconPaint()"> Needs action (${act.length})</label><label><input type="radio" name="p2rShow" ${P2R.show === 'all' ? 'checked' : ''} onchange="P2R.show='all';p2ReconPaint()"> All (${R.length})</label><label>GST difference allowed ₹ <input id="p2rTax" value="${p2rTol().tax}" onchange="p2rTolSave()" style="width:56px"></label><label>Date difference allowed <input id="p2rDays" value="${p2rTol().days}" onchange="p2rTolSave()" style="width:44px"> days</label><button type="button" class="btn sm" onclick="p2ReconCsv()">Download Excel (CSV)</button></div>
-    ${L.length ? `<div class="table-wrap"><table class="table p2r-t"><thead><tr><th>Result</th><th>Supplier</th><th>Bill no. (Tally / 2B)</th><th>Date</th><th class="num">GST in Tally</th><th class="num">GST in 2B</th><th class="num">Difference</th><th>What to do</th></tr></thead><tbody>
-    ${L.map(r => { const lb = P2R_LAB[r.bucket] || [r.bucket, '']; return `<tr><td><span class="badge ${lb[1]}">${lb[0]}</span>${r.repaired ? '<div class="mut">fuzzy match</div>' : ''}</td><td>${tdH(r.tradeName || '')}<div class="mut">${r.ctin || ''}</div></td><td>${tdH(String(r.rawDocNo || ''))}</td><td>${tdD(r.docDate)}</td><td class="num">${fmt(p2rB(r))}</td><td class="num">${fmt(p2rP(r))}</td><td class="num">${fmt(tdR2(p2rB(r) - p2rP(r)))}</td><td class="p2r-w">${what(r)}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="p2r-empty">Every bill matches: same number, date and GST in Tally and in the 2B.</div>'}`; }
+  const Ls = (P2R.show === 'all' ? R : act).slice().sort((a, b) => (b.risk || 0) - (a.risk || 0) || Math.abs(b.diffTax || 0) - Math.abs(a.diffTax || 0));
+  return `${head}<ul class="p2r-list">${line(ok, 'bill(s) match: same bill no. and GST in Tally and in the 2B', p2rP)}${line(notIn, 'bill(s) filed by the supplier but not entered in Tally', p2rP)}${line(notFiled, 'bill(s) in Tally that the supplier has not filed', p2rB)}${line(diff, 'bill(s) entered but with a difference', r => p2rB(r) - p2rP(r))}</ul>
+    <div class="p2r-bar"><label><input type="radio" name="p2rShow" ${P2R.show === 'act' ? 'checked' : ''} onchange="P2R.show='act';p2ReconPaint()"> To do (${act.length})</label><label><input type="radio" name="p2rShow" ${P2R.show === 'all' ? 'checked' : ''} onchange="P2R.show='all';p2ReconPaint()"> All bills (${R.length})</label><label>GST difference allowed ₹ <input id="p2rTax" value="${p2rTol().tax}" onchange="p2rTolSave()" style="width:56px"></label><label>Date difference allowed <input id="p2rDays" value="${p2rTol().days}" onchange="p2rTolSave()" style="width:44px"> days</label><button type="button" class="btn sm" onclick="p2ReconXlsx()">Download Excel</button></div>
+    ${Ls.length ? `<div class="table-wrap"><table class="table p2r-t"><thead><tr><th>Status</th><th>Supplier</th><th>Bill no.</th><th>Date</th><th class="num">GST as per supplier (2B)</th><th class="num">GST in Tally</th><th>What to do</th></tr></thead><tbody>
+    ${Ls.map(r => { const lb = p2rLab(r); return `<tr><td><span class="badge ${lb[1]}">${lb[0]}</span></td><td>${tdH(r.tradeName || '')}<div class="mut">${r.ctin || ''}</div></td><td>${tdH(String(r.rawDocNo || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / '))}</td><td>${tdD(r.docDate)}</td><td class="num">${fmt(p2rP(r))}</td><td class="num">${fmt(p2rB(r))}</td><td class="p2r-w">${tdH(p2rTodo(r))}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="p2r-empty">Every bill matches: nothing to do.</div>'}`; }
 function p2ReconPaint() { const b = ix$('p2rBox'); if (b) b.innerHTML = p2ReconHtml(); }
-function p2ReconCsv() { const O = P2R.out; if (!O) return; const R = [...O.rows, ...(O.quarantined || [])], q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-  const lines = [['Result', 'Supplier', 'GSTIN', 'Bill no. (Tally / 2B)', 'Date', 'GST in Tally', 'GST in 2B', 'Difference', 'Fuzzy match', 'What to do'].join(',')]
-    .concat(R.map(r => [(P2R_LAB[r.bucket] || [r.bucket])[0], r.tradeName, r.ctin, r.rawDocNo, tdD(r.docDate), p2rB(r), p2rP(r), tdR2(p2rB(r) - p2rP(r)), r.repaired ? 'Yes' : '', [r.itc ? r.itc.why : '', ...(r.flags || [])].filter(Boolean).join(' | ')].map(q).join(',')));
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' })); a.download = `GSTR2B_reconciliation_${P2.gstin || 'client'}_${p2Period()}.csv`; document.body.appendChild(a); a.click(); a.remove(); }
+function p2ReconXlsx() { const O = P2R.out; if (!O) return toast('Load the GSTR-2B first.', 'warn'); const R = [...O.rows, ...(O.quarantined || [])], B = v => ({ v, bold: true }), co = String(TDK.company || state.company || 'Client'), mon = p2MonTxt(p2Mon(p2Period()));
+  const rows = [[{ v: `GSTR-2B vs TALLY · ${co.toUpperCase()} · ${mon}`, title: true }], [{ v: `GSTIN ${P2.gstin || ''} · made ${tdD(spIso(new Date()))} · GST difference allowed ₹${p2rTol().tax}, date difference ${p2rTol().days} days` }], [],
+    ['Status', 'Supplier', 'GSTIN', 'Bill no.', 'Date', 'GST as per supplier (2B) ₹', 'GST in Tally ₹', 'Difference ₹', 'What to do'].map(B)];
+  R.forEach(r => rows.push([{ v: p2rLab(r)[0] }, { v: r.tradeName || '' }, { v: r.ctin || '' }, { v: String(r.rawDocNo || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / ') }, { v: tdD(r.docDate) }, { v: tdR2(p2rP(r)) }, { v: tdR2(p2rB(r)) }, { v: tdR2(p2rB(r) - p2rP(r)) }, { v: p2rTodo(r) }]));
+  const n = rows.length; rows.push([B('Total'), { v: '' }, { v: '' }, { v: '' }, { v: '' }, { f: `SUM(F5:F${n})`, bold: true }, { f: `SUM(G5:G${n})`, bold: true }, { f: `SUM(H5:H${n})`, bold: true }]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(TDX.books([['2B vs Tally', rows]])); a.download = `GSTR2B_vs_Tally_${co.replace(/[^\w]+/g, '_')}_${p2Period()}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); }
 (() => { const _r = p2Render; p2Render = function () { const r = _r.apply(this, arguments);
   try { const k = [P2.checked, P2.inv.length, P2.inv.filter(o => o.tick).length, JSON.stringify(p2iDecs()[p2iMe()] || {}), p2iCfg().names, p2iCfg().upto].join('|'); if (k !== P2R.key) { P2R.key = k; p2ReconRun(); } p2ReconPaint(); } catch (e) { console.warn('p2Recon', e); }
   return r; }; })();
 document.addEventListener('DOMContentLoaded', () => { setTimeout(() => { const t = ix$('tab-gstr2b'); if (!t || ix$('p2rCard')) return; const c = document.createElement('div'); c.className = 'card'; c.id = 'p2rCard';
-  c.innerHTML = `<div class="card-header"><div><h2 class="card-title">GSTR-2B reconciliation</h2><p class="card-desc">Tally purchase bills of the month against the GSTR-2B, bill by bill. Exact matches first on GSTIN + bill no. + date + GST; then fuzzy: bill no. with a different prefix or year (SVT-545/26-27 = 545), one or two characters off, digits swapped, GSTIN off by a character or a branch of the same PAN, and supplier amendments. ITC can be taken only for bills in the 2B (s.16(2)(aa) CGST Act).</p></div></div><div class="card-content"><div id="p2rBox"></div></div>`;
+  c.innerHTML = `<div class="card-header"><div><h2 class="card-title">GSTR-2B vs Tally</h2><p class="card-desc">Every bill in Tally compared with the GSTR-2B. ITC only for bills in the 2B (s.16(2)(aa) CGST Act). A GST difference up to ₹1 and the same bill no. written differently (545 = SVT-545/26-27) still count as a match.</p></div></div><div class="card-content"><div id="p2rBox"></div></div>`;
   const lk = ix$('lkBox_p2'); const lc = lk && lk.closest('.card'); if (lc) t.insertBefore(c, lc); else t.appendChild(c); p2ReconPaint();
-  const st = document.createElement('style'); st.textContent = '.p2r-sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.p2r-tot{font-size:12.5px;margin-left:6px}.p2r-bar{display:flex;gap:16px;align-items:center;margin:6px 0 10px;font-size:13px}.p2r-bar .btn{margin-left:auto}.p2r-bar input[type=text],.p2r-bar input:not([type]){padding:3px 6px;border:1px solid var(--mint-rule,#cde3da);border-radius:8px;font:inherit}.p2r-w{font-size:12px;min-width:260px;max-width:420px}.p2r-t .mut{font-size:11px;opacity:.7}.p2r-empty{font-size:13px;opacity:.8;padding:6px 0}'; document.head.appendChild(st); }, 0); });
+  const st = document.createElement('style'); st.textContent = '.p2r-sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.p2r-tot{font-size:12.5px;margin-left:6px}.p2r-bar{display:flex;gap:16px;align-items:center;margin:6px 0 10px;font-size:13px}.p2r-bar .btn{margin-left:auto}.p2r-bar input[type=text],.p2r-bar input:not([type]){padding:3px 6px;border:1px solid var(--mint-rule,#cde3da);border-radius:8px;font:inherit}.p2r-w{font-size:12px;min-width:260px;max-width:420px}.p2r-t .mut{font-size:11px;opacity:.7}.p2r-list{margin:0 0 8px 18px;font-size:13.5px;line-height:1.7}.p2r-empty{font-size:13px;opacity:.8;padding:6px 0}'; document.head.appendChild(st); }, 0); });
+
+// 2A / 2B → Tally: one simple page. Stat cards on top, one bill list (2B bills, Tally bills the supplier has not filed,
+// 2A bills left out of the 2B), one Push button and one Excel. ITC for 3B, letters, settings and ledger details fold away below.
+// It only re-presents what the check and the reconciliation found; pushing still goes through p2Push (Tally asks to confirm).
+const P2U = { f: 'all', q: '', per: 10, pg: 1 };
+const P2U_ST = { enter: ['Not in Tally', 'warn'], match: ['In Tally', 'ok'], diff: ['In Tally, differs', 'warn'], noitc: ['No ITC', 'mute'], check: ['Check', 'warn'], notfiled: ['Supplier not filed', 'bad'], cn: ['Credit note not in 2B', 'warn'], follow: ['In 2A, not in 2B', 'bad'], sent: ['Pushed', 'ok'] };
+const p2uTax = o => tdR2(o.parts.reduce((s, p) => s + p.ig + p.cg + p.sg + p.ce, 0));
+function p2uRows() {
+  const R = [], rec = (P2R.out && P2R.out.rows) || [], key = (g, n) => g + '|' + grCore(n);
+  const recBy = {}; rec.forEach(r => String(r.rawDocNo || '').split(' / ').forEach(n => { recBy[key(r.ctin, n)] = r; }));
+  P2.inv.forEach((o, i) => {
+    if (o.src === '2A') { if (o.follow) R.push({ i, st: 'follow', nm: o.nm || p2Party(o).n, g: o.g, no: o.no, d: o.d, p: p2uTax(o), b: 0, todo: 'Not in the GSTR-2B: no ITC yet (s.16(2)(aa)). Ask the supplier to file it: letter below' }); return; }
+    if (o.src !== '2B' || o.st === 'dup') return;
+    const r = recBy[key(o.g, o.no)], it = o.itc || null; let st, todo = '', b = 0;
+    if (o.st === 'sent') { st = 'sent'; todo = 'Sent to Tally: check again to confirm'; }
+    else if (it && it.k === 'no') { st = 'noitc'; todo = o.st === 'tally' ? 'In Tally. No ITC (office rule): keep its GST in the expense' : 'Do not enter. Bank / payment-app charge: no ITC (office rule)'; }
+    else if (o.st === 'ready') { st = 'enter'; todo = 'Tick and push to Tally'; }
+    else if (o.st === 'tally') { st = r && r.bucket !== 'EXACT' && r.bucket !== 'IMS_2B_ONLY' ? 'diff' : 'match'; b = r ? Math.abs(r.booksTax || 0) : p2uTax(o); todo = st === 'diff' ? p2rTodo(r) : 'Nothing to do'; }
+    else { st = 'check'; todo = String(o.why || 'Check this bill').replace(/ — /g, ': '); }
+    if (it && it.k === 'chk' && st !== 'noitc') todo = 'Vehicle bill: truck, tipper or tractor → ITC allowed; car → blocked (s.17(5)(a)/(ab)). ' + (st === 'enter' ? 'Then push.' : '');
+    if (it && it.k === 'blk') todo = 'ITC blocked (s.17(5)): GST goes into the cost, reverse in 3B Table 4(B)(1). ' + (st === 'enter' ? 'Push as usual.' : '');
+    const per = p2Period(); if (st === 'enter' && per && o.d && o.d.slice(0, 7) < per.slice(2) + '-' + per.slice(0, 2)) todo += `. Dated ${tdD(o.d)}, filed late: ITC in the ${p2MonTxt(p2Mon(per))} 3B`;
+    R.push({ i, o, st, nm: o.nm || p2Party(o).n, g: o.g, no: o.no, d: o.d, p: p2uTax(o) * (o.kind === 'CN' ? -1 : 1), b: b * (o.kind === 'CN' ? -1 : 1), todo, it }); });
+  rec.filter(r => r.bucket === 'BOOKS_ONLY').forEach(r => R.push({ st: r.docType === 'CN' ? 'cn' : 'notfiled', nm: r.tradeName, g: r.ctin, no: r.rawDocNo, d: r.docDate, p: 0, b: p2rB(r), todo: p2rTodo(r) }));
+  return R; }
+function p2uStats(R) { const s = k => R.filter(r => k.includes(r.st)), sum = (L, f) => tdR2(L.reduce((t, r) => t + f(r), 0));
+  const two = P2.inv.filter(o => o.src === '2B'), all = tdR2(two.reduce((t, o) => t + p2uTax(o) * (o.kind === 'CN' ? -1 : 1), 0)), no = tdR2(two.filter(o => o.itc && /no|blk/.test(o.itc.k)).reduce((t, o) => t + p2uTax(o), 0));
+  const tick = P2.inv.filter(o => o.tick && o.st === 'ready');
+  return { claim: tdR2(all - no), all, no, enter: tick.length, enterAmt: tdR2(tick.reduce((t, o) => t + (o.rc ? o.tx : o.tot), 0)), toEnter: s(['enter']).length, nf: s(['notfiled', 'follow']), nfAmt: sum(s(['notfiled', 'follow']), r => Math.abs(r.b || r.p)), ok: s(['match', 'sent']).length, chk: R.filter(r => r.it && r.it.k === 'chk').length + s(['diff', 'check', 'cn']).length }; }
+function p2uHtml() {
+  const co = state.live ? (TDK.company || state.company || 'Tally') : 'Tally not connected', per = p2Period(), mon = per ? p2MonTxt(p2Mon(per)) : '', money = x => (x < 0 ? '-' : '') + '₹' + fmt(tdR2(Math.abs(x)));
+  const day = new Date().getDate(), lastMon = p2MonTxt(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1));
+  const hint = day <= 11 ? `Till the 11th: load the GSTR-2A of ${lastMon}` : day < 14 ? `The 2A window closed on the 11th; the GSTR-2B of ${lastMon} comes on the 14th` : `From the 14th: load the GSTR-2B of ${lastMon}`;
+  if (!P2.inv.length) return `<div class="p2u-head"><div><h1>GSTR-2B → Tally</h1><p>${tdH(co)} · ${hint}</p></div></div>
+    <label class="p2u-drop"><input type="file" multiple accept=".csv,.txt,.json,.xlsx" style="display:none" onchange="p2Load(this.files);this.value=''"><b>${hint.replace(/^.*?: /, '').replace(/^l/, 'L')}</b><span>Click to pick the file, or drop it here · JSON, Excel or CSV from the portal</span></label>`;
+  const R = p2uRows(), S = p2uStats(R), q = P2U.q.toLowerCase();
+  const F = { all: () => true, enter: r => r.st === 'enter', todo: r => !['match', 'sent', 'enter'].includes(r.st) || (r.it && r.it.k === 'chk'), ok: r => ['match', 'sent'].includes(r.st) };
+  const L = R.filter(F[P2U.f] || F.all).filter(r => !q || (r.nm + ' ' + r.no + ' ' + r.g).toLowerCase().includes(q)), pages = Math.max(1, Math.ceil(L.length / P2U.per)); if (P2U.pg > pages) P2U.pg = pages;
+  const V = L.slice((P2U.pg - 1) * P2U.per, P2U.pg * P2U.per), card = (t, v, s, f) => `<button type="button" class="p2u-stat${P2U.f === f ? ' on' : ''}" onclick="P2U.f='${f}';P2U.pg=1;p2uPaint()"><span>${t}</span><b>${v}</b><small>${s}</small></button>`;
+  const act = r => { if (r.it && r.it.k === 'chk') return `<button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','ok')">Allowed</button><button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','blk')">Blocked</button>`;
+    if (r.it && (r.it.k === 'ok' || r.it.k === 'blk')) return `<button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','')">Undo ${r.it.k === 'ok' ? 'allowed' : 'blocked'}</button>`;
+    if (['notfiled', 'follow'].includes(r.st)) return `<button type="button" class="p2u-b" onclick="p2uOpen('p2uLet')">Letter</button>`; return ''; };
+  const pill = st => { const x = P2U_ST[st] || [st, '']; return `<span class="p2u-pill ${x[1]}"><i></i>${x[0]}</span>`; };
+  const extra = [P2W.claimNow && P2W.claimNow.length ? `${P2W.claimNow.length} bill(s) kept for later are in this 2B: claim their ITC now` : '', !P2.checked ? (state.live ? 'Checking Tally for bills already entered…' : 'Tally is not connected: open Tally and Office Desk Auto to check and push') : ''].filter(Boolean);
+  return `<div class="p2u-head"><div><h1>GSTR-2B → Tally</h1><p>${tdH(co)} · ${mon} · ${P2.files.map(f => tdH(f.name || f)).join(', ')}</p></div>
+      <div class="p2u-tools"><label class="p2u-b">Load file<input type="file" multiple accept=".csv,.txt,.json,.xlsx" style="display:none" onchange="p2Load(this.files);this.value=''"></label></div></div>
+    <div class="p2u-stats">${card('ITC you can claim', money(S.claim), S.no ? `${money(S.all)} in the 2B less ${money(S.no)} no ITC` : 'as per the 2B', 'all')}${card('To enter in Tally', S.toEnter, S.toEnter ? `${S.enter} ticked · ${money(S.enterAmt)}` : 'all entered', 'enter')}${card('Supplier not filed', S.nf.length, S.nf.length ? `GST ${money(S.nfAmt)} on hold` : 'nothing pending', 'todo')}${card('Matched', S.ok, `${S.chk} to check`, 'ok')}</div>
+    ${extra.length ? `<div class="p2u-note">${extra.join(' · ')}</div>` : ''}
+    <div class="p2u-bar"><div class="p2u-seg">${[['all', 'All'], ['enter', 'To enter'], ['todo', 'Problems'], ['ok', 'Matched']].map(([k, t]) => `<button type="button" class="${P2U.f === k ? 'on' : ''}" onclick="P2U.f='${k}';P2U.pg=1;p2uPaint()">${t}</button>`).join('')}</div>
+      <input class="p2u-q" placeholder="Search supplier, bill no., GSTIN" value="${tdH(P2U.q)}" oninput="P2U.q=this.value;P2U.pg=1;p2uPaint(true)">
+      <span class="p2u-sp"></span><button type="button" class="p2u-b" onclick="p2uXlsx()">Download Excel</button><button type="button" class="p2u-b" ${S.enter ? '' : 'disabled'} onclick="p2Push(true)" title="Import by hand: Gateway of Tally → Import → Vouchers">XML</button>
+      <button type="button" class="btn primary p2u-push" ${S.enter && P2.checked && state.live && !P2.busy ? '' : 'disabled'} onclick="p2Push()">Push ${S.enter || ''} to Tally</button></div>
+    <div class="p2u-tw"><table class="p2u-t"><thead><tr><th style="width:34px"><input type="checkbox" ${V.some(r => r.st === 'enter') && V.filter(r => r.st === 'enter').every(r => r.o.tick) ? 'checked' : ''} onchange="p2uTickAll(this.checked)"></th><th>Supplier</th><th>Bill no.</th><th>Date</th><th class="n">GST in 2B</th><th class="n">GST in Tally</th><th>Status</th><th>What to do</th><th></th></tr></thead><tbody>
+    ${V.map(r => `<tr><td>${r.st === 'enter' ? `<input type="checkbox" ${r.o.tick ? 'checked' : ''} onchange="P2.inv[${r.i}].tick=this.checked;p2Render()">` : ''}</td><td><b>${tdH(r.nm || '')}</b><small>${r.g || ''}</small></td><td>${tdH(String(r.no || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / '))}</td><td>${tdD(r.d)}</td><td class="n">${r.p ? fmt(r.p) : '–'}</td><td class="n">${r.b ? fmt(r.b) : '–'}</td><td>${pill(r.st)}</td><td class="p2u-todo">${tdH(r.todo)}</td><td class="p2u-act">${act(r)}</td></tr>`).join('') || `<tr><td colspan="9" class="p2u-none">Nothing here.</td></tr>`}</tbody></table></div>
+    <div class="p2u-foot"><span>Show <select onchange="P2U.per=+this.value;P2U.pg=1;p2uPaint()">${[10, 25, 50, 100].map(n => `<option${n === P2U.per ? ' selected' : ''}>${n}</option>`).join('')}</select> bills per page · ${L.length} bill(s)</span>
+      <span class="p2u-pages">${pages > 1 ? Array.from({ length: pages }, (_, k) => `<button type="button" class="${k + 1 === P2U.pg ? 'on' : ''}" onclick="P2U.pg=${k + 1};p2uPaint()">${k + 1}</button>`).join('') : ''}</span></div>`; }
+function p2uTickAll(on) { p2uRows().filter(r => r.st === 'enter').forEach(r => { P2.inv[r.i].tick = on; }); p2Render(); }
+function p2uOpen(id) { const d = ix$(id); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+function p2uPaint(keepFocus) { const h = ix$('p2uMain'); if (!h) return; const a = document.activeElement, was = a && a.classList && a.classList.contains('p2u-q'), pos = was ? a.selectionStart : 0;
+  h.innerHTML = p2uHtml(); const box = ix$('p2uItc'); if (box) box.innerHTML = (typeof p2iBox === 'function' && p2iBox()) || '<div class="p2u-none">Load the GSTR-2B to see the ITC.</div>';
+  if (was) { const q = h.querySelector('.p2u-q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } } }
+function p2uXlsx() { if (!P2.inv.length) return toast('Load the GSTR-2B first.', 'warn'); const R = p2uRows(), S = p2uStats(R), B = v => ({ v, bold: true }), co = String(TDK.company || state.company || 'Client'), per = p2Period();
+  const rows = [[{ v: `GSTR-2B → TALLY · ${co.toUpperCase()} · ${per ? p2MonTxt(p2Mon(per)) : ''}`, title: true }], [{ v: `GSTIN ${P2.gstin || ''} · made ${tdD(spIso(new Date()))} · ITC you can claim ₹${fmt(S.claim)} (2B ₹${fmt(S.all)} less no-ITC ₹${fmt(S.no)})` }], [],
+    ['Status', 'Supplier', 'GSTIN', 'Bill no.', 'Date', 'GST in 2B ₹', 'GST in Tally ₹', 'What to do'].map(B)];
+  R.forEach(r => rows.push([{ v: (P2U_ST[r.st] || [r.st])[0] }, { v: r.nm || '' }, { v: r.g || '' }, { v: String(r.no || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / ') }, { v: tdD(r.d) }, { v: tdR2(r.p || 0) }, { v: tdR2(r.b || 0) }, { v: r.todo }]));
+  const n = rows.length; rows.push([B('Total'), { v: '' }, { v: '' }, { v: '' }, { v: '' }, { f: `SUM(F5:F${n})`, bold: true }, { f: `SUM(G5:G${n})`, bold: true }]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(TDX.books([['2B vs Tally', rows]])); a.download = `GSTR2B_vs_Tally_${co.replace(/[^\w]+/g, '_')}_${per}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); }
+(() => { const _r = p2Render; p2Render = function () { const r = _r.apply(this, arguments); try { p2uPaint(); } catch (e) { console.warn('p2u', e); } return r; }; })();
+document.addEventListener('DOMContentLoaded', () => { setTimeout(() => { const t = ix$('tab-gstr2b'), card = ix$('p2Card'); if (!t || !card || ix$('p2u')) return;
+  const u = document.createElement('div'); u.id = 'p2u'; u.innerHTML = `<div class="card p2u-card"><div id="p2uMain"></div></div>
+    <details class="card p2u-fold" id="p2uItcF"><summary>ITC for GSTR-3B · what to claim, what not, and the table to use</summary><div id="p2uItc"></div></details>
+    <details class="card p2u-fold" id="p2uLet"><summary>Letters to suppliers · bills they have not filed</summary><div id="p2uLetIn"></div></details>
+    <details class="card p2u-fold" id="p2uSet"><summary>Settings · voucher date, GST and date difference allowed</summary><div id="p2uSetIn" class="p2u-set"></div></details>
+    <details class="card p2u-fold" id="p2uAdv"><summary>Ledgers and new suppliers · which Tally ledgers each bill goes to</summary><div id="p2uAdvIn"></div></details>`;
+  t.insertBefore(u, t.firstChild);
+  const lk = ix$('lkBox_p2'), lkc = lk && lk.closest('.card'); if (lkc) { ix$('p2uLetIn').appendChild(lkc); lkc.classList.add('p2u-inner'); }
+  const on = ix$('p2On'); if (on) { const l = document.createElement('label'); l.innerHTML = 'Voucher date in Tally '; l.appendChild(on); ix$('p2uSetIn').appendChild(l); }
+  const tl = document.createElement('div'); tl.innerHTML = `<label>GST difference allowed ₹ <input id="p2uTax" value="${p2rTol().tax}" style="width:60px" onchange="ix$('p2rTax')?(ix$('p2rTax').value=this.value):0;try{localStorage.setItem(P2R_TK,JSON.stringify({tax:this.value,days:ix$('p2uDays').value}))}catch(e){};P2R.key='';p2Render()"></label> <label>Date difference allowed <input id="p2uDays" value="${p2rTol().days}" style="width:50px" onchange="try{localStorage.setItem(P2R_TK,JSON.stringify({tax:ix$('p2uTax').value,days:this.value}))}catch(e){};P2R.key='';p2Render()"> days</label>`; ix$('p2uSetIn').appendChild(tl);
+  const box = ix$('p2Box'); if (box) ix$('p2uAdvIn').appendChild(box);
+  card.style.display = 'none'; const rc = ix$('p2rCard'); if (rc) rc.style.display = 'none'; const wf = ix$('p2Wf'); if (wf) wf.style.display = 'none';
+  u.addEventListener('dragover', e => e.preventDefault()); u.addEventListener('drop', e => { e.preventDefault(); p2Load(e.dataTransfer.files); });
+  const st = document.createElement('style'); st.textContent = `
+#p2Wf{display:none!important}
+.p2u-card{padding:26px 28px}.p2u-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.p2u-head h1{font-size:28px;font-weight:600;letter-spacing:-.4px;margin:0}.p2u-head p{margin:4px 0 0;font-size:13px;opacity:.7}
+.p2u-tools{display:flex;gap:8px}.p2u-b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--mint-rule,#d7e5df);border-radius:8px;background:var(--card,#fff);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}.p2u-b:hover{background:var(--mint-surface,#f3f8f6)}.p2u-b[disabled]{opacity:.45;cursor:default}
+.p2u-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:180px;border:1.5px dashed var(--mint-rule,#cfe0d9);border-radius:16px;cursor:pointer;font-size:14px}.p2u-drop b{font-size:16px}.p2u-drop span{opacity:.65;font-size:13px}.p2u-drop:hover{background:var(--mint-surface,#f3f8f6)}
+.p2u-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.p2u-stat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border:1px solid var(--mint-rule,#e0ebe6);border-radius:14px;background:var(--card,#fff);text-align:left;cursor:pointer;font:inherit}.p2u-stat span{font-size:12.5px;opacity:.7}.p2u-stat b{font-size:24px;font-weight:600;letter-spacing:-.3px}.p2u-stat small{font-size:12px;opacity:.65}.p2u-stat.on{border-color:var(--primary,#0f766e);box-shadow:0 0 0 1px var(--primary,#0f766e) inset}
+.p2u-note{font-size:12.5px;padding:8px 12px;border-radius:10px;background:var(--mint-surface,#f3f8f6);margin-bottom:12px}
+.p2u-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.p2u-seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--mint-surface,#f1f5f3)}.p2u-seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}.p2u-seg{border:1px solid var(--mint-rule,#d7e5df)}.p2u-seg button.on{background:var(--primary,#0f766e);color:#fff;font-weight:600}
+.p2u-q{height:32px;width:260px;padding:0 12px;border:1px solid var(--mint-rule,#d7e5df);border-radius:8px;font:inherit;font-size:13px;background:var(--mint-surface,#f6faf8)}.p2u-sp{flex:1}.p2u-push{height:34px}.p2u-push[disabled]{opacity:.45}
+.p2u-tw{border:1px solid var(--mint-rule,#e3ece8);border-radius:12px;overflow:auto}.p2u-t{width:100%;border-collapse:collapse;font-size:13px}.p2u-t th{background:var(--mint-surface,#f5f8f7);font-weight:500;text-align:left;padding:10px 12px;font-size:12.5px;white-space:nowrap}.p2u-t td{padding:11px 12px;border-top:1px solid var(--mint-rule,#edf2f0);vertical-align:middle}.p2u-t td b{font-weight:500;display:block}.p2u-t td small{font-size:11px;opacity:.6}.p2u-t td:nth-child(4){white-space:nowrap}.p2u-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.p2u-t tr:hover td{background:var(--mint-surface,#f8fbfa)}
+.p2u-todo{font-size:12.5px;max-width:380px}.p2u-act{white-space:nowrap;text-align:right}.p2u-act .p2u-b{height:28px;font-size:12px;margin-left:4px}.p2u-none{text-align:center;opacity:.6;padding:18px!important}
+.p2u-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:7px;font-size:12px;white-space:nowrap}.p2u-pill i{width:6px;height:6px;border-radius:50%;background:currentColor}.p2u-pill.ok{background:#e8f7ee;color:#15803d}.p2u-pill.warn{background:#fff4e0;color:#b45309}.p2u-pill.bad{background:#fdecec;color:#c2410c}.p2u-pill.mute{background:#eef1f0;color:#5b6663}
+.p2u-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12.5px;opacity:.85}.p2u-foot select{margin:0 4px;height:26px;border-radius:6px;border:1px solid var(--mint-rule,#d7e5df);font:inherit}.p2u-pages button{min-width:28px;height:28px;margin-left:4px;border:1px solid var(--mint-rule,#d7e5df);border-radius:7px;background:var(--card,#fff);font:inherit;cursor:pointer}.p2u-pages button.on{background:var(--primary,#0f766e);color:#fff;border-color:transparent}
+.p2u-fold{padding:0;margin-top:12px}.p2u-fold>summary{padding:16px 22px;cursor:pointer;font-weight:600;font-size:14px;list-style:none}.p2u-fold>summary::before{content:'▸ ';opacity:.6}.p2u-fold[open]>summary::before{content:'▾ '}.p2u-fold>div{padding:0 22px 18px}.p2u-inner{box-shadow:none!important;border:0!important;margin:0!important}.p2u-set{display:flex;gap:24px;flex-wrap:wrap;font-size:13px;align-items:center}.p2u-set input,.p2u-set select{margin-left:6px;height:30px;padding:0 8px;border:1px solid var(--mint-rule,#d7e5df);border-radius:8px;font:inherit}
+@media (max-width:1300px){.p2u-stats{grid-template-columns:repeat(2,1fr)}}`; document.head.appendChild(st);
+  p2uPaint(); }, 30); });
 
 // UX laws pass (Dec 2026). Von Restorff: one primary button per card. Hick: sample loaders folded into one "Load sample" menu. Fitts: the main action is full size.
 function odLawsTidy(root) {
