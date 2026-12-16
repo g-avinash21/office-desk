@@ -2,6 +2,11 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-16
+- **2B page: By supplier** (GSTIN-wise totals): bills, GST in 2B and in Tally, matched, not in Tally, not filed by the supplier, **ITC at risk** (s.16(2)(aa)) and bills to check, suppliers with ITC at risk first.
+- **Excel now has three sheets:** Summary (ITC you can claim, ITC at risk, bills and GST by status), Bills (with a "Matched because" column) and Supplier-wise, with status cells coloured green, amber or red.
+- The "Supplier not filed" card shows the GST as **ITC at risk**.
+
 ## 2026-12-15 (night)
 - **2B reconciliation: automatic matching only when the bill number is off by one character at most** (TOSO / T0SO, NE/277 / NE/2177, SRS500597 / SRS00597) and the GST agrees. The same number in another format (545 and SVT-545/26-27, INV-847 and INV2627-847) still matches. Two or more characters off (H-227 / H-167) is shown as **Possible pair**, unticked, even with the same GST and date, so two separate bills of the same amount cannot hide each other. The Possible pair note now also shows on vehicle and other ITC-checked bills.
 - Test added: H-227 vs H-167 with the same GST one day apart lands in Possible pair and is never matched.

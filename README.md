@@ -41,6 +41,8 @@ Checked against a commercial reconciliation tool's output on 18,709 invoices fro
 | Bills the other tool matched "with AI" although the numbers differ by two or more characters (H-227 / H-167, 4989 / 4991, 3586 / 3856): Office Desk never matches these by itself; 14 are shown as "Possible pair", the rest stay as separate bills | 39 |
 | Same bill entered twice in the books file | 1 |
 
+The page also shows each supplier's totals with the ITC at risk, and the Excel has Summary, Bills (with the reason each pair matched) and Supplier-wise sheets.
+
 Matching: same supplier GSTIN (or same PAN for a branch), bill number with the year and prefixes taken off, GST within ₹1, dates within 5 days. A bill number may be off by **one character at most** (and only when the GST agrees). Two or more characters off, like H-227 and H-167, is shown as **"Possible pair"** and left unticked: two real bills of the same amount must not hide each other, or one is never entered and the other is never chased. A 9,400-invoice run takes about one second.
 
 ## Files

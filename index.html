@@ -462,6 +462,7 @@ td.kb-note{color:var(--mint-accent-ink)!important;cursor:help}
 .td-ls{display:block;font-size:11px;margin-top:2px;color:var(--muted-foreground)}.td-ls.ok{color:var(--success)}.td-ls.bad{color:var(--destructive);font-weight:600}
 .od-tbusy{margin-left:8px;font-size:12px;color:var(--mint-muted,var(--muted-foreground));white-space:nowrap;font-variant-numeric:tabular-nums}.od-tbusy[hidden]{display:none}
 .od-pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:8px 0 0;font-size:12.5px;color:var(--mint-muted,var(--muted-foreground));font-variant-numeric:tabular-nums}.od-bk-d{margin:0 0 6px;font-size:12.5px;color:var(--mint-muted,var(--muted-foreground))}table td{font-variant-numeric:tabular-nums}
+.p2s-d{margin:0 0 10px;font-size:13px;color:var(--mint-muted,var(--muted-foreground))}.p2s-risk{color:var(--destructive,#c0392b)}
 </style>
 
 <style id="td-flat">
@@ -3965,7 +3966,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.15 · Updated on 15-12-2026 22:03 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.16 · Updated on 16-12-2026 07:02 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -17460,16 +17461,16 @@ TDX.books = function (sheets) {
   const X = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
   const ser = iso => Math.round((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 864e5);
   // styles: 0 text · 1 number · 2 bold · 3 bold number · 4 title · 5 date · 6 input date · 7 input number · 8 input text · 9 percent-ish number (0.00) · 10 bold date
-  const st = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd-mm-yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="11"><xf/><xf numFmtId="4" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/><xf numFmtId="4" fontId="1" applyNumberFormat="1" applyFont="1"/><xf fontId="2" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="164" fillId="2" applyNumberFormat="1" applyFill="1"/><xf numFmtId="4" fillId="2" applyNumberFormat="1" applyFill="1"/><xf fillId="2" applyFill="1"/><xf numFmtId="2" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const st = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd-mm-yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2EFDA"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFEB9C"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCE4D6"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="16"><xf/><xf numFmtId="4" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/><xf numFmtId="4" fontId="1" applyNumberFormat="1" applyFont="1"/><xf fontId="2" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="164" fillId="2" applyNumberFormat="1" applyFill="1"/><xf numFmtId="4" fillId="2" applyNumberFormat="1" applyFill="1"/><xf fillId="2" applyFill="1"/><xf numFmtId="2" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" applyNumberFormat="1" applyFont="1"/><xf fillId="3" applyFill="1"/><xf fillId="4" applyFill="1"/><xf fillId="5" applyFill="1"/><xf numFmtId="4" fontId="1" fillId="5" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="4" fillId="5" applyNumberFormat="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   const sheetXml = (rows, widths) => {
     const w = widths || []; if (!widths) rows.forEach(r => (r || []).forEach((c, j) => { if (c && c.v != null && !c.f) w[j] = Math.min(48, Math.max(w[j] || 9, String(c.v).length + 2)); else if (c && (c.d || c.f)) w[j] = Math.max(w[j] || 9, 12); }));
     const sd = rows.map((r, i) => `<row r="${i + 1}">${(r || []).map((c, j) => { if (!c) return ''; const ref = col(j) + (i + 1);
       if (c.in && (c.v == null || c.v === '') && !c.d) return `<c r="${ref}" s="${c.date ? 6 : c.num ? 7 : 8}"/>`;
       if (c.f) return `<c r="${ref}" s="${c.date ? (c.bold ? 10 : 5) : c.text ? (c.bold ? 2 : 0) : c.bold ? 3 : c.dec ? 9 : 1}"${c.text ? ' t="str"' : ''}><f>${X(c.f)}</f></c>`;
       if (c.d) return `<c r="${ref}" s="${c.in ? 6 : c.bold ? 10 : 5}"><v>${ser(c.d)}</v></c>`;
-      if (typeof c.v === 'number' && isFinite(c.v)) return `<c r="${ref}" s="${c.in ? 7 : c.bold ? 3 : c.dec ? 9 : 1}"><v>${c.v}</v></c>`;
+      if (typeof c.v === 'number' && isFinite(c.v)) return `<c r="${ref}" s="${c.tone === 'bad' ? (c.bold ? 14 : 15) : c.in ? 7 : c.bold ? 3 : c.dec ? 9 : 1}"><v>${c.v}</v></c>`;
       if (c.v == null || c.v === '') return '';
-      return `<c r="${ref}" t="inlineStr" s="${c.title ? 4 : c.bold ? 2 : c.in ? 8 : 0}"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`; }).join('')}</row>`).join('');
+      return `<c r="${ref}" t="inlineStr" s="${c.tone ? ({ ok: 11, warn: 12, bad: 13 })[c.tone] || 0 : c.title ? 4 : c.bold ? 2 : c.in ? 8 : 0}"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`; }).join('')}</row>`).join('');
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"/></sheetViews><cols>${w.map((x, j) => x ? `<col min="${j + 1}" max="${j + 1}" width="${x}" customWidth="1"/>` : '').join('')}</cols><sheetData>${sd}</sheetData><ignoredErrors><ignoredError sqref="A1:XFD1048576" formulaRange="1" formula="1" emptyCellReference="1" numberStoredAsText="1"/></ignoredErrors></worksheet>`; };
   const nm = sheets.map(s => X(String(s[0]).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31)));
   return TDX.zip([
@@ -19716,7 +19717,7 @@ function p2uHtml() {
   const extra = [P2W.claimNow && P2W.claimNow.length ? `${P2W.claimNow.length} bill(s) kept for later are in this 2B: claim their ITC now` : '', !P2.checked ? (state.live ? 'Checking Tally for bills already entered…' : 'Tally is not connected: open Tally and Office Desk Auto to check and push') : ''].filter(Boolean);
   return `<div class="p2u-head"><div><h1>GSTR-2B → Tally</h1><p>${tdH(co)} · ${mon} · ${P2.files.map(f => tdH(f.name || f)).join(', ')}</p></div>
       <div class="p2u-tools"><label class="p2u-b">Load file<input type="file" multiple accept=".csv,.txt,.json,.xlsx" style="display:none" onchange="p2Load(this.files);this.value=''"></label></div></div>
-    <div class="p2u-stats">${card('ITC you can claim', money(S.claim), S.no ? `${money(S.all)} in the 2B less ${money(S.no)} no ITC` : 'as per the 2B', 'all')}${card('To enter in Tally', S.toEnter, S.toEnter ? `${S.enter} ticked · ${money(S.enterAmt)}` : 'all entered', 'enter')}${card('Supplier not filed', S.nf.length, S.nf.length ? `GST ${money(S.nfAmt)} on hold` : 'nothing pending', 'todo')}${card('Matched', S.ok, `${S.chk} to check`, 'ok')}</div>
+    <div class="p2u-stats">${card('ITC you can claim', money(S.claim), S.no ? `${money(S.all)} in the 2B less ${money(S.no)} no ITC` : 'as per the 2B', 'all')}${card('To enter in Tally', S.toEnter, S.toEnter ? `${S.enter} ticked · ${money(S.enterAmt)}` : 'all entered', 'enter')}${card('Supplier not filed', S.nf.length, S.nf.length ? `ITC at risk ${money(S.nfAmt)}` : 'nothing pending', 'todo')}${card('Matched', S.ok, `${S.chk} to check`, 'ok')}</div>
     ${extra.length ? `<div class="p2u-note">${extra.join(' · ')}</div>` : ''}
     <div class="p2u-bar"><div class="p2u-seg">${[['all', 'All'], ['enter', 'To enter'], ['todo', 'Problems'], ['ok', 'Matched']].map(([k, t]) => `<button type="button" class="${P2U.f === k ? 'on' : ''}" onclick="P2U.f='${k}';P2U.pg=1;p2uPaint()">${t}</button>`).join('')}</div>
       <input class="p2u-q" placeholder="Search supplier, bill no., GSTIN" value="${tdH(P2U.q)}" oninput="P2U.q=this.value;P2U.pg=1;p2uPaint(true)">
@@ -19741,6 +19742,7 @@ function p2uXlsx() { if (!P2.inv.length) return toast('Load the GSTR-2B first.',
 (() => { const _r = p2Render; p2Render = function () { const r = _r.apply(this, arguments); try { p2uPaint(); } catch (e) { console.warn('p2u', e); } return r; }; })();
 document.addEventListener('DOMContentLoaded', () => { setTimeout(() => { const t = ix$('tab-gstr2b'), card = ix$('p2Card'); if (!t || !card || ix$('p2u')) return;
   const u = document.createElement('div'); u.id = 'p2u'; u.innerHTML = `<div class="card p2u-card"><div id="p2uMain"></div></div>
+    <details class="card p2u-fold" id="p2uSup"><summary id="p2uSupS">By supplier · GSTIN-wise totals</summary><div id="p2uSupIn"></div></details>
     <details class="card p2u-fold" id="p2uItcF"><summary>ITC for GSTR-3B · what to claim, what not, and the table to use</summary><div id="p2uItc"></div></details>
     <details class="card p2u-fold" id="p2uLet"><summary id="p2uLetS">Letters to suppliers · bills they have not filed</summary><div id="p2uLetIn"></div></details>
     <details class="card p2u-fold" id="p2uSet"><summary>Settings · voucher date, GST and date difference allowed</summary><div id="p2uSetIn" class="p2u-set"></div></details>
@@ -20109,6 +20111,49 @@ function odPager(id, table, redraw) { const L = (window.OD_PG || {})[id]; if (!t
   el.onclick = e => { const d = +((e.target.closest('button') || {}).dataset || {}).d; if (!d) return; L.p = Math.min(L.n - 1, Math.max(0, L.p + d)); redraw(); wrap.scrollTop = 0; }; }
 // keys: Ctrl+S downloads the backup (instead of saving the page); Esc already closes open dialogs
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); odBackup(); } });
+
+// ---- 2B page: supplier-wise view and a fuller Excel (ideas from gstreconcile.in: GSTIN-wise summary, ITC at risk,
+// colour-coded status, the reason for each match) ----
+function p2sRows() { const R = p2uRows(), M = new Map();
+  R.forEach(r => { const k = r.g || r.nm || '?', s = M.get(k) || { g: r.g || '', nm: r.nm || '', bills: 0, p: 0, b: 0, ok: 0, enter: 0, enterP: 0, nf: 0, risk: 0, chk: 0 };
+    if (!s.nm && r.nm) s.nm = r.nm; s.bills++; s.p = tdR2(s.p + (r.p || 0)); s.b = tdR2(s.b + (r.b || 0));
+    if (['match', 'sent'].includes(r.st)) s.ok++; else if (r.st === 'enter') { s.enter++; s.enterP = tdR2(s.enterP + (r.p || 0)); }
+    else if (['notfiled', 'follow'].includes(r.st)) { s.nf++; s.risk = tdR2(s.risk + Math.abs(r.b || r.p || 0)); } else if (r.st !== 'noitc') s.chk++;
+    M.set(k, s); });
+  return [...M.values()].sort((a, b) => b.risk - a.risk || b.enterP - a.enterP || b.chk - a.chk || a.nm.localeCompare(b.nm)); }
+function p2sHtml() { if (!P2.inv.length) return '<div class="p2u-none">Load the GSTR-2B to see each supplier.</div>';
+  const S = p2sRows(), money = x => x ? '₹' + fmt(tdR2(x)) : '–', risk = tdR2(S.reduce((t, s) => t + s.risk, 0));
+  return `<p class="p2s-d">${S.length} supplier(s)${risk ? ` · <b>ITC at risk ₹${fmt(risk)}</b>: GST on bills in Tally that the supplier has not filed (no ITC till they are in a 2B, s.16(2)(aa))` : ' · no ITC at risk'}. Suppliers with ITC at risk come first.</p>
+    <div class="table-wrap"><table class="table p2s-t"><thead><tr><th>Supplier</th><th class="num">Bills</th><th class="num">GST in 2B</th><th class="num">GST in Tally</th><th class="num">Matched</th><th class="num">Not in Tally</th><th class="num">Not filed by supplier</th><th class="num">ITC at risk</th><th class="num">To check</th></tr></thead><tbody>
+    ${S.map(s => `<tr><td>${tdH(s.nm || s.g)}<div class="mut">${tdH(s.g)}</div></td><td class="num">${s.bills}</td><td class="num">${money(s.p)}</td><td class="num">${money(s.b)}</td><td class="num">${s.ok || '–'}</td><td class="num">${s.enter ? `${s.enter} · ${money(s.enterP)}` : '–'}</td><td class="num">${s.nf || '–'}</td><td class="num">${s.risk ? `<b class="p2s-risk">${money(s.risk)}</b>` : '–'}</td><td class="num">${s.chk || '–'}</td></tr>`).join('')}
+    </tbody></table></div>`; }
+// why a 2B bill and a Tally bill were taken as the same bill (shown in the Excel)
+function p2sWhy(r) { if (!r || !['match', 'sent', 'diff'].includes(r.st)) return '';
+  const nos = String(r.no || '').split(' / ').filter((x, i, a) => x && a.indexOf(x) === i), why = [];
+  if (nos.length < 2) why.push('Same supplier and bill no.'); else { const [a, b] = nos, x = v => String(v).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    why.push(typeof grDigits === 'function' && grDigits(a) === grDigits(b) ? `Same number, written differently (${a} / ${b})` : `Bill no. off by one character (${a} / ${b})`); }
+  const d = tdR2((r.b || 0) - (r.p || 0)); why.push(Math.abs(d) < 0.005 ? 'same GST' : `GST differs by ₹${fmt(Math.abs(d))}`); return why.join(', '); }
+function p2uXlsx() { if (!P2.inv.length) return toast('Load the GSTR-2B first.', 'warn');
+  const R = p2uRows(), S = p2uStats(R), Sup = p2sRows(), B = v => ({ v, bold: true }), co = String(TDK.company || state.company || 'Client'), per = p2Period(), mon = per ? p2MonTxt(p2Mon(per)) : '';
+  const tone = st => ({ match: 'ok', sent: 'ok', enter: 'warn', diff: 'warn', check: 'warn', cn: 'warn', notfiled: 'bad', follow: 'bad', noitc: '' })[st] || '';
+  const head = t => [[{ v: `${t} · ${co.toUpperCase()} · ${mon}`, title: true }], [{ v: `GSTIN ${P2.gstin || ''} · made ${tdD(spIso(new Date()))} · GST difference allowed ₹${p2rTol().tax}, date difference ${p2rTol().days} days` }], []];
+  // 1 Summary
+  const sum = head('GSTR-2B → TALLY: SUMMARY'), cnt = k => R.filter(r => k.includes(r.st)), g2 = L => tdR2(L.reduce((t, r) => t + (r.p || 0), 0)), gT = L => tdR2(L.reduce((t, r) => t + (r.b || 0), 0));
+  sum.push([B('ITC you can claim (2B less no-ITC bills)'), { v: S.claim, bold: true }], [{ v: 'GST in the GSTR-2B' }, { v: S.all }], [{ v: 'No ITC (office rule / blocked credit)' }, { v: S.no }],
+    [{ v: 'ITC at risk: GST on bills in Tally the supplier has not filed (s.16(2)(aa))', tone: S.nfAmt ? 'bad' : '' }, { v: S.nfAmt, bold: true }], [], ['Status', 'Bills', 'GST in 2B ₹', 'GST in Tally ₹'].map(B));
+  Object.keys(P2U_ST).forEach(k => { const L = cnt([k]); if (L.length) sum.push([{ v: P2U_ST[k][0], tone: tone(k) }, { v: L.length }, { v: g2(L) }, { v: gT(L) }]); });
+  sum.push([B('Total'), { v: R.length, bold: true }, { v: g2(R), bold: true }, { v: gT(R), bold: true }]);
+  // 2 Bills
+  const bills = head('GSTR-2B → TALLY: BILLS'); bills.push(['Status', 'Supplier', 'GSTIN', 'Bill no.', 'Date', 'GST in 2B ₹', 'GST in Tally ₹', 'Difference ₹', 'Matched because', 'What to do'].map(B));
+  R.forEach(r => bills.push([{ v: (P2U_ST[r.st] || [r.st])[0], tone: tone(r.st) }, { v: r.nm || '' }, { v: r.g || '' }, { v: String(r.no || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / ') }, { v: tdD(r.d) }, { v: tdR2(r.p || 0) }, { v: tdR2(r.b || 0) }, { v: tdR2((r.b || 0) - (r.p || 0)) }, { v: p2sWhy(r) }, { v: r.todo }]));
+  const n = bills.length; bills.push([B('Total'), {}, {}, {}, {}, { f: `SUM(F5:F${n})`, bold: true }, { f: `SUM(G5:G${n})`, bold: true }, { f: `SUM(H5:H${n})`, bold: true }]);
+  // 3 Supplier-wise
+  const sup = head('GSTR-2B → TALLY: SUPPLIER-WISE'); sup.push(['Supplier', 'GSTIN', 'Bills', 'GST in 2B ₹', 'GST in Tally ₹', 'Matched', 'Not in Tally', 'GST not in Tally ₹', 'Not filed by supplier', 'ITC at risk ₹', 'To check', 'Letter'].map(B));
+  Sup.forEach(s => sup.push([{ v: s.nm }, { v: s.g }, { v: s.bills }, { v: s.p }, { v: s.b }, { v: s.ok }, { v: s.enter }, { v: s.enterP }, { v: s.nf }, { v: s.risk, tone: s.risk ? 'bad' : '' }, { v: s.chk }, { v: s.nf ? 'Write to supplier' : '' }]));
+  const m = sup.length; sup.push([B('Total'), {}, { f: `SUM(C5:C${m})`, bold: true }, { f: `SUM(D5:D${m})`, bold: true }, { f: `SUM(E5:E${m})`, bold: true }, { f: `SUM(F5:F${m})`, bold: true }, { f: `SUM(G5:G${m})`, bold: true }, { f: `SUM(H5:H${m})`, bold: true }, { f: `SUM(I5:I${m})`, bold: true }, { f: `SUM(J5:J${m})`, bold: true }, { f: `SUM(K5:K${m})`, bold: true }]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(TDX.books([['Summary', sum], ['Bills', bills], ['Supplier-wise', sup]])); a.download = `GSTR2B_vs_Tally_${co.replace(/[^\w]+/g, '_')}_${per}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); }
+(() => { const _p = p2uPaint; p2uPaint = function () { const r = _p.apply(this, arguments); try { const b = ix$('p2uSupIn'); if (b) b.innerHTML = p2sHtml(); const s = ix$('p2uSupS'); if (s) { const S = P2.inv.length ? p2sRows() : [], risk = tdR2(S.reduce((t, x) => t + x.risk, 0));
+  s.innerHTML = `By supplier · ${S.length ? `${S.length} supplier(s)` : 'GSTIN-wise totals'}${risk ? ` · <span class="p2u-pill bad"><i></i>ITC at risk ₹${fmt(risk)}</span>` : ''}`; } } catch (e) { console.warn('p2s', e); } return r; }; })();
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
