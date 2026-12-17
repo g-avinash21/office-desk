@@ -233,3 +233,11 @@ test('2B push: Accounting Invoice, company GST registration and Place of Supply 
   assert.match(z, /<COUNTRYOFRESIDENCE>India<\/COUNTRYOFRESIDENCE>/);
   assert.match(z, /<STATENAME>Karnataka<\/STATENAME>/);
 });
+
+test('JSON totals: a near rate is not enough, the GST must fit the rate (CN 683: 0% + 5% looked like 3%)', () => {
+  const s = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.ok(s.includes('Math.abs((ig + cg + sg) - tx * rt / 100) > Math.max(0.1, (ig + cg + sg) * 0.006)'));
+  const mixed = (tx, tax, rt) => Math.abs(tax - tx * rt / 100) > Math.max(0.1, tax * 0.006);
+  assert.equal(mixed(843.19, 24.82, 3), true, '683');
+  assert.equal(mixed(316.65, 15.84, 5), false, '512 is one rate');
+});

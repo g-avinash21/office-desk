@@ -4041,7 +4041,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 19:59 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 20:14 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -19232,7 +19232,7 @@ function p2FromRec(r, file, i) {
   const tx = +r.gstAssblValue || 0, ig = +r.igst || 0, cg = +r.cgst || 0, sg = +r.sgst || 0, ce = +r.cess || 0, rr = tx > 0 ? (ig + cg + sg) / tx * 100 : 0, rt = p2Rate(ig + cg + sg, tx);
   return { file, line: i + 1, g: String(r.ctin || '').toUpperCase(), nm: r.tradeName || '', no: r.rawDocNo || '', d: r.docDate || '', v: 0, pos: '', rc: !!r.rcm,
     kind: r.docType === 'CN' ? 'CN' : r.docType === 'DN' ? 'DN' : 'INV', f1: '', f3: '', am: r.amended ? (r.origDocNo || 'Y') : '', irn: '',
-    parts: [{ r: rt, tx: tdR2(tx), ig: tdR2(ig), cg: tdR2(cg), sg: tdR2(sg), ce: tdR2(ce) }], dupRows: [], mixed: tx > 0 && Math.abs(rr - rt) > 0.3 };
+    parts: [{ r: rt, tx: tdR2(tx), ig: tdR2(ig), cg: tdR2(cg), sg: tdR2(sg), ce: tdR2(ce) }], dupRows: [], mixed: tx > 0 && (Math.abs(rr - rt) > 0.3 || Math.abs((ig + cg + sg) - tx * rt / 100) > Math.max(0.1, (ig + cg + sg) * 0.006)) };
 }
 (() => { const _d = p2Dedupe; p2Dedupe = function () { const r = _d.apply(this, arguments);
     P2.inv.forEach(o => { if (o.st === 'check' && /a second copy\? \(no separate IRN/.test(o.why || '')) { o.st = 'ready'; o.tick = true; o.why = o.why.replace(/ — a second copy\? \(no separate IRN to tell them apart\)/, ': a different invoice number, so it is booked separately'); } }); // a different invoice no. in the supplier's GSTR-1 is a separate bill

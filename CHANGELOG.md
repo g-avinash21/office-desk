@@ -3,6 +3,7 @@
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
 ## 2026-12-17
+- **Mixed-rate bills from the 2B JSON are held, not pushed at one rate.** The JSON gives one total per bill; a bill counts as one rate only if that rate gives the GST shown (±₹0.10 or 0.6%). CN 683 (₹843.19, GST ₹24.82: 0% + 5%) had been booked whole at 3%.
 - **Voucher numbers on push.** A supplier's credit note goes in as a Debit Note numbered with the credit note no. (as the office enters them); voucher types numbered by hand (Manual) get the next number after the highest one read from Tally, instead of 1 for every voucher.
 - **GSTR-2B reconciliation, rebuilt.** On the 2B page a Reconciliation card (as per 2B / as per Tally, then Matched, typed differently, differs, possible pair, not in Tally this month / earlier month, no ITC, in Tally not in 2B, in 2A not in 2B) with taxable, IGST, CGST, SGST, Cess, GST, 2B value and Tally total; click a line to see those bills. **Excel**: Summary (live formulas, a check that every 2B bill is counted, ITC for the 3B with the table and Circular 170/02/2022-GST, what to do), All bills (2B side, Tally side, difference, ITC, reason, what to do; filters and frozen headers; totals follow the filter), To push, Check in Tally, Not in 2B, No ITC, Matched, Supplier-wise. **Save as PDF**: an A4 report of the same.
 - **Reasons from the figures**: each bill gets a reason worked out from its own amounts, dates, bill numbers and days apart, and an "In short" line that winkNLP picks from the full note; amounts and dates in bold.
