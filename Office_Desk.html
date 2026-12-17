@@ -538,6 +538,43 @@ td.kb-note{color:var(--mint-accent-ink)!important;cursor:help}
 .rx-dyn{margin-top:3px;font-size:12px;line-height:1.4;color:var(--mint-muted,var(--muted-foreground))}.rx-dyn b{color:var(--mint-ink,var(--foreground));font-weight:600}
 .rx-more{margin-top:3px;font-size:12px;color:var(--mint-muted,var(--muted-foreground))}.rx-more summary{cursor:pointer;font-size:11.5px;color:var(--mint-accent-ink,var(--primary-ink));list-style:none}.rx-more summary::-webkit-details-marker{display:none}.rx-more[open] summary{margin-bottom:3px}
 
+/* ---- UX: GST screens (2B page) · readability, dark theme, hierarchy ---- */
+/* 1. "What to do" cell: bold figures stay inside the sentence (the generic ".p2u-t td b{display:block}" is for supplier names) */
+.p2u-t td.p2u-todo b{display:inline;font-weight:600}
+.p2u-t td.p2u-todo{max-width:440px;min-width:260px;line-height:1.4}
+.p2u-t td.p2u-todo .rx-short{font-weight:600}
+.p2u-t td.p2u-todo .rx-more summary{font-size:12px}
+/* 2. action buttons stack in a narrow column instead of one long row (hidden "Capital goods" no longer widens the table) */
+.p2u-act{width:1%;white-space:normal}
+.p2u-act .p2u-b{display:flex;margin:3px 0 3px auto;min-width:96px;justify-content:center}
+/* 3. inner card title sits below the page title in size */
+#p2u .p2u-head h1{font-size:20px;letter-spacing:-.2px}
+/* 4. Today's steps strip */
+.uxs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.uxs-s{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border:1px solid var(--mint-rule,#d7e5df);border-radius:999px;background:var(--card,#fff);color:inherit;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.uxs-s:hover{background:var(--mint-surface,#f3f8f6)}
+.uxs-s i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-style:normal;font-size:11.5px;font-weight:600;background:var(--primary,#0f766e);color:#fff}
+.uxs-s.done{opacity:.6}
+.uxs-s.done i{background:var(--mint-surface,#e8f1ee);color:var(--primary,#0f766e)}
+.uxs-s b{font-weight:600}
+.uxs-h{align-self:center;font-size:12.5px;opacity:.7;margin-right:2px}
+.ux-flash{animation:uxflash 1.4s ease-out 1}
+@keyframes uxflash{0%{box-shadow:0 0 0 3px var(--primary,#0f766e)}100%{box-shadow:0 0 0 0 transparent}}
+/* 5. setup folds read as secondary */
+#p2uSet>summary,#p2uAdv>summary{font-weight:500;opacity:.75}
+/* 6. buttons and tiles take the theme text colour (dark theme showed black on dark) */
+.p2u-b,.p2u-stat,.p2u-seg button,.p2u-q{color:inherit}
+.p2u-seg button.on{color:#fff}
+html.dark .p2u-stat span,html.dark .p2u-stat small{opacity:.8}
+html.dark .p2u-pill.ok{background:rgba(34,197,94,.14);color:#6ee7a0}
+html.dark .p2u-pill.warn{background:rgba(245,158,11,.15);color:#fbbf63}
+html.dark .p2u-pill.bad{background:rgba(239,68,68,.15);color:#fca5a5}
+html.dark .p2u-pill.mute{background:rgba(148,163,184,.16);color:#c3cecb}
+html.dark .p2u-act .p2u-b.hint{background:rgba(245,158,11,.14);border-color:#d08a12}
+html.dark .p2u-seg button.on{color:#06201c}
+html.dark .uxs-s i{color:#06201c}
+html.dark .uxs-s.done i{background:rgba(148,163,184,.16);color:inherit}
+
 </style>
 
 <style id="td-flat">
@@ -4041,7 +4078,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 20:14 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 20:52 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -15339,7 +15376,7 @@ function n2Run() {
       r.why = [how === 'amount' ? `In 2A as invoice ${hit.no} (number differs in Tally)` : '', hit.per ? `in 2A of ${n2PerLabel(hit.per)}${hit.filed ? ' (filed ' + hit.filed + ')' : ''}` : '', Math.abs(dif) > 1 ? `ITC in Tally ₹${fmt(itc)} vs 2A ₹${fmt(tdR2(itc - dif))}` : '', hit.cfs === 'N' ? 'the supplier saved the invoice but has not filed GSTR-1 — it will not reach your GSTR-2B: do not take the ITC yet (s.16(2)(aa))' : '', r.st === 'Supplier 3B not filed' ? (asOn > s30 ? `the supplier has not filed GSTR-3B for that period by ${tdD(s30)} — reverse the ITC taken in Table 4(B)(2) of a 3B filed by ${tdD(n30)} (Rule 37A; interest if later); re-claim when the supplier files` : `GSTR-1 filed but GSTR-3B not yet filed by the supplier — if still not filed by ${tdD(s30)}, the ITC taken must be reversed by ${tdD(n30)} (Rule 37A)`) : '', late ? 'uploaded in the next year — ITC goes in that year\'s 3B (within the s.16(4) date)' : '', hit.cancel ? 'cancelled ' + hit.cancel : ''].filter(Boolean).join(' · ');
       return out.push(r); }
     r.st = r.last && asOn > r.last ? 'Time limit over' : 'Not in 2A';
-    r.why = r.st === 'Time limit over' ? `Not uploaded and the s.16(4) date ${tdD(r.last)} has passed — the credit is lost. If it was taken in 3B, reverse it permanently in Table 4(B)(1) (or DRC-03, with interest if used); if it was never taken, nothing goes in 3B — write it off in the books and recover the GST from the supplier (commercial credit note / deduction from payment).` : `Not in GSTR-2A (${age} days) — do not take the ITC until it appears in GSTR-2B (s.16(2)(aa)); if it was taken, reverse it in Table 4(B)(2) and re-claim when it appears (before ${tdD(r.last)}). Ask the supplier to report it in GSTR-1 / IFF.`;
+    r.why = r.st === 'Time limit over' ? `Not uploaded and the s.16(4) date ${tdD(r.last)} has passed — the credit is lost. If it was taken in 3B, reverse it in Table 4(B)(2) and never re-claim it (Circular 170/02/2022-GST, para 4.3), or pay by DRC-03; interest u/s 50(3) if the credit was used; if it was never taken, nothing goes in 3B — write it off in the books and recover the GST from the supplier (commercial credit note / deduction from payment).` : `Not in GSTR-2A (${age} days) — do not take the ITC until it appears in GSTR-2B (s.16(2)(aa)); if it was taken, reverse it in Table 4(B)(2) and re-claim when it appears (before ${tdD(r.last)}). Ask the supplier to report it in GSTR-1 / IFF.`;
     out.push(r);
   });
   // in 2A but not in Tally — only for the months the purchases were read
@@ -15366,7 +15403,7 @@ function n2Xlsx() {
     if (L.length) rows.push([B('Total'), null, null, null, null, ...['F', 'G', 'H', 'I', 'J', 'K'].map(c => ({ f: `SUM(${c}${s0}:${c}${rows.length})`, bold: true }))]); rows.push([]); });
   rows.push([B(`4. IN GSTR-2A, NOT IN TALLY (${R.extra.length})`)], ['Supplier', 'GSTIN', 'Invoice no.', 'Date', 'Type', 'Taxable', 'IGST', 'CGST', 'SGST', 'Cess', 'ITC', '2A month'].map(B));
   R.extra.forEach(o => rows.push([o.name || '', o.ctin, o.no, tdD(o.date), o.kind === 'INV' ? 'Invoice' : o.kind === 'CN' ? 'Credit note' : 'Debit note', tdR2(o.tx), tdR2(o.ig), tdR2(o.cg), tdR2(o.sg), tdR2(o.ce), tdR2(o.ig + o.cg + o.sg + o.ce), n2PerLabel(o.per)].map(v => ({ v }))));
-  rows.push([], [{ v: 'Not in 2A: ITC cannot be taken until the invoice is in GSTR-2B (s.16(2)(aa)); if taken, reverse in Table 4(B)(2) and re-claim later. Supplier 3B not filed: Rule 37A — reverse by 30 November if the supplier has not filed GSTR-3B by 30 September after the year. Time limit over: the s.16(4) date (30 November after the year of the bill, or the GSTR-9 date if earlier) has passed — permanent: Table 4(B)(1) if it was taken, else write off and recover from the supplier.' }]);
+  rows.push([], [{ v: 'Not in 2A: ITC cannot be taken until the invoice is in GSTR-2B (s.16(2)(aa)); if taken, reverse in Table 4(B)(2) and re-claim later. Supplier 3B not filed: Rule 37A — reverse by 30 November if the supplier has not filed GSTR-3B by 30 September after the year. Time limit over: the s.16(4) date (30 November after the year of the bill, or the GSTR-9 date if earlier) has passed — if it was taken, reverse in Table 4(B)(2) and never re-claim, else write off and recover from the supplier.' }]);
   const a = document.createElement('a'); a.href = URL.createObjectURL(TDX.book('Not in GSTR-2A', rows)); a.download = `Not_in_GSTR2A_${(n2.co || state.company || 'Client').replace(/[^\w]+/g, '_')}_${tdFyR().label.replace(/\s+/g, '_')}.xlsx`; a.click();
 }
 function n2Clear() { n2.a2 = {}; n2.files = []; n2.books = []; n2.res = null; ['n2Table', 'n2Extra'].forEach(i => ix$(i).innerHTML = ''); ix$('n2Status').textContent = ''; ['n2K1', 'n2K2', 'n2K3', 'n2K4'].forEach(i => ix$(i).textContent = '—'); }
@@ -19514,7 +19551,7 @@ function p2R37Paint(msg) {
   const sum = L => fmt(tdR2(L.reduce((s, r) => s + r.bal, 0)));
   el.innerHTML = `<p class="muted">As on ${tdD(P2R37.asOn)}: ${soon.length} bill(s) to pay within 180 days (₹${sum(soon)}), ${over.length} bill(s) unpaid beyond 180 days (₹${sum(over)}).</p>`
     + (soon.length ? `<h3 class="p2w-h">Pay before day 180 · follow up with the client</h3>${tab(soon, 'Pay by')}` : '')
-    + (over.length ? `<h3 class="p2w-h">Unpaid beyond 180 days · reverse the credit</h3><p class="muted">Add the ITC on the unpaid part to output tax in Table 4(B)(2) of the GSTR-3B named, with interest u/s 50; take it back in Table 4(A)(5) once paid (s.16(2) second proviso, Rule 37). Not for reverse-charge bills.</p>${tab(over, 'Reverse in')}` : '')
+    + (over.length ? `<h3 class="p2w-h">Unpaid beyond 180 days · reverse the credit</h3><p class="muted">Reverse the ITC on the unpaid part in Table 4(B)(2) of the GSTR-3B named, with interest u/s 50(3) if the credit was used (Rule 37(1), Rule 88B(3)). Once paid, take it back in Table 4(A)(5) and show it in 4(D)(1) too (Rule 37(2); Circular 170/02/2022-GST, para 4.3); the s.16(4) date does not apply (Rule 37(4)). Not for reverse-charge bills.</p>${tab(over, 'Reverse in')}` : '')
     + (!R.length ? '<p class="muted">No supplier bill is older than 150 days.</p>' : '');
 }
 document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try {
@@ -19607,9 +19644,9 @@ function p2iBox() { const two = P2.inv.filter(o => o.src === '2B'); if (!two.len
   const no = two.filter(o => o.itc && o.itc.k === 'no'), chk = two.filter(o => o.itc && o.itc.k === 'chk'), blk = two.filter(o => o.itc && o.itc.k === 'blk'), okd = two.filter(o => o.itc && o.itc.k === 'ok'), all = sum(two), C = p2iCfg();
   const row = (o, btn) => `<tr><td>${tdH(o.nm || p2Party(o).n)}<small> ${o.g}</small></td><td>${tdH(o.no)}</td><td class="num">${fmt(tax(o))}</td><td>${tdH(o.itc.law)}</td>${btn ? `<td style="white-space:nowrap">${btn === 'ask' ? `<button type="button" class="btn sm" onclick="p2iDecide('${o.g}','ok')">Allowed: goods vehicle / business</button> <button type="button" class="btn ghost sm" onclick="p2iDecide('${o.g}','blk')">Blocked</button>` : `<button type="button" class="btn ghost sm" onclick="p2iDecide('${o.g}','')">Undo</button>`}</td>` : ''}</tr>`;
   return `<div class="p2w-box"><b>ITC in this 2B:</b> ${money(all)} in all${no.length ? ` · not taken (office rule) ${money(sum(no))}` : ''}${blk.length ? ` · blocked s.17(5) ${money(sum(blk))}` : ''}${chk.length ? ` · to confirm under s.17(5) ${money(sum(chk))}` : ''} · <b>claim ${money(all - sum(no) - sum(blk))}</b>${chk.length ? ' less whatever of the s.17(5) list is blocked' : ''}.
-    ${no.length ? `<div style="margin-top:6px">Not taken: GSTR-3B Table 4(A)(5) fills itself from the 2B, so either enter 4(A)(5) less ${money(sum(no))}, or show it in Table 4(B)(2) (Circular 170/02/2022-GST, para 4).</div><table class="table p2w-t"><thead><tr><th>Supplier</th><th>Bill</th><th class="num">GST</th><th>Why</th></tr></thead><tbody>${no.map(row).join('')}</tbody></table>` : ''}
-    ${chk.length ? `<div style="margin-top:6px">Confirm the use of these (remembered for this client): if blocked, reverse in Table 4(B)(1) (Circular 170/02/2022-GST, para 4; s.17(5) CGST Act).</div><table class="table p2w-t"><thead><tr><th>Supplier</th><th>Bill</th><th class="num">GST</th><th>Head</th><th></th></tr></thead><tbody>${chk.map(o => row(o, 'ask')).join('')}</tbody></table>` : ''}
-    ${blk.length ? `<div style="margin-top:6px">Blocked (you confirmed): reverse ${money(sum(blk))} in Table 4(B)(1) (Circular 170/02/2022-GST, para 4).</div><table class="table p2w-t"><tbody>${blk.map(o => row(o, 'undo')).join('')}</tbody></table>` : ''}
+    ${no.length ? `<div style="margin-top:6px">Not taken: GSTR-3B Table 4(A)(5) fills itself from the 2B, so enter 4(A)(5) less ${money(sum(no))}. Taking ITC is a right, not a duty (s.16(1) CGST Act). Not Table 4(B)(2): that is for credit to be re-claimed later (Circular 170/02/2022-GST, para 4.3). In GSTR-9 it is ITC not availed (Table 8E).</div><table class="table p2w-t"><thead><tr><th>Supplier</th><th>Bill</th><th class="num">GST</th><th>Why</th></tr></thead><tbody>${no.map(row).join('')}</tbody></table>` : ''}
+    ${chk.length ? `<div style="margin-top:6px">Confirm the use of these (remembered for this client): if blocked, reverse in Table 4(B)(1) (Circular 170/02/2022-GST, para 4.3; s.17(5) CGST Act).</div><table class="table p2w-t"><thead><tr><th>Supplier</th><th>Bill</th><th class="num">GST</th><th>Head</th><th></th></tr></thead><tbody>${chk.map(o => row(o, 'ask')).join('')}</tbody></table>` : ''}
+    ${blk.length ? `<div style="margin-top:6px">Blocked (you confirmed): reverse ${money(sum(blk))} in Table 4(B)(1) (Circular 170/02/2022-GST, para 4.3).</div><table class="table p2w-t"><tbody>${blk.map(o => row(o, 'undo')).join('')}</tbody></table>` : ''}
     ${okd.length ? `<div style="margin-top:6px">Allowed (you confirmed business use, remembered for this client): ${okd.map(o => tdH(o.nm || p2Party(o).n) + ' ' + tdH(o.no)).join(', ')} <button type="button" class="btn ghost sm" onclick="${[...new Set(okd.map(o => o.g))].map(g => `p2iDecide('${g}','')`).join(';')}">Undo</button></div>` : ''}
     <div class="p2i-set"><label>No ITC for suppliers named <input id="p2iNames" value="${tdH(C.names)}" onchange="p2iSave()" style="width:420px"></label><label>and bills with GST up to ₹ <input id="p2iUpto" value="${tdH(C.upto)}" placeholder="off" onchange="p2iSave()" style="width:70px"></label></div></div>`; }
 function p2iPushBox() { if (!P2.inv.some(o => o.src === '2B')) return ''; const sel = P2.inv.filter(o => o.tick), tot = tdR2(sel.reduce((s, o) => s + (o.rc ? o.tx : o.tot), 0)), on = state.live && P2.checked && !P2.busy && sel.length;
@@ -20835,17 +20872,21 @@ function rxXlsx() { if (!P2.inv.some(o => o.src === '2B')) return toast('Load th
     S.push(sline('As per GSTR-2B', `${kc},${rg('X')},"Yes"`, 1, 24).slice(0, 9).concat([{ v: '', s: 1 }])); S.push([{ v: 'As per Tally', s: 24 }, { f: `COUNTIFS(${kc},${rg('Y')},"Yes")`, s: 23 }, ...hm.map(() => ({ v: '', s: 1 })), { f: `SUMIFS(${rg('R')},${kc},${rg('Y')},"Yes")`, s: 22 }]);
     const first = S.length + 1; RX_ORDER.forEach(key => { if (!X.some(x => x.kind === k && x.key === key)) return; S.push(sline('    ' + RX_ST[key][0], `${kc},${rg('C')},"${RX_ST[key][0]}"`)); lineAt[k + key] = S.length; });
     const last = S.length, two = first - 2; // the "As per GSTR-2B" line
-    S.push([{ v: 'Check: every 2B line is in one status above', s: 21 }, { f: `IF(B${two}=SUMPRODUCT((${rg('B')}="${k}")*(${rg('X')}="Yes")),"✓ yes","✗ no")`, t: 1, s: 21 }]); S.push([]); });
+    const in2 = RX_ORDER.filter(key => RX_ST[key][2] && lineAt[k + key]).map(key => 'B' + lineAt[k + key]);
+    S.push([{ v: 'Check: every 2B line is in one status above', s: 21 }, { f: `IF(B${two}=${in2.length ? in2.join('+') : 0},"✓ yes","✗ no: "&(B${two}-(${in2.length ? in2.join('+') : 0}))&" not counted")`, t: 1, s: 21 }]); S.push([]); });
   // ITC for GSTR-3B
   S.push([{ v: `${sec++}. ITC for the GSTR-3B of ${mon}`, s: 17 }]); merges.push(`H${S.length + 1}:J${S.length + 1}`); S.push(['Particulars', 'No.', 'IGST ₹', 'CGST ₹', 'SGST ₹', 'Cess ₹', 'Total ₹', 'Table / basis', { v: '', s: 5 }, { v: '', s: 5 }].map(c => typeof c === 'string' ? { v: c, s: 5 } : c));
   const ih = ['I', 'J', 'K', 'L'], itcLine = (lab, crit, tbl, s) => { merges.push(`H${S.length + 1}:J${S.length + 1}`); return [{ v: lab, s: s ? 24 : 1 }, { f: `COUNTIFS(${crit})`, s: s ? 23 : 3 }, ...ih.map(c => ({ f: `SUMIFS(${rg(c)},${crit})`, s: s ? 22 : 2 })), { f: `SUMIFS(${rg('M')},${crit})`, s: s ? 22 : 2 }, { v: tbl, s: 19 }]; };
-  const i0 = S.length + 1; S.push(itcLine('ITC in the GSTR-2B (credit notes less)', `${rg('X')},"Yes"`, '4(A)(5) fills itself from the 2B (Rule 60(7)); ITC only for bills in the 2B: s.16(2)(aa)', 1));
-  S.push(itcLine('Less: not taken, office rule (bank, payment-app, Porter)', `${rg('X')},"Yes",${rg('U')},"No (office rule)"`, 'Enter 4(A)(5) less this, or show in 4(B)(2): Circular 170/02/2022-GST, para 4'));
-  S.push(itcLine('Less: blocked, s.17(5)', `${rg('X')},"Yes",${rg('U')},"Blocked s.17(5)"`, '4(B)(1): Circular 170/02/2022-GST, para 4; s.17(5) CGST Act'));
+  const i0 = S.length + 1; S.push(itcLine('ITC in the GSTR-2B (credit notes less)', `${rg('X')},"Yes",${rg('U')},"<>RCM: 4(A)(3)",${rg('U')},"<>Not available: 4(D)(2)",${rg('U')},"<>ISD: 4(A)(4)",${rg('U')},"<>Import: 4(A)(1)"`, '4(A)(5) fills itself from the 2B (Rule 60(7)); ITC only for bills in the 2B: s.16(2)(aa)', 1));
+  S.push(itcLine('Less: not taken, office rule (bank, payment-app, Porter)', `${rg('X')},"Yes",${rg('U')},"No (office rule)"`, 'Enter 4(A)(5) less this (ITC is optional, s.16(1)); not 4(B)(2), which is for credit re-claimed later (Circular 170/02/2022-GST, para 4.3)'));
+  S.push(itcLine('Less: blocked, s.17(5)', `${rg('X')},"Yes",${rg('U')},"Blocked s.17(5)"`, '4(B)(1): Circular 170/02/2022-GST, para 4.3; s.17(5) CGST Act'));
   const i3 = S.length + 1; S.push([{ v: 'ITC to claim', s: 14 }, { v: '', s: 14 }, ...['C', 'D', 'E', 'F', 'G'].map(c => ({ f: `${c}${i0}-${c}${i0 + 1}-${c}${i0 + 2}`, s: 15 })), { v: 'Net of the lines above', s: 14 }, { v: '', s: 14 }, { v: '', s: 14 }]); merges.push(`H${S.length}:J${S.length}`);
   S.push(itcLine('To confirm under s.17(5) (vehicles etc.)', `${rg('X')},"Yes",${rg('U')},"Confirm s.17(5)"`, 'Included above until you decide; if blocked, reverse in 4(B)(1)'));
+  if (X.some(x => x.itc === 'RCM: 4(A)(3)')) S.push(itcLine('Not above: reverse charge bills', `${rg('X')},"Yes",${rg('U')},"RCM: 4(A)(3)"`, 'Pay in cash in 3.1(d); ITC in 4(A)(3) after paying (s.49(4), s.2(82))'));
+  if (X.some(x => x.itc === 'Not available: 4(D)(2)')) S.push(itcLine('Not above: ITC not available (POS / s.16(4))', `${rg('X')},"Yes",${rg('U')},"Not available: 4(D)(2)"`, '4(D)(2), not 4(A)(5): Circular 170/02/2022-GST, para 4.3'));
+  if (X.some(x => /^(ISD|Import):/.test(x.itc))) S.push(itcLine('Also claim: ISD credit', `${rg('X')},"Yes",${rg('U')},"ISD: 4(A)(4)"`, '4(A)(4)'), itcLine('Also claim: import of goods (bill of entry)', `${rg('X')},"Yes",${rg('U')},"Import: 4(A)(1)"`, '4(A)(1); Rule 36(1)(d)'));
   S.push([{ v: 'In Tally, not in the 2B: no ITC this month (s.16(2)(aa)); claim in the month it reaches the 2B', s: 19 }, { f: `COUNTIFS(${rg('C')},"${RX_ST.notfiled[0]}")`, s: 3 }, null, null, null, null, { f: `SUMIFS(${rg('R')},${rg('C')},"${RX_ST.notfiled[0]}")`, s: 2 }, { v: 'Tally bill total; write to the supplier', s: 19 }]); merges.push(`H${S.length}:J${S.length}`);
-  S.push([{ v: 'In words', s: 8 }, { v: tdWords(tdR2(rxSum(X.filter(x => x.two && !x.two.a2)).gst - rxSum(X.filter(x => x.two && !x.two.a2 && /^No \(office|^Blocked/.test(x.itc))).gst)), s: 21 }]); S.push([]);
+  S.push([{ v: 'In words', s: 8 }, { v: tdWords(tdR2(rxSum(X.filter(x => x.two && !x.two.a2)).gst - rxSum(X.filter(x => x.two && !x.two.a2 && /^No \(office|^Blocked|^RCM|^Not available|^ISD|^Import/.test(x.itc))).gst)), s: 21 }]); S.push([]);
   // What to do
   S.push([{ v: `${sec++}. What to do`, s: 17 }]); S.push(['Step', 'No.', 'Where'].map(c => ({ v: c, s: 5 })));
   [['Push to Tally (Office Desk: tick and push)', ['enter', 'late'], 'Sheet "To push"'], ['Correct the bill no. or date in Tally', ['diff', 'match2'], 'Sheet "Check in Tally"'], ['Check the possible pairs', ['pair'], 'Sheet "Check in Tally"'], ['Check these bills', ['check'], 'Sheet "Check in Tally"'], ['Write to the supplier: in Tally, not in the 2B', ['notfiled', 'follow'], 'Sheet "Not in 2B"'], ['Do not enter: no ITC (office rule)', ['noitc'], 'Sheet "No ITC"']]
@@ -20963,7 +21004,7 @@ function rxPdf() { if (!P2.inv.some(o => o.src === '2B')) return toast('Load the
   const tr = (lab, t, cls, tone) => `<tr class="${cls || ''}"><td>${tone ? `<i class="d ${tone}"></i>` : ''}${lab}</td><td class="n">${t.n}</td><td class="n">${m(t.tx)}</td><td class="n">${m(t.ig)}</td><td class="n">${m(t.cg)}</td><td class="n">${m(t.sg)}</td><td class="n">${m(t.ce)}</td><td class="n b">${m(t.gst)}</td><td class="n">${m(t.val)}</td><td class="n">${m(t.tl)}</td></tr>`;
   let sum = tr('As per GSTR-2B', { ...two, tl: 0 }, 'tot') + tr('As per Tally (bill totals)', { ...tl, tx: 0, ig: 0, cg: 0, sg: 0, ce: 0, gst: 0, val: 0 }, 'tot');
   RX_ORDER.forEach(k => { const L = X.filter(x => x.key === k); if (L.length) sum += tr(RX_ST[k][0], rxSum(L), '', RX_ST[k][1]); });
-  const net = k => tdR2(two[k] - noi[k] - blk[k]);
+  const cax = rxSum(X.filter(x => x.two && !x.two.a2 && /^(RCM|Not available|ISD|Import)/.test(x.itc))), net = k => tdR2(two[k] - cax[k] - noi[k] - blk[k]);
   const list = (title, keys, note) => { const L = X.filter(x => keys.includes(x.key)); if (!L.length) return '';
     return `<h2>${title} <span>${L.length}</span></h2>${note ? `<p class="note">${note}</p>` : ''}<table class="l"><thead><tr><th>#</th><th>Supplier</th><th>Bill no.</th><th>Date</th><th class="n">2B value ₹</th><th class="n">GST ₹</th><th>Tally</th><th class="n">Tally total ₹</th><th>In short</th></tr></thead><tbody>${L.map((x, i) => `<tr><td>${i + 1}</td><td><b>${H(x.nm)}</b><small>${H(x.g)}</small></td><td>${H(x.two ? x.two.no : x.tl ? x.tl.no : '')}</td><td>${tdD(x.two ? x.two.d : x.tl ? x.tl.d : '')}</td><td class="n">${x.two ? m(x.two.val) : '–'}</td><td class="n">${x.two ? m(x.two.gst) : '–'}</td><td>${x.tl ? H([x.tl.vt, x.tl.vno].filter(Boolean).join(' ') || x.tl.no) + `<small>${tdD(x.tl.d)}</small>` : '–'}</td><td class="n">${x.tl ? m(x.tl.amt) : '–'}</td><td><b>${H(x.short || '')}</b>${x.dyn ? `<small>${rxMark(x.dyn)}</small>` : ''}</td></tr>`).join('')}</tbody></table>`; };
   const css = `@page{size:A4 landscape;margin:11mm 10mm}*{box-sizing:border-box}body{font:9.5pt/1.35 Arial,sans-serif;color:#0B3B36;margin:0}h1{font-size:17pt;margin:0 0 2px}h2{font-size:11.5pt;margin:16px 0 6px;page-break-after:avoid}h2 span{font-size:9pt;background:#E6F2EF;border-radius:9px;padding:1px 8px;margin-left:6px}
@@ -20980,9 +21021,9 @@ function rxPdf() { if (!P2.inv.some(o => o.src === '2B')) return toast('Load the
     <div class="kpi">${kp.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
     <h2>Summary</h2><table><thead><tr><th>Particulars</th><th class="n">No.</th><th class="n">Taxable ₹</th><th class="n">IGST ₹</th><th class="n">CGST ₹</th><th class="n">SGST ₹</th><th class="n">Cess ₹</th><th class="n">Total GST ₹</th><th class="n">2B value ₹</th><th class="n">Tally total ₹</th></tr></thead><tbody>${sum}</tbody></table>
     <h2>ITC for the GSTR-3B of ${H(mon)}</h2><table><thead><tr><th>Particulars</th><th class="n">IGST ₹</th><th class="n">CGST ₹</th><th class="n">SGST ₹</th><th class="n">Cess ₹</th><th class="n">Total ₹</th><th>Table / basis</th></tr></thead><tbody>
-      <tr><td>ITC in the GSTR-2B</td>${['ig', 'cg', 'sg', 'ce', 'gst'].map(k => `<td class="n">${m(two[k])}</td>`).join('')}<td>4(A)(5) fills itself from the 2B (Rule 60(7)); ITC only for bills in the 2B: s.16(2)(aa)</td></tr>
-      <tr><td>Less: not taken, office rule</td>${['ig', 'cg', 'sg', 'ce', 'gst'].map(k => `<td class="n">${m(noi[k])}</td>`).join('')}<td>4(A)(5) less this, or 4(B)(2): Circular 170/02/2022-GST, para 4</td></tr>
-      <tr><td>Less: blocked, s.17(5)</td>${['ig', 'cg', 'sg', 'ce', 'gst'].map(k => `<td class="n">${m(blk[k])}</td>`).join('')}<td>4(B)(1): Circular 170/02/2022-GST, para 4</td></tr>
+      <tr><td>ITC in the GSTR-2B</td>${['ig', 'cg', 'sg', 'ce', 'gst'].map(k => `<td class="n">${m(two[k] - cax[k])}</td>`).join('')}<td>4(A)(5) fills itself from the 2B (Rule 60(7)); ITC only for bills in the 2B: s.16(2)(aa)</td></tr>
+      <tr><td>Less: not taken, office rule</td>${['ig', 'cg', 'sg', 'ce', 'gst'].map(k => `<td class="n">${m(noi[k])}</td>`).join('')}<td>4(A)(5) less this (ITC is optional, s.16(1)); not 4(B)(2)</td></tr>
+      <tr><td>Less: blocked, s.17(5)</td>${['ig', 'cg', 'sg', 'ce', 'gst'].map(k => `<td class="n">${m(blk[k])}</td>`).join('')}<td>4(B)(1): Circular 170/02/2022-GST, para 4.3</td></tr>${cax.n ? `<tr><td>Not above: RCM, not available, ISD, import</td>${['ig', 'cg', 'sg', 'ce', 'gst'].map(k => `<td class="n">${m(cax[k])}</td>`).join('')}<td>RCM: 3.1(d) and 4(A)(3). Not available: 4(D)(2). ISD: 4(A)(4). Import: 4(A)(1)</td></tr>` : ''}
       <tr class="tot"><td>ITC to claim</td>${['ig', 'cg', 'sg', 'ce', 'gst'].map(k => `<td class="n">${m(net(k))}</td>`).join('')}<td>${H(tdWords(net('gst')))}</td></tr></tbody></table>
     ${list('To push into Tally', ['enter', 'late'], 'In the GSTR-2B, not in Tally.')}${list('Correct in Tally', ['diff', 'match2', 'pair', 'check'], 'In both but typed differently, or a possible pair: do not push these.')}
     ${list('In Tally, not in the GSTR-2B', ['notfiled', 'follow'], `No ITC until the supplier files (s.16(2)(aa)). ${nfMode() === 'move' ? 'Office choice: move the voucher to next month.' : 'Office choice: keep the date and defer the ITC.'}`)}${list('No ITC (office rule)', ['noitc'])}${list('Matched', ['match', 'match2', 'sent'])}
@@ -20990,6 +21031,279 @@ function rxPdf() { if (!P2.inv.some(o => o.src === '2B')) return toast('Load the
     <script>setTimeout(function(){window.focus();window.print();},300)<\/script></body></html>`;
   const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups for this page to save the PDF.', 'warn'); w.document.open(); w.document.write(html); w.document.close(); }
 (() => { if (typeof rxCardHtml !== 'function') return; const _c = rxCardHtml; rxCardHtml = function () { const h = _c.apply(this, arguments); return h ? h.replace('<button type="button" class="btn sm" onclick="event.preventDefault();rxXlsx()">', '<button type="button" class="btn sm" onclick="event.preventDefault();rxPdf()">Save as PDF</button><button type="button" class="btn sm" onclick="event.preventDefault();rxXlsx()">') : h; }; })();
+
+// ===== GST law checks on the 2B → Tally page (CA review, Dec 2026) =====
+// 1. Credit notes reduce ITC: the 2B nets them in Table 4(A) (GSTN advisory, Feb 2023). The ITC box added them.
+// 2. 2B "ITC not available" (itcavl N: place of supply in another state, or the s.16(4) date is over): not in 4(A)(5);
+//    shown in Table 4(D)(2) (Notfn 14/2022-CT; Circular 170/02/2022-GST, para 4.3). Held, not pushed with GST as input tax.
+// 3. Place of supply from the bill: POS = the supplier's own state but not ours (hotel in another state, s.12(3) IGST Act)
+//    → same as 2. POS 96 (goods sent abroad) keeps ITC (Circular 184/16/2022-GST). POS in a third state → confirm.
+// 4. s.16(4): a bill of an earlier year whose last date (30 Nov after that year, or the GSTR-9 date if earlier) is before
+//    this 3B can be filed → no ITC.
+// 5. Tax type: other-state supplier charging CGST + SGST, or same-state supplier charging IGST → confirm (s.7, s.8 IGST Act;
+//    a wrong head is corrected by the supplier: s.77 CGST Act, s.19 IGST Act).
+// 6. Reverse charge bills (rev Y): GST paid in cash in Table 3.1(d) (s.49(4) with s.2(82)); ITC in 4(A)(3), not 4(A)(5).
+// 7. ISD (4(A)(4)) and import bill of entry (4(A)(1)) records are not purchase bills: held.
+const CA_ST = { 'jammu and kashmir': '01', 'himachal pradesh': '02', punjab: '03', chandigarh: '04', uttarakhand: '05', haryana: '06', delhi: '07', rajasthan: '08', 'uttar pradesh': '09', bihar: '10', sikkim: '11', 'arunachal pradesh': '12', nagaland: '13', manipur: '14', mizoram: '15', tripura: '16', meghalaya: '17', assam: '18', 'west bengal': '19', jharkhand: '20', odisha: '21', chhattisgarh: '22', 'madhya pradesh': '23', gujarat: '24', 'dadra and nagar haveli and daman and diu': '26', 'daman and diu': '25', maharashtra: '27', karnataka: '29', goa: '30', lakshadweep: '31', kerala: '32', 'tamil nadu': '33', puducherry: '34', 'andaman and nicobar islands': '35', telangana: '36', 'andhra pradesh': '37', ladakh: '38', 'other territory': '97', 'foreign country': '96' };
+const caPos = p => { const s = String(p || '').trim(); if (!s) return ''; const m = s.match(/^(\d{1,2})\b/); if (m) return m[1].padStart(2, '0'); const k = s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); return CA_ST[k] || ''; };
+const caStName = c => { const e = Object.entries(CA_ST).find(([, v]) => v === c); return e ? e[0].replace(/\b\w/g, x => x.toUpperCase()) : 'state ' + c; };
+// carry POS and the 2B's reason for "ITC not available" (dropped by the common reader) on each record
+(() => { if (typeof flattenGstPortalPayload !== 'function') return; const _f = flattenGstPortalPayload;
+  flattenGstPortalPayload = function (parsed) { const out = _f.apply(this, arguments); try {
+    const d = parsed && (parsed.data && parsed.data.docdata || parsed.data || parsed); if (!d || !Array.isArray(out)) return out; const M = {};
+    const put = (g, n, x) => { const k = String(g || '').toUpperCase() + '|' + String(n || '').trim().toUpperCase(); if (!M[k]) M[k] = { pos: x.pos || '', rsn: x.rsn || '' }; };
+    [...(d.b2b || []), ...(d.b2ba || [])].forEach(s => (s.inv || []).forEach(v => put(s.ctin || s.gstin, v.inum || v.docNo, v)));
+    [...(d.cdnr || []), ...(d.cdnra || [])].forEach(s => (s.nt || []).forEach(v => put(s.ctin || s.gstin, v.ntnum || v.inum, v)));
+    out.forEach(r => { const x = M[String(r.ctin || '').toUpperCase() + '|' + String(r.rawDocNo || '').trim().toUpperCase()]; if (x) { if (r.pos == null) r.pos = x.pos; if (r.itcRsn == null) r.itcRsn = x.rsn; } });
+  } catch (e) {} return out; }; })();
+(() => { if (typeof p2FromRec !== 'function') return; const _f = p2FromRec;
+  p2FromRec = function (r) { const o = _f.apply(this, arguments); try { if (r.pos) o.pos = r.pos; o.itcav = r.itcAvailable2B === 'N' ? 'N' : ''; o.rsn = r.itcRsn || ''; o.dt2 = r.docType || ''; o.styp = r.supplyType || ''; } catch (e) {} return o; }; })();
+const caTax = o => tdR2((o.parts || []).reduce((s, p) => s + (+p.ig || 0) + (+p.cg || 0) + (+p.sg || 0) + (+p.ce || 0), 0));
+function caRule(o) { const me = String(P2.gstin || '').slice(0, 2), sup = String(o.g || '').slice(0, 2), per = p2Period ? p2Period() : '';
+  if (o.dt2 === 'ISD') return { hold: 1, tag: 'ISD credit', why: 'ISD credit from your head office: not a purchase bill. Claim it in GSTR-3B Table 4(A)(4); book it by journal (s.20 CGST Act, Rule 39)' };
+  if (o.dt2 === 'IMP') return { hold: 1, tag: 'Import of goods', why: 'Import of goods (bill of entry): IGST is ITC in Table 4(A)(1). Book it from the bill of entry, not as a purchase from the 2B (Rule 36(1)(d))' };
+  if (o.rc) return { tag: 'Reverse charge', rc: 1, why: 'Reverse charge: pay this GST in cash in Table 3.1(d) (s.49(4) with s.2(82) CGST Act); after paying, the same amount is ITC in Table 4(A)(3), not 4(A)(5). Rule 37 does not apply' };
+  const P = p2Gp(o), na = why => ({ hold: 1, k: 'na', tag: 'ITC not available', why: 'ITC not available: ' + why + '. Keep it out of Table 4(A)(5); it goes in Table 4(D)(2) (Circular 170/02/2022-GST, para 4.3). Enter the bill by hand with the GST in the expense' });
+  if (o.itcav === 'N') return na(o.rsn === 'P' ? `the 2B says the place of supply is ${P && P !== me ? caStName(P) : 'another state'}` : o.rsn === 'C' ? 'the 2B says the s.16(4) time limit is over' : 'the 2B marks it so');
+  if (me && P && P !== me && P !== '96' && P === sup) return na(`place of supply is ${caStName(P)}, the supplier's own state (e.g. a hotel there: s.12(3) IGST Act), not yours`);
+  if (o.kind !== 'CN' && o.d && per && /^\d{6}$/.test(per)) { const y = +o.d.slice(0, 4), m = +o.d.slice(5, 7), fy = m >= 4 ? y : y - 1;
+    const last = typeof n2Last164 === 'function' ? n2Last164(o.d) : `${fy + 1}-11-30`, pm = +per.slice(0, 2), py = +per.slice(2), nx = pm === 12 ? `${py + 1}-01-01` : `${py}-${String(pm + 1).padStart(2, '0')}-01`;
+    if (last < nx) return na(`bill of FY ${fy}-${String(fy + 1).slice(2)}; the s.16(4) last date ${tdD(last)} is before this GSTR-3B can be filed`); }
+  if (me && P && P !== me && P !== '96') return { k: 'tt', law: 'POS', tag: 'Place of supply', why: `Place of supply on the bill is ${caStName(P)}, not your state: ITC is doubtful until the supplier corrects it in GSTR-1 (s.10 / s.12 IGST Act)` };
+  if (me && sup && /^\d\d$/.test(sup) && (!o.styp || /^R$/i.test(o.styp)) && (!P || P === me)) { const ig = (o.parts || []).reduce((s, p) => s + (+p.ig || 0), 0), cs = (o.parts || []).reduce((s, p) => s + (+p.cg || 0) + (+p.sg || 0), 0);
+    if (sup !== me && cs > 0.5 && ig < 0.5) return { k: 'tt', law: 's.7 IGST Act', tag: 'Wrong tax type', why: `Supplier is in ${caStName(sup)} but charged CGST + SGST: an inter-state supply needs IGST (s.7 IGST Act). Ask for a corrected bill (s.77 CGST Act); ITC doubtful till then` };
+    if (sup === me && ig > 0.5 && cs < 0.5) return { k: 'tt', law: 's.8 IGST Act', tag: 'Wrong tax type', why: 'Supplier is in your state but charged IGST: an intra-state supply needs CGST + SGST (s.8 IGST Act). Ask for a corrected bill (s.19 IGST Act); ITC doubtful till then' }; }
+  return null; }
+function p2Gp(o) { return caPos(o.pos); }
+function caApply() { (P2.inv || []).forEach(o => { if (o.src !== '2B' || o.st === 'dup') { o.ca = null; return; } const R = o.ca = caRule(o); if (!R) return;
+  if (R.k && !(o.itc && o.itc.k === 'no')) o.itc = { k: R.k, law: R.law || (R.k === 'na' ? '4(D)(2)' : ''), why: R.why };
+  if (R.hold && o.st === 'ready') { o.st = 'check'; o.tick = false; }
+  if (R.k === 'tt' && o.st === 'ready') { o.st = 'check'; o.tick = false; }
+  if (R.hold) { const rest = String(o.why || '').split(' · ').filter(x => x && !x.includes(R.tag) && !/^Check s\.17\(5\)|^Dated .* but came in the /.test(x)); o.why = [R.why, ...rest].join(' · '); }
+  else if (!String(o.why || '').includes(R.tag)) o.why = (o.why ? o.why + ' · ' : '') + R.why; }); }
+(() => { const _d = p2Dedupe; p2Dedupe = function () { const r = _d.apply(this, arguments); try { caApply(); } catch (e) {} return r; };
+  const _m = p2MarkBooks; p2MarkBooks = function () { const r = _m.apply(this, arguments); try { caApply(); } catch (e) {} return r; }; })();
+// the GSTR-3B figures from this 2B, by table
+function caFig() { const two = (P2.inv || []).filter(o => o.src === '2B' && o.st !== 'dup'), sg = o => o.kind === 'CN' ? -1 : 1, sum = L => tdR2(L.reduce((s, o) => s + sg(o) * caTax(o), 0));
+  const k = (L, c) => L.filter(o => o.itc && o.itc.k === c), other = o => o.dt2 === 'ISD' || o.dt2 === 'IMP' || o.rc || (o.itc && o.itc.k === 'na');
+  const a5 = two.filter(o => !other(o)), isd = two.filter(o => o.dt2 === 'ISD'), imp = two.filter(o => o.dt2 === 'IMP'), rc = two.filter(o => o.rc && o.dt2 !== 'ISD' && o.dt2 !== 'IMP'), na = two.filter(o => !o.rc && o.itc && o.itc.k === 'na');
+  const F = { a5: sum(a5), no: sum(k(a5, 'no')), blk: sum(k(a5, 'blk')), chk: sum(k(a5, 'chk')), tt: sum(k(a5, 'tt')), isd: sum(isd), imp: sum(imp), rc: sum(rc), na: sum(na), L: { rc, na, isd, imp, tt: k(a5, 'tt') } };
+  F.claim = tdR2(F.a5 - F.no - F.blk); return F; } // 4(A)(5) only; ISD, imports and RCM are shown on their own lines
+// ITC box: run the original on a view where credit notes count minus and the bills outside 4(A)(5) are left out
+(() => { if (typeof p2iBox !== 'function') return; const _b = p2iBox;
+  p2iBox = function () { const keep = P2.inv; let h = '';
+    try { P2.inv = keep.filter(o => !(o.src === '2B' && (o.st === 'dup' || o.dt2 === 'ISD' || o.dt2 === 'IMP' || o.rc || (o.itc && o.itc.k === 'na'))))
+        .map(o => o.src === '2B' && o.kind === 'CN' ? { ...o, parts: o.parts.map(p => ({ ...p, tx: -p.tx, ig: -p.ig, cg: -p.cg, sg: -p.sg, ce: -p.ce })) } : o);
+      h = _b.apply(this, arguments); } finally { P2.inv = keep; }
+    let x = ''; try { const F = caFig(), money = v => (v < 0 ? '−' : '') + '₹' + fmt(tdR2(Math.abs(v))), who = L => L.map(o => tdH(o.nm || p2Party(o).n) + ' ' + tdH(o.no)).join(', ');
+      if (F.L.tt.length) x += `<div style="margin-top:6px"><b>Check the tax on the bill (${money(F.tt)}):</b> ${who(F.L.tt)}. Wrong tax type or place of supply: ask the supplier to correct it. Held, not pushed; counted in the claim above until you decide.</div>`;
+      if (F.L.na.length) x += `<div style="margin-top:6px"><b>ITC not available ${money(F.na)}</b> (not in the figure above): ${who(F.L.na)}. Table 4(D)(2), not 4(A)(5): place of supply in another state or the s.16(4) date over (Circular 170/02/2022-GST, para 4.3). GST goes into the expense.</div>`;
+      if (F.L.rc.length) x += `<div style="margin-top:6px"><b>Reverse charge ${money(F.rc)}</b> (not in the figure above): pay it in cash in Table 3.1(d); after paying, ITC in Table 4(A)(3) (s.49(4) with s.2(82) CGST Act). ${who(F.L.rc)}.</div>`;
+      if (F.L.isd.length) x += `<div style="margin-top:6px"><b>Also claim ISD credit ${money(F.isd)}</b> in Table 4(A)(4) (not in the figure above). Book it by journal, not as a purchase.</div>`;
+      if (F.L.imp.length) x += `<div style="margin-top:6px"><b>Also claim import IGST ${money(F.imp)}</b> in Table 4(A)(1) (not in the figure above). Book it from the bill of entry.</div>`;
+    } catch (e) {}
+    if (!x) return h; if (!h) return `<div class="p2w-box">${x}</div>`;
+    return h.includes('<div class="p2i-set">') ? h.replace('<div class="p2i-set">', x + '<div class="p2i-set">') : h.replace(/<\/div>\s*$/, x + '</div>'); }; })();
+// headline "ITC you can claim" tile and the 2B Excel: same figures as the box
+(() => { if (typeof p2uStats !== 'function') return; const _s = p2uStats;
+  p2uStats = function () { const S = _s.apply(this, arguments); try { const F = caFig(); S.all = F.a5; S.no = tdR2(F.no + F.blk); S.claim = F.claim; } catch (e) {} return S; }; })();
+// Excel / PDF ITC column
+(() => { if (typeof rxItc !== 'function') return; const _i = rxItc;
+  rxItc = function (r) { const o = r && r.o; if (o && o.src === '2B') { if (o.rc) return 'RCM: 4(A)(3)'; if (o.dt2 === 'ISD') return 'ISD: 4(A)(4)'; if (o.dt2 === 'IMP') return 'Import: 4(A)(1)';
+      if (r.it && r.it.k === 'na') return 'Not available: 4(D)(2)'; if (r.it && r.it.k === 'tt') return 'Check tax type / POS'; } return _i.apply(this, arguments); }; })();
+// s.17(5) notes: hotel rooms and business travel are not blocked
+try { if (typeof P2I_BLOCK !== 'undefined') {
+  P2I_BLOCK[1][2] = 'Food, drinks and outdoor catering: blocked unless the client supplies the same (e.g. buys for resale) or a law requires it for employees. A hotel room is not blocked if the hotel is in your state';
+  P2I_BLOCK[4][2] = 'Rent-a-cab and holiday travel for employees: blocked unless required by law or used for the same kind of supply. Business air, rail or bus tickets are not blocked'; } } catch (e) {}
+
+// ===== Push to Tally: a truthful result (Bug agent, Dec 2026) =====
+// Office report: "says error but still posts in Tally". Causes found:
+//  1. tdPushChunks called a push "refused" when Tally's reply had any LINEERROR or ERRORS, even when every voucher was
+//     created (ledger masters added to the same envelope, or another TDL, can raise an error line), and counted each
+//     error twice (ERRORS + the LINEERROR lines). The bottom layer also flashed "Tally: … error(s)" in red.
+//  2. When Tally took longer than 2 minutes the push was called "Bridge offline", the vouchers were saved as XML files
+//     to import by hand, and the bills stayed ticked: Tally was often still saving them, so a second push or an import
+//     of those files made duplicates.
+//  3. Push history kept plain RemoteIDs, so "Roll back" on those rows sent REMOTEID="undefined" and still said
+//     "rolled back cleanly"; and a second history line was added for the same vouchers.
+// Now: Tally's reply is only a first word; what is really in Tally is decided by reading Tally back (the 2B page
+// re-checks every bill it sent, and the push report reads back by RemoteID). A timeout is never treated as "nothing
+// went"; bills sent then are held for a check, not re-ticked.
+(() => {
+  if (typeof tdPushChunks !== 'function') return;
+  const un = s => String(s || '').replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const idOf = (b, given) => { if (given && typeof given === 'object' && given.remote_id) return given;
+    const rid = (b.match(/<VOUCHER\b[^>]*REMOTEID="([^"]*)"/) || [])[1] || (typeof given === 'string' ? given : '');
+    return { remote_id: rid, voucher_type: (b.match(/<VOUCHERTYPENAME>([^<]*)</) || [])[1] || (b.match(/VCHTYPE="([^"]*)"/) || [])[1] || '' /* kept XML-escaped: Roll back puts it straight into XML */, date: (b.match(/<DATE>(\d{8})</) || [])[1] || '' }; };
+  // the bottom layer's own red "Tally: x created … error(s)" flash is held back while a chunked push speaks for itself
+  if (typeof toast === 'function' && !toast._bugQuiet) { const _t = toast; toast = function (m, t) { if (window.tdPushQuiet > 0 && /^Tally: \d+ created, \d+ altered, \d+ error/.test(String(m || ''))) return; return _t.apply(this, arguments); }; toast._bugQuiet = 1; }
+  const slow = e => /did not answer|timed? ?out|timeout/i.test(String(e && e.message || e));
+  tdPushChunks = async function (label, blocks, remoteIds, total, chunk) {
+    const env = b => `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>\n${b.join('\n')}\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+    chunk = Math.min(Math.max(1, +chunk || 50), 50); remoteIds = remoteIds || [];
+    const n = Math.ceil(blocks.length / chunk); let pushed = 0; const L = { created: 0, altered: 0, errors: 0, lines: [] };
+    window.tdPushUnsure = null; window.tdPushRefused = null;
+    for (let k = 0; k < n; k++) {
+      const part = blocks.slice(k * chunk, (k + 1) * chunk), ids = part.map((b, j) => idOf(b, remoteIds[k * chunk + j])), amt = total ? tdR2(total * part.length / blocks.length) : 0;
+      let res;
+      window.tdPushQuiet = (window.tdPushQuiet || 0) + 1;
+      try { res = String(await sendTallyXml(env(part)) || ''); }
+      catch (e) {
+        window.tdPushQuiet--;
+        if (slow(e)) { // Tally may still be saving this part: never offer it again as a file, never re-tick it
+          window.tdPushUnsure = { label, from: k * chunk, n: part.length, total: blocks.length };
+          recordHistory(`${label} ${k + 1}/${n} (Tally did not answer)`, ids, amt, 'PUSHED'); // kept as PUSHED so Undo / Roll back can still remove them
+          toast(`${label}: Tally did not answer in time for part ${k + 1} of ${n} (${part.length} voucher(s)). Tally may still be saving them: wait, then check Tally before sending these again.${n - k - 1 ? ` The other ${blocks.length - (k + 1) * chunk} voucher(s) were not sent.` : ''}`, 'bad');
+          return pushed + 1; // the part may be in Tally: the caller checks Tally again
+        }
+        for (let j = k; j < n; j++) downloadXML(`${label.replace(/\W+/g, '_')}_part${j + 1}of${n}.xml`, env(blocks.slice(j * chunk, (j + 1) * chunk)));
+        recordHistory(`${label} ${k + 1}-${n}/${n} (XML)`, blocks.slice(k * chunk).map((b, j) => idOf(b, remoteIds[k * chunk + j])), 0, 'OFFLINE_XML');
+        toast(`${label}: ${String(e && e.message || e)}. Sent: ${pushed} part(s); the other ${n - k} part(s) are saved as XML files (not sent).`, 'warn');
+        return pushed;
+      }
+      window.tdPushQuiet--;
+      const num = t => +((res.match(new RegExp('<' + t + '>\\s*(\\d+)')) || [])[1] || 0), lines = [...res.matchAll(/<LINEERROR>([^<]*)</g)].map(m => un(m[1]).trim()).filter(Boolean);
+      const c = num('CREATED'), a = num('ALTERED'), er = Math.max(num('ERRORS'), 0); // ERRORS already counts the LINEERROR lines
+      L.created += c; L.altered += a; L.errors += er; L.lines.push(...lines);
+      recordHistory(`${label} ${k + 1}/${n}${er || c + a < part.length ? ' (check: Tally reported ' + (er ? er + ' error(s)' : c + a + ' of ' + part.length) + ')' : ''}`, ids, amt, 'PUSHED'); pushed++;
+    }
+    const all = L.created + L.altered >= blocks.length && !L.errors, said = [...new Set(L.lines)];
+    if (all) { window.tdPushRefused = null; toast(`${label}: Tally took all ${blocks.length} voucher(s)${said.length ? ` (Tally also noted: ${said.slice(0, 2).join(' · ')})` : ''}.`, 'ok'); }
+    else { // Tally's reply alone is not the last word: ledgers sent along count as "created", warnings as "errors"
+      window.tdPushRefused = { label, created: L.created, total: blocks.length, errors: L.errors, lines: said };
+      toast(`${label}: sent ${blocks.length} voucher(s). Tally's reply: ${L.created} created${L.errors ? `, ${L.errors} error(s)` : ''}${said.length ? ': ' + said.slice(0, 2).join(' · ') : ''}. Reading Tally back to see which are saved…`, 'warn'); }
+    return pushed;
+  };
+  // 2B page: a bill sent when Tally did not answer, and not found on the re-check, is held (not ticked again)
+  if (typeof p2Push === 'function') { const _p = p2Push;
+    p2Push = async function (xmlOnly) { window.tdPushUnsure = null; const sent = xmlOnly ? [] : P2.inv.filter(o => o.tick); let r;
+      window.tdPushQuiet = (window.tdPushQuiet || 0) + 1; // ledgers and vouchers: this page gives its own result, not the bottom layer's red flash
+      try { r = await _p.apply(this, arguments); } finally { window.tdPushQuiet--; }
+      const U = window.tdPushUnsure; if (!U || !sent.length || U.total !== sent.length) return r;
+      const t0 = Date.now(); while (Date.now() - t0 < 180000 && (P2.busy || !P2.checked)) await new Promise(z => setTimeout(z, 800));
+      const miss = sent.slice(U.from, U.from + U.n).filter(o => o.st !== 'tally'); miss.forEach(o => { o.st = 'check'; o.tick = false; o.why = 'Sent to Tally, but Tally did not answer in time and the bill is not found in Tally yet. Open Tally\'s Day Book and look for it before pushing again (it may still be saving)'; });
+      const later = sent.length - U.from - U.n, found = sent.filter(o => o.st === 'tally').length;
+      P2.msg = `Tally did not answer in time. ${found} of ${sent.length} bill(s) found in Tally${miss.length ? `; ${miss.length} held for a check (not ticked again, to avoid a double entry)` : ''}${later > 0 ? `; ${later} not sent (still ticked: push again once Tally is free)` : ''}.`; p2Render();
+      window.tdPushUnsure = null; return r; }; }
+})();
+
+// ===== Voucher numbers on bills pushed from the 2B page (Bug agent, Dec 2026) =====
+// gstfix.js gave manual-numbered types the next number only when the numbers were plain figures (1, 2, 3). A series
+// like "PUR-0045" or "45/26-27" got no number, so Tally saved it as 1 again. A type name with "&" never matched.
+// Now the next number follows the latest series of that type ("PUR-0045" → "PUR-0046", "45/26-27" → "46/26-27"),
+// keeps the zero padding and skips numbers already used. Debit notes keep the supplier's credit note no. (as the
+// office enters them by hand); a number already used on another Debit Note, or twice in one push, is named before
+// the push, because a voucher type set to "Prevent duplicates" refuses the second one.
+(() => {
+  if (typeof p2VtNumber !== 'function') return;
+  const un = s => String(s || '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  // next number after the latest voucher's number, in that voucher's own pattern
+  function nextIn(list, used) { // list: [{ vno, vd }] of one voucher type
+    const L = list.filter(v => /\d/.test(v.vno)); if (!L.length) return null;
+    const tok = s => String(s).split(/(\d+)/), tpl = s => tok(s).map((t, i) => i % 2 ? '#' : t).join('');
+    const last = L.slice().sort((a, b) => String(a.vd || '').localeCompare(String(b.vd || '')))[L.length - 1], T = tpl(last.vno), same = L.filter(v => tpl(v.vno) === T), lt = tok(last.vno);
+    const runs = lt.map((t, i) => i).filter(i => i % 2); if (!runs.length) return null;
+    // the figure that changes from bill to bill; with one bill only: the last figure, unless the number ends in a year ("45/26-27")
+    let j = runs.map(i => [i, new Set(same.map(v => tok(v.vno)[i])).size]).sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
+    const R = runs.length, fy = R >= 3 && /^\s*[-\/]\s*$/.test(lt[runs[R - 1] - 1]) && (+lt[runs[R - 2]] % 100 + 1) % 100 === +lt[runs[R - 1]] % 100 && !/\S/.test(lt[runs[R - 1] + 1] || '');
+    j = j[1] > 1 ? j[0] : fy ? runs[R - 3] : runs[R - 1];
+    const fixed = v => { const t = tok(v.vno); return runs.every(i => i === j || t[i] === lt[i]); };
+    const nums = same.filter(fixed).map(v => tok(v.vno)[j]), max = nums.reduce((m, x) => +x > +m ? x : m, nums[0]), w = /^0/.test(max) ? max.length : 0;
+    let k = +max + 1, out;
+    do { const t = lt.slice(); t[j] = String(k).padStart(w, '0'); out = t.join(''); k++; } while (used.has(out.toLowerCase()) && k < +max + 10000);
+    return out;
+  }
+  p2VtNumber = function (blocks) {
+    const all = (P2.hist && P2.hist.all) || [], used = {}, seq = {}, dups = [];
+    const U = vt => used[vt] = used[vt] || new Set(all.filter(v => String(v.vt || '').toLowerCase() === vt).map(v => String(v.vno || '').trim().toLowerCase()).filter(Boolean));
+    const out = blocks.map(x => {
+      const vtRaw = un((x.match(/<VOUCHERTYPENAME>([^<]*)<\/VOUCHERTYPENAME>/) || [])[1] || ''), vt = vtRaw.toLowerCase(); if (!vt) return x;
+      const have = (x.match(/<VOUCHERNUMBER>([^<]*)<\/VOUCHERNUMBER>/) || [])[1];
+      if (have != null) { const n = un(have).trim().toLowerCase(); if (n) { const party = un((x.match(/<PARTYLEDGERNAME>([^<]*)</) || [])[1] || '');
+          if (U(vt).has(n)) { const o = all.find(v => String(v.vt || '').toLowerCase() === vt && String(v.vno || '').trim().toLowerCase() === n); dups.push(`${vtRaw} ${un(have)} (${party}): already used in Tally${o ? ` for ${o.party} dated ${tdD(o.vd)}` : ''}`); }
+          U(vt).add(n); } return x; }
+      if (!(typeof P2VT === 'object' && P2VT.man && P2VT.man[vt])) return x;
+      if (!(vt in seq)) seq[vt] = all.filter(v => String(v.vt || '').toLowerCase() === vt).map(v => ({ vno: String(v.vno || '').trim(), vd: v.vd }));
+      const no = nextIn(seq[vt], U(vt)); if (!no) return x;
+      U(vt).add(no.toLowerCase()); seq[vt].push({ vno: no, vd: '9999-12-31' }); // the next bill in this push follows this one
+      return x.replace('<VOUCHERTYPENAME>', `<VOUCHERNUMBER>${esc(no)}</VOUCHERNUMBER><VOUCHERTYPENAME>`); });
+    p2VtNumber.dups = dups;
+    if (dups.length && typeof toast === 'function') toast(`Voucher no. used before: ${dups.slice(0, 3).join(' · ')}${dups.length > 3 ? ` and ${dups.length - 3} more` : ''}. If the voucher type is set to prevent duplicates, Tally will refuse ${dups.length === 1 ? 'it' : 'them'}; the rest go in.`, 'warn');
+    return out;
+  };
+  p2VtNumber._next = nextIn; // for the tests
+  // a read of the voucher types that found no manual type is tried again on the next push (a failed read was cached as "none")
+  if (typeof p2VtLoad === 'function') { const _v = p2VtLoad; p2VtLoad = async function () { await _v.apply(this, arguments); if (!Object.keys(P2VT.man).length) P2VT.co = ''; }; }
+})();
+
+// ===== Mixed-rate test for JSON / Excel 2B bills (Bug agent, Dec 2026) =====
+// The 2B JSON gives only bill totals. A bill is one-rate only if one standard rate gives the GST shown, within what
+// rounding can explain: ₹0.10, or 0.2% of the GST, or ₹1 when the supplier rounded each tax head to whole rupees.
+// The earlier test (0.6% of the GST, plus "rate within 0.3 of a standard rate") let KR2627B2B11428 of BRR Bakes
+// (₹24,950.64 taxable, ₹1,251.18 GST: 5% gives ₹1,247.53, ₹3.65 short of a 5% bill) go as a 5% bill, and held
+// one-rate bills of a few rupees (bank charges ₹2.26 + ₹0.40 GST) where paise rounding moves the rate.
+// Checked on Swathi Bricks' 2A (rate-wise lines, 507 bills): 0 one-rate bills held, against 2 before.
+(() => {
+  if (typeof p2FromRec !== 'function') return;
+  const _f = p2FromRec;
+  p2FromRec = function (r) { const o = _f.apply(this, arguments); try {
+      const tx = +r.gstAssblValue || 0, ig = +r.igst || 0, cg = +r.cgst || 0, sg = +r.sgst || 0, tax = ig + cg + sg; if (!(tx > 0)) return o;
+      const rt = p2Rate(tax, tx), off = Math.abs(tax - tx * rt / 100), whole = [ig, cg, sg].every(x => Math.abs(x - Math.round(x)) < 0.001);
+      o.mixed = off > Math.max(0.1, tax * 0.002, whole && tax > 0 ? 1 : 0);
+    } catch (e) {} return o; };
+})();
+
+// ===== Move to next month: never re-create a voucher with parts left out (Bug agent, Dec 2026) =====
+// nfMove reads the voucher, deletes it and enters it again from its ledger lines only. Stock items (as-voucher
+// inventory allocations), cost centres, bank details and TDS/other tax allocations are not carried over, so the
+// voucher that comes back would be different from the one deleted. Such a voucher is now left untouched, with the
+// reason; change its date in Tally by hand (Alt+2 / change the date in the voucher).
+// Also: Tally writes "Not Applicable" values as &#4; (GSTCLASS, ROUNDTYPE, APPROPRIATEFOR on ledger lines). That is
+// not valid XML, so the browser could not read the voucher and every move stopped at "voucher not found". Those
+// characters are removed first, as every other Tally read in Office Desk already does.
+(() => {
+  if (typeof nfParse !== 'function') return;
+  const _p = nfParse, KEEP = { 'INVENTORYALLOCATIONS.LIST': 'stock items', 'ALLINVENTORYENTRIES.LIST': 'stock items', 'INVENTORYENTRIES.LIST': 'stock items', 'CATEGORYALLOCATIONS.LIST': 'cost centres', 'COSTCENTREALLOCATIONS.LIST': 'cost centres', 'BANKALLOCATIONS.LIST': 'bank details', 'TAXOBJECTALLOCATIONS.LIST': 'TDS / tax details' };
+  nfParse = function (xml) { xml = String(xml || '').replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''); const P = _p.call(this, xml); if (!P || P.err) return P;
+    try { const doc = new DOMParser().parseFromString(String(xml || ''), 'text/xml'), v = doc.querySelector('VOUCHER'); if (!v) return P;
+      const found = [...new Set([...v.getElementsByTagName('*')].filter(el => KEEP[el.tagName] && el.children.length).map(el => KEEP[el.tagName]))];
+      if (found.length) return { err: `it has ${found.join(', ')}, which a move by Office Desk would drop: change its date in Tally by hand` };
+    } catch (e) { return { err: 'it could not be checked in full' }; }
+    return P; };
+})();
+
+// ---- UX: GST 2B page · today's steps, clearer short reasons, header button target, default section order ----
+// Presentation only: reads p2uRows / p2uStats / P2W; never pushes, never reads Tally.
+function uxGoBar() { const b = document.querySelector('#p2uMain .p2u-bar') || ix$('p2u'); if (!b) return; b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const p = [...b.querySelectorAll('button')].find(x => /^Push\b/.test(x.textContent.trim())); if (p) { p.classList.remove('ux-flash'); void p.offsetWidth; p.classList.add('ux-flash'); } }
+function uxFilter(f) { P2U.f = f; P2U.pg = 1; p2uPaint(); setTimeout(() => { const t = document.querySelector('#p2uMain .p2u-bar'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }
+function uxStepsHtml() { if (!P2.inv || !P2.inv.some(o => o.src === '2B')) return '';
+  const R = p2uRows(), S = p2uStats(R), nfS = new Set(S.nf.map(r => r.g)).size, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+  const st = [
+    S.chk ? ['Check ' + pl(S.chk, 'bill', 'bills'), "uxFilter('todo')", 0] : ['Nothing to check', "uxFilter('todo')", 1],
+    S.enter ? ['Push ' + pl(S.enter, 'ticked bill', 'ticked bills') + ' to Tally', 'uxGoBar()', 0] : [S.toEnter ? 'Tick the bills to push' : 'All bills in Tally', S.toEnter ? "uxFilter('enter')" : "uxFilter('ok')", S.toEnter ? 0 : 1],
+    nfS ? ['Write to ' + pl(nfS, 'supplier', 'suppliers'), "p2uOpen('p2uLet')", 0] : ['No letters needed', "p2uOpen('p2uLet')", 1],
+    ['ITC for GSTR-3B', "p2uOpen('p2uItcF')", 0]];
+  return `<div class="uxs" role="list"><span class="uxs-h">Steps</span>${st.map((s, i) => `<button type="button" role="listitem" class="uxs-s${s[2] ? ' done' : ''}" onclick="${s[1]}"><i>${s[2] ? '✓' : i + 1}</i><span>${s[0]}</span></button>`).join('')}</div>`; }
+(() => { if (typeof p2uPaint !== 'function') return; const _p = p2uPaint; p2uPaint = function () { const r = _p.apply(this, arguments);
+  try { const h = ix$('p2uMain'), at = h && h.querySelector('.p2u-stats'); if (at) { const old = h.querySelector('.uxs'); if (old) old.remove(); const x = uxStepsHtml(); if (x) at.insertAdjacentHTML('afterend', x);
+      // "Matched" tile: its small line said "N to check", but those bills are not matched; the count now sits in the steps
+      const m = [...h.querySelectorAll('.p2u-stat')].find(b => /^Matched$/.test((b.querySelector('span') || {}).textContent || '')); const sm = m && m.querySelector('small'); if (sm && /to check$/.test(sm.textContent)) sm.textContent = 'already in Tally'; } } catch (e) {}
+  return r; }; })();
+// short reason: drop a whole citation in brackets, nested ones too, e.g. "(s.17(5)(a)/(ab))" (the old rule left "(a)/(ab))"); the full note keeps it
+(() => { if (typeof rxShort !== 'function') return; const _r = rxShort;
+  const strip = t => { let s = String(t || ''), out = '', i = 0; const re = /\s*\((?:s\.|Rule|Circular|Notfn|section)/iy;
+    while (i < s.length) { re.lastIndex = i; const m = re.exec(s); if (m) { let d = 0, j = i + m[0].indexOf('('); for (; j < s.length; j++) { if (s[j] === '(') d++; else if (s[j] === ')' && --d === 0) break; } if (d === 0) { i = j + 1; continue; } } out += s[i++]; } return out; };
+  rxShort = function (text) { return _r.call(this, strip(text)); }; })();
+// header "Review & push N bills": the old target (#p2Wf) is hidden, so the click did nothing; go to the bills list's push bar
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.od-hb-go'); if (!b || !/push/i.test(b.textContent)) return; e.preventDefault(); e.stopPropagation(); uxGoBar(); }, true);
+// default order of the 2B page sections (only when the user has not arranged them by dragging)
+const UX_ORD2B = ['rxCard', 'p2uItcF', 'p2uLet', '180-day-follow-up-supplier-payments', 'p2uSup', 'p2uReg', 'p2uSet', 'p2uAdv'];
+(() => { if (typeof odOrdApply !== 'function') return; const _a = odOrdApply; odOrdApply = function (tab) { const r = _a.apply(this, arguments);
+  try { if (tab === 'gstr2b' && !Array.isArray(odOrdAll()[tab])) { const box = odOrdBox(tab); if (box) { const items = odOrdItems(tab, box), main = items.find(el => el.classList.contains('p2u-card'));
+        const by = new Map(items.map(el => [odOrdKey(el), el])); let ref = main; if (ref) UX_ORD2B.forEach(k => { const el = by.get(k); if (el) { if (ref.nextElementSibling !== el) ref.after(el); ref = el; } }); } } } catch (e) {}
+  return r; }; })();
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
