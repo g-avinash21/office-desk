@@ -3,6 +3,7 @@
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
 ## 2026-12-17
+- **Tally period kept on the financial year.** Tally keeps the dates of the last request as its period (a 2B month read left it at e.g. 1-11-2026 to 31-10-2027). After dated reads, once Tally is free, one small request puts the period back to 1 April – 31 March of the year just read.
 - **2B push matches a bill entered by hand**: entry mode "Accounting Invoice" (VCHENTRYMODE), buyer and consignee name, GSTIN, state and country, checked against a TallyPrime export of a Debit Note that Tally accepts (not uncertain). That export also shows original invoice details are not needed for a debit note.
 - **2B push: no false "failed".** New ledgers: the push goes by what is in Tally after creating them (read back up to three times, spaces and case evened out), not by Tally's error count; it stops only if a ledger is really missing. Vouchers: after every push the 2B page reads Tally again and, if every bill is there, clears the "Tally took X of Y" warning and says all are entered; if not, it names the bills not found. Nothing is checked when nothing was sent.
 - **2B push: supplier on the voucher.** Bills now carry Supplier (Bill from), Mailing Name and Country (India), and the supplier's state from the GSTIN when missing, so Tally no longer lists them under "GST Registration Details of the Party are invalid or not specified".

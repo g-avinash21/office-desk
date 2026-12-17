@@ -4015,7 +4015,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 19:21 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 19:30 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -20664,6 +20664,23 @@ function n2pPaint() { try {
 } catch (e) {} }
 (() => { if (typeof n2Render === 'function') { const _r = n2Render; n2Render = function () { const r = _r.apply(this, arguments); n2pPaint(); return r; }; }
   if (typeof n2Clear === 'function') { const _c = n2Clear; n2Clear = function () { const r = _c.apply(this, arguments); n2pPaint(); return r; }; } })();
+
+// Tally keeps the From/To dates of the last request as its period (Alt+F2). Every dated read from Office Desk
+// (a month of 2B, a week of vouchers) used to leave Tally on that range, e.g. 1-11-2026 to 31-10-2027.
+// After dated reads, once Tally is free, one tiny request puts the period back to the financial year (1 April – 31 March).
+const ODP = { t: 0, busy: false };
+function odPerYmd(s) { const d = String(s || '').replace(/[^0-9]/g, ''); return d.length === 8 ? (/^(19|20)\d{2}/.test(d) ? d : d.slice(4) + d.slice(2, 4) + d.slice(0, 2)) : ''; }
+function odPerFy(to) { // the financial year (April–March) of the dates just read, so a 2025-26 company goes back to 1-4-2025 – 31-3-2026
+  const d = odPerYmd(to || ODP.to); if (!d) { const F = tdFyR(); return { s: F.s.replace(/-/g, ''), e: F.e.replace(/-/g, '') }; }
+  const y = +d.slice(4, 6) >= 4 ? +d.slice(0, 4) : +d.slice(0, 4) - 1; return { s: `${y}0401`, e: `${y + 1}0331` }; }
+function odPerSeen(x) { try { const s = String(x || ''), f = (s.match(/<SVFROMDATE[^>]*>([^<]*)</i) || [])[1], t = (s.match(/<SVTODATE[^>]*>([^<]*)</i) || [])[1];
+  if (!f && !t) return; if (/<ID>ODPerFY<\/ID>/.test(s)) return; const F = odPerFy(t || f); ODP.to = t || f;
+  if (odPerYmd(f) === F.s && odPerYmd(t) === F.e) return; clearTimeout(ODP.t); ODP.t = setTimeout(odPerRestore, 2000); } catch (e) {} }
+async function odPerRestore() { if (ODP.busy) return; ODP.busy = true; try { const F = odPerFy();
+  const x = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>ODPerFY</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${F.s}</SVFROMDATE><SVTODATE>${F.e}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="ODPerFY" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+  await (typeof tdTallyRaw === 'function' ? tdTallyRaw(x) : sendTallyXml(x)); } catch (e) {} finally { ODP.busy = false; } }
+(() => { const f = window.fetch; if (typeof f !== 'function') return; // every request to Tally goes out through fetch (the bridge or Tally's port)
+  window.fetch = function (u, o) { try { const b = o && o.body; if (typeof b === 'string' && /<SVFROMDATE/i.test(b)) odPerSeen(b); } catch (e) {} return f.apply(this, arguments); }; })();
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
