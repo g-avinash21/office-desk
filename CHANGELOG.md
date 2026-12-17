@@ -3,6 +3,10 @@
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
 ## 2026-12-17
+- **Week view** on Client deadlines (Month / Week switch): one column per day with soft coloured blocks for GST, income tax, TDS and your clients' own dates.
+- **Progress bar in the page header**: 2B page "Bills in Tally x / y" with a "Review & push N bills" button; Bank page "Rows with a ledger x / y" with "Review N in Suspense".
+- **Follow-up list** on Not in 2A · 180 days: one row per supplier with a status chip (Urgent, Follow up, Check, Letter sent, Done) and a "Letter sent" mark.
+- **Screen switcher**: white track, open screen as a solid dark pill.
 - **2B push into Tally: no more Uncertain Transactions.** Bills now go in as Accounting Invoice (not "As Voucher"), with the company's own GST registration on every voucher (GSTRegistration, CMPGSTIN, CMPGSTRegistrationType, CMPGSTState: TallyPrime 3.0 schema) and Place of Supply = the company's state. The registration name is read from Tally (Tax Unit) before each push; if it cannot be read, Tally's default "<State> Registration" is used. Also applies to "Move to Machinery".
 - **New look across the tool** (idea from the Steadi dashboard, Mint colours kept): summary tiles with a small icon, a big figure (paise smaller) and the note as a coloured pill; the main menu as separate pills; the screen switcher as a grey track with the open screen raised in white; plain buttons as soft filled pills; rounder cards and fields. The 180-day card has summary tiles (reverse now, pay before day 180, suppliers to follow up).
 - **180-day check without bill-wise details** (2B page): for suppliers kept without bill-wise details, payments and debit notes are set against the oldest bills first, so the unpaid part is the latest Purchase bills that add up to the closing balance (s.16(2) second proviso, Rule 37). Balance above this year's bills is shown as "last year" to check in last year's books. Purchase bills are read newest month first and the read stops once every supplier is covered.
