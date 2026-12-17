@@ -3,6 +3,8 @@
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
 ## 2026-12-16
+- **Move sections** on the two GSTR tabs (2A / 2B → Tally, Not in 2A · 180 days): drag a section by its handle (⠿, top right) to a new place. The order is kept in this browser; Reset order puts it back.
+- The "Reading Tally…" note beside the connection badge is removed.
 - **2B page: By supplier** (GSTIN-wise totals): bills, GST in 2B and in Tally, matched, not in Tally, not filed by the supplier, **ITC at risk** (s.16(2)(aa)) and bills to check, suppliers with ITC at risk first.
 - **Excel now has three sheets:** Summary (ITC you can claim, ITC at risk, bills and GST by status), Bills (with a "Matched because" column) and Supplier-wise, with status cells coloured green, amber or red.
 - The "Supplier not filed" card shows the GST as **ITC at risk**.

@@ -27,7 +27,6 @@ Everything stays on the PC. TallyPrime does not let a web page read its replies,
 - Long voucher reads go month by month, and the reports fetch only the fields Office Desk uses.
 - Pushes never send more than 50 vouchers in one go. Tally's reply is checked (`CREATED`, `ERRORS`, `LINEERROR`) before anything is marked as pushed, and the vouchers are read back afterwards.
 - Ledger names are matched to Tally's own spelling (spaces and case), and a ledger Tally already holds is never created again.
-- A small note beside the connection badge says what is being read ("Reading Tally: 01-10-2026 to 31-10-2026").
 
 ## GSTR-2B reconciliation
 
