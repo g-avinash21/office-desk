@@ -3969,7 +3969,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 14:31 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 17:30 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -20470,6 +20470,44 @@ async function r37FifoRead(cred, haveBW) {
 (() => { const fix = el => { if (el.querySelector('small')) return; const t = el.textContent, m = t.match(/^(\s*[-−]?\s*₹?\s*[\d,]+)\.(\d{2})(\s*)$/); if (m) el.innerHTML = `${m[1]}<small>.${m[2]}</small>`; };
   const mo = new MutationObserver(R => R.forEach(r => { const el = r.target.nodeType === 1 ? r.target.closest('.stat-val') : r.target.parentElement && r.target.parentElement.closest('.stat-val'); if (el) fix(el); }));
   document.addEventListener('DOMContentLoaded', () => setTimeout(() => document.querySelectorAll('.stat-val').forEach(el => { fix(el); mo.observe(el, { childList: true, characterData: true, subtree: true }); }), 0)); })();
+
+// Purchase / debit-note vouchers sent to Tally from the 2B page:
+// 1. Accounting Invoice mode (as when the bill is entered by hand), not "As Voucher".
+// 2. The company's own GST registration on every voucher. Without it TallyPrime 3.0+ puts the bill in
+//    GSTR-3B › Resolution of Uncertain Transactions: "GST Registration Details of the Company are invalid or not specified".
+//    Voucher fields GSTRegistration, CMPGSTIN, CMPGSTRegistrationType, CMPGSTState (Tally's Release 3.0 schema notes).
+// 3. Place of Supply: the company's state (office rule: all purchases are for our office in that state).
+const P2CR = { co: '', name: '', gstin: '', state: '' };
+function p2CmpGstin() { return P2CR.gstin || P2.gstin || ''; }
+function p2CmpState() { const g = p2CmpGstin(); return P2CR.state || (g ? p2StateOf(g) : '') || ''; }
+async function p2CmpRegLoad() { // one light read per company: the registration's name as Tally knows it
+  const co = (typeof TDK !== 'undefined' && TDK.company) || state.company || ''; if (!state.live || P2CR.co === co) return;
+  P2CR.co = co; P2CR.name = ''; P2CR.gstin = ''; P2CR.state = '';
+  try { const d = await tdCollection('Tax Unit', 'Name,GSTRegNumber,StateName'), want = P2.gstin || '';
+    const U = [...d.querySelectorAll('TAXUNIT')].map(u => ({ n: (u.getAttribute('NAME') || u.querySelector('NAME')?.textContent || '').trim(), g: (u.querySelector('GSTREGNUMBER')?.textContent || '').trim().toUpperCase(), s: (u.querySelector('STATENAME')?.textContent || '').trim() })).filter(u => u.n && /^\d{2}[A-Z0-9]{13}$/.test(u.g));
+    const u = U.find(x => x.g === want) || (U.length === 1 ? U[0] : null);
+    if (u) { P2CR.name = u.n; P2CR.gstin = u.g; P2CR.state = u.s; }
+  } catch (e) { /* older Tally or no access: fall back to "<State> Registration", Tally's default name */ }
+}
+function p2GstFix(x) {
+  if (!/<VOUCHER\b/.test(x)) return x;
+  x = x.replace(/OBJVIEW="Accounting Voucher View"/, 'OBJVIEW="Invoice Voucher View"')
+    .replace(/<ISINVOICE>No<\/ISINVOICE>/, '<ISINVOICE>Yes</ISINVOICE>').replace(/<PERSISTEDVIEW>Accounting Voucher View<\/PERSISTEDVIEW>/, '<PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>')
+    .replace(/<ALLLEDGERENTRIES\.LIST>/g, '<LEDGERENTRIES.LIST>').replace(/<\/ALLLEDGERENTRIES\.LIST>/g, '</LEDGERENTRIES.LIST>')
+    .replace(/<PLACEOFSUPPLY>[^<]*<\/PLACEOFSUPPLY>/g, '');
+  if (!/<ISINVOICE>/.test(x)) x = x.replace(/<NARRATION>/, '<ISINVOICE>Yes</ISINVOICE><PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW><NARRATION>');
+  const g = p2CmpGstin(), st = p2CmpState(), H = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  let add = '';
+  if (g && st) add += `<GSTREGISTRATION TAXTYPE="GST" TAXREGISTRATION="${g}">${H(P2CR.name || st + ' Registration')}</GSTREGISTRATION><CMPGSTIN>${g}</CMPGSTIN><CMPGSTREGISTRATIONTYPE>Regular</CMPGSTREGISTRATIONTYPE><CMPGSTSTATE>${H(st)}</CMPGSTSTATE>`;
+  if (st) add += `<PLACEOFSUPPLY>${H(st)}</PLACEOFSUPPLY>`;
+  return add ? x.replace(/<NARRATION>/, add + '<NARRATION>') : x;
+}
+(() => {
+  if (typeof p2Xml === 'function') { const _x = p2Xml; p2Xml = function () { const X = _x.apply(this, arguments); X.blocks = X.blocks.map(p2GstFix); return X; }; }
+  if (typeof p2cVchXml === 'function') { const _c = p2cVchXml; p2cVchXml = function () { return p2GstFix(_c.apply(this, arguments)); }; }
+  if (typeof p2Push === 'function') { const _p = p2Push; p2Push = async function () { try { await p2CmpRegLoad(); } catch (e) {} return _p.apply(this, arguments); }; }
+  if (typeof p2cMove === 'function') { const _m = p2cMove; p2cMove = async function () { try { await p2CmpRegLoad(); } catch (e) {} return _m.apply(this, arguments); }; }
+})();
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;

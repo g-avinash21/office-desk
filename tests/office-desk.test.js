@@ -218,3 +218,14 @@ test('180 days without bill-wise details: payments settle the oldest bills first
   assert.equal(r37Fifo(300000, B).rest, 70000, 'balance above this year\'s bills is last year\'s');
   assert.equal(r37Fifo(0, B).out.length, 0);
 });
+
+test('2B push: Accounting Invoice, company GST registration and Place of Supply on the voucher', () => {
+  const sb = sandbox(['P2CR', 'p2CmpGstin', 'p2CmpState', 'p2GstFix'], { P2: { gstin: '29AAVFN5206E1Z0' }, p2StateOf: g => g.slice(0, 2) === '29' ? 'Karnataka' : '' });
+  const x = '<TALLYMESSAGE><VOUCHER VCHTYPE="Purchase" ACTION="Create" OBJVIEW="Accounting Voucher View"><DATE>20261102</DATE><PLACEOFSUPPLY>33</PLACEOFSUPPLY><ISINVOICE>No</ISINVOICE><PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><NARRATION>Inv 6252</NARRATION><ALLLEDGERENTRIES.LIST><LEDGERNAME>A</LEDGERNAME></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>';
+  const y = sb.p2GstFix(x);
+  assert.match(y, /OBJVIEW="Invoice Voucher View"/);
+  assert.match(y, /<ISINVOICE>Yes<\/ISINVOICE><PERSISTEDVIEW>Invoice Voucher View<\/PERSISTEDVIEW>/);
+  assert.match(y, /<GSTREGISTRATION TAXTYPE="GST" TAXREGISTRATION="29AAVFN5206E1Z0">Karnataka Registration<\/GSTREGISTRATION><CMPGSTIN>29AAVFN5206E1Z0<\/CMPGSTIN><CMPGSTREGISTRATIONTYPE>Regular<\/CMPGSTREGISTRATIONTYPE><CMPGSTSTATE>Karnataka<\/CMPGSTSTATE><PLACEOFSUPPLY>Karnataka<\/PLACEOFSUPPLY><NARRATION>/);
+  assert.equal((y.match(/PLACEOFSUPPLY>/g) || []).length, 2, 'only one Place of Supply');
+  assert.match(y, /<LEDGERENTRIES\.LIST><LEDGERNAME>A<\/LEDGERNAME><\/LEDGERENTRIES\.LIST>/);
+});
