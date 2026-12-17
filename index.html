@@ -4041,7 +4041,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 19:53 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 19:59 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -20587,6 +20587,10 @@ function p2GstFix(x) {
   if (pl && !/<BASICBUYERNAME>/.test(x)) add += `<BASICBUYERNAME>${pl}</BASICBUYERNAME><BASICBASEPARTYNAME>${pl}</BASICBASEPARTYNAME>`;
   if (pl && pg && !/<CONSIGNEEGSTIN>/.test(x)) { const ps = p2StateOf(pg); add += `<CONSIGNEEGSTIN>${pg}</CONSIGNEEGSTIN><CONSIGNEEMAILINGNAME>${pl}</CONSIGNEEMAILINGNAME>${ps ? `<CONSIGNEESTATENAME>${H(ps)}</CONSIGNEESTATENAME>` : ''}<CONSIGNEECOUNTRYNAME>India</CONSIGNEECOUNTRYNAME>`; }
   if (!/<VCHENTRYMODE>/.test(x)) add += '<VCHENTRYMODE>Accounting Invoice</VCHENTRYMODE>';
+  // a supplier's credit note goes in as a Debit Note numbered with the credit note no., as the office enters them by hand
+  // (a Debit Note screen shows the voucher no., not the reference)
+  const ref = (x.match(/<REFERENCE>([^<]*)<\/REFERENCE>/) || [])[1];
+  if (ref && !/<VOUCHERNUMBER>/.test(x) && /<VOUCHERTYPENAME>[^<]*debit\s*note[^<]*<\/VOUCHERTYPENAME>/i.test(x)) add += `<VOUCHERNUMBER>${ref}</VOUCHERNUMBER>`;
   if (!/<GSTREGISTRATIONTYPE>/.test(x) && /<PARTYGSTIN>\d{2}[A-Z0-9]{13}<\/PARTYGSTIN>/.test(x)) add += '<GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE>';
   return add ? x.replace(/<NARRATION>/, add + '<NARRATION>') : x;
 }
@@ -20606,6 +20610,17 @@ function p2GstFix(x) {
     if (P2.checked && done === sent.length && done) { window.tdPushRefused = null; P2.err = ''; P2.msg = `All ${done} bill(s) are in Tally.`; toast(`Checked in Tally: all ${done} bill(s) are entered.`, 'ok'); p2Render(); }
     else if (P2.checked && done < sent.length) { const miss = sent.filter(o => o.st !== 'tally'); P2.msg = `${done} of ${sent.length} bill(s) found in Tally; not found: ${miss.slice(0, 5).map(o => o.no).join(', ')}${miss.length > 5 ? '…' : ''}.`; p2Render(); }
     return r; }; })();
+// Voucher types numbered by hand (Manual): a voucher sent without a number is saved as 1. Debit notes take the supplier's
+// credit note no. (above); other types get the next number after the highest one Office Desk read from Tally for that type.
+const P2VT = { co: '', man: {} };
+async function p2VtLoad() { const co = (typeof TDK !== 'undefined' && TDK.company) || state.company || ''; if (!state.live || P2VT.co === co) return; P2VT.co = co; P2VT.man = {};
+  try { const d = await tdCollection('Voucher Type', 'Name,NumberingMethod'); d.querySelectorAll('VOUCHERTYPE').forEach(t => { const n = (t.getAttribute('NAME') || t.querySelector('NAME')?.textContent || '').trim(), m = (t.querySelector('NUMBERINGMETHOD')?.textContent || '').trim(); if (n && /manual/i.test(m) && !/automatic/i.test(m)) P2VT.man[n.toLowerCase()] = 1; }); } catch (e) {} }
+function p2VtNumber(blocks) { const all = (P2.hist && P2.hist.all) || [], next = {};
+  return blocks.map(x => { const vt = (x.match(/<VOUCHERTYPENAME>([^<]*)<\/VOUCHERTYPENAME>/) || [])[1] || ''; if (!vt || /<VOUCHERNUMBER>/.test(x) || !P2VT.man[vt.toLowerCase()]) return x;
+    if (next[vt] == null) { const nums = all.filter(v => String(v.vt || '').toLowerCase() === vt.toLowerCase()).map(v => String(v.vno || '').trim()).filter(n => /^\d+$/.test(n)).map(Number); next[vt] = nums.length ? Math.max(...nums) + 1 : null; }
+    if (next[vt] == null) return x; const n = next[vt]++; return x.replace('<VOUCHERTYPENAME>', `<VOUCHERNUMBER>${n}</VOUCHERNUMBER><VOUCHERTYPENAME>`); }); }
+(() => { if (typeof p2Xml === 'function') { const _x = p2Xml; p2Xml = function () { const X = _x.apply(this, arguments); X.blocks = p2VtNumber(X.blocks); return X; }; }
+  if (typeof p2CmpRegLoad === 'function') { const _l = p2CmpRegLoad; p2CmpRegLoad = async function () { await _l.apply(this, arguments); try { await p2VtLoad(); } catch (e) {} }; } })();
 
 // Week view for the statutory calendar (style idea: a week board of soft coloured blocks, one column per day)
 function calWkStart(iso) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return spIso(d); }
