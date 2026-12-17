@@ -160,3 +160,51 @@ test('2B screen: a Possible pair bill is left unticked so it is not pushed by mi
   assert.ok(HTML.includes("else if (o.st === 'ready' && r && r.maybe) { st = 'enter'; if (!o._p2rHold) { o._p2rHold = 1; o.tick = false; }"));
   assert.ok(HTML.includes("if (o.st === 'ready' && r && r.maybe && !todo.startsWith('Possible pair')) { if (!o._p2rHold) { o._p2rHold = 1; o.tick = false; }"), 'the note survives the ITC notes');
 });
+
+test('amounts in words (Indian system)', () => {
+  const { formatIndianCurrencyWords: w, tdWords } = sandbox(['formatIndianCurrencyWords', 'tdWords']);
+  assert.equal(w(0), 'Zero Only');
+  assert.equal(w(1000), 'One Thousand Only');
+  assert.equal(w(100000), 'One Lakh Only');
+  assert.equal(w(2111878.00), 'Twenty-One Lakh Eleven Thousand Eight Hundred Seventy-Eight Only');
+  assert.equal(w(999999999.99), 'Ninety-Nine Crore Ninety-Nine Lakh Ninety-Nine Thousand Nine Hundred Ninety-Nine Rupees and Ninety-Nine Paise Only');
+  assert.equal(w(1000.5), 'One Thousand Rupees and Fifty Paise Only');
+  assert.equal(w(0.75), 'Seventy-Five Paise Only');
+  assert.equal(w(-2500), 'Minus Two Thousand Five Hundred Only');
+  assert.equal(w(27599.995), 'Twenty-Seven Thousand Six Hundred Only', 'rounded to the paisa first');
+  assert.equal(tdWords(9000), 'Rupees Nine Thousand Only');
+  assert.equal(tdWords(1000.5), 'Rupees One Thousand and Fifty Paise Only');
+});
+
+test('wrong file guard: the month in a portal file name', () => {
+  const { odPerFromName: p } = sandbox(['odPerFromName']);
+  assert.equal(p('returns_R2B_29AAVFN5206E1Z0_112026.json'), '112026');
+  assert.equal(p('B2B_112026_29AEUPN0036R1ZN_GSTR2B_15122026.xlsx'), '112026');
+  assert.equal(p('IMS_B2B_29AEUPN0036R1ZN_15122026.csv'), '', 'a download date is not a return month');
+  assert.ok(HTML.includes('it is for GSTIN ${x.gstin}') && HTML.includes('Clear first to load another month'), 'files of another client or month are refused');
+});
+
+test('bank narrations: the party name without dates, amounts, UPI ids and codes', () => {
+  const ctx = sandbox(['NB_SKIP', 'NB_MON', 'nbPatternClean', 'nbWords', 'tdNarrParty']);
+  assert.equal(ctx.tdNarrParty('TO TRANSFER-INB 12/11/2026 Rs 25,000 KRISHNA HARDWARE KA01'), 'KRISHNA HARDWARE');
+  assert.equal(ctx.tdNarrParty('UPI-SHREE GANESH TRADERS-shreeganesh@okaxis-HDFC0001234-512345678901-rent dec'), 'SHREE GANESH TRADERS');
+  assert.equal(ctx.tdNarrParty('UPI/DR/412345678901/RAMESH KUMAR/YESB/ramesh.k@ybl/Payment'), 'RAMESH KUMAR');
+});
+
+test('Rephrase plain English keeps every figure', () => {
+  const { lkrSentence } = sandbox(['LKR_BANK', 'LKR_PLAIN', 'lkrPlain', 'lkrAsk', 'lkrSentence']);
+  const s = 'For the invoices marked “s.16(4) date over”, the last date to take input tax credit under section 16(4) of the CGST Act, 2017 has passed and we have lost the credit of ₹9,000.00 because they were not uploaded in time.';
+  const r = lkrSentence(s, 3), nums = t => (t.match(/\d[\d,.]*/g) || []).sort().join(' ');
+  assert.notEqual(r, s); assert.equal(nums(r), nums(s)); assert.ok(r.split('. ').length >= 2, 'split into short sentences');
+  assert.equal(lkrSentence('Kindly do the needful and confirm to us by 22-12-2026', 3), 'Please fix this and confirm by 22-12-2026.');
+});
+
+test('office rule: no ITC for Porter (trade name, legal name or PAN), like bank charges', () => {
+  assert.ok(HTML.includes("mswipe, instamojo, porter'"));
+  assert.ok(HTML.includes("String(o.g || '').slice(2, 12) === 'AAGCR8772D'"));
+});
+
+test('2B page: a bill in Tally is matched on its total when the GST lines are not read', () => {
+  assert.ok(HTML.includes('P2R.basis[g + \'|\' + grCore(v.no || v.vno)] = { amt, tot, ok: !amt || Math.abs(amt - tot) <= 1 }'));
+  assert.ok(HTML.includes("found by ${o.how || 'GSTIN + bill no.'}"), 'each line says how it was found');
+});

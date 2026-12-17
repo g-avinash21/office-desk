@@ -2,6 +2,16 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-17
+- **2B page: "In Tally" and "Not in Tally" now agree.** The GST lines of Tally bills are not read (that read froze Tally), so a bill in Tally is matched on its total against the 2B (within ₹1); a different total is flagged. Bills whose supplier ledger has no GSTIN and bills entered as a Journal are found too. Each matched line says how it was found (GSTIN + bill no., or party ledger + bill no.).
+- **Wrong file guard** (JSON, Excel, CSV, also in a zip or folder): a file of another client is not mixed with the files loaded; on the 2B page a file of another month is not mixed either, and a month other than this month's return loads only after a yes. Office Desk remembers which GSTIN each Tally company was used with and asks before loading another.
+- **ITC register** (2B page): bills in Tally not yet in a 2B (ITC later, s.16(2)(aa)), how long they wait, and the 3B in which each was claimed; Excel.
+- **Drop a file anywhere:** GST portal files open on 2A / 2B → Tally, bank statements on Statement → Tally.
+- Office rule: no ITC for **Porter** charges (trade name, legal name SmartShift, or its PAN), like bank charges.
+- **Amounts in words** (Indian system) in supplier letters, the push button and the Excel summary.
+- **Bank narrations:** dates, amounts, UPI ids and codes taken out of the party name (winkNLP, offline).
+- **Rephrase:** a fourth wording, plain English.
+
 ## 2026-12-16
 - **Move sections** on the two GSTR tabs (2A / 2B → Tally, Not in 2A · 180 days): drag a section by its handle (⠿, top right) to a new place. The order is kept in this browser; Reset order puts it back.
 - The "Reading Tally…" note beside the connection badge is removed.
