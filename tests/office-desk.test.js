@@ -208,3 +208,13 @@ test('2B page: a bill in Tally is matched on its total when the GST lines are no
   assert.ok(HTML.includes('P2R.basis[g + \'|\' + grCore(v.no || v.vno)] = { amt, tot, ok: !amt || Math.abs(amt - tot) <= 1 }'));
   assert.ok(HTML.includes("found by ${o.how || 'GSTIN + bill no.'}"), 'each line says how it was found');
 });
+
+test('180 days without bill-wise details: payments settle the oldest bills first', () => {
+  const { r37Fifo } = sandbox(['tdR2', 'r37Fifo']);
+  const B = [{ no: 'A-1', date: '2026-05-10', amt: 100000 }, { no: 'A-3', date: '2026-11-01', amt: 50000 }, { no: 'A-2', date: '2026-06-20', amt: 80000 }];
+  const f = r37Fifo(150000, B);
+  assert.equal(JSON.stringify(f.out.map(b => [b.no, b.bal])), JSON.stringify([['A-3', 50000], ['A-2', 80000], ['A-1', 20000]]));
+  assert.equal(f.rest, 0);
+  assert.equal(r37Fifo(300000, B).rest, 70000, 'balance above this year\'s bills is last year\'s');
+  assert.equal(r37Fifo(0, B).out.length, 0);
+});

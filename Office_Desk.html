@@ -465,6 +465,7 @@ td.kb-note{color:var(--mint-accent-ink)!important;cursor:help}
 .p2s-d{margin:0 0 10px;font-size:13px;color:var(--mint-muted,var(--muted-foreground))}.p2s-risk{color:var(--destructive,#c0392b)}
 .od-movable{position:relative}.od-grip{position:absolute;top:5px;right:8px;width:20px;height:20px;display:grid;place-items:center;border-radius:6px;font-size:14px;line-height:1;color:var(--mint-muted,var(--muted-foreground));cursor:grab;opacity:0;transition:opacity .15s;user-select:none;z-index:2}details.od-movable>summary{position:relative;padding-right:44px}details.od-movable>summary>.od-grip{top:50%;transform:translateY(-50%)}.od-movable:hover>.od-grip,.od-movable:hover>summary>.od-grip,.od-grip:focus{opacity:1}.od-grip:hover{background:var(--muted,rgba(0,0,0,.05))}.od-grip:active{cursor:grabbing}.od-dragging{opacity:.45}.od-drop-b{box-shadow:0 -3px 0 0 var(--primary,#0f766e)}.od-drop-a{box-shadow:0 3px 0 0 var(--primary,#0f766e)}.od-ord-reset{display:flex;justify-content:flex-end;margin:4px 0 12px}
 .od-dropov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(10,122,107,.10);backdrop-filter:blur(1px);pointer-events:none}.od-dropov[hidden]{display:none}.od-dropov>div{display:flex;flex-direction:column;gap:6px;max-width:520px;padding:22px 26px;border:2px dashed var(--mint-accent,var(--primary));border-radius:16px;background:var(--card);text-align:center;color:var(--mint-ink,var(--foreground));box-shadow:var(--mint-shadow,0 10px 30px rgba(0,0,0,.12))}.od-dropov b{font-size:16px}.od-dropov span{font-size:13px;color:var(--mint-muted,var(--muted-foreground))}
+.r37-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:var(--mint-accent-soft);color:var(--mint-accent-ink);border:1px solid var(--mint-accent-line);white-space:nowrap}.r37-note{margin-top:8px;font-size:12.5px}.r37-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:4px 0 18px}.r37-k{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px solid var(--mint-rule);border-radius:16px;background:var(--mint-surface);box-shadow:var(--mint-shadow)}.r37-ic{position:absolute;top:14px;left:18px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--mint-surface-2);color:var(--mint-ink-2);border:1px solid var(--mint-rule)}.r37-l{padding-left:38px;line-height:28px;font-size:13.5px;font-weight:600;color:var(--mint-ink)}.r37-v{font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--mint-ink);font-variant-numeric:tabular-nums;margin-top:4px}.r37-v small{font-size:.55em;font-weight:600;color:var(--mint-muted)}.r37-p{align-self:flex-start;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--mint-accent-soft);color:var(--mint-accent-ink);border:1px solid var(--mint-accent-line)}.r37-bad .r37-p{background:color-mix(in srgb,var(--destructive) 10%,transparent);color:var(--destructive);border-color:color-mix(in srgb,var(--destructive) 25%,transparent)}.r37-bad .r37-ic{color:var(--destructive)}.r37-warn .r37-p{background:var(--warning-soft);color:var(--warning);border-color:color-mix(in srgb,var(--warning) 25%,transparent)}.r37-warn .r37-ic{color:var(--warning)}.r37-bar{display:flex;gap:3px;height:6px;margin-top:8px}.r37-bar i{border-radius:3px;min-width:3px}.r37-bo{background:var(--destructive)}.r37-bs{background:var(--warning)}.r37-bl{display:flex;gap:14px;font-size:11.5px;color:var(--mint-muted)}.r37-bl i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}.r37-ason{margin:0 0 8px;font-size:12.5px}
 </style>
 
 <style id="td-flat">
@@ -3968,7 +3969,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 13:33 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 14:31 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -19443,7 +19444,7 @@ function p2R37Paint(msg) {
 }
 document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try {
   const t = ix$('tab-gstr2b'), lk = ix$('lkBox_p2'); if (!t || ix$('p2R37Box')) return; const c = document.createElement('div'); c.className = 'card';
-  c.innerHTML = `<div class="card-header"><div><h2 class="card-title">180-day follow-up · supplier payments</h2><p class="card-desc">ITC stays only if the supplier is paid within 180 days of the invoice date (s.16(2) second proviso, Rule 37). Open bills come from Tally's bill-wise details.</p></div><div class="toolbar"><button class="btn primary sm" onclick="p2R37Run()">Check unpaid bills</button></div></div><div class="card-content"><div id="p2R37Box"></div></div>`;
+  c.innerHTML = `<div class="card-header"><div><h2 class="card-title">180-day follow-up · supplier payments</h2><p class="card-desc">ITC stays only if the supplier is paid within 180 days of the invoice date (s.16(2) second proviso, Rule 37). Open bills come from Tally's bill-wise details; for suppliers without them, payments are set against the oldest bills first.</p></div><div class="toolbar"><button class="btn primary sm" onclick="p2R37Run()">Check unpaid bills</button></div></div><div class="card-content"><div id="p2R37Box"></div></div>`;
   const lc = lk && lk.closest('.card'); lc ? t.insertBefore(c, lc) : t.appendChild(c); p2R37Paint();
 } catch (e) {} }, 0));
 
@@ -20395,6 +20396,81 @@ async function odDropRoute(files) { const F = [...(files || [])]; if (!F.length)
   window.addEventListener('dragover', e => { if (!hasFiles(e)) return; if (own(e.target)) { show(false); return; } e.preventDefault(); show(true); });
   window.addEventListener('drop', e => { depth = 0; show(false); if (!hasFiles(e) || own(e.target) || e.defaultPrevented) return; e.preventDefault(); odDropRoute(e.dataTransfer.files); }); })();
 
+// 180-day check for suppliers kept without bill-wise details (most accounts-only clients).
+// The closing balance is what is still owed; payments, debit notes and journals are already inside it.
+// Settling the oldest bills first (FIFO), the unpaid part is the newest purchase bills that add up to that balance.
+// Purchase bills are read newest month first, headers only, and the read stops as soon as every such supplier is covered.
+// s.16(2) second proviso + Rule 37 (as substituted by Notfn 19/2022-CT): 180 days from the invoice date.
+function r37Fifo(bal, bills) { // bills: [{no,date,amt}] any order → unpaid bills, newest first, with the unpaid part
+  let left = tdR2(bal); const out = [];
+  [...bills].sort((a, b) => (b.date < a.date ? -1 : b.date > a.date ? 1 : 0)).forEach(b => { if (left <= 0.5) return; const u = tdR2(Math.min(left, b.amt)); out.push({ ...b, bal: u }); left = tdR2(left - u); });
+  return { out, rest: left > 0.5 ? left : 0 };
+}
+async function r37FifoRead(cred, haveBW) {
+  const d = await tdCollection('Ledger', 'Name,Parent,ClosingBalance'), P = {};
+  d.querySelectorAll('LEDGER').forEach(l => { const n = (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(), c = parseFloat((l.querySelector('CLOSINGBALANCE')?.textContent || '0').replace(/,/g, '')) || 0;
+    if (n && c > 0.5 && cred(n) && !haveBW.has(n.toLowerCase())) P[n.toLowerCase()] = { party: n, bal: tdR2(c), bills: [], sum: 0 }; });
+  if (!Object.keys(P).length) return [];
+  const today = spIso(new Date()), F = tdFyR(), fyS = F.s; let e = today;
+  const fld = 'Date,VoucherNumber,Reference,ReferenceDate,VoucherTypeName,PartyLedgerName,PartyGSTIN,IsCancelled,IsOptional,Amount'; // same light fields as the 2B check, so a recent read is reused
+  const open = () => Object.values(P).filter(p => p.sum < p.bal - 0.5);
+  while (e >= fyS && open().length) { const s0 = e.slice(0, 8) + '01', s = s0 < fyS ? fyS : s0;
+    p2R37Paint(`Reading purchase bills ${tdD(s)} to ${tdD(e)} for ${open().length} supplier(s) kept without bill-wise details…`);
+    const doc = await Promise.race([tdCollection('Voucher', fld, s, e), new Promise((_, j) => setTimeout(() => j(new Error(`Tally did not answer for ${tdD(s)} – ${tdD(e)} within 60 seconds`)), 60000))]);
+    doc.querySelectorAll('VOUCHER').forEach(v => { const g = t => (v.querySelector(t)?.textContent || '').trim(); if (/yes/i.test(g('ISCANCELLED')) || /yes/i.test(g('ISOPTIONAL'))) return;
+      if (!/purchase/i.test(g('VOUCHERTYPENAME')) || /debit\s*note/i.test(g('VOUCHERTYPENAME'))) return; const p = P[g('PARTYLEDGERNAME').toLowerCase()]; if (!p) return;
+      const amt = Math.abs(parseFloat((v.querySelector(':scope > AMOUNT')?.textContent || '0').replace(/,/g, '')) || 0); if (!amt) return;
+      p.bills.push({ no: g('REFERENCE') || g('VOUCHERNUMBER'), date: tdIso(g('REFERENCEDATE') || g('DATE')), amt }); p.sum = tdR2(p.sum + amt); });
+    e = ixAddDays(s, -1); if (e >= fyS && open().length) await new Promise(r => setTimeout(r, 600)); }
+  const rows = [];
+  Object.values(P).forEach(p => { const f = r37Fifo(p.bal, p.bills);
+    f.out.forEach(b => rows.push({ party: p.party, name: b.no, date: b.date, bal: b.bal, fifo: 1 }));
+    if (f.rest) rows.push({ party: p.party, name: 'Opening balance', date: fyS, bal: f.rest, fifo: 1, ob: 1 }); });
+  return rows;
+}
+(() => { if (typeof p2R37Run !== 'function') return; const _run = p2R37Run;
+  p2R37Run = async function () {
+    if (P2R37.busy || !state.live) return _run.apply(this, arguments);
+    const _b = tdBills; let got = []; tdBills = async function () { got = await _b.apply(this, arguments); return got; };
+    try { await _run.apply(this, arguments); } finally { tdBills = _b; }
+    if (P2R37.err || !P2R37.rows) return;
+    P2R37.busy = true;
+    try {
+      const M = {}; if (!(P2.led && P2.led.byName)) { const d = await tdCollection('Ledger', 'Name,Parent'); d.querySelectorAll('LEDGER').forEach(l => { const n = (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(); if (n) M[n.toLowerCase()] = (l.querySelector('PARENT')?.textContent || '').trim().toLowerCase(); }); }
+      const LB = P2.led && P2.led.byName, cred = n => { if (LB) return !!(LB[n.toLowerCase()] || {}).cred; let g = M[n.toLowerCase()] || ''; for (let i = 0; g && i < 12; i++) { if (g === 'sundry creditors') return true; g = (state.groupParent[g] || '').toLowerCase(); } return false; };
+      const haveBW = new Set(got.map(b => (b.party || '').toLowerCase())), today = P2R37.asOn || spIso(new Date());
+      const add = (await r37FifoRead(cred, haveBW)).map(b => { const age = ixDays(b.date, today); return { ...b, age, end: ixAddDays(b.date, 180), mon: p2R37Mon(b.date), itc: null }; }).filter(r => r.age > 150);
+      P2R37.fifoN = add.length; P2R37.rows = P2R37.rows.concat(add).sort((a, b) => b.age - a.age);
+    } catch (e) { P2R37.fifoErr = 'Suppliers without bill-wise details were not checked: ' + (e.message || e); }
+    P2R37.busy = false; p2R37Paint(); };
+  const _p = p2R37Paint; p2R37Paint = function (msg) { const r = _p.apply(this, arguments); try { if (msg || !P2R37.rows) return r; const el = ix$('p2R37Box'); if (!el) return r;
+    el.querySelectorAll('tbody tr').forEach(tr => { const c = tr.children; const row = P2R37.rows.find(x => x.fifo && tdH(x.party) === c[0].innerHTML && tdH(x.name) === c[1].innerHTML && tdD(x.date) === c[2].innerHTML); if (!row) return;
+      if (row.ob) { c[3].textContent = row.age + '+'; c[c.length - 1].textContent = "see last year's bills"; c[c.length - 2].textContent = '—'; }
+      c[1].innerHTML += row.ob ? ' <span class="r37-tag" title="The balance is more than all purchase bills of this year: the rest is from last year\'s books. Check those bills there.">last year</span>' : ' <span class="r37-tag" title="This supplier has no bill-wise details: payments were set against the oldest bills first">oldest-first</span>'; });
+    const note = document.createElement('p'); note.className = 'muted r37-note';
+    note.textContent = P2R37.fifoErr ? P2R37.fifoErr : 'Suppliers without bill-wise details: payments and debit notes are set against the oldest bills first, so the unpaid part is the latest bills. Only bills entered as Purchase are counted. A "last year" row is balance carried in from last year\'s books.';
+    el.appendChild(note); } catch (e) {} return r; };
+})();
+// Summary tiles (style idea from the Steadi dashboard, in Mint colours): icon + label, big figure, small pill
+(() => { const _p = p2R37Paint; p2R37Paint = function (msg) { const r = _p.apply(this, arguments); try { if (msg || !P2R37.rows || P2R37.err) return r; const el = ix$('p2R37Box'); if (!el) return r;
+  const R = P2R37.rows, over = R.filter(x => x.age > 180), soon = R.filter(x => x.age <= 180), sum = L => tdR2(L.reduce((s, x) => s + x.bal, 0));
+  const sup = new Set(R.map(x => x.party)), nbw = new Set(R.filter(x => x.fifo).map(x => x.party)), first = soon.length ? soon.reduce((a, b) => (a.end < b.end ? a : b)).end : '';
+  const big = n => { const [a, b] = fmt(n).split('.'); return `₹${a}<small>.${b || '00'}</small>`; }, tot = sum(over) + sum(soon), po = tot ? Math.round(sum(over) / tot * 100) : 0;
+  const ic = d => `<span class="r37-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+  const IC_R = '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>', IC_C = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>', IC_U = '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>';
+  const t = document.createElement('div'); t.className = 'r37-kpis';
+  t.innerHTML = `<div class="r37-k r37-bad">${ic(IC_R)}<span class="r37-l">Reverse in the 3B</span><b class="r37-v">${big(sum(over))}</b><span class="r37-p">${over.length} bill(s) · unpaid beyond 180 days</span></div>`
+    + `<div class="r37-k r37-warn">${ic(IC_C)}<span class="r37-l">Pay before day 180</span><b class="r37-v">${big(sum(soon))}</b><span class="r37-p">${soon.length} bill(s)${first ? ' · first by ' + tdD(first) : ''}</span></div>`
+    + `<div class="r37-k">${ic(IC_U)}<span class="r37-l">Suppliers to follow up</span><b class="r37-v">${sup.size}</b><span class="r37-p">${nbw.size} without bill-wise · oldest-first</span>`
+    + (tot ? `<div class="r37-bar" title="Share of the unpaid amount"><i class="r37-bo" style="flex:${po}"></i><i class="r37-bs" style="flex:${100 - po}"></i></div><div class="r37-bl"><span><i class="r37-bo"></i>Beyond 180 · ${po}%</span><span><i class="r37-bs"></i>Within 180 · ${100 - po}%</span></div>` : '') + `</div>`;
+  const p0 = el.querySelector(':scope > p.muted'); if (p0 && /^As on/.test(p0.textContent)) { p0.textContent = p0.textContent.split(':')[0]; p0.classList.add('r37-ason'); p0.after(t); } else el.prepend(t);
+} catch (e) {} return r; }; })();
+
+// Big figures: paise in a smaller size (₹1,28,430.50 → ₹1,28,430<small>.50</small>), as on the Steadi dashboard
+(() => { const fix = el => { if (el.querySelector('small')) return; const t = el.textContent, m = t.match(/^(\s*[-−]?\s*₹?\s*[\d,]+)\.(\d{2})(\s*)$/); if (m) el.innerHTML = `${m[1]}<small>.${m[2]}</small>`; };
+  const mo = new MutationObserver(R => R.forEach(r => { const el = r.target.nodeType === 1 ? r.target.closest('.stat-val') : r.target.parentElement && r.target.parentElement.closest('.stat-val'); if (el) fix(el); }));
+  document.addEventListener('DOMContentLoaded', () => setTimeout(() => document.querySelectorAll('.stat-val').forEach(el => { fix(el); mo.observe(el, { childList: true, characterData: true, subtree: true }); }), 0)); })();
+
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
   document.body.classList.add('td-top');
@@ -21040,5 +21116,47 @@ else if (typeof exports === 'object')
 [['atRegime',per],['atAge',v==='ind'],['atRes',per]].forEach(function(x){var e=document.getElementById(x[0]);if(!e)return;e.disabled=!x[1];e.title=x[1]?'':'Applies to an individual or HUF only';});}
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='atType')sync();},true);
 document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#tab-advtax'))setTimeout(sync,0);},true);})();</script>
+<style id="odSteadi">/* Summary tiles across the tool: style idea from the Steadi dashboard, in the theme's own colours.
+   Small icon square + label on one line, big figure (paise smaller), the foot note as a soft pill. */
+.stat-card{border-radius:16px;padding:16px 18px!important;gap:8px!important;border:1px solid var(--border)!important;border-top-width:1px!important}
+.stat-card .stat-top{justify-content:flex-start!important;gap:10px!important}
+.stat-card .stat-ico{display:grid!important;order:-1;width:30px!important;height:30px!important;border-radius:9px!important;margin:0!important;background:var(--muted)!important;border:1px solid var(--border);box-shadow:none!important;color:var(--primary-ink)!important}
+.stat-card .stat-ico svg{width:16px!important;height:16px!important;stroke-width:1.8!important}
+.stat-card .stat-ico.ico-destructive{color:var(--destructive)!important;background:var(--destructive-soft)!important}
+.stat-card .stat-ico.ico-warning{color:var(--warning)!important;background:var(--warning-soft)!important}
+.stat-card .stat-ico.ico-success{color:var(--success)!important;background:var(--success-soft)!important}
+.stat-card .stat-ico.ico-info{color:var(--info)!important;background:var(--info-soft)!important}
+.stat-card .stat-label{font-size:13.5px!important;font-weight:600!important;color:var(--foreground)!important}
+.stat-card .stat-val{font-size:28px!important;font-weight:700!important;letter-spacing:-.02em!important;line-height:1.15!important;margin-top:2px}
+.stat-card .stat-val small{font-size:.55em;font-weight:600;color:var(--muted-foreground);letter-spacing:0}
+.stat-card .stat-foot{justify-content:flex-start!important;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.stat-card .stat-foot>:first-child{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary-ink);font-weight:600;font-size:12px;line-height:1.35}
+.stat-card .stat-foot>:not(:first-child){color:var(--muted-foreground);font-weight:500}
+.stat-card:has(.ico-destructive) .stat-foot>:first-child{background:var(--destructive-soft);color:var(--destructive)}
+.stat-card:has(.ico-warning) .stat-foot>:first-child{background:var(--warning-soft);color:var(--warning)}
+.stat-card:has(.ico-success) .stat-foot>:first-child{background:var(--success-soft);color:var(--success)}
+.stat-card:has(.ico-info) .stat-foot>:first-child{background:var(--info-soft);color:var(--info)}
+@media print{.stat-card .stat-foot>:first-child{background:none!important;padding:0}.stat-card .stat-ico{display:none!important}}
+/* Steadi look across the tool, Mint colours kept */
+/* main menu: separate pills, the open one filled */
+#tdNav8,.td-topnav>.nav-list{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px!important}
+html body .td-topnav #tdNav8.nav-list .nav-btn{height:40px!important;min-height:40px!important;border-radius:999px!important;background:var(--mint-surface,var(--card))!important;border:1px solid var(--mint-rule,var(--border))!important;box-shadow:none!important;padding:0 16px!important}
+html body .td-topnav #tdNav8.nav-list .nav-btn:hover{border-color:var(--mint-accent-line,var(--border-strong))!important;background:var(--mint-accent-soft,var(--primary-soft))!important}
+html body .td-topnav #tdNav8.nav-list .nav-btn.active{background:var(--mint-accent,var(--primary))!important;border-color:var(--mint-accent,var(--primary))!important;color:var(--mint-on-accent,#fff)!important}
+/* screen switcher inside a menu: grey track, the open screen raised in white */
+.td-seg,.seg-tabs,.uv-segmented{background:var(--mint-surface-2,var(--muted))!important;border:1px solid transparent!important;border-radius:999px!important;padding:4px!important}
+.td-seg .od-slide,.seg-tabs .od-slide,.uv-segmented .od-slide{background:var(--mint-surface,var(--card))!important;box-shadow:0 1px 2px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.06)!important;border:1px solid var(--mint-rule,var(--border))}
+.td-seg .td-seg-radio input:checked+.td-seg-name,.seg-tabs button.active,.uv-mode-btn.active{color:var(--mint-ink,var(--foreground))!important;font-weight:600}
+.td-seg:not(.od-slide-on) .td-seg-radio input:checked+.td-seg-name,.seg-tabs:not(.od-slide-on) button.active{background:var(--mint-surface,var(--card))!important;box-shadow:0 1px 2px rgba(15,23,42,.08)!important}
+.td-seg .td-seg-radio .td-seg-name,.seg-tabs button{color:var(--mint-muted,var(--muted-foreground))!important}
+/* buttons: pills; the plain ones softly filled, no outline */
+.btn{border-radius:999px!important}
+.btn:not(.primary):not([class*=danger]):not([class*=destructive]):not(.link){background:var(--mint-surface-2,var(--muted))!important;border-color:transparent!important;color:var(--mint-ink,var(--foreground))!important}
+.btn:not(.primary):not([class*=danger]):not([class*=destructive]):not(.link):hover{background:var(--mint-accent-soft,var(--primary-soft))!important;color:var(--mint-accent-ink,var(--primary-ink))!important}
+.page-header .btn:not(.primary){background:var(--mint-surface,var(--card))!important;border:1px solid var(--mint-rule,var(--border))!important}
+/* cards and fields a little rounder */
+.card{border-radius:18px!important}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{border-radius:12px!important}
+</style>
 </body>
 </html>
