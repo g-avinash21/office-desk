@@ -3,6 +3,9 @@
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
 ## 2026-12-17
+- **2B push matches a bill entered by hand**: entry mode "Accounting Invoice" (VCHENTRYMODE), buyer and consignee name, GSTIN, state and country, checked against a TallyPrime export of a Debit Note that Tally accepts (not uncertain). That export also shows original invoice details are not needed for a debit note.
+- **2B push: no false "failed".** New ledgers: the push goes by what is in Tally after creating them (read back up to three times, spaces and case evened out), not by Tally's error count; it stops only if a ledger is really missing. Vouchers: after every push the 2B page reads Tally again and, if every bill is there, clears the "Tally took X of Y" warning and says all are entered; if not, it names the bills not found. Nothing is checked when nothing was sent.
+- **2B push: supplier on the voucher.** Bills now carry Supplier (Bill from), Mailing Name and Country (India), and the supplier's state from the GSTIN when missing, so Tally no longer lists them under "GST Registration Details of the Party are invalid or not specified".
 - **Week view** on Client deadlines (Month / Week switch): one column per day with soft coloured blocks for GST, income tax, TDS and your clients' own dates.
 - **Progress bar in the page header**: 2B page "Bills in Tally x / y" with a "Review & push N bills" button; Bank page "Rows with a ledger x / y" with "Review N in Suspense".
 - **Follow-up list** on Not in 2A · 180 days: one row per supplier with a status chip (Urgent, Follow up, Check, Letter sent, Done) and a "Letter sent" mark.

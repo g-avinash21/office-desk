@@ -4015,7 +4015,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 18:51 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 19:21 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -17922,9 +17922,12 @@ async function p2Push(xmlOnly) {
   const nl = Object.keys(X.newL); if (!confirm(`Push ${sel.length} purchase voucher(s) for ₹${fmt(tot)} into ${TDK.company || state.company || 'Tally'}?` + (nl.length ? `\n\nThese ${nl.length} ledger(s) are not in Tally and will be created first:\n• ${nl.join('\n• ')}` : ''))) return;
   P2.busy = true; P2.msg = nl.length ? `Creating ${nl.length} ledger(s)…` : 'Sending vouchers…'; p2Render();
   try {
-    if (X.masters.length) { const r = String(await sendTallyXml(p2Env('All Masters', X.masters)) || ''), e = +((r.match(/<ERRORS>\s*(\d+)/) || [])[1] || 0);
-      if (e) { const why = [...r.matchAll(/<LINEERROR>([^<]*)</g)].map(m => m[1]).join('; '); throw new Error(`Tally refused ${e} new ledger(s)${why ? ': ' + why : ''} — nothing pushed`); }
-      await p2ReadTally(); const miss = nl.filter(n => !P2.led.byName[n.toLowerCase()]); if (miss.length) throw new Error(`ledger(s) not found in Tally after creating: ${miss.join(', ')} — nothing pushed`); }
+    if (X.masters.length) { const r = String(await sendTallyXml(p2Env('All Masters', X.masters)) || ''), e = +((r.match(/<ERRORS>\s*(\d+)/) || [])[1] || 0), why = [...r.matchAll(/<LINEERROR>([^<]*)</g)].map(m => m[1]).join('; ');
+      const nk = s => String(s || '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().toLowerCase(); let miss = nl;
+      for (let t = 0; t < 3 && miss.length; t++) { if (t) await new Promise(z => setTimeout(z, 1500)); try { if (typeof TDF_C !== 'undefined' && TDF_C.map) TDF_C.map.clear(); } catch (x) {}
+        await p2ReadTally(); const have = new Set(P2.led.all.map(l => nk(l.n))); miss = nl.filter(n => !have.has(nk(n))); }
+      if (miss.length) throw new Error(`Tally did not create ${miss.length} ledger(s): ${miss.join(', ')}${why ? ' (' + why + ')' : ''}: nothing pushed`);
+      if (e) toast(`Tally reported ${e} warning(s) while creating ledgers${why ? ' (' + why + ')' : ''}, but all ${nl.length} ledger(s) are in Tally.`, 'warn'); }
     P2.msg = `Sending ${sel.length} voucher(s)…`; p2Render();
     const n = await tdPushChunks('Purchases from GSTR-2A/2B', X.blocks, X.ids, tot, 50);
     if (n) { sel.forEach(o => { o.st = 'sent'; o.tick = false; o.why = 'Sent to Tally — see Push history for the result / undo'; }); P2.msg = `${sel.length} purchase voucher(s) for ₹${fmt(tot)} sent. Checking Tally again so they show as entered…`; P2.checked = ''; }
@@ -20546,6 +20549,19 @@ function p2GstFix(x) {
   let add = '';
   if (g && st) add += `<GSTREGISTRATION TAXTYPE="GST" TAXREGISTRATION="${g}">${H(P2CR.name || st + ' Registration')}</GSTREGISTRATION><CMPGSTIN>${g}</CMPGSTIN><CMPGSTREGISTRATIONTYPE>Regular</CMPGSTREGISTRATIONTYPE><CMPGSTSTATE>${H(st)}</CMPGSTSTATE>`;
   if (st) add += `<PLACEOFSUPPLY>${H(st)}</PLACEOFSUPPLY>`;
+  // the supplier on the voucher (Party Details: Supplier (Bill from), Mailing Name, Country). Without them Tally lists the bill under
+  // "GST Registration Details of the Party are invalid or not specified" even when the GSTIN and state are there.
+  const pl = (x.match(/<PARTYLEDGERNAME>([^<]*)<\/PARTYLEDGERNAME>/) || [])[1];
+  if (pl && !/<PARTYNAME>/.test(x)) add += `<PARTYNAME>${pl}</PARTYNAME>`;
+  if (pl && !/<PARTYMAILINGNAME>/.test(x)) add += `<PARTYMAILINGNAME>${pl}</PARTYMAILINGNAME>`;
+  const pg = (x.match(/<PARTYGSTIN>(\d{2}[A-Z0-9]{13})<\/PARTYGSTIN>/) || [])[1];
+  if (pg && !/<STATENAME>/.test(x)) { const ps = p2StateOf(pg); if (ps) add += `<STATENAME>${H(ps)}</STATENAME>`; }
+  if (!/<COUNTRYOFRESIDENCE>/.test(x)) add += '<COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE>';
+  // as in a bill entered by hand in Accounting Invoice mode (checked against a TallyPrime export of a Debit Note, Dec 2026)
+  if (pl && !/<BASICBUYERNAME>/.test(x)) add += `<BASICBUYERNAME>${pl}</BASICBUYERNAME><BASICBASEPARTYNAME>${pl}</BASICBASEPARTYNAME>`;
+  if (pl && pg && !/<CONSIGNEEGSTIN>/.test(x)) { const ps = p2StateOf(pg); add += `<CONSIGNEEGSTIN>${pg}</CONSIGNEEGSTIN><CONSIGNEEMAILINGNAME>${pl}</CONSIGNEEMAILINGNAME>${ps ? `<CONSIGNEESTATENAME>${H(ps)}</CONSIGNEESTATENAME>` : ''}<CONSIGNEECOUNTRYNAME>India</CONSIGNEECOUNTRYNAME>`; }
+  if (!/<VCHENTRYMODE>/.test(x)) add += '<VCHENTRYMODE>Accounting Invoice</VCHENTRYMODE>';
+  if (!/<GSTREGISTRATIONTYPE>/.test(x) && /<PARTYGSTIN>\d{2}[A-Z0-9]{13}<\/PARTYGSTIN>/.test(x)) add += '<GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE>';
   return add ? x.replace(/<NARRATION>/, add + '<NARRATION>') : x;
 }
 (() => {
@@ -20554,6 +20570,16 @@ function p2GstFix(x) {
   if (typeof p2Push === 'function') { const _p = p2Push; p2Push = async function () { try { await p2CmpRegLoad(); } catch (e) {} return _p.apply(this, arguments); }; }
   if (typeof p2cMove === 'function') { const _m = p2cMove; p2cMove = async function () { try { await p2CmpRegLoad(); } catch (e) {} return _m.apply(this, arguments); }; }
 })();
+// After a push, Tally's own books decide: the 2B page re-reads Tally; if every bill just sent is found there,
+// an earlier "Tally took X of Y" (Tally's reply can under-count) is cleared and the bills show as entered.
+(() => { if (typeof p2Push !== 'function') return; const _p = p2Push;
+  p2Push = async function (xmlOnly) { const sent = xmlOnly ? [] : P2.inv.filter(o => o.tick); const r = await _p.apply(this, arguments); if (!sent.length || !sent.some(o => o.st === 'sent' || o.st === 'tally')) return r; // nothing went to Tally
+    const t0 = Date.now(); const wait = () => new Promise(z => setTimeout(z, 800));
+    while (Date.now() - t0 < 180000) { await wait(); if (!P2.busy && P2.checked) break; }
+    const done = sent.filter(o => o.st === 'tally').length;
+    if (P2.checked && done === sent.length && done) { window.tdPushRefused = null; P2.err = ''; P2.msg = `All ${done} bill(s) are in Tally.`; toast(`Checked in Tally: all ${done} bill(s) are entered.`, 'ok'); p2Render(); }
+    else if (P2.checked && done < sent.length) { const miss = sent.filter(o => o.st !== 'tally'); P2.msg = `${done} of ${sent.length} bill(s) found in Tally; not found: ${miss.slice(0, 5).map(o => o.no).join(', ')}${miss.length > 5 ? '…' : ''}.`; p2Render(); }
+    return r; }; })();
 
 // Week view for the statutory calendar (style idea: a week board of soft coloured blocks, one column per day)
 function calWkStart(iso) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return spIso(d); }

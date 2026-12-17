@@ -225,7 +225,11 @@ test('2B push: Accounting Invoice, company GST registration and Place of Supply 
   const y = sb.p2GstFix(x);
   assert.match(y, /OBJVIEW="Invoice Voucher View"/);
   assert.match(y, /<ISINVOICE>Yes<\/ISINVOICE><PERSISTEDVIEW>Invoice Voucher View<\/PERSISTEDVIEW>/);
-  assert.match(y, /<GSTREGISTRATION TAXTYPE="GST" TAXREGISTRATION="29AAVFN5206E1Z0">Karnataka Registration<\/GSTREGISTRATION><CMPGSTIN>29AAVFN5206E1Z0<\/CMPGSTIN><CMPGSTREGISTRATIONTYPE>Regular<\/CMPGSTREGISTRATIONTYPE><CMPGSTSTATE>Karnataka<\/CMPGSTSTATE><PLACEOFSUPPLY>Karnataka<\/PLACEOFSUPPLY><NARRATION>/);
+  assert.match(y, /<GSTREGISTRATION TAXTYPE="GST" TAXREGISTRATION="29AAVFN5206E1Z0">Karnataka Registration<\/GSTREGISTRATION><CMPGSTIN>29AAVFN5206E1Z0<\/CMPGSTIN><CMPGSTREGISTRATIONTYPE>Regular<\/CMPGSTREGISTRATIONTYPE><CMPGSTSTATE>Karnataka<\/CMPGSTSTATE><PLACEOFSUPPLY>Karnataka<\/PLACEOFSUPPLY>/);
   assert.equal((y.match(/PLACEOFSUPPLY>/g) || []).length, 2, 'only one Place of Supply');
   assert.match(y, /<LEDGERENTRIES\.LIST><LEDGERNAME>A<\/LEDGERNAME><\/LEDGERENTRIES\.LIST>/);
+  const z = sb.p2GstFix('<VOUCHER OBJVIEW="Accounting Voucher View"><PARTYLEDGERNAME>Thirumala Steel Traders</PARTYLEDGERNAME><PARTYGSTIN>29AATFT9529J1Z3</PARTYGSTIN><ISINVOICE>No</ISINVOICE><NARRATION>x</NARRATION></VOUCHER>');
+  assert.match(z, /<PARTYNAME>Thirumala Steel Traders<\/PARTYNAME><PARTYMAILINGNAME>Thirumala Steel Traders<\/PARTYMAILINGNAME>/, 'supplier on the voucher (Party Details)');
+  assert.match(z, /<COUNTRYOFRESIDENCE>India<\/COUNTRYOFRESIDENCE>/);
+  assert.match(z, /<STATENAME>Karnataka<\/STATENAME>/);
 });
