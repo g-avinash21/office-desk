@@ -4699,7 +4699,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 19:19 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 19:34 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -22895,7 +22895,18 @@ function a2xWorkbook(o) { const { S, I } = o, c = S.c, rates = [...new Set(I.fla
     ['If Excel opens the file in Protected View, the figures already show; click Enable Editing to let the formulas work on changes.', 21]];
   const howS = { name: 'How it works', rows: how.map(([v, s]) => [{ v, s }]), cols: [120], tab: '8A9592', portrait: 1 };
   const data = { name: '2A Data', rows: raw, cols: [...S.head.map((h, j) => j === c.g ? 17 : j === c.no ? 19 : j === c.d ? 11 : /IRN$/.test(h) ? 24 : 11), 3, 26, 11], freeze: 'C4', tab: '8A9592', grid: 1, foot: 'GSTR-2A as downloaded' };
-  return { sheets: [summary, byRate, bySup, parties, data, howS], names, rates, ok, taxdiff, subN, noteN }; }
+  // ---- For Tally: only what is typed into Tally, every cell a plain link to the Summary ----
+  const T0 = 5, ft = [[{ v: 'For Tally · purchase bills to enter', s: 7 }], [{ f: `"Whole rupees (Rounding on the Summary, cell C6: "&Rounding&"). Tally works out the GST; check it against the GST column."`, v: `Whole rupees (Rounding on the Summary, cell C6: ${mode}). Tally works out the GST; check it against the GST column.`, s: 8 }], null,
+    [{ v: '#', s: 5 }, { v: 'Date', s: 5 }, { v: 'Party name', s: 29 }, { v: 'Bill no.', s: 5 }, ...rates.map(r => ({ v: r, s: 17 })), { v: 'Total', s: 5 }, { v: 'GST (2A)', s: 5 }, { v: 'Bill value', s: 5 }, { v: 'Entered ✓', s: 5 }]];
+  ft[3].ht = 30; const FL = 4 + rates.length;
+  I.forEach((v, i) => { const r = R0 + i, R = T0 + i, sr = k => `Summary!${A(k)}${r}`;
+    ft.push([{ v: i + 1, s: 16 }, { f: sr('d'), v: v.d ? a2xSer(v.d) : 'Not found', s: 4 }, { f: `IF(${sr('p')}="","GSTIN "&${sr('g')},${sr('p')})`, v: nm(v.g) || 'GSTIN ' + v.g, s: 25 }, { f: sr('no'), v: v.no, s: 1 },
+      ...rates.map(q => ({ f: sr('w' + q), v: a2xRound(v.rates[q] || 0, mode), s: 3 })), { f: `SUM(${L(4)}${R}:${L(FL - 1)}${R})`, v: rates.reduce((b, q) => b + a2xRound(v.rates[q] || 0, mode), 0), s: 35 }, { f: sr('tt'), v: a2xR2(v.tax), s: 2 }, { f: sr('val'), v: v.val, s: 2 }, { v: '', s: 15 }]); });
+  const TE = T0 + n - 1, fsum = (j, s2, v) => ({ f: `SUM(${L(j)}${T0}:${L(j)}${TE})`, v, s: s2 });
+  ft.push([{ v: '', s: 12 }, { v: '', s: 12 }, { v: `Total · ${n} bills`, s: 12 }, { v: '', s: 12 }, ...rates.map((q, k) => fsum(4 + k, 14, I.reduce((a2, v) => a2 + a2xRound(v.rates[q] || 0, mode), 0))), fsum(FL, 14, I.reduce((a2, v) => a2 + rates.reduce((b, q) => b + a2xRound(v.rates[q] || 0, mode), 0), 0)), fsum(FL + 1, 13, a2xR2(tot('tt'))), fsum(FL + 2, 13, a2xR2(tot('val'))), { f: `COUNTIF(${L(FL + 3)}${T0}:${L(FL + 3)}${TE},"?*")&" of ${n} entered"`, v: `0 of ${n} entered`, s: 12 }]);
+  const forTally = { name: 'For Tally', rows: ft, cols: [5, 11, 36, 20, ...rates.map(() => 11), 12, 11, 12, 10], freeze: `A${T0}`, filter: `A4:${L(FL + 3)}${TE}`, tab: 'B45309', titles: '$4:$4', foot: `For Tally · GSTR-2A ${a2xMonTxt(pm)} · ${o.client || ''}`,
+    cf: [[`C${T0}:C${TE}`, [['expr', 0, `LEFT($C${T0},6)="GSTIN "`]]], [`E${T0}:${L(FL + 2)}${TE}`, [['cell', 4, '0', 'equal']]], [`A${T0}:${L(FL + 3)}${TE}`, [['expr', 5, `LEN($${L(FL + 3)}${T0})>0`], ['expr', 3, `MOD(ROW(),2)=0`]]]] };
+  return { sheets: [summary, forTally, byRate, bySup, parties, data, howS], names, rates, ok, taxdiff, subN, noteN }; }
 
 // ---------- the screen ----------
 const a2xLS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('od.a2x.' + k) || 'null'); localStorage.setItem('od.a2x.' + k, JSON.stringify(v)); } catch (e) { return null; } };
