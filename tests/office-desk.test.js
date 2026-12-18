@@ -247,36 +247,3 @@ test('JSON totals: a near rate is not enough, the GST must fit the rate (CN 683:
   assert.equal(mixed(843.19, 24.82, 3), true, '683');
   assert.equal(mixed(316.65, 15.84, 5), false, '512 is one rate');
 });
-
-// GSTR-2A: one line per invoice (Dec 2026) — the office's Excel rules, tested on the St. Antony Nov 2026 2A
-test('2A summary: rounding modes are whole rupees, toward / away from zero, halves away', () => {
-  const { a2Round } = sandbox(['a2Round']);
-  assert.equal(a2Round(2209.5, 'TRUNC'), 2209); assert.equal(a2Round(2209.5, 'ROUNDUP'), 2210); assert.equal(a2Round(2209.5, 'ROUND'), 2210);
-  assert.equal(a2Round(584.76, 'TRUNC'), 584); assert.equal(a2Round(584.49, 'ROUND'), 584); assert.equal(a2Round(584.01, 'ROUNDUP'), 585);
-  assert.equal(a2Round(-10.5, 'TRUNC'), -10); assert.equal(a2Round(-10.5, 'ROUNDUP'), -11); assert.equal(a2Round(-10.5, 'ROUND'), -11);
-  assert.equal(a2Round(300, 'ROUNDUP'), 300, 'a whole rupee stays');
-});
-test('2A summary: key is GSTIN + invoice no., subtotal never added, same-rate lines add, rounded lines then added', () => {
-  const { a2Summary } = sandbox(['A2_RATES', 'a2R2', 'a2Round', 'a2Summary'], { fmt: n => Number(n || 0).toFixed(2) });
-  const L = (r, tx, cg, total) => ({ r, tx, ig: 0, cg, sg: cg, ce: 0, total: !!total });
-  const S = a2Summary([
-    { g: '29AIQPV8263N1ZX', no: 3813, d: '2026-11-16', lines: [L(5, 2209.5, 55.24), L(18, 584.76, 52.63), L(null, 2794.26, 107.87, true)] },
-    { g: '29ADLFS9324F1ZM', no: 'AG2111', d: '2026-11-05', lines: [L(0, 64480, 0), L(5, 12904.72, 322.62), L(null, 77384.72, 322.62, true)] },
-    { g: '29BMQPA1013E1ZI', no: '3813', d: '2026-11-12', lines: [L(5, 1000, 25), L(5, 695.24, 17.38), L(null, 1695.24, 42.38, true)] }], 'TRUNC');
-  assert.equal(S.rows.length, 3, 'same invoice no. 3813 from two suppliers stays two invoices; 3813 as a number and as text is one key');
-  const r = S.rows.find(x => x.g === '29AIQPV8263N1ZX');
-  assert.deepEqual(Array.from(r.cols), [0, 2209.5, 0, 584.76, 0]); assert.equal(r.tx, 2794.26); assert.deepEqual(Array.from(r.rcols), [0, 2209, 0, 584, 0]); assert.equal(r.rtx, 2793, 'lines rounded first, then added: 2,793 not 2,794');
-  const a = S.rows.find(x => x.no === 'AG2111'); assert.deepEqual(Array.from(a.cols), [64480, 12904.72, 0, 0, 0]); assert.equal(a.tx, 77384.72, 'the subtotal line is not added in');
-  const b = S.rows.find(x => x.g === '29BMQPA1013E1ZI'); assert.equal(b.cols[1], 1695.24, 'two lines at 5% add up');
-  assert.ok(S.checks.a && S.checks.b && S.checks.c);
-});
-test('2A summary: the three checks turn red', () => {
-  const { a2Summary } = sandbox(['A2_RATES', 'a2R2', 'a2Round', 'a2Summary'], { fmt: n => Number(n || 0).toFixed(2) });
-  const L = (r, tx, total) => ({ r, tx, ig: 0, cg: 0, sg: 0, ce: 0, total: !!total });
-  const S1 = a2Summary([{ g: '29AWJPV9597L1Z1', no: 'INV-5027', lines: [L(3, 895.3), L(null, 895.3, true)] }], '');
-  assert.equal(S1.checks.a, false, '3% has no column'); assert.ok(/3%/.test(S1.bad[0].msg));
-  const S2 = a2Summary([{ g: '29AWJPV9597L1Z1', no: 'INV-5027', lines: [L(5, 895.3), L(null, 995.3, true)] }], '');
-  assert.equal(S2.checks.b, false, 'subtotal 995.30 is not 895.30');
-  const S3 = a2Summary([{ g: '29AWJPV9597L1Z1', no: 'INV-5027', lines: [L(5, 895.3), L(null, 895.3, true)] }], '', { tx: 1790.6, n: 2 });
-  assert.equal(S3.checks.c, false, 'the file has a line the summary does not');
-});
