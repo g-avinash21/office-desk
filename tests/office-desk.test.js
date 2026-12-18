@@ -43,13 +43,19 @@ test('every script in the page compiles', () => {
 });
 
 test('bill numbers: the financial year is taken off, other numbers stay', () => {
-  const { grCore } = sandbox(['grCore']);
+  const { grCore } = sandbox(['grFyFind', 'grFyOut', 'grCore']);
   assert.equal(grCore('99/26-27'), '99');
   assert.equal(grCore('SVT-545/26-27'), '545');
   assert.equal(grCore('2026-27/45'), '45');
   assert.equal(grCore('1340/2025-26'), '1340');
   assert.equal(grCore('A/24-25/0012'), '12');
   assert.equal(grCore('12-34'), '34', '12-34 is not a financial year, so it is not removed');
+  // the year run together (Dec 2026, SAI BENAKA ENTERPRISES): INV-152/2627 is bill 152, not 2627
+  assert.equal(grCore('INV-152/2627'), '152');
+  assert.equal(grCore('INV-2974/2627'), '2974');
+  assert.equal(grCore('SB/2627/045'), '45');
+  assert.equal(grCore('2627'), '2627', 'a bill numbered just 2627 keeps its number');
+  assert.equal(grCore('INV-1516/7'), '7', '1516 followed by a one-figure piece is not taken as a year');
 });
 
 test('2B matching only compares bills within 31 days, in their original order', () => {
@@ -131,7 +137,7 @@ test('settings backup keeps only Office Desk items', () => {
 });
 
 // ---- 2B matching rules, run through the real engine taken out of the page ----
-const ENGINE = ['GrAppState', 'grFmtD', 'grSwapped', 'grFormatINR', 'grRound2', 'grSanitizeAmount', 'grNormalizeDocNo', 'grNormalizeDate', 'grIsValidGstin', 'canonicalizeRecord', 'assignSequenceOrdinals', 'grDaysBetween', 'computeRisk', 'tdD', 'grLev', 'grCore', 'grDigits', 'grNearBy', 'reconcileDatasets', 'grRepair', 'grMaybe'];
+const ENGINE = ['GrAppState', 'grFmtD', 'grSwapped', 'grFormatINR', 'grRound2', 'grSanitizeAmount', 'grNormalizeDocNo', 'grNormalizeDate', 'grIsValidGstin', 'canonicalizeRecord', 'assignSequenceOrdinals', 'grDaysBetween', 'computeRisk', 'tdD', 'grLev', 'grFyFind', 'grFyOut', 'grCore', 'grDigits', 'grNearBy', 'reconcileDatasets', 'grRepair', 'grMaybe'];
 function reco(bookNo, portalNo, { bookGst = 900, portalGst = 900, bookDate = '2026-07-03', portalDate = '2026-07-04' } = {}) {
   const ctx = sandbox(ENGINE), g = '29AYSPN4925H1ZR';
   const B = [{ id: 'B1', ctin: g, rawDocNo: bookNo, docDate: bookDate, taxableValue: bookGst / 0.18, igst: 0, cgst: bookGst / 2, sgst: bookGst / 2, cess: 0 }];

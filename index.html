@@ -4637,7 +4637,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 15:35 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 17:08 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -16880,8 +16880,7 @@ const grSwapped = (a, b) => { const d = x => String(Math.round(Math.abs(x) * 100
 // candidates for grRepair: bills of P dated within 31 days of b (in P's own order). A bill with no date never pairs;
 // a date that cannot be read counts as 0 days apart, as grDaysBetween treats it, so those are always included.
 // the figures of a bill number without the financial year and leading zeros: SVT-545/26-27 and 545 are the same bill
-function grDigits(v) { let x = String(v || '').toUpperCase(); const c = [...x.matchAll(/(?<!\d)(?=((?:20)?(\d{2})\s*[-\/]\s*(?:20)?(\d{2}))(?!\d))/g)].filter(m => +m[3] === +m[2] + 1);
-  if (c.length) { const m = c[c.length - 1]; x = x.slice(0, m.index) + ' ' + x.slice(m.index + m[1].length); } return x.replace(/\D/g, '').replace(/^0+/, ''); }
+function grDigits(v) { let x = String(v || '').toUpperCase(); x = grFyOut(x); return x.replace(/\D/g, '').replace(/^0+/, ''); }
 function grNearBy(P, b) { const D = s => { const t = Date.parse(s + 'T00:00:00Z'); return isNaN(t) ? null : t / 864e5; };
   let ix = grNearBy.c; if (!ix || ix.P !== P || ix.n !== P.length) { const all = P.map((p, i) => ({ p, i, d: p.docDate ? D(p.docDate) : undefined }));
     ix = grNearBy.c = { P, n: P.length, dated: all.filter(x => typeof x.d === 'number').sort((x, y) => x.d - y.d), odd: all.filter(x => x.d === null) }; }
@@ -17011,13 +17010,13 @@ function lkRef(kit, n) { const C = n2fuCfg(), ini = String(C.from || 'CO').repla
 // the letter: subject and paragraphs from the matters present for this party
 function lkLetter(kit, g, ref) {
   const C = n2fuCfg(), H = s => tdH(String(s == null ? '' : s)), money = v => fmt(tdR2(v || 0)), co = n2fu.co || {}, A = lkAddr(g.party, g.gstin);
-  const sent = (lkLog(kit.key)[g.k] || []), rem = sent.length + 1, days = +C.days || 7, reply = tdD(ixAddDays(spIso(new Date()), days));
+  const sent = (lkLog(kit.key)[g.k] || []).filter(x => x.d !== spIso(new Date())), rem = sent.length + 1, days = +C.days || 7, reply = tdD(ixAddDays(spIso(new Date()), days));
   const present = kit.order.filter(m => g.rows.some(r => r.m === m)), sev = Math.max(...present.map(m => kit.matters[m].sev || 1)), firm = rem > 1 || sev >= 3;
   const subj = kit.matters[present[0]].subject + (rem > 1 ? ` — ${lkOrd(rem)} Reminder` : ''); // the most serious matter leads
   const ctx = { g, A, co, C, money, H, reply, rem, firm };
   const cols = kit.cols.filter(c => !c.hideZero || g.rows.some(r => Math.abs(+c.v(r) || 0) >= 0.01)), head = `<tr><th>S.No.</th>${cols.map(c => `<th>${c.h}</th>`).join('')}<th>Remarks</th></tr>`;
-  const body = g.rows.map((r, i) => `<tr><td>${i + 1}</td>${cols.map(c => `<td class="${c.n ? 'n' : c.d ? 'd' : ''}">${c.n ? money(c.v(r)) : H(c.v(r))}</td>`).join('')}<td>${H(kit.matters[r.m].label(r, ctx))}</td></tr>`).join('');
-  const foot = `<tr><td colspan="${1 + cols.findIndex(c => c.n)}"><b>Total</b></td>${cols.slice(cols.findIndex(c => c.n)).map(c => `<td class="n">${c.n && c.sum !== false ? `<b>${money(g.rows.reduce((t, r) => t + (+c.v(r) || 0), 0))}</b>` : ''}</td>`).join('')}<td></td></tr>`;
+  const body = g.rows.map((r, i) => `<tr><td>${i + 1}</td>${cols.map(c => `<td class="${c.n ? 'n' : c.d ? 'd' : ''}">${c.n ? (c.v(r) == null ? '—' : money(c.v(r))) : H(c.v(r))}</td>`).join('')}<td>${H(kit.matters[r.m].label(r, ctx))}</td></tr>`).join('');
+  const foot = `<tr><td colspan="${1 + cols.findIndex(c => c.n)}"><b>Total</b></td>${cols.slice(cols.findIndex(c => c.n)).map(c => `<td class="n">${c.n && c.sum !== false ? (g.rows.every(r => c.v(r) == null) ? '—' : `<b>${money(g.rows.reduce((t, r) => t + (+c.v(r) || 0), 0))}</b>`) : ''}</td>`).join('')}<td></td></tr>`;
   const prev = sent.length ? `<p>This is further to our ${sent.length === 1 ? 'letter' : 'letters'} ${sent.map(x => `${H(x.ref)} dated ${tdD(x.d)}`).join(', ')}, to which we have not had a response.</p>` : '';
   const to = [A.mail || A.ledger || g.party, ...(A.ad || [])].map(H).join('<br>') + (g.gstin ? `<br>${kit.idLabel || 'GSTIN'}: ${H(g.gstin)}` : '');
   const lh = `<div class="lh"><div class="lh-n">${H(C.from)}</div>${(co.ad || []).length ? `<div>${co.ad.map(H).join(', ')}</div>` : ''}<div>${[co.gstin ? 'GSTIN: ' + H(co.gstin) : '', co.email ? 'E-mail: ' + H(co.email) : '', co.ph ? 'Phone: ' + H(co.ph) : ''].filter(Boolean).join(' · ')}</div></div>`;
@@ -17052,8 +17051,8 @@ function lkRender(key) {
 }
 function lkCfgSet(f, v, key) { const C = n2fuCfg(); C[f] = v; try { localStorage.setItem(n2fuCfgKey(), JSON.stringify(C)); } catch (e) {} lkRender(key); }
 function lkAll(key, on) { (LK.kits[key].groups() || []).forEach(g => LK.pick[key][g.k] = on); lkRender(key); }
-function lkBuild(key) { const kit = LK.kits[key], G = (kit.groups() || []).filter(g => LK.pick[key][g.k]); if (!G.length) toast('Tick at least one.', 'warn'); return G.map((g, i) => [g, lkLetter(kit, g, lkRef(kit, i))]); }
-function lkMark(key, list) { const L = lkLog(key), d = spIso(new Date()); list.forEach(([g, x]) => (L[g.k] = L[g.k] || []).push({ d, ref: x.ref, n: g.rows.length, amt: g.amt })); lkSaveLog(key, L); LK.last[key] = list.map(([g]) => g.k); lkRender(key); }
+function lkBuild(key) { const kit = LK.kits[key], G = (kit.groups() || []).filter(g => LK.pick[key][g.k]); if (!G.length) toast('Tick at least one.', 'warn'); let n = 0; const today = spIso(new Date()); return G.map(g => { const t = (lkLog(key)[g.k] || []).find(x => x.d === today); return [g, lkLetter(kit, g, t ? t.ref : lkRef(kit, n++))]; }); }
+function lkMark(key, list) { const L = lkLog(key), d = spIso(new Date()); list.forEach(([g, x]) => { const a = L[g.k] = L[g.k] || [], e = { d, ref: x.ref, n: g.rows.length, amt: g.amt }; if (a.length && a[a.length - 1].d === d) a[a.length - 1] = e; else a.push(e); }); lkSaveLog(key, L); LK.last[key] = list.map(([g]) => g.k); lkRender(key); }
 function lkUndo(key) { const K = LK.last[key]; if (!K || !K.length) return toast('Nothing to undo.', 'info'); const L = lkLog(key); K.forEach(k => { if (L[k]) { L[k].pop(); if (!L[k].length) delete L[k]; } }); lkSaveLog(key, L); LK.last[key] = null; toast('Last send undone.', 'ok'); lkRender(key); }
 function lkDoc(key) { const L = lkBuild(key); if (!L.length) return; const kit = LK.kits[key];
   const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${kit.title}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--><style>@page{size:A4;margin:2cm 2cm 2cm 2.2cm}${N2FU_CSS}</style></head><body>${L.map(([, x], i) => (i ? '<br clear="all" style="page-break-before:always">' : '') + x.html).join('')}</body></html>`;
@@ -20237,8 +20236,7 @@ document.addEventListener('DOMContentLoaded', () => { const st = document.create
 // four digits, same number once the prefix and the financial year are taken off (SVT-545/26-27 = 545), digits in a
 // different order, supplier amendments (B2BA / CDNRA).
 const grCore = s => { let x = String(s || '').toUpperCase(); // the financial year (26-27, 2026-27) is taken off wherever it sits, even right after the number (99/26-27)
-  const c = [...x.matchAll(/(?<!\d)(?=((?:20)?(\d{2})\s*[-\/]\s*(?:20)?(\d{2}))(?!\d))/g)].filter(m => +m[3] === +m[2] + 1);
-  if (c.length) { const m = c[c.length - 1]; x = x.slice(0, m.index) + ' ' + x.slice(m.index + m[1].length); }
+  x = grFyOut(x);
   const d = x.match(/\d+/g); return d ? d[d.length - 1].replace(/^0+/, '') : ''; };
 const P2R = { out: null, key: '', open: true, show: 'act' };
 const P2R_TK = 'od_2brecon_tol_v1', p2rTol = () => { try { const o = JSON.parse(localStorage.getItem(P2R_TK) || '{}'); return { tax: o.tax === undefined || o.tax === '' ? 1 : +o.tax, days: o.days === undefined || o.days === '' ? 5 : +o.days }; } catch (e) { return { tax: 1, days: 5 }; } };
@@ -22128,8 +22126,8 @@ function odRv(v) {
 // 5. ITC at risk per supplier, largest first (card and an Excel sheet).
 // 6. Wrong file warning: GSTR-1, GSTR-3B, Table 8A or another client's 2B loaded on the 2B page.
 // =====================================================================
-const R6_FY = s => String(s || '').toUpperCase().replace(/(?<!\d)(?:20)?(\d{2})\s*[-\/]\s*(?:20)?(\d{2})(?!\d)/g, (m, a, b) => +b === +a + 1 && +a >= 15 && +a <= 40 ? ' ' : m); // 26-27, 2026-27 anywhere (real years only: 12-13 in a bill no. stays)
-const r6FyOf = s => (String(s || '').match(/(?<!\d)(?:20)?(\d{2})\s*[-\/]\s*(?:20)?(\d{2})(?!\d)/g) || []).map(m => m.match(/(\d{2})\s*[-\/]\s*(?:20)?(\d{2})$/)).filter(x => x && +x[2] === +x[1] + 1 && +x[1] >= 15 && +x[1] <= 40).map(x => x[1]).pop() || '';
+const R6_FY = s => { let x = String(s || '').toUpperCase(), f; while ((f = grFyFind(x))) x = x.slice(0, f.i) + ' ' + x.slice(f.i + f.n); return x; }; // the year, in every form (grFyFind)
+const r6FyOf = s => { const f = grFyFind(s); return f ? f.y : ''; };
 // same bill, year taken off; but 045/25-26 and 045/26-27 are two bills (suppliers start again every April), and dates more than a year apart are two bills
 const r6Same = (x, d1, no, d2) => { if (!r6Key(x) || r6Key(x).length < 2 || r6Key(x) !== r6Key(no)) return false; const a = r6FyOf(x), b = r6FyOf(no); if (a && b && a !== b) return false; return !(d1 && d2) || Math.abs((new Date(d1) - new Date(d2)) / 864e5) <= 366; };
 const r6Key = s => p2Loose(R6_FY(s));
@@ -22142,6 +22140,17 @@ const r6Pan = g => String(g || '').slice(2, 12);
   const B = (P2.hist && P2.hist.bills) || []; if (!B.length) return r;
   const nos = v => [v.no, v.vno].filter(Boolean), amtOf = v => Math.abs((v.ents || []).find(e => e.l === v.party)?.a || 0) || v.amt || 0;
   const taken = new Set(P2.inv.filter(o => o.hitV && o.st === 'tally').map(o => o.hitV)); // a Tally voucher already matched to another 2B bill is not used twice
+  // a bill held as "probably in Tally under another number" or "more than one GST rate" that IS in Tally, only with the year
+  // written differently (INV-152 in Tally, INV-152/2627 in the 2B), is simply in Tally: nothing to push or enter by hand
+  P2.inv.forEach(o => { if (o.st !== 'check' || !/^Probably in Tally under another number|^More than one GST rate/.test(o.why || '')) return;
+    const v = B.find(v => !taken.has(v) && (v.gst === o.g || (p2Party(o).n && (v.party || '').toLowerCase() === p2Party(o).n.toLowerCase())) && nos(v).some(x => r6Same(x, v.d || v.vd, o.no, o.d)));
+    if (v) { taken.add(v); o.st = 'tally'; o.tick = false; o.hitV = v; o.how = 'GSTIN + bill no. (year taken off)'; o.why = `In Tally: ${v.vt} ${v.vno} dated ${tdD(v.vd)} (${v.party}), bill no. ${v.no || v.vno}`; return; }
+    // only a prefix or the year differs (INV-32/26-27 vs 32/26-27, 2086 vs CR02086): same supplier, same number at heart (2+ figures),
+    // same amount within ₹1 and bill dates within the allowed days: the same bill, already in Tally; the number is to be corrected
+    if (!/^Probably in Tally under another number|^More than one GST rate/.test(o.why || '')) return;
+    const days = p2rTol().days, amt = o.rc ? o.tx : o.tot, dd = (a, b) => (a && b) ? Math.abs((new Date(a) - new Date(b)) / 864e5) : 0;
+    const w = B.find(v => !taken.has(v) && (v.gst === o.g || (p2Party(o).n && (v.party || '').toLowerCase() === p2Party(o).n.toLowerCase())) && nos(v).some(x => grCore(x).length >= 2 && grCore(x) === grCore(o.no)) && Math.abs(amtOf(v) - amt) <= 1 && dd(v.d, o.d) <= days);
+    if (w) { taken.add(w); o.st = 'tally'; o.tick = false; o.hitV = w; o.how = 'GSTIN + bill no. at heart + amount'; o.why = `In Tally: ${w.vt} ${w.vno} dated ${tdD(w.vd)} (${w.party}) as bill no. ${w.no || w.vno}; the supplier's number is ${o.no}: correct it in Tally`; } });
   P2.inv.forEach(o => { if (o.st !== 'ready') return;
     const mine = B.filter(v => v.gst === o.g || (p2Party(o).n && (v.party || '').toLowerCase() === p2Party(o).n.toLowerCase()));
     // financial year anywhere in the number (INV/26-27/045 = INV/045): the same bill
@@ -22437,6 +22446,54 @@ async function jvRun(kind, xmlOnly) { if (JV.busy || P2.busy) return toast('Wait
   X.forEach(x => { if (x.key !== 'notfiled' || !x.tl) return; const s = JV.list ? jvState(x.tl.no, x.tl.d, x.nm) : null;
     x.todo = s && s.open ? `ITC already reversed by Journal ${s.rev[s.rev.length - 1].vno} dated ${tdD(s.rev[s.rev.length - 1].d)}; reclaim by JV when the bill comes in a 2B. Write to the supplier.` : `Reverse the ITC by JV dated ${tdD(day)} (Reversal of Input Tax Credit, Others); reclaim by JV when the bill comes in a 2B (s.16(2)(aa)). Write to the supplier.`; });
   return X; }; })();
+
+// The financial year inside a bill no., in every way suppliers write it: 26-27, 26/27, 2026-27, 2026-2027, and also
+// run together as 2627 or 20262027 (INV-152/2627). Taken off before bill numbers are compared, so the year is never
+// read as the bill's own number. A run-together year is taken off only when the bill no. has other figures too
+// (a bill numbered just "2627" keeps its number). Years 2015-16 to 2040-41 only.
+function grFyFind(x) { x = String(x || '').toUpperCase(); const ok = (a, b) => +b === +a + 1 && +a >= 15 && +a <= 40;
+  const sep = [...x.matchAll(/(?<!\d)(?=((?:20)?(\d{2})\s*[-\/]\s*(?:20)?(\d{2}))(?!\d))/g)].filter(m => ok(m[2], m[3])).map(m => ({ i: m.index, n: m[1].length, y: m[2] }));
+  if (sep.length) return sep[sep.length - 1];
+  const groups = [...x.matchAll(/\d+/g)]; if (groups.length < 2) return null;
+  const yr = m => (m[0].length === 4 && ok(m[0].slice(0, 2), m[0].slice(2))) || (m[0].length === 8 && /^20\d{2}20\d{2}$/.test(m[0]) && ok(m[0].slice(2, 4), m[0].slice(6)));
+  // only as its own piece: the last figures after a / or - (INV-152/2627), or a piece followed by a / or - and a bill no. of 2+ figures (SB/2627/045)
+  const run = groups.filter((m, k) => { if (!yr(m)) return false; const before = x[m.index - 1] || '', after = x[m.index + m[0].length] || '';
+    if (k === groups.length - 1) return /[-\/\s]/.test(before) || /[A-Z]/.test(before);
+    return /[-\/\s]/.test(after) && groups.slice(k + 1).some(g => g[0].length >= 2); });
+  if (!run.length || run.length === groups.length) return null; const m = run[run.length - 1]; return { i: m.index, n: m[0].length, y: m[0].length === 4 ? m[0].slice(0, 2) : m[0].slice(2, 4) }; }
+function grFyOut(x) { x = String(x || '').toUpperCase(); const f = grFyFind(x); return f ? x.slice(0, f.i) + ' ' + x.slice(f.i + f.n) : x; }
+
+// ---------- Letters to suppliers: real GST, never a false ₹0.00 (Dec 2026) ----------
+// Office Desk reads Tally's bill totals; the GST of a bill is known only once its GST lines are read. A letter used to print
+// ₹0.00 as "GST on invoice" for every bill in Tally that is not in the 2B. Now: after the 2B check, the GST lines of those
+// bills are read from Tally (one voucher at a time, at most 40); a bill whose GST is still not known shows "—" and its
+// invoice value instead, and the letter's wording says so. Nothing is estimated.
+const LT0 = { busy: false, key: '' };
+async function lt0FillGst() { if (LT0.busy || !state.live || typeof nfVchXml !== 'function' || typeof jvGstLines !== 'function') return;
+  const need = (P2W.extra || []).filter(x => !(x.tax > 0) && !x.taxRead && x.amt > 0).slice(0, 40); if (!need.length) return;
+  const B = (P2.hist && P2.hist.bills) || []; LT0.busy = true; let n = 0;
+  try { for (const x of need) { const v = B.find(b => b.vno === x.vno && b.vd === x.vd && (b.party || '') === (x.party || '')); if (!v) continue;
+      try { const P = nfParse(await (typeof tdTallyRaw === 'function' ? tdTallyRaw(nfVchXml(v)) : sendTallyXml(nfVchXml(v)))); x.taxRead = true; if (P.err) continue;
+        const G = jvGstLines(P); if (G.err) continue; x.tax = tdR2(G.L.reduce((t, l) => t + l.a, 0)); v.gstRead = x.tax; n++; } catch (e) {} } }
+  finally { LT0.busy = false; } if (n) { try { p2Render(); if (typeof p2uPaint === 'function') p2uPaint(); } catch (e) {} } }
+(() => { if (typeof p2Check !== 'function') return; const _c = p2Check; p2Check = async function () { const r = await _c.apply(this, arguments); try { await lt0FillGst(); } catch (e) {} return r; }; })();
+// rows for the 2B-page letters: invoice value from Tally, GST only when it is known
+(() => { if (typeof p2LetterRows !== 'function') return; const _r = p2LetterRows; p2LetterRows = function () { const R = _r.apply(this, arguments), X = P2W.extra || [];
+  R.forEach(r => { const x = X.find(x => x.g === r.ctin && (x.no || x.vno) === r.rawDocNo); if (!x) return; r.val = x.amt || null; if (!(x.tax > 0)) { r.taxUnk = true; r.booksTax = 0; r.diffTax = 0; } });
+  return R; }; })();
+// the 2B-page kit is copied from LK_G2B after the page loads, so change LK_G2B first
+document.addEventListener('DOMContentLoaded', () => { try { if (typeof LK_G2B === 'undefined') return;
+  const unk = r => r.taxUnk || (r.bucket === 'BOOKS_ONLY' && !r.booksTax && r.booksTax !== undefined && r.val);
+  LK_G2B.cols = [{ h: 'Invoice no.', v: r => r.no, d: 1 }, { h: 'Date', v: r => tdD(r.docDate), d: 1 }, { h: 'FY', v: r => lkFy(r.docDate), d: 1 },
+    { h: 'Invoice value', v: r => r.val == null ? null : r.val, n: 1, hideZero: 1 }, { h: 'GST on invoice', v: r => unk(r) ? null : r.booksTax, n: 1 },
+    { h: 'GST in GSTR-2B', v: r => r.bucket === 'BOOKS_ONLY' ? null : r.portalTax, n: 1 }];
+  const M = LK_G2B.matters.notin, money = v => fmt(tdR2(v || 0));
+  M.para = (R, x) => { const known = R.filter(r => !unk(r)), gst = known.reduce((t, r) => t + (+r.booksTax || 0), 0), val = R.filter(r => unk(r)).reduce((t, r) => t + (+r.val || 0), 0);
+    const amt = !known.length ? `invoice value ₹${money(val)}` : known.length === R.length ? `GST ₹${money(gst)}` : `GST ₹${money(gst)} on ${known.length} of them; invoice value ₹${money(val)} for the rest`;
+    return `The invoices marked <b>“Not in GSTR-2B”</b> (${amt}) are not reflected in our GSTR-2B${x.g.per ? ' for ' + x.g.per.slice(0, 2) + '-' + x.g.per.slice(2) : ''}. Without them we cannot take the input tax credit (section 16(2)(aa) of the CGST Act, 2017). Please report them in your GSTR-1 / IFF for the current period and file your GSTR-3B.${x.firm ? ' Until they appear, we will hold back the GST amount from our payments to you.' : ''}`; };
+  // "GST at stake" on the list of suppliers: the known GST, else the invoice value
+  const _g = LK_G2B.groups; LK_G2B.groups = function () { const G = _g.apply(this, arguments); G.forEach(g => { if (g.amt < 0.01 && g.rows.some(r => r.val)) g.amt = tdR2(g.rows.reduce((t, r) => t + (+r.val || 0), 0)); }); return G; };
+} catch (e) { console.warn('letters gst', e); } });
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
