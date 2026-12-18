@@ -537,6 +537,15 @@ td.kb-note{color:var(--mint-accent-ink)!important;cursor:help}
 .rx-short{font-weight:600;color:var(--mint-ink,var(--foreground));line-height:1.35}
 .rx-dyn{margin-top:3px;font-size:12px;line-height:1.4;color:var(--mint-muted,var(--muted-foreground))}.rx-dyn b{color:var(--mint-ink,var(--foreground));font-weight:600}
 .rx-more{margin-top:3px;font-size:12px;color:var(--mint-muted,var(--muted-foreground))}.rx-more summary{cursor:pointer;font-size:11.5px;color:var(--mint-accent-ink,var(--primary-ink));list-style:none}.rx-more summary::-webkit-details-marker{display:none}.rx-more[open] summary{margin-bottom:3px}
+.rx-plain{font-size:11.5px;font-weight:400;color:var(--mint-muted,var(--muted-foreground));margin-top:2px;margin-left:17px}
+.rx-t tr.rx-tot .rx-plain{margin-left:0}
+.p2u-pill.has-tip{cursor:help}
+.tm-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.tm-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--mint-surface-2,var(--muted))}
+.tm-row .n2p-chip{flex:none;margin-top:1px}
+.tm-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mint-ink,var(--foreground))}.tm-m b{font-weight:600}
+.tm-m span{line-height:1.4}.tm-m span b{font-weight:600}.tm-fix{font-size:12.5px;color:var(--mint-accent-ink,var(--primary-ink))}
+.rx-sum > b{white-space:nowrap}.rx-sum .rx-pills{flex:1;min-width:0}
 
 /* ---- UX: GST screens (2B page) · readability, dark theme, hierarchy ---- */
 /* 1. "What to do" cell: bold figures stay inside the sentence (the generic ".p2u-t td b{display:block}" is for supplier names) */
@@ -574,6 +583,533 @@ html.dark .p2u-act .p2u-b.hint{background:rgba(245,158,11,.14);border-color:#d08
 html.dark .p2u-seg button.on{color:#06201c}
 html.dark .uxs-s i{color:#06201c}
 html.dark .uxs-s.done i{background:rgba(148,163,184,.16);color:inherit}
+
+/* Hero band in Mint: dark banner behind the header, first tiles overlap it */
+.main-wrap{position:relative}
+#odBand{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;border-radius:0 0 28px 28px;
+  background:radial-gradient(1200px 380px at 85% -10%,rgba(94,234,212,.18),transparent 60%),linear-gradient(135deg,#0B3B36 0%,#0F5A52 55%,#0F766E 100%)}
+#odBand::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:.06;background-image:linear-gradient(rgba(255,255,255,.9) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.9) 1px,transparent 1px);background-size:56px 56px}
+body.od-band .main-wrap>*:not(#odBand){position:relative;z-index:1}
+body.od-band .page-header h1,body.od-band .page-header #topTitle{color:#fff!important}
+body.od-band .page-header p,body.od-band .page-header #topSub,body.od-band .page-header .breadcrumb,body.od-band .page-header .breadcrumb *{color:rgba(255,255,255,.78)!important}
+
+body.od-band section.tab.active>.td-seg+*,body.od-band .td-seg-note,body.od-band .seg-note{color:rgba(255,255,255,.8)!important}
+html.dark #odBand,[data-theme="dark"] #odBand{background:linear-gradient(135deg,#06221F 0%,#0A3A35 60%,#0C4B44 100%)}
+@media print{#odBand{display:none}}
+body.od-band .td-topnav{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+body.od-band .topbar .brand-name{color:#fff!important}body.od-band .topbar .brand-tag{color:rgba(255,255,255,.72)!important}
+body.od-band .td-purpose,body.od-band .td-purpose p{color:rgba(255,255,255,.82)!important}
+html body.od-band .td-topnav #tdNav8.nav-list .nav-btn:not(.active){background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.22)!important;color:#fff!important}
+html body.od-band .td-topnav #tdNav8.nav-list .nav-btn:not(.active):hover{background:rgba(255,255,255,.18)!important}
+html body.od-band .td-topnav #tdNav8.nav-list .nav-btn:not(.active) .td-count{background:rgba(255,255,255,.18)!important;color:#fff!important}
+html body.od-band .td-topnav #tdNav8.nav-list .nav-btn.active{background:#fff!important;border-color:#fff!important;color:#0B3B36!important}
+html body.od-band .td-topnav #tdNav8.nav-list .nav-btn.active .td-count{background:#E6F2EF!important;color:#0B3B36!important}
+
+/* ===== Design lead pass (Dec 2026): whole app, presentation only. Mint, Steadi tiles, pill menu, dark-pill switcher, hero band kept. ===== */
+
+/* 1. Hero band: one flat deep Mint, no glow, no grid (craft R1/R2, Hallmark 29 and 47c) */
+#odBand{background:#0D4A44!important}
+#odBand::after{display:none!important}
+html.dark #odBand,[data-theme="dark"] #odBand{background:#072B27!important}
+/* dark: cards that sit on the band keep a visible edge */
+html.dark body.od-band section.tab.active .card,html.dark body.od-band section.tab.active .stat-card{border-color:rgba(255,255,255,.09)!important}
+
+/* 2. Text that sits on the band must read on it (Floor 40: was 1.4:1) */
+/* numbered step strip under the screen switcher (Bank statement, Bank reco, Vertical financials, Staging gate) */
+body.od-band section.tab>.steps span{color:rgba(255,255,255,.86)!important}
+body.od-band section.tab>.steps span::before{background:#fff!important;color:#0D4A44!important;border-color:#fff!important}
+html.dark body.od-band section.tab>.steps span::before{color:#072B27!important}
+/* "Bills in Tally" bar in the 2B page header */
+body.od-band .page-header .od-hb-t span,body.od-band .page-header .od-hb-f,body.od-band .page-header .od-hb-t small{color:rgba(255,255,255,.78)!important}
+body.od-band .page-header .od-hb-t b,body.od-band .page-header .od-hb-f span:first-child{color:#fff!important}
+body.od-band .page-header .od-hb-bar{background:rgba(255,255,255,.16)!important}
+body.od-band .page-header .od-hb-bar i{background:#5EEAD4!important}
+body.od-band .page-header .od-hb-bar em{background:#fff!important}
+
+/* 3. Page header: title block takes the room, "How to use" and "Clear" stay on the title row on every screen */
+.page-header{flex-wrap:nowrap!important}
+.page-header>div:first-child{flex:1 1 0;min-width:0}
+.page-header #topSub,.page-header>div:first-child>p{max-width:75ch}
+.page-header>.row.no-print{flex:0 0 auto;flex-wrap:nowrap}
+.page-header h1{overflow-wrap:break-word}
+
+/* 4. Steadi pills: Mint ink on the soft Mint fill was 4.35:1 at 12px; one step darker passes 4.5:1 (default Mint theme, light) */
+html:not(.dark):not([data-od-theme="lime"]):not([data-od-theme="blaze"]) .stat-card .stat-foot>:first-child,
+html:not(.dark):not([data-od-theme="lime"]):not([data-od-theme="blaze"]) .od-tile-tag,
+html:not(.dark):not([data-od-theme="lime"]):not([data-od-theme="blaze"]) .badge.b-primary,
+html:not(.dark):not([data-od-theme="lime"]):not([data-od-theme="blaze"]) .td-tile-input:checked+.td-tile .td-tile-label,
+html:not(.dark):not([data-od-theme="lime"]):not([data-od-theme="blaze"]) .od-tile-input:checked+.od-tile .od-tile-label{color:#086357!important}
+html.dark .od-tile-tag{color:#7FF0DC!important}
+/* figures line up */
+.stat-card .stat-val,.p2u-stat b,.od-hb-t b,td.num,th.num{font-variant-numeric:tabular-nums}
+
+/* 5. Focus you can see, everywhere, at once (Floor 26a/15, WCAG 2.4.7) */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--mint-accent-ink,#0F766E)!important;outline-offset:2px}
+input:not([type=radio]):not([type=checkbox]):focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--mint-accent-ink,#0F766E)!important;outline-offset:1px}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px solid var(--mint-accent-ink,#0F766E)!important;outline-offset:2px}
+.td-seg-radio input:focus-visible+.td-seg-name{outline:2px solid var(--mint-accent-ink,#0F766E);outline-offset:2px}
+/* on the band the ring is white */
+body.od-band .topbar :focus-visible,body.od-band .td-topnav :focus-visible,body.od-band .page-header :focus-visible{outline-color:#fff!important}
+/* the ring never fades in: only colour and fill animate on controls (craft R3, Hallmark 10a/15) */
+.btn,.uv-btn,.icon-btn,#tdNav8 .nav-btn,.nav-btn,.seg-tabs button,.uv-mode-btn,.studio-tab,.td-seg .td-seg-radio .td-seg-name,.td-alert,.uvr-custom,.uvr-custom::before,.uvr-custom::after,
+input[type="text"],input[type="number"],input[type="date"],input[type="password"],input[type="search"],input[type="email"],select,textarea,input[type="checkbox"]{transition-property:background-color,border-color,color,opacity,transform!important;transition-duration:.15s!important}
+
+/* 6. No bounce on UI state (Hallmark 12, craft R12) */
+.switch::after,.switch-wrap .switch::after,input[type="checkbox"]::after,input[type=checkbox]::after{transition-timing-function:cubic-bezier(.2,.8,.2,1)!important}
+.toast{transition-timing-function:cubic-bezier(.2,.8,.2,1)!important;animation-timing-function:cubic-bezier(.2,.8,.2,1)!important}
+
+/* 7. Dark theme search box: the purple/pink Uiverse glow ring is off (Hallmark 2a, craft R2); a plain Mint edge instead */
+.dark #tdPoda>.glow,.dark #tdPoda>.darkBorderBg,.dark #tdPoda>.white,.dark #tdPoda>.border{display:none!important}
+.dark #tdPoda>.search-box{border:1px solid rgba(255,255,255,.14)}
+
+/* 8. Labels in sentence case, untracked (Hallmark 67) */
+.bridge-top,.m-card-meta,.od-rm-k,.cal-wd,.cal2 .cal-dow span{text-transform:none!important;letter-spacing:0!important}
+
+/* 9. 2B summary boxes speak the same tile language as the rest (radius and figure size of the Steadi tiles) */
+#p2u .p2u-stat{border-radius:16px}
+#p2u .p2u-stat b{letter-spacing:-.02em}
+
+/* 10. ui-skills playbook: headings wrap evenly, set a little tighter */
+.page-header h1,.card h2,.card h3,.card-title{text-wrap:balance}
+.page-header h1{line-height:1.2;letter-spacing:-.01em}
+.page-header #topSub{text-wrap:pretty}
+
+/* 11. PC only (17-24" monitors, 1366 to 1920 wide, mouse and keyboard) */
+/* below 1280 the page scrolls sideways instead of folding into a tablet layout */
+body{min-width:1280px}
+@media (max-width:1300px){.p2u-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media (max-width:1279px){.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.split-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.form-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+/* prose keeps a readable line on a 24" screen; tables still take the full width */
+section.tab .card-description,section.tab p.muted,section.tab .card>p{max-width:75ch}
+/* things you click look clickable */
+tr[onclick],td[onclick],div[onclick],li[onclick],span[onclick],label[for],summary{cursor:pointer}
+/* rings inside white drop-downs that open from the band stay Mint */
+body.od-band .topbar .search-results :focus-visible,body.od-band .topbar [class*="pop"] :focus-visible,body.od-band .topbar [role="listbox"] :focus-visible,body.od-band .td-topnav [class*="pop"] :focus-visible{outline-color:var(--mint-accent-ink,#0F766E)!important}
+/* the screen switcher can be reached with Tab (its radios were display:none, so the keyboard skipped them) */
+.td-seg-radio input{display:block!important;position:absolute!important;top:50%;left:50%;width:1px!important;height:1px!important;margin:0!important;opacity:0!important;pointer-events:none!important}
+.table-wrap:focus-visible,[class*="wrap"]:focus-visible{outline:2px solid var(--mint-accent-ink,#0F766E)!important;outline-offset:2px}
+/* the band put the top bar and the menu on the same layer as the page, so the search list and menu pop-ups slid under page text */
+body.od-band .main-wrap>.topbar{z-index:40!important}
+body.od-band .main-wrap>.td-topnav{z-index:35!important}
+/* lead: keep the menu row sticky (the band made it scroll away); band colour behind it so it blends at the top */
+body.od-band .main-wrap>.td-topnav{position:sticky!important;top:0;z-index:30!important;background:#0D4A44!important}
+html.dark body.od-band .main-wrap>.td-topnav{background:#072B27!important}
+
+/* ===== Office Desk revamp: shared frame for the three looks (html.rv). Each look sets the --rv-* tokens.
+   Presentation only. Mint stays the brand accent. ===== */
+html.rv{
+  --rv-tab-ink:var(--rv-muted);--rv-head-kbd-ink:var(--rv-head-muted);
+  --mint-bg:var(--rv-bg);--mint-surface:var(--rv-surface);--mint-surface-2:var(--rv-muted-bg);--mint-ink:var(--rv-ink);--mint-ink-2:var(--rv-ink-2);--mint-muted:var(--rv-muted);
+  --mint-rule:var(--rv-border);--mint-rule-2:var(--rv-border-2);--mint-accent:var(--rv-primary);--mint-accent-hover:var(--rv-primary-hover);--mint-accent-soft:var(--rv-accent-soft);
+  --mint-accent-line:var(--rv-accent);--mint-accent-ink:var(--rv-accent-ink);--mint-on-accent:var(--rv-on-primary);--mint-shadow:var(--rv-shadow);
+  --background:var(--rv-bg);--foreground:var(--rv-ink);--card:var(--rv-surface);--muted:var(--rv-muted-bg);--muted-foreground:var(--rv-muted);--accent:var(--rv-muted-bg);
+  --border:var(--rv-border);--border-strong:var(--rv-border-2);--input:var(--rv-border-2);
+  --primary:var(--rv-accent);--primary-2:var(--rv-accent);--primary-hover:var(--rv-primary-hover);--primary-soft:var(--rv-accent-soft);--primary-ink:var(--rv-accent-ink);--primary-ring:var(--rv-ring);
+  --success:var(--rv-ok);--success-soft:var(--rv-ok-soft);--warning:var(--rv-warn);--warning-soft:var(--rv-warn-soft);--destructive:var(--rv-bad);--destructive-soft:var(--rv-bad-soft);--info:var(--rv-info);--info-soft:var(--rv-info-soft);
+  --r-card:var(--rv-r);--r-ctrl:var(--rv-r-ctrl);--shadow-card:var(--rv-shadow);--font-sans:var(--rv-font);--sidebar-fg:var(--rv-ink-2);
+  --rv-ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:light;accent-color:var(--rv-accent)}
+html.rv.dark{color-scheme:dark}
+html.rv body{font-family:var(--rv-font)!important;background:var(--rv-bg)!important;color:var(--rv-ink);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+html.rv ::selection{background:var(--rv-accent-soft);color:var(--rv-ink)}
+html.rv #odBand{display:none!important}
+html.rv body :is(button,input,select,textarea){font-family:inherit}
+html.rv body .num,html.rv body td.num,html.rv body .stat-val,html.rv body .p2u-stat b{font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+html.rv body header.topbar{background:var(--rv-head-bg)!important;border:0!important;box-shadow:none!important;padding:12px 24px 8px!important;min-height:0!important;height:auto!important}
+html.rv body .td-top-brand{padding:0!important;gap:10px!important}
+html.rv body .logo-mark{width:32px!important;height:32px!important;border-radius:8px!important;background:var(--rv-logo-bg)!important;color:var(--rv-logo-ink)!important;font-size:12.5px!important;font-weight:700!important;letter-spacing:-.01em!important;box-shadow:none!important;border:0!important}
+html.rv body header.topbar .brand-name{color:var(--rv-head-ink)!important;font-size:15px!important;font-weight:600!important;letter-spacing:-.01em!important;line-height:1.2!important}
+html.rv body header.topbar .brand-tag{color:var(--rv-head-muted)!important;font-size:12px!important;font-weight:500!important}
+html.rv body header.topbar .search-box{height:36px!important;background:var(--rv-head-field)!important;border:1px solid var(--rv-head-border)!important;border-radius:var(--rv-r-ctrl)!important;box-shadow:var(--rv-shadow-xs)!important}
+html.rv body header.topbar .search-box input{color:var(--rv-head-ink)!important;font-size:14px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html.rv body header.topbar .search-box input::placeholder{color:var(--rv-head-muted)!important;opacity:1}
+html.rv body header.topbar .search-box :is(kbd,.kbd){background:var(--rv-head-kbd)!important;border:1px solid var(--rv-head-border)!important;color:var(--rv-head-kbd-ink)!important;border-radius:5px!important;font-size:11px!important;font-weight:500!important;padding:1px 6px!important;box-shadow:none!important;font-family:var(--rv-font)!important}
+html.rv body header.topbar :is(.switch-wrap,.hdr-sel,.icon-btn,.conn-badge){height:36px!important;min-height:36px!important;background:var(--rv-head-field)!important;border:1px solid var(--rv-head-border)!important;border-radius:var(--rv-r-ctrl)!important;color:var(--rv-head-ink)!important;box-shadow:var(--rv-shadow-xs)!important;font-size:13.5px!important;font-weight:500!important}
+html.rv body header.topbar .icon-btn{width:36px!important}
+html.rv body header.topbar .icon-btn svg{width:16px!important;height:16px!important;stroke-width:1.75}
+html.rv body header.topbar :is(.switch-wrap,.hdr-sel,.icon-btn,.conn-badge):hover{background:var(--rv-head-hover)!important}
+html.rv body header.topbar .hdr-sel option{background:var(--rv-surface);color:var(--rv-ink)}
+html.rv body header.topbar #modeLabel,html.rv body header.topbar .conn-badge span:not(.conn-dot){color:var(--rv-head-ink)!important;font-weight:500!important}
+html.rv body header.topbar .header-right{gap:8px!important}
+html.rv body .switch:not(#_){background:var(--rv-switch-off)!important;border:0!important;box-shadow:none!important}
+html.rv body input:checked+.switch:not(#_){background:var(--rv-accent)!important}
+html.rv body .switch::after,html.rv body .switch::before{box-shadow:0 1px 2px rgba(0,0,0,.2)!important}
+
+/* ---------- section menu (8 sections, horizontal) ---------- */
+html.rv body .main-wrap>.td-topnav,html.rv body .td-topnav{background:var(--rv-head-bg)!important;border:0!important;border-bottom:1px solid var(--rv-head-rule)!important;box-shadow:none!important;padding:4px 24px 10px!important;top:0}
+html.rv body .td-topnav #tdNav8.nav-list{gap:var(--rv-nav-gap)!important;padding:var(--rv-nav-pad)!important;background:var(--rv-nav-track)!important;border:var(--rv-nav-track-border)!important;border-radius:var(--rv-nav-track-r)!important;box-shadow:none!important}
+html.rv body .td-topnav #tdNav8.nav-list .nav-btn{height:var(--rv-nav-h)!important;min-height:var(--rv-nav-h)!important;padding:0 12px!important;border:0!important;border-radius:var(--rv-nav-r)!important;background:transparent!important;color:var(--rv-nav-ink)!important;font-size:14px!important;font-weight:500!important;letter-spacing:0!important;box-shadow:none!important;gap:6px!important;transition:background-color .15s var(--rv-ease),color .15s var(--rv-ease)!important}
+html.rv body .td-topnav #tdNav8.nav-list .nav-btn:hover{background:var(--rv-nav-hover)!important;color:var(--rv-nav-ink-on)!important}
+html.rv body .td-topnav #tdNav8.nav-list .nav-btn.active{background:var(--rv-nav-active-bg)!important;color:var(--rv-nav-ink-on)!important;box-shadow:var(--rv-nav-active-shadow)!important;font-weight:500!important}
+html.rv body .td-topnav #tdNav8.nav-list .nav-btn .td-count{min-width:0!important;width:auto!important;height:auto!important;padding:0!important;background:transparent!important;border:0!important;color:var(--rv-nav-count)!important;font-size:12px!important;font-weight:500!important;font-variant-numeric:tabular-nums;line-height:1!important}
+html.rv body .td-topnav #tdNav8.nav-list .nav-btn.active .td-count{background:transparent!important;color:var(--rv-nav-count-on)!important}
+html.rv body .td-topnav #tdNav8.nav-list .nav-btn:focus-visible{outline:2px solid var(--rv-ring-solid)!important;outline-offset:2px!important}
+/* clock and due-today buttons on the menu row */
+html.rv body #odBar .od-pill{height:40px!important;min-height:40px!important;padding:0 12px!important;border-radius:var(--rv-r-ctrl)!important;background:var(--rv-head-field)!important;border:1px solid var(--rv-head-border)!important;box-shadow:var(--rv-shadow-xs)!important;color:var(--rv-head-ink)!important}
+html.rv body #odBar .od-pill:hover{background:var(--rv-head-hover)!important}
+html.rv body #odBar .od-bar-time{color:var(--rv-head-ink)!important;font-size:14px!important;font-weight:600!important;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+html.rv body #odBar .od-bar-time time:not(#_){color:var(--rv-head-ink)!important}
+html.rv body #odBar .od-bar-time small{color:var(--rv-head-muted)!important;font-weight:500!important}
+html.rv body #odBar .od-bar-date,html.rv body #odBar .od-bar-lines>*:not(:first-child){color:var(--rv-head-muted)!important;font-size:11.5px!important;font-weight:500!important}
+html.rv body #odBar .od-bar-lines>*:first-child{color:var(--rv-head-ink)!important;font-size:13px!important;font-weight:500!important}
+html.rv body #odBar .cal-pip{width:6px!important;height:6px!important;border-radius:50%!important;align-self:center!important;margin-right:2px}
+
+/* ---------- page header ---------- */
+html.rv body main.content{padding-top:0!important}
+html.rv body .page-header{padding:var(--rv-ph-pad)!important;margin:0!important;align-items:center!important;gap:24px!important}
+html.rv body .page-header h1,html.rv body .page-header #topTitle{color:var(--rv-ink)!important;font-size:var(--rv-h1)!important;font-weight:600!important;letter-spacing:-.025em!important;line-height:1.2!important;font-family:var(--rv-font-display)!important}
+html.rv body .page-header p,html.rv body .page-header #topSub{color:var(--rv-muted)!important;font-size:14px!important;font-weight:400!important;line-height:1.5!important;margin-top:4px!important;max-width:75ch}
+/* bars in the header (Bills in Tally, Rows with a ledger) */
+html.rv body .od-hbs{gap:12px!important;align-items:center!important}
+html.rv body .od-hb{background:var(--rv-surface)!important;border:1px solid var(--rv-border)!important;border-radius:var(--rv-r-ctrl)!important;padding:8px 12px!important;box-shadow:var(--rv-shadow-xs)!important;min-width:220px}
+html.rv body .od-hb *{color:var(--rv-muted)!important}
+html.rv body .od-hb-t>span{font-size:12.5px!important;font-weight:500!important}
+html.rv body .od-hb-t b{color:var(--rv-ink)!important;font-size:15px!important;font-weight:600!important;font-variant-numeric:tabular-nums}
+html.rv body .od-hb-t b small{color:var(--rv-muted)!important}
+html.rv body .od-hb-bar{background:var(--rv-muted-bg)!important;height:4px!important;border-radius:99px!important;border:0!important}
+html.rv body .od-hb-bar i{background:var(--rv-accent)!important;border-radius:99px!important}
+html.rv body .od-hb-bar em{display:none!important}
+html.rv body .od-hb-f span{font-size:11.5px!important;font-weight:500!important}
+
+/* ---------- screen switcher + purpose line ---------- */
+html.rv body .td-grp{gap:16px!important;align-items:center!important;margin-bottom:var(--rv-grp-mb)!important}
+html.rv body .td-purpose,html.rv body .td-purpose p,html.rv body section.tab.active>.td-seg+*{color:var(--rv-muted)!important;font-size:13.5px!important}
+
+/* ---------- cards ---------- */
+html.rv body :is(.card,.m-card,.dsh,.p2u-card,.rx-card,.tm-card){background:var(--rv-surface)!important;border:1px solid var(--rv-border)!important;border-radius:var(--rv-r)!important;box-shadow:var(--rv-shadow)!important}
+html.rv body .card .card{box-shadow:none!important;background:var(--rv-surface)!important;border-radius:var(--rv-r-ctrl)!important}
+html.rv body .card-header{border-bottom:1px solid var(--rv-card-rule)!important;padding:18px 24px!important}
+html.rv body :is(.card-title,.card-header h2,.card-header h3,.dsh-head h2,.dsh-head h3){color:var(--rv-ink)!important;font-size:16px!important;font-weight:600!important;letter-spacing:-.015em!important;line-height:1.3!important}
+html.rv body :is(.card-desc,.card-header p){color:var(--rv-muted)!important;font-size:13.5px!important;font-weight:400!important;line-height:1.5!important}
+html.rv body .card-footer{background:var(--rv-footer-bg)!important;border-top:1px solid var(--rv-card-rule)!important}
+
+/* ---------- summary tiles ---------- */
+html.rv body .kpi-grid{gap:var(--rv-gap)!important}
+html.rv body .stat-card{background:var(--rv-surface)!important;border:1px solid var(--rv-border)!important;border-radius:var(--rv-r)!important;box-shadow:var(--rv-shadow)!important;padding:20px 22px!important;gap:6px!important;transform:none!important}
+html.rv body .stat-card:hover{transform:none!important;border-color:var(--rv-border-2)!important}
+html.rv body .stat-card .stat-top{justify-content:space-between!important;gap:8px!important}
+html.rv body .stat-card .stat-ico{order:2!important;width:auto!important;height:auto!important;background:transparent!important;border:0!important;color:var(--rv-muted)!important;border-radius:0!important}
+html.rv body .stat-card .stat-ico.ico-success{color:var(--rv-ok)!important}
+html.rv body .stat-card .stat-ico.ico-destructive{color:var(--rv-bad)!important}
+html.rv body .stat-card .stat-ico svg{width:16px!important;height:16px!important;stroke-width:1.75!important}
+html.rv body .stat-card .stat-label{color:var(--rv-ink-2)!important;font-size:13.5px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important}
+html.rv body .stat-card .stat-val{color:var(--rv-ink)!important;font-size:var(--rv-fig)!important;font-weight:var(--rv-fig-w)!important;letter-spacing:-.03em!important;line-height:1.1!important;margin-top:6px!important;font-family:var(--rv-font-fig)!important}
+html.rv body .stat-card .stat-val small{color:var(--rv-muted)!important;font-weight:500!important;font-size:.58em!important;letter-spacing:0!important}
+html.rv body .stat-card .stat-foot{gap:6px 8px!important;font-size:12.5px!important;color:var(--rv-muted)!important}
+html.rv body .stat-card .stat-foot>:first-child:not(#_){background:transparent!important;color:var(--rv-muted)!important;padding:0!important;border-radius:0!important;font-weight:500!important;font-size:12.5px!important;border:0!important}
+html.rv body .stat-card .stat-foot>:not(:first-child):not(#_){color:var(--rv-muted)!important;font-weight:500!important}
+html.rv body .stat-card .stat-foot b{color:var(--rv-ink-2)!important;font-weight:600!important;font-variant-numeric:tabular-nums}
+html.rv body .prog-track{height:4px!important;background:var(--rv-muted-bg)!important;border-radius:99px!important;border:0!important;margin:10px 0 4px!important}
+html.rv body .prog-fill{border-radius:99px!important;background:var(--rv-accent)!important;box-shadow:none!important}
+html.rv body .prog-fill.pf-destructive{background:var(--rv-bad)!important}
+html.rv body .prog-fill.pf-info{background:var(--rv-ink-2)!important}
+html.rv body .amt-cr{color:var(--rv-ok-ink)!important}html.rv body .amt-dr{color:var(--rv-bad-ink)!important}
+html.rv body .stat-card .stat-val.amt-cr,html.rv body .stat-card .stat-val.amt-dr{color:var(--rv-ink)!important}
+/* 2B tiles */
+html.rv body .p2u-stats{gap:var(--rv-gap)!important}
+html.rv body .p2u-stat{background:var(--rv-surface)!important;border:1px solid var(--rv-border)!important;border-radius:var(--rv-r-ctrl)!important;box-shadow:none!important;padding:16px 18px!important}
+html.rv body .p2u-stat span{color:var(--rv-ink-2)!important;font-size:13.5px!important;font-weight:500!important;opacity:1!important}
+html.rv body .p2u-stat b{color:var(--rv-ink)!important;font-size:calc(var(--rv-fig) - 2px)!important;font-weight:var(--rv-fig-w)!important;letter-spacing:-.03em!important;font-family:var(--rv-font-fig)!important}
+html.rv body .p2u-stat small{color:var(--rv-muted)!important;font-size:12.5px!important;opacity:1!important}
+html.rv body .p2u-stat:first-child{border-color:var(--rv-key-border)!important;box-shadow:var(--rv-key-shadow)!important;background:var(--rv-key-bg)!important}
+html.rv body .p2u-stat:first-child span{color:var(--rv-key-label)!important}
+
+/* ---------- buttons ---------- */
+html.rv body :is(.btn,.uv-btn){height:36px!important;min-height:36px!important;padding:0 14px!important;border-radius:var(--rv-r-ctrl)!important;font-size:14px!important;font-weight:500!important;letter-spacing:0!important;box-shadow:var(--rv-shadow-xs)!important;transition:background-color .15s var(--rv-ease),border-color .15s var(--rv-ease),color .15s var(--rv-ease),transform .1s var(--rv-ease)!important}
+html.rv body :is(.btn,.uv-btn).sm{height:32px!important;min-height:32px!important;padding:0 12px!important;font-size:13px!important}
+html.rv body :is(.btn,.uv-btn):active:not(:disabled){transform:scale(.97)}
+html.rv body .btn:not(.primary):not([class*=danger]):not([class*=destructive]):not(.link){background:var(--rv-surface)!important;border:1px solid var(--rv-border-2)!important;color:var(--rv-ink)!important}
+html.rv body .btn:not(.primary):not([class*=danger]):not([class*=destructive]):not(.link):hover:not(:disabled){background:var(--rv-muted-bg)!important;color:var(--rv-ink)!important}
+html.rv body .btn.ghost:not(.primary){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html.rv body .btn.ghost:not(.primary):hover:not(:disabled){background:var(--rv-muted-bg)!important}
+html.rv body :is(.btn.primary,.uv-btn-teal){background:var(--rv-primary)!important;border:1px solid var(--rv-primary)!important;color:var(--rv-on-primary)!important}
+html.rv body :is(.btn.primary,.uv-btn-teal):hover:not(:disabled){background:var(--rv-primary-hover)!important;border-color:var(--rv-primary-hover)!important}
+html.rv body :is(.btn,.uv-btn):disabled{opacity:.5!important;cursor:not-allowed}
+html.rv body :is(.btn,.uv-btn,.icon-btn):focus-visible{outline:2px solid var(--rv-ring-solid)!important;outline-offset:2px!important;box-shadow:none!important}
+html.rv body .page-header .btn:not(.primary){background:var(--rv-surface)!important;border:1px solid var(--rv-border-2)!important}
+html.rv body .btn svg{width:15px;height:15px}
+
+/* ---------- fields ---------- */
+html.rv body :is(input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],input:not([type]),select,textarea,.nf-input,.nf-select,.nf-textarea):not(.search-box input):not(.hdr-sel){border:1px solid var(--rv-border-2)!important;border-radius:var(--rv-r-ctrl)!important;background-color:var(--rv-field)!important;color:var(--rv-ink)!important;box-shadow:var(--rv-shadow-xs)!important;font-size:14px}
+html.rv body :is(input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],input:not([type]),select):not(.search-box input){min-height:36px}
+html.rv body :is(input,select,textarea)::placeholder{color:var(--rv-placeholder)!important;opacity:1;font-style:normal!important}
+html.rv body :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus-visible,html.rv body :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus{border-color:var(--rv-ring-solid)!important;box-shadow:0 0 0 3px var(--rv-ring)!important;outline:0!important}
+html.rv body textarea{font-family:var(--rv-font-mono)!important;font-size:13px!important;line-height:1.6!important}
+html.rv body :is(.field label,label.lbl){color:var(--rv-ink-2)!important;font-size:13.5px!important;font-weight:500!important}
+html.rv body input[type=file]::file-selector-button{background:var(--rv-muted-bg)!important;color:var(--rv-ink)!important;border:0!important;border-right:1px solid var(--rv-border)!important;border-radius:0!important;font:500 13px var(--rv-font)!important;padding:0 12px!important;height:100%}
+html.rv body input[type=checkbox]{width:16px!important;height:16px!important;border-radius:4px!important;border:1px solid var(--rv-check-border)!important;background:var(--rv-field)!important;box-shadow:var(--rv-shadow-xs)!important}
+html.rv body input[type=checkbox]:checked,html.rv body input[type=checkbox]:indeterminate{background:var(--rv-primary)!important;border-color:var(--rv-primary)!important}
+html.rv body input[type=checkbox]::after{border-color:var(--rv-on-primary)!important}
+
+/* ---------- tables ---------- */
+html.rv body :is(.table-wrap,.p2u-tw){border:1px solid var(--rv-border)!important;border-radius:var(--rv-r-ctrl)!important;box-shadow:none!important;background:var(--rv-surface)!important}
+html.rv body th{background:var(--rv-th-bg)!important;color:var(--rv-muted)!important;font-size:12.5px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;border-bottom:1px solid var(--rv-border)!important;height:40px}
+html.rv body td{border-bottom:1px solid var(--rv-row-rule)!important;color:var(--rv-ink)}
+html.rv body tbody tr:hover td{background:var(--rv-row-hover)!important}
+html.rv body tbody tr:last-child td{border-bottom:0!important}
+html.rv body td small,html.rv body td .muted{color:var(--rv-muted)!important}
+
+/* ---------- badges and status pills ---------- */
+html.rv body :is(.badge,.p2u-pill,.rx-pill,.od-tile-tag){display:inline-flex!important;align-items:center!important;gap:6px!important;height:22px!important;padding:0 8px!important;border-radius:var(--rv-badge-r)!important;font-size:12px!important;font-weight:500!important;line-height:1!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;background:var(--rv-badge-bg)!important;border:1px solid var(--rv-badge-border)!important;color:var(--rv-ink-2)!important;box-shadow:none!important}
+html.rv body :is(.badge.b-success,.p2u-pill.ok){background:var(--rv-ok-soft)!important;border-color:var(--rv-ok-line)!important;color:var(--rv-ok-ink)!important}
+html.rv body :is(.badge.b-warning,.p2u-pill.warn){background:var(--rv-warn-soft)!important;border-color:var(--rv-warn-line)!important;color:var(--rv-warn-ink)!important}
+html.rv body :is(.badge.b-destructive,.p2u-pill.bad){background:var(--rv-bad-soft)!important;border-color:var(--rv-bad-line)!important;color:var(--rv-bad-ink)!important}
+html.rv body :is(.badge.b-primary,.badge.b-info){background:var(--rv-accent-soft)!important;border-color:var(--rv-accent-line)!important;color:var(--rv-accent-ink)!important}
+html.rv body .p2u-pill.mute{background:var(--rv-muted-bg)!important;border-color:var(--rv-border)!important;color:var(--rv-muted)!important}
+html.rv body .p2u-pill::before{width:6px!important;height:6px!important}
+
+/* ---------- 2B page pieces ---------- */
+html.rv body .p2u-seg,html.rv body .seg-tabs{background:var(--rv-muted-bg)!important;border:0!important;border-radius:var(--rv-r-ctrl)!important;padding:3px!important;box-shadow:none!important}
+html.rv body :is(.p2u-seg,.seg-tabs) button{height:30px!important;border-radius:calc(var(--rv-r-ctrl) - 2px)!important;color:var(--rv-tab-ink)!important;font-weight:500!important;font-size:13.5px!important;padding:0 12px!important;background:transparent!important;border:0!important}
+html.rv body .seg-tabs .od-slide{background:var(--rv-surface)!important;border:0!important;border-radius:calc(var(--rv-r-ctrl) - 2px)!important;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--rv-border)!important}
+html.rv body .seg-tabs button.active:not(#_){color:var(--rv-ink)!important;background:transparent!important}
+html.rv body .seg-tabs:not(.od-slide-on) button.active:not(#_){background:var(--rv-surface)!important}
+html.rv body .p2u-seg button.on{background:var(--rv-surface)!important;color:var(--rv-ink)!important;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--rv-border)!important}
+html.rv body .uxs-s{background:var(--rv-surface)!important;border:1px solid var(--rv-border)!important;border-radius:99px!important;color:var(--rv-ink-2)!important;font-weight:500!important;box-shadow:none!important}
+html.rv body .uxs-s i{background:var(--rv-primary)!important;color:var(--rv-on-primary)!important;font-style:normal;font-weight:600!important}
+html.rv body .uxs-s.done{color:var(--rv-muted)!important;background:transparent!important;border-style:dashed!important}
+html.rv body .uxs-s.done i{background:var(--rv-muted-bg)!important;color:var(--rv-muted)!important}
+html.rv body .uxs-h{color:var(--rv-muted)!important}
+html.rv body .p2u-act .p2u-b{border-radius:calc(var(--rv-r-ctrl) - 2px)!important;border:1px solid var(--rv-border-2)!important;background:var(--rv-surface)!important;color:var(--rv-ink)!important;font-weight:500!important;box-shadow:var(--rv-shadow-xs)!important}
+html.rv body .p2u-act .p2u-b:hover{background:var(--rv-muted-bg)!important}
+html.rv body .p2u-act .p2u-b.hint{background:var(--rv-warn-soft)!important;border-color:var(--rv-warn-line)!important;color:var(--rv-warn-ink)!important}
+html.rv body :is(.rx-more,.p2u-fold,a){color:var(--rv-link)!important;text-underline-offset:3px}
+html.rv body .p2u-todo b,html.rv body .p2u-todo strong{color:var(--rv-ink)!important}
+
+/* ---------- toasts ---------- */
+html.rv body .toast{background:var(--rv-surface)!important;color:var(--rv-ink)!important;border:1px solid var(--rv-border)!important;border-radius:var(--rv-r-ctrl)!important;box-shadow:var(--rv-shadow-lg)!important;padding:12px 16px 12px 40px!important;min-height:48px!important;font-size:13.5px!important;font-weight:500!important}
+html.rv body .toast::before{content:""!important;left:14px!important;top:50%!important;bottom:auto!important;width:16px!important;height:16px!important;margin-top:-8px;border-radius:50%!important;background:var(--rv-ok)!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E") center/16px no-repeat}
+html.rv body .toast.warn::before{background:var(--rv-warn)!important}
+html.rv body .toast.bad::before,html.rv body .toast.err::before,html.rv body .toast.error::before{background:var(--rv-bad)!important}
+html.rv body .toast::after{display:none!important}
+html.rv body .toast,html.rv body .toast *{border-left-width:1px}
+
+html.rv body .td-alert{background:var(--rv-surface)!important;color:var(--rv-ink)!important;border:1px solid var(--rv-border)!important;border-left:1px solid var(--rv-border)!important;border-radius:var(--rv-r-ctrl)!important;box-shadow:var(--rv-shadow-lg)!important;padding:12px 14px!important;gap:10px;transition:opacity .2s var(--rv-ease),transform .2s var(--rv-ease)!important}
+html.rv body .td-alert:hover{transform:none!important}
+html.rv body .td-alert p{font-size:13.5px!important;font-weight:500!important;color:var(--rv-ink)!important}
+html.rv body .td-alert .td-alert-icon{width:16px!important;height:16px!important;margin-right:0!important;color:var(--rv-ok)!important}
+html.rv body .td-alert:is(.warning,.warn) .td-alert-icon{color:var(--rv-warn)!important}
+html.rv body .td-alert:is(.error,.danger,.bad) .td-alert-icon{color:var(--rv-bad)!important}
+html.rv body .td-alert:is(.info) .td-alert-icon{color:var(--rv-ink-2)!important}
+html.rv body .td-alert-x{color:var(--rv-muted)!important;opacity:1!important;border-radius:6px}
+html.rv body .td-alert-x:hover{color:var(--rv-ink)!important;background:var(--rv-muted-bg)!important}
+html.rv body .dsh-empty b{color:var(--rv-ink)!important;font-weight:600!important;font-size:15px!important}
+html.rv body .dsh-empty p{color:var(--rv-muted)!important}
+html.rv body .dsh-empty-art i:nth-child(6){background:var(--rv-accent)!important;opacity:.9}
+
+/* ---------- empty states and home ---------- */
+html.rv body :is(.empty,.dsh-empty,.cal-none,.p2u-none){color:var(--rv-muted)!important}
+html.rv body .dsh-empty-art i,html.rv body .dsh-empty-art span{background:var(--rv-border-2)!important}
+html.rv body .ov2-card{background:var(--rv-surface)!important;border:1px solid var(--rv-border)!important;border-radius:var(--rv-r)!important;box-shadow:var(--rv-shadow)!important}
+html.rv body .ov2-ico{background:var(--rv-muted-bg)!important;color:var(--rv-ink-2)!important;border:0!important;border-radius:calc(var(--rv-r-ctrl))!important}
+html.rv body .ov2-n{color:var(--rv-ink)!important;font-variant-numeric:tabular-nums}
+html.rv body .ov2-row:hover{background:var(--rv-muted-bg)!important}
+
+/* ---------- calendar (Client deadlines) ---------- */
+html.rv body .cal2{border:0!important;box-shadow:none!important}
+html.rv body .cal-hero{background:var(--rv-cal-hero)!important;color:var(--rv-cal-hero-ink)!important}
+html.rv body .cal-hero *{color:inherit}
+html.rv body .cal-hero :is(.cal-my,.cal-hnext span,.cal-hnext small){color:var(--rv-cal-hero-muted)!important}
+html.rv body .cal-big{font-family:var(--rv-font-fig)!important;font-weight:600!important;letter-spacing:-.04em!important}
+html.rv body .cal-d.is-today>*:first-child,html.rv body .cal-d.is-today b{background:var(--rv-primary)!important;color:var(--rv-on-primary)!important}
+html.rv body .cal-m.is-on{color:var(--rv-ink)!important;border-color:var(--rv-ink)!important}
+html.rv body .cal-chip{background:var(--rv-surface)!important;border:1px solid var(--rv-border-2)!important;border-radius:99px!important;font-weight:500!important;color:var(--rv-ink-2)!important;box-shadow:var(--rv-shadow-xs)!important}
+
+/* motion: only colour and press; nothing bounces */
+@media (prefers-reduced-motion: reduce){html.rv *{animation:none!important;transition:none!important}}
+html.rv body code{color:var(--rv-ink-2)!important;background:var(--rv-muted-bg)!important;border-radius:4px;font-family:var(--rv-font-mono)!important}
+/* ===== Look A: shadcn. Zinc neutrals, hairlines, 8-12px radius, near-black primary, Mint only as the brand accent ===== */
+html.rv-a{
+  --rv-font:Inter,"Segoe UI Variable Text","Segoe UI",ui-sans-serif,system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --rv-font-display:var(--rv-font);--rv-font-fig:var(--rv-font);--rv-font-mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  --rv-bg:#fafafa;--rv-surface:#ffffff;--rv-muted-bg:#f4f4f5;--rv-field:#ffffff;--rv-th-bg:#fafafa;--rv-footer-bg:#fafafa;
+  --rv-ink:#09090b;--rv-ink-2:#3f3f46;--rv-muted:#67676f;--rv-placeholder:#8b8b94;
+  --rv-border:#e4e4e7;--rv-border-2:#e4e4e7;--rv-card-rule:#f0f0f1;--rv-row-rule:#f0f0f1;--rv-row-hover:#fafafa;--rv-check-border:#a1a1aa;
+  --rv-primary:#18181b;--rv-primary-hover:#27272a;--rv-on-primary:#fafafa;
+  --rv-accent:#0d9488;--rv-accent-ink:#0f766e;--rv-accent-soft:#f0fdfa;--rv-accent-line:#99f6e4;--rv-link:#0f766e;
+  --rv-ring:rgba(13,148,136,.22);--rv-ring-solid:#0d9488;
+  --rv-ok:#16a34a;--rv-ok-ink:#15803d;--rv-ok-soft:#f0fdf4;--rv-ok-line:#bbf7d0;
+  --rv-warn:#d97706;--rv-warn-ink:#a16207;--rv-warn-soft:#fffbeb;--rv-warn-line:#fde68a;
+  --rv-bad:#dc2626;--rv-bad-ink:#b91c1c;--rv-bad-soft:#fef2f2;--rv-bad-line:#fecaca;
+  --rv-info:#3f3f46;--rv-info-soft:#f4f4f5;
+  --rv-r:12px;--rv-r-ctrl:8px;--rv-badge-r:6px;--rv-gap:16px;
+  --rv-shadow:0 1px 2px rgba(0,0,0,.04);--rv-shadow-xs:0 1px 2px rgba(0,0,0,.04);--rv-shadow-lg:0 10px 30px -10px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.05);
+  --rv-badge-bg:#ffffff;--rv-badge-border:#e4e4e7;
+  --rv-key-bg:#ffffff;--rv-key-border:#18181b;--rv-key-shadow:0 0 0 1px #18181b;--rv-key-label:#09090b;
+  --rv-fig:30px;--rv-fig-w:600;--rv-h1:26px;--rv-ph-pad:28px 0 18px;--rv-grp-mb:20px;
+  /* header */
+  --rv-head-bg:#ffffff;--rv-head-ink:#09090b;--rv-head-muted:#71717a;--rv-head-border:#e4e4e7;--rv-head-field:#ffffff;--rv-head-hover:#f4f4f5;--rv-head-kbd:#f4f4f5;--rv-head-rule:#e4e4e7;
+  --rv-logo-bg:#0f766e;--rv-logo-ink:#ffffff;--rv-switch-off:#e4e4e7;
+  /* section menu: ghost buttons, the open one on a soft grey */
+  --rv-nav-track:transparent;--rv-nav-track-border:0;--rv-nav-track-r:0;--rv-nav-pad:0;--rv-nav-gap:2px;--rv-nav-h:34px;--rv-nav-r:8px;
+  --rv-nav-ink:#52525b;--rv-nav-ink-on:#09090b;--rv-nav-hover:#f4f4f5;--rv-nav-active-bg:#f4f4f5;--rv-nav-active-shadow:none;--rv-nav-count:#a1a1aa;--rv-nav-count-on:#71717a;
+  --rv-cal-hero:#f4f4f5;--rv-cal-hero-ink:#09090b;--rv-cal-hero-muted:#52525b;--rv-tab-ink:#5c5c66;--rv-head-kbd-ink:#52525b}
+html.rv-a.dark{
+  --rv-bg:#09090b;--rv-surface:#111113;--rv-muted-bg:#1c1c1f;--rv-field:#111113;--rv-th-bg:#141416;--rv-footer-bg:#141416;
+  --rv-ink:#fafafa;--rv-ink-2:#d4d4d8;--rv-muted:#a1a1aa;--rv-placeholder:#8b8b94;
+  --rv-border:#27272a;--rv-border-2:#2e2e33;--rv-card-rule:#1f1f23;--rv-row-rule:#1f1f23;--rv-row-hover:#161618;--rv-check-border:#52525b;
+  --rv-primary:#fafafa;--rv-primary-hover:#e4e4e7;--rv-on-primary:#18181b;
+  --rv-accent:#2dd4bf;--rv-accent-ink:#5eead4;--rv-accent-soft:rgba(45,212,191,.1);--rv-accent-line:rgba(45,212,191,.3);--rv-link:#5eead4;
+  --rv-ring:rgba(45,212,191,.25);--rv-ring-solid:#2dd4bf;
+  --rv-ok:#4ade80;--rv-ok-ink:#86efac;--rv-ok-soft:rgba(74,222,128,.08);--rv-ok-line:rgba(74,222,128,.25);
+  --rv-warn:#fbbf24;--rv-warn-ink:#fcd34d;--rv-warn-soft:rgba(251,191,36,.08);--rv-warn-line:rgba(251,191,36,.25);
+  --rv-bad:#f87171;--rv-bad-ink:#fca5a5;--rv-bad-soft:rgba(248,113,113,.08);--rv-bad-line:rgba(248,113,113,.25);
+  --rv-info:#d4d4d8;--rv-info-soft:#1c1c1f;
+  --rv-shadow:none;--rv-shadow-xs:none;--rv-shadow-lg:0 10px 30px -10px rgba(0,0,0,.7);
+  --rv-badge-bg:transparent;--rv-badge-border:#2e2e33;
+  --rv-key-bg:#111113;--rv-key-border:#fafafa;--rv-key-shadow:0 0 0 1px #fafafa;--rv-key-label:#fafafa;
+  --rv-head-bg:#09090b;--rv-head-ink:#fafafa;--rv-head-muted:#a1a1aa;--rv-head-border:#27272a;--rv-head-field:#111113;--rv-head-hover:#1c1c1f;--rv-head-kbd:#1c1c1f;--rv-head-rule:#27272a;
+  --rv-logo-bg:#14b8a6;--rv-logo-ink:#042f2e;--rv-switch-off:#3f3f46;
+  --rv-nav-ink:#a1a1aa;--rv-nav-ink-on:#fafafa;--rv-nav-hover:#1c1c1f;--rv-nav-active-bg:#1c1c1f;--rv-nav-count:#71717a;--rv-nav-count-on:#a1a1aa;
+  --rv-cal-hero:#18181b;--rv-cal-hero-ink:#fafafa;--rv-cal-hero-muted:#a1a1aa;--rv-tab-ink:#a1a1aa;--rv-head-kbd-ink:#a1a1aa}
+
+/* screen switcher: shadcn Tabs (grey list, the open screen raised in white) */
+html.rv-a body .td-seg{background:var(--rv-muted-bg)!important;border:0!important;border-radius:10px!important;padding:3px!important;box-shadow:none!important;gap:0!important}
+html.rv-a body .td-seg .td-seg-radio .td-seg-name{height:30px!important;min-height:30px!important;padding:0 12px!important;font-size:13.5px!important;font-weight:500!important;color:var(--rv-tab-ink)!important;border-radius:7px!important;letter-spacing:0!important;display:inline-flex;align-items:center}
+html.rv-a body .td-seg .td-seg-radio .td-seg-name:hover{color:var(--rv-ink)!important}
+html.rv-a body .td-seg .od-slide{background:var(--rv-surface)!important;border:0!important;border-radius:7px!important;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04)!important}
+html.rv-a.dark body .td-seg .od-slide{background:#09090b!important;box-shadow:0 0 0 1px #2e2e33!important}
+html.rv-a body .td-seg .td-seg-radio input:checked+.td-seg-name{color:var(--rv-ink)!important;background:transparent!important}
+html.rv-a body .td-seg:not(.od-slide-on) .td-seg-radio input:checked+.td-seg-name{background:var(--rv-surface)!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important}
+html.rv-a body .td-seg .td-seg-radio input:focus-visible+.td-seg-name{outline:2px solid var(--rv-ring-solid)!important;outline-offset:1px}
+/* ===== Look B: shadcn + a few Magic UI touches (html.rv-a.rv-b). A faint dot field behind the page title,
+   number ticker on tile figures (rv.js), a thin moving border beam on the one primary action card,
+   a shimmer on the main push button. All still under prefers-reduced-motion. ===== */
+html.rv-b{--rv-dot:rgba(9,9,11,.22);--rv-shimmer:rgba(255,255,255,.28);--rv-beam-a:#0d9488;--rv-beam-b:#5eead4}
+html.rv-b.dark{--rv-dot:rgba(250,250,250,.16);--rv-shimmer:rgba(9,9,11,.14);--rv-beam-a:#2dd4bf;--rv-beam-b:#ccfbf1}
+
+/* dot field: only behind the title area, fading out to the right and down */
+html.rv-b body main.content{position:relative}
+html.rv-b body main.content::before{content:"";position:absolute;left:0;right:0;top:0;height:300px;pointer-events:none;z-index:0;
+  background-image:radial-gradient(var(--rv-dot) 1px,transparent 1.2px);background-size:18px 18px;background-position:9px 9px;
+  -webkit-mask-image:radial-gradient(ellipse 60% 100% at 18% 0%,#000 10%,transparent 72%);mask-image:radial-gradient(ellipse 60% 100% at 18% 0%,#000 10%,transparent 72%)}
+html.rv-b body main.content>*{position:relative;z-index:1}
+
+/* border beam on the one primary action card: a short light travelling round the edge (Magic UI BorderBeam, in CSS) */
+html.rv-b body .rv-beam{position:relative}
+html.rv-b body .rv-beam>.rv-beam-el{position:absolute;inset:-1px;border-radius:inherit;border:2px solid transparent;pointer-events:none;z-index:2;
+  -webkit-mask:linear-gradient(transparent,transparent),linear-gradient(#fff,#fff);-webkit-mask-clip:padding-box,border-box;-webkit-mask-composite:source-in;
+  mask:linear-gradient(transparent,transparent),linear-gradient(#fff,#fff);mask-clip:padding-box,border-box;mask-composite:intersect}
+html.rv-b body .rv-beam>.rv-beam-el>i{position:absolute;width:180px;aspect-ratio:1;background:linear-gradient(to left,var(--rv-beam-a),var(--rv-beam-b),transparent);
+  offset-path:rect(0 auto auto 0 round 180px);offset-anchor:90% 50%;animation:rvBeam 10s linear infinite}
+@keyframes rvBeam{from{offset-distance:0%}to{offset-distance:100%}}
+html:not(.rv-b) .rv-beam-el{display:none}
+
+/* shimmer on the main push button */
+html.rv-b body :is(.od-hb-go,.p2u-push:not(:disabled)){position:relative;overflow:hidden;isolation:isolate}
+html.rv-b body :is(.od-hb-go,.p2u-push:not(:disabled))::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(105deg,transparent 38%,var(--rv-shimmer) 50%,transparent 62%) no-repeat;background-size:250% 100%;background-position:150% 0;
+  animation:rvShimmer 3.6s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes rvShimmer{0%{background-position:150% 0}55%,100%{background-position:-60% 0}}
+
+@media (prefers-reduced-motion: reduce){
+  html.rv-b body .rv-beam>.rv-beam-el>i{animation:none!important;display:none}
+  html.rv-b body .rv-beam>.rv-beam-el{border-color:var(--rv-beam-a);-webkit-mask:none;mask:none;opacity:.6}
+  html.rv-b body :is(.od-hb-go,.p2u-push)::after{display:none!important}}
+/* ===== Look C: Ledger. A pine-green header that stays put (the brand's deep green, kept to the frame), warm paper pages,
+   ruled tables like an account book, underline tabs, Manrope (already inside the file, so every PC shows the same type) ===== */
+html.rv-c{
+  --rv-font:'Manrope',"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --rv-font-display:var(--rv-font);--rv-font-fig:var(--rv-font);--rv-font-mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  --rv-bg:#f4f3ee;--rv-surface:#ffffff;--rv-muted-bg:#f1efe8;--rv-field:#ffffff;--rv-th-bg:#ffffff;--rv-footer-bg:#faf9f5;
+  --rv-ink:#1a1916;--rv-ink-2:#3d3a33;--rv-muted:#67635a;--rv-placeholder:#8a857a;
+  --rv-border:#e4e1d8;--rv-border-2:#d6d2c6;--rv-card-rule:#ece9e1;--rv-row-rule:#ece9e1;--rv-row-hover:#faf9f5;--rv-check-border:#a8a396;
+  --rv-primary:#0b6b5f;--rv-primary-hover:#095a50;--rv-on-primary:#ffffff;
+  --rv-accent:#0f766e;--rv-accent-ink:#0b6b5f;--rv-accent-soft:#e7f3f0;--rv-accent-line:#b5dcd4;--rv-link:#0b6b5f;
+  --rv-ring:rgba(15,118,110,.2);--rv-ring-solid:#0f766e;
+  --rv-ok:#15803d;--rv-ok-ink:#166534;--rv-ok-soft:#eef6ee;--rv-ok-line:#cfe5d0;
+  --rv-warn:#b45309;--rv-warn-ink:#92400e;--rv-warn-soft:#fbf3e4;--rv-warn-line:#efd9b0;
+  --rv-bad:#b91c1c;--rv-bad-ink:#991b1b;--rv-bad-soft:#fbeeec;--rv-bad-line:#efc9c4;
+  --rv-info:#3d3a33;--rv-info-soft:#f1efe8;
+  --rv-r:10px;--rv-r-ctrl:7px;--rv-badge-r:4px;--rv-gap:16px;
+  --rv-shadow:none;--rv-shadow-xs:none;--rv-shadow-lg:0 12px 32px -12px rgba(26,25,22,.22),0 2px 6px rgba(26,25,22,.06);
+  --rv-badge-bg:#faf9f5;--rv-badge-border:#e4e1d8;
+  --rv-key-bg:#0f2a26;--rv-key-border:#0f2a26;--rv-key-shadow:none;--rv-key-label:#a9c4bd;
+  --rv-fig:32px;--rv-fig-w:700;--rv-h1:30px;--rv-ph-pad:30px 0 18px;--rv-grp-mb:24px;
+  --rv-head-bg:#0f2a26;--rv-head-ink:#f2f7f5;--rv-head-muted:#a9c4bd;--rv-head-border:#28473f;--rv-head-field:#163731;--rv-head-hover:#1d423b;--rv-head-kbd:#0f2a26;--rv-head-rule:#0f2a26;
+  --rv-logo-bg:#5eead4;--rv-logo-ink:#0f2a26;--rv-switch-off:#3a5a53;
+  --rv-nav-track:transparent;--rv-nav-track-border:0;--rv-nav-track-r:0;--rv-nav-pad:0;--rv-nav-gap:4px;--rv-nav-h:44px;--rv-nav-r:0;
+  --rv-nav-ink:#b9cec8;--rv-nav-ink-on:#ffffff;--rv-nav-hover:transparent;--rv-nav-active-bg:transparent;--rv-nav-active-shadow:inset 0 -2px 0 #5eead4;--rv-nav-count:#7f9d96;--rv-nav-count-on:#a9c4bd;
+  --rv-cal-hero:#0f2a26;--rv-cal-hero-ink:#f2f7f5;--rv-cal-hero-muted:#a9c4bd}
+html.rv-c.dark{
+  --rv-bg:#0d1311;--rv-surface:#131b19;--rv-muted-bg:#1a2421;--rv-field:#111816;--rv-th-bg:#131b19;--rv-footer-bg:#111816;
+  --rv-ink:#edf3f1;--rv-ink-2:#cbd8d4;--rv-muted:#97a9a4;--rv-placeholder:#7f918c;
+  --rv-border:#233029;--rv-border-2:#2c3b36;--rv-card-rule:#1d2824;--rv-row-rule:#1d2824;--rv-row-hover:#161f1c;--rv-check-border:#4b5f59;
+  --rv-primary:#5eead4;--rv-primary-hover:#99f6e4;--rv-on-primary:#042f2a;
+  --rv-accent:#2dd4bf;--rv-accent-ink:#5eead4;--rv-accent-soft:rgba(45,212,191,.1);--rv-accent-line:rgba(45,212,191,.3);--rv-link:#5eead4;
+  --rv-ring:rgba(45,212,191,.25);--rv-ring-solid:#2dd4bf;
+  --rv-ok:#4ade80;--rv-ok-ink:#86efac;--rv-ok-soft:rgba(74,222,128,.08);--rv-ok-line:rgba(74,222,128,.25);
+  --rv-warn:#fbbf24;--rv-warn-ink:#fcd34d;--rv-warn-soft:rgba(251,191,36,.08);--rv-warn-line:rgba(251,191,36,.25);
+  --rv-bad:#f87171;--rv-bad-ink:#fca5a5;--rv-bad-soft:rgba(248,113,113,.08);--rv-bad-line:rgba(248,113,113,.25);
+  --rv-info:#cbd8d4;--rv-info-soft:#1a2421;--rv-shadow-lg:0 12px 32px -12px rgba(0,0,0,.7);
+  --rv-badge-bg:transparent;--rv-badge-border:#2c3b36;
+  --rv-key-bg:#0a2420;--rv-key-border:#1f4a42;--rv-key-label:#9cc5bb;
+  --rv-head-bg:#0a100e;--rv-head-field:#131b19;--rv-head-border:#233029;--rv-head-hover:#1a2421;--rv-head-kbd:#0a100e;--rv-head-rule:#1d2824;
+  --rv-cal-hero:#0a2420;--rv-switch-off:#2c3b36}
+
+/* header: one pine block (top bar + menu), the menu as underline tabs on its bottom edge */
+html.rv-c body .td-topnav,html.rv-c body .main-wrap>.td-topnav{padding:0 24px!important}
+html.rv-c body header.topbar{padding:14px 24px 6px!important}
+html.rv-c body .td-topnav #tdNav8.nav-list .nav-btn{padding:0 10px!important;font-weight:600!important;font-size:14px!important}
+html.rv-c body .td-topnav #tdNav8.nav-list .nav-btn:hover{color:#fff!important;box-shadow:inset 0 -2px 0 rgba(255,255,255,.28)!important}
+html.rv-c body .td-topnav #tdNav8.nav-list .nav-btn.active{box-shadow:inset 0 -2px 0 #5eead4!important}
+html.rv-c body .td-topnav #tdNav8.nav-list .nav-btn:focus-visible{outline-color:#5eead4!important;outline-offset:-2px!important}
+html.rv-c body #odBar{align-self:center}
+html.rv-c body #odBar .od-pill{height:36px!important;min-height:36px!important}
+html.rv-c body header.topbar :is(.switch-wrap,.hdr-sel,.icon-btn,.conn-badge,.search-box):focus-within{outline:2px solid #5eead4;outline-offset:1px}
+html.rv-c body .switch::after,html.rv-c body .switch::before{background:#fff!important}
+
+/* title */
+html.rv-c body .page-header h1,html.rv-c body .page-header #topTitle{font-weight:700!important;letter-spacing:-.03em!important}
+
+/* screen switcher: underline tabs on a full-width rule */
+html.rv-c body .td-grp{border-bottom:1px solid var(--rv-border-2)!important;padding-bottom:0!important;align-items:flex-end!important}
+html.rv-c body .td-seg{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;gap:20px!important;margin-bottom:-1px}
+html.rv-c body .td-seg .td-seg-radio .td-seg-name{height:40px!important;min-height:40px!important;padding:0 2px!important;font-size:14px!important;font-weight:600!important;color:var(--rv-muted)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:inline-flex;align-items:center}
+html.rv-c body .td-seg .td-seg-radio .td-seg-name:hover{color:var(--rv-ink)!important}
+html.rv-c body .td-seg .od-slide{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:inset 0 -2px 0 var(--rv-accent)!important}
+html.rv-c body .td-seg .td-seg-radio input:checked+.td-seg-name{color:var(--rv-ink)!important;background:transparent!important}
+html.rv-c body .td-seg:not(.od-slide-on) .td-seg-radio input:checked+.td-seg-name{box-shadow:inset 0 -2px 0 var(--rv-accent)!important}
+html.rv-c body .td-seg .td-seg-radio input:focus-visible+.td-seg-name{outline:2px solid var(--rv-ring-solid)!important;outline-offset:2px}
+html.rv-c body .td-purpose{padding-bottom:11px;font-size:13.5px}
+
+/* tiles: the figure leads; the key tile on the 2B page in pine */
+html.rv-c body .stat-card .stat-label{color:var(--rv-muted)!important;font-weight:600!important;font-size:13px!important}
+html.rv-c body .stat-card .stat-val{margin-top:10px!important}
+html.rv-c body .p2u-stat:first-child b,html.rv-c body .p2u-stat:first-child{color:#fff!important}
+html.rv-c body .p2u-stat:first-child small{color:var(--rv-key-label)!important}
+html.rv-c body .p2u-stat span{font-weight:600!important;color:var(--rv-muted)!important;font-size:13px!important}
+html.rv-c body .p2u-stat:first-child span{color:var(--rv-key-label)!important}
+
+/* account-book tables: a firm rule under the heading, hairlines between rows, figures in tabular digits */
+html.rv-c body th{background:var(--rv-th-bg)!important;color:var(--rv-ink-2)!important;font-weight:600!important;font-size:12.5px!important;border-bottom:1.5px solid var(--rv-ink-2)!important}
+html.rv-c.dark body th{border-bottom-color:#4b5f59!important}
+html.rv-c body td.num,html.rv-c body .num{font-variant-numeric:tabular-nums lining-nums}
+
+/* cards: flat paper, a rule under the heading */
+html.rv-c body :is(.card-title,.card-header h2,.card-header h3){font-weight:700!important;letter-spacing:-.02em!important}
+html.rv-c body .btn{font-weight:600!important}
+html.rv-c body .uxs-s i{background:var(--rv-head-bg)!important;color:#fff!important}
+html.rv-c.dark body .uxs-s i{background:var(--rv-primary)!important;color:var(--rv-on-primary)!important}
+
+.r6-tol{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--rv-line,#E3E7E5);border-radius:8px;font-size:13px}
+.r6-tol label{display:inline-flex;align-items:center;gap:6px}
+.r6-tol input{width:64px;padding:4px 6px;border:1px solid var(--rv-line,#D5DEDB);border-radius:6px;font:inherit;text-align:right;background:transparent;color:inherit}
+.r6-tol .muted{font-size:12px}
+.r6-risk{margin-top:14px}
+.r6-h{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.r6-h .muted{font-size:12px}
+.r6-t td.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.r6-warn{margin:0 0 10px;padding:9px 12px;border-radius:8px;background:#FFF4DD;color:#7A4A00;font-size:13px;line-height:1.5}
+html.dark .r6-warn{background:#3A2C0F;color:#F5D79B}
+.p2s-unk{display:block;margin-top:4px;color:#8A5300}
+html.dark .p2s-unk{color:#F5D79B}
+.jv-nf{flex-wrap:wrap;row-gap:8px}
+.jv-nf .jv-led{width:150px;padding:2px 6px;border:1px solid var(--rv-line,#D5DEDB);border-radius:6px;font:inherit;background:transparent;color:inherit}
+.jv-nf .jv-rec{display:inline-flex;align-items:center;gap:8px}
+.jv-nf .jv-err{color:#B42318}
 
 </style>
 
@@ -4078,7 +4614,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.17 · Updated on 17-12-2026 20:52 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 10:46 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -6195,7 +6731,7 @@ function grNormalizeDate(raw) {
 }
 
 function grToTallyDate(isoDate) {
-  return String(isoDate || "2026-11-23").replace(/-/g, "");
+  return String(isoDate || (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`)(new Date())).replace(/-/g, "");
 }
 
 function grEscapeXml(str) {
@@ -6638,9 +7174,8 @@ function getConfig() {
     post14th: document.getElementById("cfgPost14th").value,
     reversalLedger: document.getElementById("cfgReversalLedger").value.trim() || "ITC Reversal / Expense",
     inputGstLedger: document.getElementById("cfgInputGstLedger").value.trim() || "Input GST Receivable",
-    evalDate: "2026-11-23"
-  };
-}
+    evalDate: (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`)(new Date())
+  }; }
 
 function parseCsvSimple(text) {
   const lines = text.split(/\r?\n/).filter(l => l.trim());
@@ -18481,7 +19016,13 @@ function gretRender() {
     + `</tbody></table></div><p class="muted" style="margin-top:8px;font-size:12px">Tolerance ₹1, cess included. 2B: B2B, amendments and notes — not reverse charge, ITC available only.</p>`;
 }
 const G1_DROP = (lab = 'Load files', acc = '.json,.zip,.pdf') => `<label class="btn sm" style="cursor:pointer">${lab}<input type="file" multiple accept="${acc}" style="display:none" onchange="g1Files(this)"></label>`;
-// ---- Advance tax calculator, tax year 2026-27 (Income-tax Act, 2025). Estimate only. ----
+// ---- Advance tax calculator, tax year chosen at the top (Income-tax Act, 2025). Estimate only. ----
+// Year follows the FY chosen at the top (TDK.fy), else today's: rolls over by itself every 1 April.
+const atY = () => { const y = +((typeof TDK !== 'undefined' && TDK.fy) || 0); return y > 2000 ? y : +tdFy().start.slice(0, 4); };
+const atTY = () => `${atY()}-${String(atY() + 1).slice(2)}`;
+const atW = k => ({ jun: `By 15 Jun ${atY()}`, sep: `By 15 Sep ${atY()}`, dec: `By 15 Dec ${atY()}`, mar: `By 15 Mar ${atY() + 1}` })[k];
+const atRatesNote = () => atY() > 2026 ? ` Rates for tax year ${atTY()}: the Finance Act 2026 rates are used; a Finance Act ${atY()} may change them, so check before relying on the figures.` : '';
+
 function advTaxCalc(i) {
   const R = v => Math.round(v), n = v => Math.max(0, +v || 0), H = v => Math.floor(v / 100) * 100;
   const type = i.type, newReg = i.regime === 'new' && (type === 'ind' || type === 'huf');
@@ -18526,12 +19067,12 @@ function advTaxCalc(i) {
   const exempt = !!i.srExempt && type === 'ind' && i.age !== 'jr';
   const liable = !exempt && due >= 10000;
   const pres = !!i.presumptive;
-  const sched = pres ? [[0, 'By 15 Mar 2027', 1]] : [[.15, 'By 15 Jun 2026', .15], [.45, 'By 15 Sep 2026', .45], [.75, 'By 15 Dec 2026', .75], [1, 'By 15 Mar 2027', 1]];
+  const sched = pres ? [[0, atW('mar'), 1]] : [[.15, atW('jun'), .15], [.45, atW('sep'), .45], [.75, atW('dec'), .75], [1, atW('mar'), 1]];
   const paid = [n(i.p1), n(i.p2), n(i.p3), n(i.p4), n(i.p5)];
   const cum = [paid[0], paid[0] + paid[1], paid[0] + paid[1] + paid[2], paid[0] + paid[1] + paid[2] + paid[3]];
   const rows = []; let i234c = 0;
   if (liable) {
-    if (pres) { const need = due, sh = Math.max(0, need - cum[3]); const it = R(H(sh) * .01); i234c += it; rows.push({ when: 'By 15 Mar 2027', pct: 100, inst: R(need), need: R(need), paid: R(cum[3]), short: R(sh), int: it }); }
+    if (pres) { const need = due, sh = Math.max(0, need - cum[3]); const it = R(H(sh) * .01); i234c += it; rows.push({ when: atW('mar'), pct: 100, inst: R(need), need: R(need), paid: R(cum[3]), short: R(sh), int: it }); }
     else sched.forEach(([p, when], k) => { const need = due * p, sh = Math.max(0, need - cum[k]);
       let eff = sh; if (k === 0 && cum[0] >= due * .12) eff = 0; if (k === 1 && cum[1] >= due * .36) eff = 0;
       const it = R(H(eff) * .01 * (k < 3 ? 3 : 1)); i234c += it; rows.push({ when, pct: p * 100, inst: R(need) - (k ? R(due * sched[k - 1][0]) : 0), need: R(need), paid: R(cum[k]), short: R(sh), int: it, relief: eff === 0 && sh > 0 }); });
@@ -18539,8 +19080,8 @@ function advTaxCalc(i) {
   const totPaid = paid.reduce((a, b) => a + b, 0);
   let i234b = 0, bMonths = 0, bNote = '';
   if (liable) {
-    if (totPaid < due * .9) { const pd = i.payDate || '2027-07-31'; bMonths = (function (d1, d2) { const a = new Date(d1), b = new Date(d2); if (isNaN(b) || b <= a) return 0; let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(); if (b.getDate() > a.getDate()) m++; return Math.max(1, m); })('2027-04-01', pd);
-      i234b = R(H(Math.max(0, due - totPaid)) * .01 * bMonths); bNote = `1% × ${bMonths} month(s) from 1 Apr 2027 on ₹${R(Math.max(0, due - totPaid)).toLocaleString('en-IN')}`; }
+    if (totPaid < due * .9) { const pd = i.payDate || `${atY() + 1}-07-31`; bMonths = (function (d1, d2) { const a = new Date(d1), b = new Date(d2); if (isNaN(b) || b <= a) return 0; let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(); if (b.getDate() > a.getDate()) m++; return Math.max(1, m); })(`${atY() + 1}-04-01`, pd);
+      i234b = R(H(Math.max(0, due - totPaid)) * .01 * bMonths); bNote = `1% × ${bMonths} month(s) from 1 Apr ${atY() + 1} on ₹${R(Math.max(0, due - totPaid)).toLocaleString('en-IN')}`; }
     else bNote = 'Advance tax paid is 90% or more of the tax due: no interest under s.424';
   }
   return { presInc, normal, special, total, std, base, rebate, relief, sur, spTax, cess: R(cess), tax, credits, due, liable, exempt, pres, rows, i234c, i234b, bNote, totPaid, ...(() => { const sat = n(i.sat), rd = i.retDue || '', ro = i.retOn || '', b4 = Math.floor(Math.max(0, due - totPaid - sat) / 100) * 100, m4 = (typeof odMonthsAfter === 'function') ? odMonthsAfter(rd, ro) : 0;
@@ -18553,7 +19094,7 @@ function _advTaxUnused() {
 }
 function advTaxRun() {
   const g = id => document.getElementById(id), v = id => parseFloat(String(g(id).value).replace(/,/g, '')) || 0;
-  const pd = tdIsoDate(g('atPayDate').value) || '2027-07-31';
+  const pd = tdIsoDate(g('atPayDate').value) || `${atY() + 1}-07-31`;
   const inp = { type: g('atType').value, regime: g('atRegime').value, age: g('atAge').value, resident: g('atRes').value, salary: v('atSal'), hp: v('atHp'), biz: v('atBiz'), other: v('atOth'), special: v('atSp'), specialTax: v('atSpTax'), ded: v('atDed'), tds: v('atTds'), p1: v('atP1'), p2: v('atP2'), p3: v('atP3'), p4: v('atP4'), p5: v('atP5'), tDig: v('atTDig'), tCash: v('atTCash'), tProf: v('atTProf'), presumptive: g('atPres').checked, srExempt: g('atSr').checked, payDate: pd, sat: v('atSat'), retDue: g('atRetDue').value, retOn: tdIsoDate(g('atRetOn').value) || '' };
   const r = advTaxCalc(inp); window.advTaxLast = r;
   const f = x => '₹' + Math.round(x).toLocaleString('en-IN');
@@ -18593,20 +19134,20 @@ function advTaxRun() {
 function advTaxCopy() {
   const r = window.advTaxLast; if (!r || !r.rows.length) return toast('Calculate first.', 'warn');
   const f = x => '₹' + Math.round(x).toLocaleString('en-IN'), co = (typeof state !== 'undefined' && state.company) || '';
-  const txt = [`Advance tax, tax year 2026-27${co ? ' (' + co + ')' : ''}`, `Estimated tax after TDS/TCS: ${f(r.due)}`, '',
+  const txt = [`Advance tax, tax year ${atTY()}${co ? ' (' + co + ')' : ''}`, `Estimated tax after TDS/TCS: ${f(r.due)}`, '',
     ...r.rows.map(x => `${x.when}: pay ${f(Math.max(0, x.need - x.paid))} (instalment ${f(x.inst)}, total ${f(x.need)} by then)`), '',
     'Estimate only. Please share any change in income so we can revise it.'].join('\n');
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Schedule copied.', 'ok'), () => { prompt('Copy this:', txt); });
 }
 function advTaxIcs() {
   const r = window.advTaxLast; if (!r || !r.rows.length) return toast('Calculate first.', 'warn');
-  const d = { 'By 15 Jun 2026': '20260615', 'By 15 Sep 2026': '20260915', 'By 15 Dec 2026': '20261215', 'By 15 Mar 2027': '20270315' };
-  const ev = r.rows.map((x, k) => `BEGIN:VEVENT\r\nUID:od-advtax-${k}-${d[x.when]}@officedesk\r\nDTSTAMP:20260401T000000Z\r\nDTSTART;VALUE=DATE:${d[x.when]}\r\nSUMMARY:Advance tax ${x.pct}% (₹${x.need.toLocaleString('en-IN')} cumulative)\r\nBEGIN:VALARM\r\nTRIGGER:-P3D\r\nACTION:DISPLAY\r\nDESCRIPTION:Advance tax due\r\nEND:VALARM\r\nEND:VEVENT`).join('\r\n');
+  const d = { [atW('jun')]: `${atY()}0615`, [atW('sep')]: `${atY()}0915`, [atW('dec')]: `${atY()}1215`, [atW('mar')]: `${atY() + 1}0315` };
+  const ev = r.rows.map((x, k) => `BEGIN:VEVENT\r\nUID:od-advtax-${k}-${d[x.when]}@officedesk\r\nDTSTAMP:${atY()}0401T000000Z\r\nDTSTART;VALUE=DATE:${d[x.when]}\r\nSUMMARY:Advance tax ${x.pct}% (₹${x.need.toLocaleString('en-IN')} cumulative)\r\nBEGIN:VALARM\r\nTRIGGER:-P3D\r\nACTION:DISPLAY\r\nDESCRIPTION:Advance tax due\r\nEND:VALARM\r\nEND:VEVENT`).join('\r\n');
   const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Office Desk//Advance tax//EN\r\n${ev}\r\nEND:VCALENDAR\r\n`;
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'Advance tax 2026-27.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `Advance tax ${atTY()}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-tdAddScreen('advtax', ['Advance tax', 'Advance tax calculator', 'Tax year 2026-27: tax on your income, the instalments, and the interest if one is missed.'], `
-<div class="card"><div class="card-header"><div><h2 class="card-title">Advance tax calculator</h2><p class="card-desc">An estimate for tax year 2026-27 under the Income-tax Act, 2025. Rates are the Finance Act 2026 rates. Enter the expected income for the year; the instalment table shows what to pay and when.</p></div></div>
+tdAddScreen('advtax', ['Advance tax', 'Advance tax calculator', 'Tax year chosen at the top: tax on your income, the instalments, and the interest if one is missed.'], `
+<div class="card"><div class="card-header"><div><h2 class="card-title">Advance tax calculator</h2><p class="card-desc">An estimate for tax year <span class="at-ty">2026-27</span> under the Income-tax Act, 2025. Rates are the Finance Act 2026 rates.<span class="at-rn"></span> Enter the expected income for the year; the instalment table shows what to pay and when.</p></div></div>
 <div class="card-content">
 <div class="row"><div class="field"><label>Who pays</label><select id="atType"><option value="ind">Individual</option><option value="huf">HUF</option><option value="firm">Firm / LLP (30%)</option><option value="co22">Company, 22% regime</option><option value="co25">Company, 25%</option><option value="co30">Company, 30%</option></select></div>
 <div class="field"><label>Regime (individual / HUF)</label><select id="atRegime"><option value="new">New regime (s.202)</option><option value="old">Old regime</option></select></div>
@@ -18615,8 +19156,8 @@ tdAddScreen('advtax', ['Advance tax', 'Advance tax calculator', 'Tax year 2026-2
 <div class="row"><div class="field"><label>Salary (gross)</label><input id="atSal" inputmode="numeric" value="0"></div><div class="field"><label>House property (net)</label><input id="atHp" inputmode="numeric" value="0"></div><div class="field"><label>Business / profession profit</label><input id="atBiz" inputmode="numeric" value="0"></div><div class="field"><label>Other income (interest etc.)</label><input id="atOth" inputmode="numeric" value="0"></div></div>
 <div class="row"><div class="field"><label>Special-rate income</label><input id="atSp" inputmode="numeric" value="0"></div><div class="field"><label>Tax on special income</label><input id="atSpTax" inputmode="numeric" value="0"></div><div class="field"><label>VI-A deductions (old)</label><input id="atDed" inputmode="numeric" value="0"></div><div class="field"><label>TDS / TCS for the year</label><input id="atTds" inputmode="numeric" value="0"></div></div>
 <div class="row"><div class="field"><label>Digital turnover (6%, s.58)</label><input id="atTDig" inputmode="numeric" value="0"></div><div class="field"><label>Other turnover (8%, s.58)</label><input id="atTCash" inputmode="numeric" value="0"></div><div class="field"><label>Professional receipts (50%, s.58)</label><input id="atTProf" inputmode="numeric" value="0"></div></div>
-<div class="row"><div class="field"><label>Paid by 15 Jun</label><input id="atP1" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 Jun to 15 Sep</label><input id="atP2" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 Sep to 15 Dec</label><input id="atP3" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 Dec to 15 Mar</label><input id="atP4" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 to 31 Mar</label><input id="atP5" inputmode="numeric" value="0"></div><div class="field"><label>Balance will be paid on</label><input id="atPayDate" value="31-07-2027"></div></div>
-<div class="row"><div class="field"><label>Return due date 2027 (s.263(1))</label><select id="atRetDue"><option value="2027-07-31">31 Jul (no business)</option><option value="2027-08-31">31 Aug (business, no audit)</option><option value="2027-10-31">31 Oct (audit, company)</option><option value="2027-11-30">30 Nov (transfer pricing)</option></select></div><div class="field"><label>Return filed on (if late)</label><input id="atRetOn" placeholder="DD-MM-YYYY"></div><div class="field"><label>Self-assessment tax paid before the due date</label><input id="atSat" inputmode="numeric" value="0"></div></div>
+<div class="row"><div class="field"><label>Paid by 15 Jun</label><input id="atP1" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 Jun to 15 Sep</label><input id="atP2" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 Sep to 15 Dec</label><input id="atP3" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 Dec to 15 Mar</label><input id="atP4" inputmode="numeric" value="0"></div><div class="field"><label>Paid 16 to 31 Mar</label><input id="atP5" inputmode="numeric" value="0"></div><div class="field"><label>Balance will be paid on</label><input id="atPayDate" value=""></div></div>
+<div class="row"><div class="field"><label>Return due date <span class="at-ny">2027</span> (s.263(1))</label><select id="atRetDue"></select></div><div class="field"><label>Return filed on (if late)</label><input id="atRetOn" placeholder="DD-MM-YYYY"></div><div class="field"><label>Self-assessment tax paid before the due date</label><input id="atSat" inputmode="numeric" value="0"></div></div>
 <div class="row"><label class="tgl"><input type="checkbox" id="atPres"> All business income is presumptive (one instalment by 15 March, s.58(2))</label><label class="tgl"><input type="checkbox" id="atSr"> Resident senior citizen with no business income (not liable)</label><button class="btn primary" onclick="advTaxRun()">Calculate</button><button class="btn" onclick="advTaxXlsx()">Export to Excel</button></div>
 <div id="atOut" style="margin-top:16px"></div>
 <p class="muted" style="font-size:12px;margin-top:14px">Estimate only. Surcharge and cess are shown at the Finance Act rates without a section reference. Not covered: tax on special-rate income, capital gains that arise after an instalment date (the instalment rule eases for them), the advance-tax rules for capital gains and dividend, and the ₹10,000 limit being tested on a different year's figures.</p>
@@ -18626,13 +19167,13 @@ function advTaxXlsx() {
   const g = id => document.getElementById(id), v = id => parseFloat(String(g(id).value).replace(/,/g, '')) || 0;
   const type = g('atType').value, per = type === 'ind' || type === 'huf', nw = per && g('atRegime').value === 'new', age = g('atAge').value;
   const flat = { firm: .30, co22: .22, co25: .25, co30: .30 }[type];
-  const pd = tdIsoDate(g('atPayDate').value) || '2027-07-31';
-  const bm = (() => { const a = new Date('2027-04-01'), b = new Date(pd); if (isNaN(b) || b <= a) return 0; let m = (b.getFullYear() - 2027) * 12 + b.getMonth() - 3; if (b.getDate() > 1) m++; return Math.max(1, m); })();
+  const pd = tdIsoDate(g('atPayDate').value) || `${atY() + 1}-07-31`;
+  const bm = (() => { const a = new Date(`${atY() + 1}-04-01`), b = new Date(pd); if (isNaN(b) || b <= a) return 0; let m = (b.getFullYear() - (atY() + 1)) * 12 + b.getMonth() - 3; if (b.getDate() > 1) m++; return Math.max(1, m); })();
   const rows = [], K = {}, B = t => ({ v: t, bold: true });
   const put = (key, label, cell, note) => { rows.push([{ v: label }, cell, note ? { v: note } : null]); if (key) K[key] = 'B' + rows.length; };
   const F = s => s.replace(/\{(\w+)\}/g, (_, k) => { if (!K[k]) throw new Error('ref ' + k); return K[k]; });
   const typeName = g('atType').selectedOptions[0].text, co = (typeof state !== 'undefined' && state.company) || '';
-  rows.push([{ v: 'ADVANCE TAX WORKING: TAX YEAR 2026-27 (INCOME-TAX ACT, 2025)', title: true }]);
+  rows.push([{ v: `ADVANCE TAX WORKING: TAX YEAR ${atTY()} (INCOME-TAX ACT, 2025)`, title: true }]);
   rows.push([{ v: `${co ? co + ' · ' : ''}${typeName}${per ? ' · ' + (nw ? 'new regime (s.202)' : 'old regime') : ''} · Estimate. Edit column B inputs; totals recalculate. Re-export if you change the person type or regime.` }], []);
   rows.push([B('1. INPUTS'), B('Amount'), B('Note')]);
   put('sal', 'Salary (gross)', { v: v('atSal') });
@@ -18650,9 +19191,9 @@ function advTaxXlsx() {
   put('rebok', 'Rebate allowed? (1 = yes)', { v: per && g('atRes').value !== 'no' ? 1 : 0 }, 'resident individual / HUF only');
   put('exempt', 'Senior citizen, no business income? (1 = yes)', { v: g('atSr').checked && type === 'ind' && age !== 'jr' ? 1 : 0 }, 'not liable to advance tax (s.408)');
   put('pres', 'Presumptive, one instalment? (1 = yes)', { v: g('atPres').checked ? 1 : 0 }, 'pay 100% by 15 March (s.58(2))');
-  put('p1', 'Paid by 15 Jun 2026', { v: v('atP1') }); put('p2', 'Paid 16 Jun to 15 Sep', { v: v('atP2') }); put('p3', 'Paid 16 Sep to 15 Dec', { v: v('atP3') });
+  put('p1', `Paid by 15 Jun ${atY()}`, { v: v('atP1') }); put('p2', 'Paid 16 Jun to 15 Sep', { v: v('atP2') }); put('p3', 'Paid 16 Sep to 15 Dec', { v: v('atP3') });
   put('p4', 'Paid 16 Dec to 15 Mar', { v: v('atP4') }); put('p5', 'Paid 16 to 31 Mar', { v: v('atP5') });
-  put('bm', 'Months from 1 Apr 2027 to paying the balance', { v: bm }, `part month counts as a full month (Rule 269); balance date ${pd}`);
+  put('bm', `Months from 1 Apr ${atY() + 1} to paying the balance`, { v: bm }, `part month counts as a full month (Rule 269); balance date ${pd}`);
   const rDue = g('atRetDue').value, rOn = tdIsoDate(g('atRetOn').value) || '', m423 = typeof odMonthsAfter === 'function' ? odMonthsAfter(rDue, rOn) : 0;
   put('sat', 'Self-assessment tax paid before the return due date', { v: v('atSat') }, 'reduces interest for a late return (s.423)');
   put('m423', 'Months the return was late', { v: m423 }, rOn ? `due ${tdD(rDue)}, filed ${tdD(rOn)}; part month counts as a full month` : 'no late filing date entered');
@@ -18690,7 +19231,7 @@ function advTaxXlsx() {
   slabs.forEach(([lo, hi, r]) => { const n = rows.length + 1, top = hi >= 1e15; rows.push([{ v: (r * 100) + '%' }, { v: lo }, top ? { v: 'and above' } : { v: hi }, { f: top ? `MAX(0,${K.inc}-B${n})*${r}` : `MAX(0,MIN(${K.inc},C${n})-B${n})*${r}` }, { f: top ? `MAX(0,${K.thr}-B${n})*${r}` : `MAX(0,MIN(${K.thr},C${n})-B${n})*${r}` }]); });
   rows.push([], [B('3. INSTALMENTS (s.408) AND INTEREST (s.424, s.425)')]);
   rows.push(['Due', 'Cumulative %', 'This instalment', 'Payable by then', 'Paid by then', 'Shortfall', 'Interest s.425', 'Status'].map(B));
-  const pc = [[.15, 'By 15 Jun 2026', '{p1}', 3, .12], [.45, 'By 15 Sep 2026', '{p1}+{p2}', 3, .36], [.75, 'By 15 Dec 2026', '{p1}+{p2}+{p3}', 3, 0], [1, 'By 15 Mar 2027', '{p1}+{p2}+{p3}+{p4}', 1, 0]];
+  const pc = [[.15, atW('jun'), '{p1}', 3, .12], [.45, atW('sep'), '{p1}+{p2}', 3, .36], [.75, atW('dec'), '{p1}+{p2}+{p3}', 3, 0], [1, atW('mar'), '{p1}+{p2}+{p3}+{p4}', 1, 0]];
   const i0 = rows.length + 1;
   pc.forEach(([p, when, paid, m, safe], k) => { const n = rows.length + 1;
     const pp = `IF({pres}=1,${k === 3 ? 1 : 0},${p})`;
@@ -18709,7 +19250,7 @@ function advTaxXlsx() {
   rows.push([], [{ v: 'Estimate only. Not covered: surcharge on special-rate income, capital gains that arise after an instalment date. Check against the client\'s figures before acting.' }]);
   odXlCache(rows);
   const a = document.createElement('a'); a.href = URL.createObjectURL(TDX.book('Advance tax', rows));
-  a.download = `Advance_tax_2026-27${co ? '_' + co.replace(/[^\w]+/g, '_') : ''}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  a.download = `Advance_tax_${atTY()}${co ? '_' + co.replace(/[^\w]+/g, '_') : ''}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 
 // Work out every formula once here and store the result next to it, so Excel shows the figures even in Protected View
@@ -18729,6 +19270,14 @@ function odXlCache(rows) {
   cells.forEach(([ref, c]) => { if (val[ref] !== undefined) c.cv = typeof val[ref] === 'number' ? Math.round(val[ref] * 100) / 100 : val[ref]; });
   return val;
 }
+
+// year-dependent bits of the screen: filled now and whenever the year at the top changes
+function atYearPaint() { const y = atY(), q = (sel, t) => document.querySelectorAll(sel).forEach(e => { e.textContent = t; });
+  q('.at-ty', atTY()); q('.at-ny', String(y + 1)); q('.at-rn', atRatesNote());
+  const sel = document.getElementById('atRetDue'); if (sel) { const was = sel.selectedIndex; sel.innerHTML = [['07-31', '31 Jul (no business)'], ['08-31', '31 Aug (business, no audit)'], ['10-31', '31 Oct (audit, company)'], ['11-30', '30 Nov (transfer pricing)']].map(([d, t]) => `<option value="${y + 1}-${d}">${t}</option>`).join(''); sel.selectedIndex = Math.max(0, was); }
+  const pd = document.getElementById('atPayDate'); if (pd && (!pd.value || !pd.dataset.mine)) { pd.value = `31-07-${y + 1}`; pd.oninput = () => { pd.dataset.mine = '1'; }; } }
+(() => { const _p = typeof tdPickYear === 'function' ? tdPickYear : null; if (_p) tdPickYear = function () { const r = _p.apply(this, arguments); try { atYearPaint(); } catch (e) {} return r; };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(atYearPaint, 0)); else setTimeout(atYearPaint, 0); })();
 
 tdAddScreen('gstr1', ['GSTR-1 vs sales', 'GSTR-1 vs Tally sales', 'Each sales invoice in GSTR-1 against the sales in Tally.'], `
 <div class="card" id="g1Card"><div class="card-header"><div><h2 class="card-title">GSTR-1 vs Tally sales</h2><p class="card-desc">Open the GSTR-1 folder or load the files, the sales are then read from Tally by themselves. JSON (Returns → GSTR-1 → Download JSON) is matched invoice by invoice; a PDF has only totals, so it is compared month by month. ₹1 tolerance; B2C compared as month totals.</p></div>
@@ -18853,10 +19402,13 @@ const CAL_R = [
   ['it', 'ITR: transfer pricing cases', m => m === 11 ? 30 : 0, `${CAL_A25} s.263(1)(c) · ${CAL_A61} s.139(1)`, () => 'Cases needing a transfer pricing report (s.92E of the 1961 Act).'],
   ['it', 'Belated ITR (AY 2026-27)', (m, y) => y === 2026 && m === 12 ? 31 : 0, `${CAL_A61} s.139(4)`, () => 'Last date for the year 2025-26 (assessment year 2026-27). Late fee under s.234F applies.'],
   ['it', 'Revised ITR (AY 2026-27)', (m, y) => y === 2027 && m === 3 ? 31 : 0, `${CAL_A61} s.139(5) (as substituted by Finance Act 2026 s.5)`, () => 'Last date to revise the AY 2026-27 return (or earlier if assessment is completed). A fee under s.234-I may apply after 31 December 2026: confirm the amount on the portal.'],
-  ['it', 'Belated ITR (tax year 2026-27)', (m, y) => y === 2027 && m === 12 ? 31 : 0, `${CAL_A25} s.263(4)`, () => 'Nine months from the end of the tax year. Late fee applies.', true],
-  ['it', 'Revised ITR (tax year 2026-27)', (m, y) => y === 2028 && m === 3 ? 31 : 0, `${CAL_A25} s.263(5) (Finance Act 2026 amendment)`, () => 'Twelve months from the end of the tax year. The enacted 2025-Act text was not seen; confirm before relying on it.', true],
+  // every tax year from 2026-27 on (Income-tax Act 2025): belated return 31 Dec after the year, revised return 31 Mar a year later
+  ...Array.from({ length: 40 }, (_, k) => 2026 + k).flatMap(t => { const ty = `${t}-${String(t + 1).slice(2)}`; return [
+    ['it', `Belated ITR (tax year ${ty})`, (m, y) => y === t + 1 && m === 12 ? 31 : 0, `${CAL_A25} s.263(4)`, () => 'Nine months from the end of the tax year. Late fee applies.', true],
+    ['it', `Revised ITR (tax year ${ty})`, (m, y) => y === t + 2 && m === 3 ? 31 : 0, `${CAL_A25} s.263(5) (Finance Act 2026 amendment)`, () => 'Twelve months from the end of the tax year. The enacted 2025-Act text was not seen; confirm before relying on it.', true]]; }),
 ];
-const CAL_MIN = 202604, CAL_MAX = 202803; // FY 2026-27 and FY 2027-28 only
+// from FY 2026-27 (the 2025 Act) to the end of next year's FY, so it moves on by itself every 1 April
+const CAL_MIN = 202604, CAL_MAX = (() => { const n = new Date(), fy = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return Math.max(202803, (fy + 2) * 100 + 3); })();
 let CAL = null;
 const calIso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 const calLong = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
@@ -18885,7 +19437,7 @@ function calInit() {
         <div class="cal-ms" id="calMs" role="group" aria-label="Month"></div>
         <div class="cal-dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="cal-grid" id="calGrid" role="group" aria-label="Days"></div></div></div>
       <div class="cal-detail"><div id="calDay"></div><div id="calNext"></div></div>
-      <details class="cal-foot"><summary>About these dates</summary><p>Standing statutory dates, checked December 2026 against the Income Tax Department and CBIC pages; confirm on the portal before relying on one. A government extension is not applied by itself: pick that day, choose "Set extended date" and type the new date. Dates for 2027-28 are today's standing dates; a Finance Act 2027 or a notification can change them. Dates are not moved for Sundays or holidays. The Income-tax Act 2025 applies to income from 1 April 2026; the 1961 Act reference is for earlier years.</p></details>`;
+      <details class="cal-foot"><summary>About these dates</summary><p>Standing statutory dates, checked December 2026 against the Income Tax Department and CBIC pages; confirm on the portal before relying on one. A government extension is not applied by itself: pick that day, choose "Set extended date" and type the new date. Dates for later years are today's standing dates; a later Finance Act or a notification can change them. Dates are not moved for Sundays or holidays. The Income-tax Act 2025 applies to income from 1 April 2026; the 1961 Act reference is for earlier years.</p></details>`;
     const first = sec.querySelector(':scope > .card'); first ? sec.insertBefore(card, first) : sec.appendChild(card);
   }
   calRender();
@@ -18894,7 +19446,7 @@ function calRender() {
   if (!CAL || !document.getElementById('calCard')) return; const today = spIso(new Date());
   Object.keys(CAL_CATS).forEach(c => { const b = document.getElementById('calChip-' + c); if (b) b.setAttribute('aria-pressed', CAL.off[c] ? 'false' : 'true'); });
   document.getElementById('calMonth').textContent = CAL.y;
-  const ym = CAL.y * 100 + CAL.m, fyOf = ym >= 202704 ? 2027 : 2026;
+  const ym = CAL.y * 100 + CAL.m, fyOf = CAL.m >= 4 ? CAL.y : CAL.y - 1;
   document.getElementById('calPrev').disabled = CAL.y <= Math.floor(CAL_MIN / 100); document.getElementById('calNextM').disabled = CAL.y >= Math.floor(CAL_MAX / 100);
   document.getElementById('calMs').innerHTML = CAL_MN.map((n, i) => { const q = CAL.y * 100 + i + 1, off = q < CAL_MIN || q > CAL_MAX; return `<button class="cal-m${i + 1 === CAL.m ? ' is-on' : ''}" ${off ? 'disabled' : ''} onclick="calMon(${i + 1})" aria-pressed="${i + 1 === CAL.m}" aria-label="${n} ${CAL.y}">${n.slice(0, 3)}</button>`; }).join('');
   const first = new Date(CAL.y, CAL.m - 1, 1), lead = (first.getDay() + 6) % 7, days = new Date(CAL.y, CAL.m, 0).getDate(), rows = Math.ceil((lead + days) / 7);
@@ -18952,7 +19504,7 @@ function odTdsFee(fy, q, filed, tds) {
   return { due, days, raw, fee };
 }
 function odTdsFeeRun() {
-  const g = id => document.getElementById(id), fy = (typeof TDK !== 'undefined' && TDK.fy) || '2026', q = +g('odFeeQ').value, filed = tdIsoDate(g('odFeeOn').value);
+  const g = id => document.getElementById(id), fy = (typeof TDK !== 'undefined' && TDK.fy) || tdFy().start.slice(0, 4), q = +g('odFeeQ').value, filed = tdIsoDate(g('odFeeOn').value);
   const tds = parseFloat(String(g('odFeeTds').value).replace(/,/g, '')) || 0;
   if (!filed) return toast('Enter the filing date as DD-MM-YYYY.', 'warn');
   const r = odTdsFee(fy, q, filed, tds), f = x => '₹' + Math.round(x).toLocaleString('en-IN');
@@ -18960,7 +19512,7 @@ function odTdsFeeRun() {
     : `<b>${f(r.fee)}</b> <span class="muted">· ${r.days} day(s) late after ${tdD(r.due)} × ₹200 = ${f(r.raw)}${r.raw > r.fee ? `, limited to the TDS of ${f(tds)}` : ''}. Pay it before the statement is filed (s.427(2)).</span>`;
 }
 function odTdsFeeFill() { // TDS of the chosen quarter from the Auto-TDS results, if any
-  const g = id => document.getElementById(id), fy = +((typeof TDK !== 'undefined' && TDK.fy) || 2026), q = +g('odFeeQ').value;
+  const g = id => document.getElementById(id), fy = +((typeof TDK !== 'undefined' && TDK.fy) || tdFy().start.slice(0, 4)), q = +g('odFeeQ').value;
   const lo = q === 1 ? `${fy}-04-01` : q === 2 ? `${fy}-07-01` : q === 3 ? `${fy}-10-01` : `${fy + 1}-01-01`, hi = q === 1 ? `${fy}-06-30` : q === 2 ? `${fy}-09-30` : q === 3 ? `${fy}-12-31` : `${fy + 1}-03-31`;
   const t = (typeof it25Computed !== 'undefined' ? it25Computed : []).filter(r => r.date >= lo && r.date <= hi).reduce((s, r) => s + (+r.totalDeduct || 0), 0);
   if (t) g('odFeeTds').value = Math.round(t);
@@ -20014,8 +20566,8 @@ function odPdfAdv() {
   const g = id => document.getElementById(id), sel = id => (g(id).selectedOptions[0] || {}).text, f = x => '₹' + Math.round(+String(g(x).value).replace(/,/g, '') || 0).toLocaleString('en-IN');
   const per = ['ind', 'huf'].includes(g('atType').value);
   const inp = [['Who pays', sel('atType')], per && ['Regime', sel('atRegime')], ['Salary', f('atSal')], ['House property', f('atHp')], ['Business / profession', f('atBiz')], ['Other income', f('atOth')], ['Digital turnover (6%)', f('atTDig')], ['Other turnover (8%)', f('atTCash')], ['Professional receipts (50%)', f('atTProf')], ['Special-rate income', f('atSp')], ['VI-A deductions', f('atDed')], ['TDS / TCS', f('atTds')], ['Paid by 15 Jun / 15 Sep / 15 Dec / 15 Mar / 31 Mar', ['atP1', 'atP2', 'atP3', 'atP4', 'atP5'].map(f).join(' / ')], ['Balance paid on', g('atPayDate').value]].filter(x => x && !(x[1] === '₹0'));
-  const html = `<h3>Inputs</h3><table><tbody>${inp.map(([a, b]) => `<tr><td>${tdH(a)}</td><td class="num">${tdH(b)}</td></tr>`).join('')}</tbody></table><h3>Working</h3>${odPdfHtml(g('atOut'))}<p class="muted">Estimate only, tax year 2026-27 under the Income-tax Act, 2025. Check against the client's final figures.</p>`;
-  odPdfMake({ title: 'Advance tax working 2026-27', sub: sel('atType'), html, file: 'Advance tax 2026-27' });
+  const html = `<h3>Inputs</h3><table><tbody>${inp.map(([a, b]) => `<tr><td>${tdH(a)}</td><td class="num">${tdH(b)}</td></tr>`).join('')}</tbody></table><h3>Working</h3>${odPdfHtml(g('atOut'))}<p class="muted">Estimate only, tax year ${typeof atTY === 'function' ? atTY() : '2026-27'} under the Income-tax Act, 2025. Check against the client's final figures.</p>`;
+  odPdfMake({ title: `Advance tax working ${typeof atTY === 'function' ? atTY() : ''}`, sub: sel('atType'), html, file: `Advance tax ${typeof atTY === 'function' ? atTY() : ''}` });
 }
 // letters and statements that used a print window
 function vfsPrint() {
@@ -20797,7 +21349,7 @@ function rxSum(L) { const t = { n: L.length, tx: 0, ig: 0, cg: 0, sg: 0, ce: 0, 
 // ---------- on screen: summary card on the 2B page ----------
 function rxCardHtml() { const X = rxRows(); if (!X.length) return '';
   const money = v => v ? (v < 0 ? '−' : '') + fmt(tdR2(Math.abs(v))) : '<span class="rx-z">—</span>', per = p2Period(), mon = per ? p2MonTxt(p2Mon(per)) : '';
-  const two = rxSum(X.filter(x => x.two && !x.two.a2)), tl = rxSum(X.filter(x => x.tl)), row = (lab, t, cls, key, tone) => `<tr class="${cls || ''}${key ? ' rx-click' : ''}${key && P2U.f === 'rx:' + key ? ' rx-on' : ''}"${key ? ` onclick="rxFilter('${key}')" title="Show these bills in the list below"` : ''}><td>${tone ? `<span class="rx-dot rx-${tone}"></span>` : ''}${lab}</td><td class="num">${t.n}</td><td class="num">${money(t.tx)}</td><td class="num">${money(t.ig)}</td><td class="num">${money(t.cg)}</td><td class="num">${money(t.sg)}</td><td class="num">${money(t.ce)}</td><td class="num"><b>${money(t.gst)}</b></td><td class="num">${money(t.val)}</td><td class="num">${money(t.tl)}</td></tr>`;
+  const two = rxSum(X.filter(x => x.two && !x.two.a2)), tl = rxSum(X.filter(x => x.tl)), row = (lab, t, cls, key, tone) => `<tr class="${cls || ''}${key ? ' rx-click' : ''}${key && P2U.f === 'rx:' + key ? ' rx-on' : ''}"${key ? ` onclick="rxFilter('${key}')" title="Show these bills in the list below"` : ''}><td>${tone ? `<span class="rx-dot rx-${tone}"></span>` : ''}${lab}${typeof RX_PLAIN !== 'undefined' && RX_PLAIN[key || ({ 'As per GSTR-2B': 'gst2b', 'As per Tally (bill totals)': 'tally' })[lab]] ? `<div class="rx-plain">${RX_PLAIN[key || ({ 'As per GSTR-2B': 'gst2b', 'As per Tally (bill totals)': 'tally' })[lab]]}</div>` : ''}</td><td class="num">${t.n}</td><td class="num">${money(t.tx)}</td><td class="num">${money(t.ig)}</td><td class="num">${money(t.cg)}</td><td class="num">${money(t.sg)}</td><td class="num">${money(t.ce)}</td><td class="num"><b>${money(t.gst)}</b></td><td class="num">${money(t.val)}</td><td class="num">${money(t.tl)}</td></tr>`;
   const kinds = [['Invoice', 'Bills'], ['Credit note', 'Credit notes'], ['Debit note', 'Debit notes']].filter(([k]) => X.some(x => x.kind === k));
   let body = row('As per GSTR-2B', { ...two, tl: 0 }, 'rx-tot') + row('As per Tally (bill totals)', { ...tl, tx: 0, ig: 0, cg: 0, sg: 0, ce: 0, gst: 0, val: 0 }, 'rx-tot');
   RX_ORDER.forEach(k => { const L = X.filter(x => x.key === k); if (L.length) body += row(RX_ST[k][0] + (kinds.length > 1 ? ` <small>${kinds.map(([kk, n]) => { const c = L.filter(x => x.kind === kk).length; return c ? `${c} ${n.toLowerCase().replace(/s$/, c === 1 ? '' : 's')}` : ''; }).filter(Boolean).join(', ')}</small>` : ''), rxSum(L), '', k, RX_ST[k][1]); });
@@ -20969,7 +21521,7 @@ function rxDyn(x) { const r = x.r || {}, o = r.o, t = x.two, l = x.tl, per = p2P
   try { switch (x.key) {
     case 'match': return `Same bill no. ${t.no} and bill total ${m(t.val)} in the 2B and in Tally (${l.vt} ${l.vno}, ${tdD(l.d)})${x.dv ? `; off by ${m(x.dv)} round-off` : ''}.`;
     case 'match2': return `Tally has bill no. '${l.no}', the 2B has '${t.no}'; same supplier and bill total ${m(t.val)}${x.dd ? `, dates ${Math.abs(x.dd)} day(s) apart` : ''}.`;
-    case 'diff': { const p = []; if (x.dv) p.push(`bill total ${m(l.amt)} in Tally vs ${m(t.val)} in the 2B (${m(x.dv)} ${x.dv > 0 ? 'more' : 'less'} in Tally)`); if (x.dd) p.push(`bill date ${tdD(l.d)} in Tally vs ${tdD(t.d)} on the supplier's bill (${Math.abs(x.dd)} days apart)`); if (l.no && t.no && grCore(l.no) !== grCore(t.no)) p.push(`bill no. '${l.no}' in Tally vs '${t.no}'`);
+    case 'diff': { const p = []; if (x.dv && Math.abs(x.dv) > 1) p.push(`bill total ${m(l.amt)} in Tally vs ${m(t.val)} in the 2B (${m(x.dv)} ${x.dv > 0 ? 'more' : 'less'} in Tally)`); if (x.dd) p.push(`bill date ${tdD(l.d)} in Tally vs ${tdD(t.d)} on the supplier's bill (${Math.abs(x.dd)} days apart)`); if (l.no && t.no && grCore(l.no) !== grCore(t.no)) p.push(`bill no. '${l.no}' in Tally vs '${t.no}'`);
       return p.length ? p.join('; ').replace(/^./, c => c.toUpperCase()) + '.' : `In both; Tally ${l.vt} ${l.vno} dated ${tdD(l.d)}.`; }
     case 'pair': { const mm = (r.todo || '').match(/Tally has '([^']+)' dated ([\d-]+)/); return `Tally has ${mm ? `'${mm[1]}' dated ${mm[2]}` : 'a bill'} with the same GST as 2B bill ${t.no} of ${tdD(t.d)} (${m(t.gst)} GST), under another number.`; }
     case 'enter': return `Bill ${t.no} of ${tdD(t.d)}: ${m(t.val)} with GST ${m(t.gst)} is in the 2B of ${mon} but not in Tally.`;
@@ -21027,6 +21579,7 @@ function rxPdf() { if (!P2.inv.some(o => o.src === '2B')) return toast('Load the
       <tr class="tot"><td>ITC to claim</td>${['ig', 'cg', 'sg', 'ce', 'gst'].map(k => `<td class="n">${m(net(k))}</td>`).join('')}<td>${H(tdWords(net('gst')))}</td></tr></tbody></table>
     ${list('To push into Tally', ['enter', 'late'], 'In the GSTR-2B, not in Tally.')}${list('Correct in Tally', ['diff', 'match2', 'pair', 'check'], 'In both but typed differently, or a possible pair: do not push these.')}
     ${list('In Tally, not in the GSTR-2B', ['notfiled', 'follow'], `No ITC until the supplier files (s.16(2)(aa)). ${nfMode() === 'move' ? 'Office choice: move the voucher to next month.' : 'Office choice: keep the date and defer the ITC.'}`)}${list('No ITC (office rule)', ['noitc'])}${list('Matched', ['match', 'match2', 'sent'])}
+    ${typeof r6PdfHtml === 'function' ? r6PdfHtml() : ''}
     <p class="foot">Tally side: bill totals as read from Tally (the GST lines are not read). The GST split is the supplier's, from the GSTR-2B. Reasons are worked out from each bill's own figures; "In short" is picked from the full note by winkNLP. Made with Office Desk.</p>
     <script>setTimeout(function(){window.focus();window.print();},300)<\/script></body></html>`;
   const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups for this page to save the PDF.', 'warn'); w.document.open(); w.document.write(html); w.document.close(); }
@@ -21304,6 +21857,548 @@ const UX_ORD2B = ['rxCard', 'p2uItcF', 'p2uLet', '180-day-follow-up-supplier-pay
   try { if (tab === 'gstr2b' && !Array.isArray(odOrdAll()[tab])) { const box = odOrdBox(tab); if (box) { const items = odOrdItems(tab, box), main = items.find(el => el.classList.contains('p2u-card'));
         const by = new Map(items.map(el => [odOrdKey(el), el])); let ref = main; if (ref) UX_ORD2B.forEach(k => { const el = by.get(k); if (el) { if (ref.nextElementSibling !== el) ref.after(el); ref = el; } }); } } } catch (e) {}
   return r; }; })();
+
+// Plain words for office staff: what each status, tile and pill on the 2B page means, and what to do.
+const RX_PLAIN = {
+  gst2b: 'What the suppliers uploaded for this month.', tally: 'What is entered in Tally for these bills.',
+  match: 'Same bill in the 2B and in Tally. Nothing to do.', match2: 'Same bill, but the bill no. is typed a little differently in Tally. Correct it in Tally.',
+  diff: 'Same bill, but the amount or date in Tally is not the supplier\'s. Correct Tally.', pair: 'Tally may already have this bill under another number. Check before pushing.',
+  enter: 'Supplier uploaded it; it is not in Tally yet. Push it.', late: 'An older bill the supplier uploaded late. Push it; ITC this month.',
+  sent: 'Sent to Tally just now. Wait for Tally to confirm.', noitc: 'Bank, PhonePe or Porter charge. The office takes no ITC. Do not enter here.',
+  check: 'Needs a look by a person. Read the note.', notfiled: 'In Tally, but the supplier has not uploaded it. No ITC this month. Ask the supplier.',
+  follow: 'Supplier uploaded it only in the 2A, not the 2B. No ITC yet. Follow up.' };
+const P2U_PLAIN = { 'Not in Tally': RX_PLAIN.enter, 'In Tally': RX_PLAIN.match, 'In Tally, differs': RX_PLAIN.diff, 'No ITC': RX_PLAIN.noitc, 'Check': RX_PLAIN.check,
+  'Supplier not filed': RX_PLAIN.notfiled, 'Credit note not in 2B': 'Credit note in Tally, not uploaded by the supplier. Ask the supplier.', 'In 2A, not in 2B': RX_PLAIN.follow, 'Pushed': RX_PLAIN.sent };
+function plainTips() { try { const u = document.getElementById('p2u'); if (!u) return;
+  u.querySelectorAll('.p2u-pill').forEach(p => { const t = (p.textContent || '').trim(); if (P2U_PLAIN[t] && !p.title) { p.title = P2U_PLAIN[t]; p.classList.add('has-tip'); } });
+  u.querySelectorAll('.p2u-stat').forEach(b => { if (b.title) return; const t = ((b.querySelector('span') || {}).textContent || '').toLowerCase();
+    const m = /enter|push|not in tally/.test(t) ? RX_PLAIN.enter : /match|in tally/.test(t) ? 'Bills already in Tally and in the 2B.' : /problem|check/.test(t) ? 'Bills that need a person to look before anything is pushed.' : /itc/.test(t) ? 'GST you can claim in this month\'s 3B, from the 2B.' : /not filed|supplier/.test(t) ? RX_PLAIN.notfiled : ''; if (m) b.title = m; }); } catch (e) {} }
+(() => { if (typeof p2uPaint === 'function') { const _p = p2uPaint; p2uPaint = function () { const r = _p.apply(this, arguments); plainTips(); return r; }; } })();
+
+// =====================================================================
+// Mistakes in Tally (2B page): what office staff usually get wrong in Tally, found from what Office Desk already read
+// (voucher headers and ledgers; no extra load on Tally). GST lines are read only when asked, one bill at a time.
+// Every mistake says, in plain words, what is wrong and how to correct it in Tally.
+// =====================================================================
+const TM = { lines: {}, busy: false, all: false };
+const TM_TYPE = { // key: [label, tone]
+  dup: ['Entered twice', 'bad'], typed: ['Bill no. or date typed wrong', 'warn'], after: ['Bill date after entry date', 'warn'], noref: ['Supplier bill no. empty', 'warn'],
+  nogst: ['Ledger has no GSTIN', 'warn'], gstdiff: ['Ledger GSTIN differs', 'bad'], twoled: ['Same GSTIN in two ledgers', 'warn'],
+  taxtype: ['Wrong tax type', 'bad'], taxamt: ['GST differs from 2B', 'warn'], noitc: ['GST taken on a no-ITC bill', 'bad'] };
+function tmCo() { return (P2.gstin || '').slice(0, 2); }
+function tmFind() { const out = [], B = ((P2.hist && P2.hist.bills) || []).filter(v => /purchase|debit\s*note/i.test(v.vt || '')), LB = (P2.led && P2.led.byName) || {}, st = g => (typeof p2StateOf === 'function' ? p2StateOf(g) : '') || g.slice(0, 2);
+  const vtag = v => `${v.vt} ${v.vno} of ${tdD(v.vd)}`;
+  // 1. the same supplier bill entered twice
+  const G = {}; B.forEach(v => { const k = grCore(v.no || ''); if (!k) return; const id = (v.gst || v.pg || (v.party || '').toLowerCase()) + '|' + k + '|' + (/debit/i.test(v.vt) ? 'dn' : 'p'); (G[id] = G[id] || []).push(v); });
+  Object.values(G).filter(L => L.length > 1).forEach(L => out.push({ t: 'dup', party: L[0].party, g: L[0].gst || L[0].pg || '', v: L[0], no: L[0].no,
+    msg: `Supplier bill ${L[0].no} is in Tally ${L.length} times: ${L.map(vtag).join(', ')}.`, fix: `Open the Day Book, keep one entry, delete the other${L.length > 2 ? 's' : ''}. Otherwise the ITC is counted twice.` }));
+  // 2. supplier bill no. empty (Tally cannot match it to the 2B)
+  B.filter(v => !String(v.no || '').trim() && (v.gst || v.pg)).forEach(v => out.push({ t: 'noref', party: v.party, g: v.gst || v.pg, v, no: '',
+    msg: `${vtag(v)} has no supplier bill no.`, fix: `Open the voucher and fill "Supplier Invoice No." and its date from the bill. Without it Tally and the 2B cannot be matched.` }));
+  // 3. supplier's bill dated after the day it was entered (a typing mistake: a bill cannot be entered before it exists)
+  B.filter(v => v.d && v.vd && v.d > v.vd).forEach(v => out.push({ t: 'after', party: v.party, g: v.gst || v.pg || '', v, no: v.no,
+    msg: `Bill ${v.no || ''} is dated ${tdD(v.d)} but was entered on ${tdD(v.vd)}, earlier than the bill.`, fix: `Check the bill: correct either the supplier invoice date or the voucher date.` }));
+  // 4. ledgers: no GSTIN / GSTIN not the 2B's / one GSTIN in two ledgers
+  P2.inv.filter(o => o.src === '2B' && o.hitV).forEach(o => { const v = o.hitV, l = LB[(v.party || '').toLowerCase()] || {}, lg = (l.gs && l.gs.length ? l.gs : [l.g]).filter(Boolean);
+    if (!lg.length && !v.pg) out.push({ t: 'nogst', party: v.party, g: o.g, v, no: o.no, msg: `Ledger "${v.party}" has no GSTIN; the 2B shows ${o.g} (${st(o.g)}).`, fix: `Alter the ledger: GST Registration Type Regular, GSTIN ${o.g}, State ${st(o.g)}. Then Tally can match its bills.` });
+    else if (lg.length && !lg.includes(o.g) && !(v.pg && v.pg === o.g)) out.push({ t: 'gstdiff', party: v.party, g: o.g, v, no: o.no, msg: `Ledger "${v.party}" has GSTIN ${lg.join(', ')}, but this bill in the 2B is from ${o.g}.`, fix: `Check which is right. If the supplier is the same, correct the ledger's GSTIN; if not, book the bill to the right supplier.` }); });
+  const seen = new Set(); Object.entries((P2.led && P2.led.byG) || {}).forEach(([g, L]) => { const C = L.filter(l => l.cred); if (C.length > 1 && !seen.has(g)) { seen.add(g); out.push({ t: 'twoled', party: C.map(l => l.n).join(' / '), g, no: '',
+    msg: `GSTIN ${g} is in ${C.length} supplier ledgers: ${C.map(l => l.n).join(', ')}.`, fix: `Keep one ledger. Move the bills to it (alter each voucher's party), then delete or rename the extra ledger.` }); } });
+  // 5. from the reconciliation: bill no. / date / amount typed differently
+  if (typeof rxRows === 'function') rxRows().filter(x => ['diff', 'match2'].includes(x.key) && x.tl).forEach(x => out.push({ t: 'typed', party: x.nm, g: x.g, no: x.two ? x.two.no : '', v: x.r && x.r.o && x.r.o.hitV,
+    msg: x.dyn || x.todo, fix: x.key === 'match2' ? `Open ${x.tl.vt} ${x.tl.vno}, change "Supplier Invoice No." to ${x.two.no}.` : `Open ${x.tl.vt} ${x.tl.vno} and correct it to match the supplier's bill (${x.two.no} of ${tdD(x.two.d)}, ${'₹' + fmt(Math.abs(x.two.val))}).` }));
+  // 6. GST lines (only for bills whose lines are known: read on request, or already in the read)
+  P2.inv.filter(o => o.src === '2B' && o.hitV).forEach(o => { const v = o.hitV, E = TM.lines[tmKey(v)] || (v.ents && v.ents.length ? v.ents : null); if (!E) return; tmLineCheck(o, v, E).forEach(m => out.push(m)); });
+  const ord = { bad: 0, warn: 1 }; return out.sort((a, b) => ord[TM_TYPE[a.t][1]] - ord[TM_TYPE[b.t][1]] || String(a.party).localeCompare(String(b.party))); }
+function tmKey(v) { return (v.vt || '') + '|' + (v.vno || '') + '|' + (v.vd || ''); }
+function tmHead(l) { const L = ((P2.led && P2.led.byName) || {})[String(l).toLowerCase()] || {}, h = (L.h || '') + ' ' + l;
+  return /integrated|\bigst\b/i.test(h) ? 'ig' : /central|\bcgst\b/i.test(h) ? 'cg' : /state tax|\bsgst\b|\butgst\b/i.test(h) ? 'sg' : /\bcess\b/i.test(h) ? 'ce' : ''; }
+function tmLineCheck(o, v, E) { const out = [], inter = o.g.slice(0, 2) !== tmCo(), T = { ig: 0, cg: 0, sg: 0, ce: 0 }; E.forEach(e => { const h = tmHead(e.l); if (h) T[h] += Math.abs(+e.a || 0); });
+  const tax = tdR2(T.ig + T.cg + T.sg + T.ce), two = tdR2((o.parts || []).reduce((s, p) => s + p.ig + p.cg + p.sg + p.ce, 0)), vt = `${v.vt} ${v.vno}`;
+  if (o.itc && o.itc.k === 'no' && tax > 0) out.push({ t: 'noitc', party: o.nm || v.party, g: o.g, v, no: o.no, msg: `${vt}: GST ₹${fmt(tax)} is booked to tax ledgers, but the office takes no ITC on this (bank, payment-app or Porter charge).`, fix: `Open ${vt}: book the full amount to the expense ledger, remove the GST ledgers.` });
+  if (!tax) return out;
+  if (inter && (T.cg || T.sg)) out.push({ t: 'taxtype', party: o.nm || v.party, g: o.g, v, no: o.no, msg: `${vt}: supplier is in another state (GSTIN ${o.g.slice(0, 2)}) but CGST + SGST are used.`, fix: `Open ${vt}: replace the CGST and SGST ledgers with IGST ₹${fmt(tdR2(T.cg + T.sg))} (s.7 / s.8 IGST Act).` });
+  if (!inter && T.ig) out.push({ t: 'taxtype', party: o.nm || v.party, g: o.g, v, no: o.no, msg: `${vt}: supplier is in Karnataka but IGST is used.`, fix: `Open ${vt}: replace IGST ₹${fmt(T.ig)} with CGST and SGST, half each (s.8 IGST Act).` });
+  if (two && Math.abs(tax - two) > Math.max(1, two * 0.005) && !(o.itc && o.itc.k === 'no')) out.push({ t: 'taxamt', party: o.nm || v.party, g: o.g, v, no: o.no, msg: `${vt}: GST in Tally ₹${fmt(tax)}, in the 2B ₹${fmt(two)}.`, fix: `Open ${vt} and correct the tax amounts to the supplier's bill. ITC is only what the supplier reported (s.16(2)(aa)).` });
+  return out; }
+async function tmReadLines() { if (TM.busy) return; if (!state.live) return toast('Connect Tally first.', 'warn'); if (typeof nfVchXml !== 'function') return;
+  const L = P2.inv.filter(o => o.src === '2B' && o.hitV && !TM.lines[tmKey(o.hitV)] && !(o.hitV.ents && o.hitV.ents.length)), N = Math.min(L.length, 40); if (!N) return toast('GST lines of all bills in Tally are already checked.', 'ok');
+  if (!confirm(`Read the GST lines of ${N} bill(s) from Tally, one bill at a time (light; about ${Math.ceil(N * 0.8)} seconds)?${L.length > N ? `\n\n${L.length - N} more after these; click again.` : ''}`)) return;
+  TM.busy = true; let done = 0, bad = 0;
+  try { for (const o of L.slice(0, N)) { const v = o.hitV; tmPaint(`Reading GST lines ${done + 1} of ${N}: ${o.nm || v.party} ${v.vno}…`);
+      try { const raw = await (typeof tdTallyRaw === 'function' ? tdTallyRaw(nfVchXml(v)) : sendTallyXml(nfVchXml(v))), P = nfParse(raw); if (P && P.E) TM.lines[tmKey(v)] = P.E.map(e => ({ l: e.l, a: e.a })); else bad++; } catch (e) { bad++; }
+      done++; await new Promise(r => setTimeout(r, 400)); } }
+  finally { TM.busy = false; tmPaint(); toast(`GST lines checked for ${done - bad} bill(s)${bad ? `; ${bad} could not be read` : ''}.`, bad ? 'warn' : 'ok'); } }
+function tmHtml(msg) { if (!P2.inv.some(o => o.src === '2B') || !P2.hist) return ''; const M = tmFind(), byT = {}; M.forEach(m => (byT[m.t] = byT[m.t] || []).push(m));
+  const show = TM.all ? M : M.slice(0, 8), known = P2.inv.filter(o => o.src === '2B' && o.hitV).length, lined = P2.inv.filter(o => o.src === '2B' && o.hitV && (TM.lines[tmKey(o.hitV)] || (o.hitV.ents && o.hitV.ents.length))).length;
+  return `<details class="card p2u-fold tm-card" id="tmCard" ${M.length ? 'open' : ''} ontoggle="if(event.isTrusted!==false&&!TM.painting)TM.userOpen=this.open"><summary class="rx-sum"><span class="rx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><b>Mistakes in Tally</b>`
+    + `<span class="rx-pills">${M.length ? Object.keys(TM_TYPE).filter(t => byT[t]).map(t => `<span class="rx-pill rx-${TM_TYPE[t][1]}">${byT[t].length} · ${TM_TYPE[t][0]}</span>`).join('') : '<span class="rx-pill rx-ok">None found</span>'}</span>`
+    + `<button type="button" class="btn sm" onclick="event.preventDefault();tmReadLines()" ${state.live && known ? '' : 'disabled'} title="Reads each bill's ledger lines from Tally, one bill at a time">Check GST lines (${lined}/${known})</button></summary>`
+    + `<div class="rx-wrap">${msg ? `<p class="rx-note">${tdH(msg)}</p>` : ''}<p class="rx-note" style="margin-top:12px">Found from what Office Desk read from Tally. Each line says what is wrong and how to correct it in Tally. Correct them, then load the 2B again to check.${lined < known ? ` Tax type and tax amount are checked only for bills whose GST lines are read (${lined} of ${known}): click "Check GST lines".` : ''}</p>`
+    + (M.length ? `<div class="tm-list">${show.map(m => `<div class="tm-row"><span class="n2p-chip n2p-${TM_TYPE[m.t][1] === 'bad' ? 'urgent' : 'follow'}">${TM_TYPE[m.t][0]}</span><div class="tm-m"><b>${tdH(m.party || '')}</b><span>${typeof rxMark === 'function' ? rxMark(m.msg) : tdH(m.msg)}</span><span class="tm-fix">How to correct: ${tdH(m.fix)}</span></div></div>`).join('')}</div>`
+      + (M.length > 8 ? `<button type="button" class="btn sm ghost" style="margin-top:10px" onclick="TM.all=!TM.all;tmPaint()">${TM.all ? 'Show fewer' : `Show all ${M.length}`}</button>` : '') : '<p class="muted" style="margin:8px 0 4px">No mistakes found in what was read.</p>') + `</div></details>`; }
+function tmPaint(msg) { try { const u = document.getElementById('p2u'); if (!u) return; let c = document.getElementById('tmCard'); const h = tmHtml(msg); if (!h) { if (c) c.remove(); return; }
+  const open = TM.userOpen != null ? TM.userOpen : null, tmp = document.createElement('div'); tmp.innerHTML = h; const n = tmp.firstElementChild; if (open !== null) n.open = open;
+  TM.painting = 1; if (c) c.replaceWith(n); else { const r = document.getElementById('rxCard'); r ? r.after(n) : u.prepend(n); } setTimeout(() => { TM.painting = 0; }, 0); } catch (e) { TM.painting = 0; console.warn('tm', e); } }
+(() => { if (typeof p2uPaint === 'function') { const _p = p2uPaint; p2uPaint = function () { const r = _p.apply(this, arguments); tmPaint(); return r; }; }
+  // Excel: a "Tally mistakes" sheet after the Summary
+  if (typeof rxBook === 'function') { const _b = rxBook; rxBook = function (sheets) { try { if (sheets && sheets[0] && sheets[0].name === 'Summary' && sheets.some(s => s.name === 'All bills')) { const M = tmFind(), rows = [[{ v: 'MISTAKES IN TALLY', s: 7 }], [{ v: 'Found from what Office Desk read from Tally. Correct them in Tally, then load the 2B again.', s: 21 }], []];
+        rows.push(['#', 'Mistake', 'Supplier', 'GSTIN', 'Bill no.', 'What is wrong', 'How to correct it in Tally'].map(c => ({ v: c, s: 5 })));
+        M.forEach((m, i) => rows.push([{ v: i + 1, s: 3 }, { v: TM_TYPE[m.t][0], s: TM_TYPE[m.t][1] === 'bad' ? 12 : 11 }, { v: m.party || '', s: 1 }, { v: m.g || '', s: 1 }, { v: m.no || '', s: 1 }, { v: m.msg, s: 19 }, { v: m.fix, s: 19 }]));
+        if (!M.length) rows.push([{ v: 'No mistakes found in what was read.', s: 1 }]);
+        sheets.splice(1, 0, { name: 'Tally mistakes', rows, cols: [5, 26, 32, 17, 18, 60, 64], freeze: 'A5', filter: `A4:G${Math.max(4, rows.length)}`, tab: 'FFB42318' }); } } catch (e) { console.warn('tm xlsx', e); } return _b.apply(this, arguments); }; } })();
+
+// Hero band (idea: a dark banner behind the title, with the first tiles/cards overlapping its bottom edge), in Mint
+function odBandFit() { try { const w = document.querySelector('.main-wrap'); if (!w) return; let b = document.getElementById('odBand');
+  if (!b) { b = document.createElement('div'); b.id = 'odBand'; b.setAttribute('aria-hidden', 'true'); w.prepend(b); document.body.classList.add('od-band'); }
+  const sec = document.querySelector('section.tab.active'); if (!sec) return; const wt = w.getBoundingClientRect().top;
+  const first = [...sec.querySelectorAll(':scope > .kpi-grid, :scope > .card, :scope > details.card, :scope > div > .card, :scope > .split-grid, #p2u > *')].find(el => el.offsetParent && el.getBoundingClientRect().height > 40);
+  const ph = document.querySelector('.page-header'), seg = sec.querySelector('.td-seg, .seg-tabs'); let bottom;
+  if (first) bottom = first.getBoundingClientRect().top - wt + Math.min(64, first.getBoundingClientRect().height / 2);
+  else bottom = ((seg || ph) ? (seg || ph).getBoundingClientRect().bottom - wt + 40 : 260);
+  b.style.height = Math.max(200, Math.round(bottom)) + 'px'; } catch (e) {} }
+(() => { ['showTab', 'p2uPaint', 'updateBankKPIs'].forEach(n => { if (typeof window[n] !== 'function') return; const f = window[n]; window[n] = function () { const r = f.apply(this, arguments); requestAnimationFrame(odBandFit); return r; }; });
+  window.addEventListener('resize', () => requestAnimationFrame(odBandFit)); document.addEventListener('DOMContentLoaded', () => { setTimeout(odBandFit, 60); setTimeout(odBandFit, 600); }); })();
+
+// ---- Design lead pass (Dec 2026): presentation only. Plain words in titles and the footer, icons hidden from screen readers,
+// fields named for screen readers, no emoji icon. Nothing here reads or writes Tally or changes a figure. ----
+function odDesignTidy() {
+  try {
+    const HOME_SUB = 'Every screen of Office Desk in one place. Works offline, with TallyPrime on this computer.';
+    // page titles: "A · B" reads as a template string; say it with a colon (Hallmark 63)
+    if (typeof TAB_META === 'object' && !odDesignTidy.meta) { odDesignTidy.meta = 1;
+      Object.keys(TAB_META).forEach(k => { const m = TAB_META[k]; if (!Array.isArray(m)) return;
+        if (typeof m[1] === 'string') m[1] = m[1].replace(/\s+·\s+/, ': ');
+        if (typeof m[2] === 'string' && /deterministic double-entry/i.test(m[2])) m[2] = HOME_SUB; }); }
+    const tt = document.getElementById('topTitle'); if (tt && / · /.test(tt.textContent)) tt.textContent = tt.textContent.replace(/\s+·\s+/, ': ');
+    const ts = document.getElementById('topSub'); if (ts && /deterministic double-entry/i.test(ts.textContent)) ts.textContent = HOME_SUB;
+    // footer strap line: buzzwords out, same meaning
+    document.querySelectorAll('span').forEach(sp => { if (sp.childElementCount === 0 && sp.textContent.trim() === '100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine') sp.textContent = 'Works offline. Nothing goes to the cloud. Every voucher it makes balances.'; });
+    // home tile pill: jargon out
+    const ob = document.getElementById('ovBatches'); const pill = ob && ob.parentElement && ob.parentElement.querySelector('.stat-foot>span');
+    if (pill && pill.textContent.trim() === 'REMOTEID-tracked, undoable') pill.textContent = 'Each batch can be undone';
+    // the bridge settings button: a drawn gear, not an emoji (Hallmark 30a)
+    document.querySelectorAll('button[aria-label="Bridge settings"]').forEach(b => { if (b.textContent.trim() === '\u2699') b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'; });
+    // decorative icons inside named controls and tiles: hidden from screen readers (Hallmark 33)
+    document.querySelectorAll('button svg, a svg, label svg, .stat-ico svg, .ov2-ico svg, .nav-btn svg, .btn svg, .od-tile svg, .td-tile svg').forEach(v => { if (!v.hasAttribute('aria-hidden') && !v.hasAttribute('aria-label') && !v.getAttribute('role')) v.setAttribute('aria-hidden', 'true'); });
+    // fields whose only name is the grey example text: screen readers get the field's label, or else the same words (WCAG 1.3.1, 4.1.2)
+    document.querySelectorAll('section.tab.active textarea[placeholder], section.tab.active input[placeholder]').forEach(f => {
+      if (f.hasAttribute('aria-label') || f.hasAttribute('aria-labelledby') || f.closest('label') || (f.id && document.querySelector(`label[for="${CSS.escape(f.id)}"]`))) return;
+      const fd = f.closest('.field'), lab = fd && fd.querySelector(':scope > label'); const t = ((lab && lab.textContent) || f.getAttribute('placeholder') || '').trim().slice(0, 120); if (t) f.setAttribute('aria-label', t); });
+  } catch (e) { console.warn('design tidy', e); }
+}
+(() => { const run = () => { odDesignTidy(); if (typeof odBandFit === 'function') requestAnimationFrame(odBandFit); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => { setTimeout(run, 50); setTimeout(run, 900); }) : setTimeout(run, 50);
+  if (typeof showTab === 'function') { const s = showTab; showTab = function () { const r = s.apply(this, arguments); try { odDesignTidy(); } catch (e) {} return r; }; } })();
+// hero band: end it at the first block under the switcher, whatever that block is (the PDF tools grid has no .card, so the band ran
+// to the bottom of the whole tile grid). Only ever shortens the band, never lengthens it.
+(() => { if (typeof odBandFit !== 'function') return; const base = odBandFit;
+  odBandFit = function () { const r = base.apply(this, arguments); try {
+    const b = document.getElementById('odBand'), w = document.querySelector('.main-wrap'), sec = document.querySelector('section.tab.active'); if (!b || !w || !sec) return r;
+    const first = [...sec.children].find(el => el.offsetParent && el.getBoundingClientRect().height > 40 && !el.matches('.td-grp, .td-seg, .seg-tabs, .steps, .td-seg-note, .seg-note, script, style'));
+    if (!first) return r; const fr = first.getBoundingClientRect(), cap = Math.round(fr.top - w.getBoundingClientRect().top + Math.min(64, fr.height / 2));
+    if (b.offsetHeight > cap + 8) b.style.height = Math.max(200, cap) + 'px'; } catch (e) {} return r; }; })();
+
+window.OD_RV='c';
+// ===== Office Desk revamp (Dec 2026): three looks, presentation only. A = shadcn, B = shadcn + Magic UI, C = Ledger.
+// odRv('a'|'b'|'c'|'') sets the look: classes on <html> (rv + rv-a ...). B also carries rv-a (it builds on A).
+// The Mint hero band is switched off while a look is on. Nothing here touches data, GST logic or Tally.
+function odRv(v) {
+  const h = document.documentElement;
+  ['rv', 'rv-a', 'rv-b', 'rv-c'].forEach(c => h.classList.remove(c));
+  v = (v || '').toLowerCase();
+  if (v === 'a' || v === 'b' || v === 'c') {
+    h.classList.add('rv', 'rv-' + v); if (v === 'b') h.classList.add('rv-a');
+  }
+  window.OD_RV = v;
+  try { if (typeof odBandFit === 'function') odBandFit(); } catch (e) {}
+  try { odRvBeam(); } catch (e) {}
+}
+(() => {
+  const rvOn = () => document.documentElement.classList.contains('rv');
+  // Hero band: off under a revamp look, back on without one
+  const f = window.odBandFit;
+  window.odBandFit = function () {
+    const b = document.getElementById('odBand');
+    if (rvOn()) { if (document.body) document.body.classList.remove('od-band'); if (b) b.style.display = 'none'; return; }
+    if (b) { b.style.display = ''; document.body.classList.add('od-band'); }
+    if (typeof f === 'function') return f.apply(this, arguments);
+  };
+  try { const q = new URLSearchParams(location.search).get('look'); if (q !== null) window.OD_RV = q; } catch (e) {}
+  if (window.OD_RV) odRv(window.OD_RV);
+  document.addEventListener('DOMContentLoaded', () => { if (window.OD_RV) odRv(window.OD_RV); });
+
+  // ----- B only: number ticker on tile figures, border beam on the one primary action card -----
+  const isB = () => document.documentElement.classList.contains('rv-b');
+  const still = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TICK = '.stat-card .stat-val, .p2u-stat b, .ov2-n, .od-hb-t b';
+  const busy = new WeakSet();
+  const numRe = /-?\d[\d,]*(\.\d+)?/;
+  function tick(el, from) {
+    if (busy.has(el) || !el.isConnected || el.children.length > 1) return;
+    const final = el.innerHTML, txt = el.textContent, m = txt.match(numRe); if (!m) return;
+    const to = parseFloat(m[0].replace(/,/g, '')); if (!isFinite(to) || to === from) return;
+    const indian = /,\d\d,/.test(m[0]) || /₹/.test(txt);
+    // only plain text figures, or text + one <small> tail (paise, "/7"): animate the leading number, keep the tail
+    const small = el.querySelector('small'); const tail = small ? small.outerHTML : '';
+    const head = small ? txt.slice(0, txt.length - small.textContent.length) : txt; const hm = head.match(numRe); if (!hm) return;
+    const pre = head.slice(0, hm.index), post = head.slice(hm.index + hm[0].length);
+    const hTo = parseFloat(hm[0].replace(/,/g, '')), hDec = (hm[1] || '').length ? hm[1].length - 1 : 0;
+    const hFmt = n => n.toLocaleString(indian ? 'en-IN' : 'en-US', { minimumFractionDigits: hDec, maximumFractionDigits: hDec, useGrouping: hm[0].includes(',') || Math.abs(hTo) >= 10000 });
+    const start = performance.now(), dur = 700, a = from || 0; busy.add(el);
+    const ease = t => 1 - Math.pow(1 - t, 4);
+    const step = now => {
+      if (el.innerHTML !== last) { busy.delete(el); later(); return; } // the app wrote a new value: stop, the observer takes over
+      const t = Math.min(1, (now - start) / dur);
+      if (t < 1) { el.innerHTML = esc(pre + hFmt(a + (hTo - a) * ease(t)) + post) + tail; last = el.innerHTML; requestAnimationFrame(step); }
+      else { el.innerHTML = final; busy.delete(el); }
+    };
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    let last = el.innerHTML; requestAnimationFrame(step);
+  }
+  const seen = new WeakMap();
+  function scan() {
+    if (!isB() || still()) return;
+    document.querySelectorAll(TICK).forEach(el => {
+      if (!el.offsetParent || busy.has(el)) return;
+      const txt = el.textContent.trim(), m = txt.match(numRe); const v = m ? parseFloat(m[0].replace(/,/g, '')) : null;
+      const prev = seen.get(el); seen.set(el, txt);
+      if (prev === undefined) { if (v) tick(el, 0); return; }
+      if (prev !== txt && m) { const pm = prev.match(numRe); tick(el, pm ? parseFloat(pm[0].replace(/,/g, '')) : 0); }
+    });
+  }
+  let q = 0; const later = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; scan(); odRvBeam(); }); };
+  const init = () => { new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true }); setTimeout(later, 300); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  // The one primary action card: the 2B card while it has bills to push
+  window.odRvBeam = function () {
+    document.querySelectorAll('.rv-beam').forEach(e => { if (!isB() || !e.matches('.p2u-card')) { e.classList.remove('rv-beam'); e.querySelectorAll(':scope > .rv-beam-el').forEach(x => x.remove()); } });
+    if (!isB()) return;
+    const c = document.querySelector('#tab-gstr2b .p2u-card');
+    if (!c) return; const on = !!document.querySelector('.od-hb-go, .p2u-push:not(:disabled)');
+    c.classList.toggle('rv-beam', on);
+    if (on && !c.querySelector(':scope > .rv-beam-el')) c.insertAdjacentHTML('beforeend', '<span class="rv-beam-el" aria-hidden="true"><i></i></span>');
+  };
+})();
+
+// =====================================================================
+// Six reconciliation additions (Dec 2026):
+// 1. Bill no. typed with O/0, I/1, S/5 mix-ups, or the financial year anywhere in it, is still found in Tally (held to check, not skipped).
+// 2. Same bill twice in the 2B: same supplier, date and amount under another bill no., or the original and its amendment both in this 2B.
+// 3. Same PAN, other GSTIN: the bill is in Tally under the supplier's other registration.
+// 4. Allowed GST and date difference shown and changeable on the Reconciliation card.
+// 5. ITC at risk per supplier, largest first (card and an Excel sheet).
+// 6. Wrong file warning: GSTR-1, GSTR-3B, Table 8A or another client's 2B loaded on the 2B page.
+// =====================================================================
+const R6_FY = s => String(s || '').toUpperCase().replace(/(?<!\d)(?:20)?(\d{2})\s*[-\/]\s*(?:20)?(\d{2})(?!\d)/g, (m, a, b) => +b === +a + 1 && +a >= 15 && +a <= 40 ? ' ' : m); // 26-27, 2026-27 anywhere (real years only: 12-13 in a bill no. stays)
+const r6FyOf = s => (String(s || '').match(/(?<!\d)(?:20)?(\d{2})\s*[-\/]\s*(?:20)?(\d{2})(?!\d)/g) || []).map(m => m.match(/(\d{2})\s*[-\/]\s*(?:20)?(\d{2})$/)).filter(x => x && +x[2] === +x[1] + 1 && +x[1] >= 15 && +x[1] <= 40).map(x => x[1]).pop() || '';
+// same bill, year taken off; but 045/25-26 and 045/26-27 are two bills (suppliers start again every April), and dates more than a year apart are two bills
+const r6Same = (x, d1, no, d2) => { if (!r6Key(x) || r6Key(x).length < 2 || r6Key(x) !== r6Key(no)) return false; const a = r6FyOf(x), b = r6FyOf(no); if (a && b && a !== b) return false; return !(d1 && d2) || Math.abs((new Date(d1) - new Date(d2)) / 864e5) <= 366; };
+const r6Key = s => p2Loose(R6_FY(s));
+const r6Ocr = s => r6Key(s).replace(/O/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2');
+const r6Pan = g => String(g || '').slice(2, 12);
+
+// ---------- 1 and 3: finding the bill in Tally ----------
+(() => { if (typeof p2MarkBooks !== 'function') return; const _m = p2MarkBooks; p2MarkBooks = function () { P2.inv.forEach(o => { if (o.r6 === 'ocr' || o.r6 === 'pan') { o.st = 'ready'; o.tick = true; o.why = ''; delete o.r6; } });
+  const r = _m.apply(this, arguments);
+  const B = (P2.hist && P2.hist.bills) || []; if (!B.length) return r;
+  const nos = v => [v.no, v.vno].filter(Boolean), amtOf = v => Math.abs((v.ents || []).find(e => e.l === v.party)?.a || 0) || v.amt || 0;
+  const taken = new Set(P2.inv.filter(o => o.hitV && o.st === 'tally').map(o => o.hitV)); // a Tally voucher already matched to another 2B bill is not used twice
+  P2.inv.forEach(o => { if (o.st !== 'ready') return;
+    const mine = B.filter(v => v.gst === o.g || (p2Party(o).n && (v.party || '').toLowerCase() === p2Party(o).n.toLowerCase()));
+    // financial year anywhere in the number (INV/26-27/045 = INV/045): the same bill
+    let hit = mine.find(v => !taken.has(v) && nos(v).some(x => r6Same(x, v.d || v.vd, o.no, o.d)));
+    if (hit) { taken.add(hit); o.st = 'tally'; o.tick = false; o.hitV = hit; o.how = 'GSTIN + bill no. (year taken off)'; o.why = `In Tally: ${hit.vt} ${hit.vno} dated ${tdD(hit.vd)} (${hit.party})`; return; }
+    hit = mine.find(v => !taken.has(v) && nos(v).some(x => r6Ocr(x).length >= 3 && r6Ocr(x) === r6Ocr(o.no) && r6FyOf(x) === r6FyOf(o.no)));
+    if (hit) { o.st = 'check'; o.tick = false; o.r6 = 'ocr'; o.why = `Probably in Tally: ${hit.vt} ${hit.vno} dated ${tdD(hit.vd)} has bill no. ${hit.no || hit.vno}, the same as ${o.no} except a letter / figure mix-up (O and 0, I and 1, S and 5). Check, and correct the bill no. in Tally if it is this bill`; return; }
+    if (!/^\d{2}[A-Z0-9]{13}$/.test(o.g)) return;
+    // same PAN, other GSTIN: same bill no. AND (same amount within ₹1 or same date), so two registrations' own series (both at 1, 2, 3…) do not pair up
+    hit = B.find(v => !taken.has(v) && v.gst && v.gst !== o.g && r6Pan(v.gst) === r6Pan(o.g) && nos(v).some(x => r6Same(x, v.d || v.vd, o.no, o.d) || (r6Ocr(x).length >= 3 && r6Ocr(x) === r6Ocr(o.no))) && (Math.abs(amtOf(v) - (o.rc ? o.tx : o.tot)) <= 1 || (v.d || v.vd) === o.d) && !P2.inv.some(x => x !== o && x.g === v.gst && x.hitV === v));
+    if (hit) { o.st = 'check'; o.tick = false; o.r6 = 'pan'; o.why = `In Tally under the supplier's other GSTIN ${hit.gst} (same PAN): ${hit.vt} ${hit.vno} dated ${tdD(hit.vd)} (${hit.party}). The 2B has it under ${o.g}: ITC goes with the GSTIN that billed you (s.16(2)(aa)). Correct the party ledger on that voucher instead of pushing it again`; } });
+  return r; }; })();
+
+// ---------- 2: same bill twice in the 2B ----------
+(() => { if (typeof p2Dedupe !== 'function') return; const _d = p2Dedupe; p2Dedupe = function () { const r = _d.apply(this, arguments);
+  P2.inv.forEach(o => { if (o.r6 === 'twice') delete o.r6; });
+  const two = P2.inv.filter(o => (o.src === '2B' || !o.src) && o.st !== 'dup');
+  // the original and its amendment both in this 2B: push the amended one only
+  two.filter(o => o.am && o.am !== 'Y').forEach(a => { const orig = two.find(o => o !== a && o.g === a.g && o.kind === a.kind && !o.am && r6Key(o.no) === r6Key(a.am));
+    if (orig && orig.st === 'ready') { orig.st = 'check'; orig.tick = false; orig.why = `Amended in this same 2B as bill ${a.no}: push the amended bill only (Table B2BA of the 2B)`; } });
+  // same supplier, same date, same amount, another bill no.: uploaded twice?
+  const by = {}; two.forEach(o => { if (!(Math.abs(o.tot) > 0)) return; const k = o.g + '|' + o.kind + '|' + o.d + '|' + Math.round(o.tot); (by[k] = by[k] || []).push(o); });
+  Object.values(by).forEach(L => { const nos = [...new Set(L.map(o => r6Key(o.no)))]; if (L.length < 2 || nos.length < 2) return;
+    // equal bills on one day are normal (Swathi: Sree Balaji 9294 and 9306, both ₹69,915.25 on 05-11-2026, both real), so hold only
+    // when the bill numbers are the same at heart: same figures (INV-9306 / 9306A) or the same after a letter-figure mix-up
+    const same = (a, b) => (grCore(a.no).length >= 2 && grCore(a.no) === grCore(b.no)) || (r6Ocr(a.no).length >= 3 && r6Ocr(a.no) === r6Ocr(b.no));
+    L.slice(1).forEach(o => { if (o.st !== 'ready' || !same(o, L[0])) return; o.st = 'check'; o.tick = false; o.r6 = 'twice'; o.why = `Same supplier, date and amount (₹${fmt(o.tot)}) as bill ${L[0].no} in this 2B, under another bill no.: uploaded twice? Ask the supplier before pushing both`; }); });
+  return r; }; })();
+
+// ---------- 5: ITC at risk per supplier ----------
+function r6Risk() { if (typeof rxRows !== 'function') return []; const X = rxRows(), rec = (P2R.out && P2R.out.rows) || [], tol = p2rTol().tax, by = {};
+  const recOf = x => rec.find(r => r.ctin === x.g && grCore(r.rawDocNo || '') === grCore((x.two && x.two.no) || (x.tl && x.tl.no) || ''));
+  X.forEach(x => { let gst = null, val = 0, why = ''; if (x.kind === 'Credit note') return;
+    if (x.key === 'notfiled') { const r = recOf(x); why = 'in Tally, not in 2B';
+      // Office Desk reads Tally's bill totals; the GST is known only when Tally's GST lines were read. Never estimated.
+      if (x.tl && x.tl.taxOnly) gst = Math.abs(x.tl.amt); else { if (r && r.booksTax) gst = Math.abs(r.booksTax); val = x.tl ? Math.abs(x.tl.amt) : 0; } }
+    else if (x.key === 'follow') { gst = x.two ? Math.abs(x.two.gst) : 0; val = x.two ? Math.abs(x.two.val) : 0; why = 'in 2A, not in 2B'; }
+    else if (x.key === 'diff') { const r = recOf(x), d = r ? +(r.diffTax || 0) : 0; if (d > tol) { gst = tdR2(d); why = 'more GST in Tally than in 2B'; } else return; } // diffTax = Tally − 2B
+    else return;
+    const k = x.g || x.nm, s = by[k] = by[k] || { g: x.g, nm: x.nm, n: 0, gst: 0, val: 0, unk: 0, why: {} };
+    s.n++; if (gst === null) s.unk++; else s.gst = tdR2(s.gst + gst); s.val = tdR2(s.val + val); s.why[why] = (s.why[why] || 0) + 1; });
+  return Object.values(by).sort((a, b) => b.gst - a.gst || b.val - a.val).map(s => ({ ...s, whyTxt: Object.entries(s.why).map(([w, n]) => `${n} ${w}`).join(', ') + (s.unk ? ` (GST of ${s.unk} bill(s) not read from Tally: bill value shown)` : '') })); }
+
+(() => { if (typeof rxCardHtml !== 'function') return; const _c = rxCardHtml; rxCardHtml = function () { const h = _c.apply(this, arguments); if (!h) return h;
+  let add = ''; try { const T = p2rTol(), K = r6Risk(), tot = tdR2(K.reduce((a, s) => a + s.gst, 0)), show = K.slice(0, 10);
+    add += `<div class="r6-tol"><b>Allowed difference</b><label>GST ₹ <input id="r6Tax" type="number" min="0" step="1" value="${T.tax}" onchange="r6TolSave()"></label><label>Date <input id="r6Days" type="number" min="0" step="1" value="${T.days}" onchange="r6TolSave()"> days</label><span class="muted">A bill within these is counted as matched. Kept for all clients.</span></div>`;
+    if (K.length) add += `<div class="r6-risk"><div class="r6-h"><b>ITC at risk, by supplier</b><span class="muted">${K.length} supplier(s) · ₹${fmt(tot)} · call the top ones first</span></div><table class="rx-t r6-t"><thead><tr><th>#</th><th>Supplier</th><th>GSTIN</th><th class="num">Bills</th><th class="num">GST at risk ₹</th><th class="num">Bill value ₹</th><th>Why</th></tr></thead><tbody>${show.map((s, i) => `<tr><td>${i + 1}</td><td>${p2H(s.nm || '')}</td><td class="mono">${s.g || ''}</td><td class="num">${s.n}</td><td class="num"><b>${s.gst ? fmt(s.gst) : '—'}</b></td><td class="num">${s.val ? fmt(s.val) : '—'}</td><td>${s.whyTxt}</td></tr>`).join('')}</tbody></table>${K.length > 10 ? `<p class="rx-note">Top 10 shown. All ${K.length} are in the Excel, sheet "ITC at risk".</p>` : ''}</div>`;
+  } catch (e) { console.warn('r6 card', e); }
+  return h.replace(/<\/div><\/details>$/, add + '</div></details>'); }; })();
+function r6TolSave() { try { const c = (v, hi, def) => { const n = parseFloat(v); return isFinite(n) ? Math.min(hi, Math.max(0, n)) : def; }, t = c(ix$('r6Tax').value, 1000, 1), d = Math.round(c(ix$('r6Days').value, 60, 5)); localStorage.setItem(P2R_TK, JSON.stringify({ tax: t, days: d })); } catch (e) {} P2R.key = ''; p2Render(); if (typeof p2uPaint === 'function') p2uPaint(); }
+
+(() => { if (typeof rxBook !== 'function') return; const _b = rxBook; rxBook = function (sheets) { try { if (sheets && sheets[0] && sheets[0].name === 'Summary' && sheets.some(s => s.name === 'All bills')) {
+    const K = r6Risk(), rows = [[{ v: 'ITC AT RISK, BY SUPPLIER', s: 7 }], [{ v: `GST on bills in Tally or the 2A but not in the 2B (bill value where Tally's GST lines were not read), and GST in Tally above the 2B by more than ₹${p2rTol().tax}. Largest first: follow up the top suppliers first (s.16(2)(aa) CGST Act).`, s: 21 }], []];
+    rows.push(['#', 'Supplier', 'GSTIN', 'Bills', 'GST at risk ₹', 'Bill value ₹', 'Why'].map(c => ({ v: c, s: 5 })));
+    K.forEach((s, i) => rows.push([{ v: i + 1, s: 3 }, { v: s.nm || '', s: 1 }, { v: s.g || '', s: 1 }, { v: s.n, s: 3 }, { v: s.gst, s: 2 }, { v: s.val, s: 2 }, { v: s.whyTxt, s: 19 }]));
+    if (K.length) rows.push([{ v: '', s: 24 }, { v: 'Total', s: 24 }, { v: '', s: 24 }, { f: `SUM(D5:D${4 + K.length})`, s: 23 }, { f: `SUM(E5:E${4 + K.length})`, s: 22 }, { f: `SUM(F5:F${4 + K.length})`, s: 22 }, { v: '', s: 24 }]);
+    else rows.push([{ v: 'Nothing at risk: every bill is in the 2B.', s: 1 }]);
+    const at = sheets.findIndex(s => s.name === 'Supplier-wise'); sheets.splice(at > 0 ? at : sheets.length, 0, { name: 'ITC at risk', rows, cols: [5, 40, 18, 8, 16, 16, 48], freeze: 'A5', filter: K.length ? `A4:G${4 + K.length}` : undefined, tab: 'FFB42318' }); } } catch (e) { console.warn('r6 xlsx', e); } return _b.apply(this, arguments); }; })();
+
+// ---------- 6 (wider): every file checked before it is read ----------
+// Blocks: GSTR-1 / GSTR-3B / Table 8A / not a portal file, the same file twice, another client's 2B (vs the files already
+// loaded and vs the company open in Tally), a different month from the files already loaded, a month not yet over.
+// Warns: an old month, a month outside the year chosen at the top. The 2A-after-the-11th rule is the existing one.
+const R6_MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const r6PerTxt = p => p && /^\d{6}$/.test(p) ? `${R6_MON[+p.slice(0, 2) - 1].replace(/^./, c => c.toUpperCase()).slice(0, 3)} ${p.slice(2)}` : '';
+const r6PerOk = p => /^(0[1-9]|1[0-2])20\d{2}$/.test(p || '');
+async function r6Inspect(f) { const I = { name: f.name, size: f.size, per: '', g: '', kind: '', err: '' };
+  const gIn = s => (String(s || '').toUpperCase().match(/\b(\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9])\b/) || [])[1] || '';
+  const pIn = s => { const m = String(s || '').match(/(?:^|[_\-\s])((?:0[1-9]|1[0-2])20\d{2})(?:[_\-\s.]|$)/); return m ? m[1] : ''; };
+  I.g = gIn(f.name); I.per = pIn(f.name);
+  let buf; try { buf = await f.arrayBuffer(); } catch (e) { I.err = 'could not be opened (still open or locked in another program?)'; return I; }
+  if (!buf.byteLength) { I.err = 'is empty (0 bytes): download it again from the portal'; return I; }
+  const b0 = new Uint8Array(buf.slice(0, 4)), txt = () => new TextDecoder().decode(buf).replace(/^\uFEFF/, '');
+  if (/\.(csv|txt)$/i.test(f.name)) { const t = txt().slice(0, 3000); I.kind = /\bims\b|^IMS_/i.test(f.name) ? 'IMS' : /2a/i.test(f.name) ? '2A' : '2B';
+    if (/GSTIN\/UIN of Recipient|Receiver Name/i.test(t)) I.err = 'is a GSTR-1 sheet (your sales, "GSTIN of Recipient"). Load the GSTR-2B here'; return I; }
+  if (/\.json$/i.test(f.name) || b0[0] === 0x7B || b0[0] === 0xEF) { let j; try { j = JSON.parse(txt()); } catch (e) { I.err = 'is not a complete JSON file (cut off while downloading?). Download it again from the portal'; return I; }
+    if (!j || typeof j !== 'object') { I.err = 'has nothing in it to read'; return I; }
+    const d = (j.data && typeof j.data === 'object') ? j.data : j, ks = [...Object.keys(j), ...Object.keys(d), ...Object.keys(d.docdata || {})].map(k => k.toLowerCase());
+    I.g = gIn(j.gstin || d.gstin) || I.g; const p = String(j.rtnprd || d.rtnprd || j.fp || d.fp || j.ret_period || ''); if (r6PerOk(p)) I.per = p;
+    if (ks.some(k => ['b2cs', 'b2cl', 'hsn', 'doc_issue', 'nil', 'exp', 'cdnur', 'b2csa', 'txpd', 'at'].includes(k)) && !d.docdata) { I.kind = 'GSTR1'; I.err = 'is a GSTR-1 file (your sales). Load the GSTR-2B (purchases) here; GSTR-1 goes on the 3B vs GSTR-1 tab'; }
+    else if (ks.some(k => ['sup_details', 'itc_elg', 'inward_sup', 'intr_ltfee', 'inter_sup'].includes(k))) { I.kind = 'GSTR3B'; I.err = 'is a GSTR-3B file. Load the GSTR-2B here'; }
+    else if (ks.some(k => /tbl_?8a|table_?8a|^8a$/.test(k))) { I.kind = '8A'; I.err = 'is the GSTR-9 Table 8A file (a whole year). Load the month\'s GSTR-2B here'; }
+    else I.kind = /\bims\b|^IMS_|imsdata/i.test(f.name + ks.join(' ')) ? 'IMS' : (/gstr-?2a|R2A|_2A\b|2A_/i.test(f.name) || ks.includes('cfs')) ? '2A' : '2B';
+    return I; }
+  if (b0[0] === 0x50 && b0[1] === 0x4B) { let book; try { book = await tdXlsxBook(buf); } catch (e) { I.err = 'is not an Excel file the portal makes (a zip without a workbook inside)'; return I; }
+    const nm = book.map(s => s.name.trim().toLowerCase());
+    if (nm.some(n => ['b2cs', 'b2cl', 'hsn', 'docs', 'exemp', 'b2csa', 'hsn(b2b)', 'hsn(b2c)'].includes(n))) { I.kind = 'GSTR1'; I.err = 'is a GSTR-1 Excel (your sales). Load the GSTR-2B here'; return I; }
+    if (!nm.some(n => /^b2b$|^(b2b-)?cdnr$/.test(n))) { I.err = `has no B2B sheet (sheets: ${book.map(s => s.name).slice(0, 5).join(', ')}): it is not the GSTR-2B Excel from the portal`; return I; }
+    const rd = book.find(s => /read ?me/i.test(s.name)); if (rd) { const cells = rd.grid.flat().map(c => String(c ?? '').trim()), at = re => { const i = cells.findIndex(c => re.test(c)); return i >= 0 ? cells.slice(i + 1, i + 4).find(Boolean) || '' : ''; };
+      const fy = at(/^financial year$/i), tp = at(/^tax period$/i).toLowerCase(), mi = R6_MON.indexOf(tp), y = (fy.match(/^(20\d{2})/) || [])[1];
+      if (mi >= 0 && y) I.per = String(mi + 1).padStart(2, '0') + (mi >= 3 ? y : String(+y + 1)); I.g = gIn(at(/^gstin$/i)) || I.g; }
+    I.kind = /2a/i.test(f.name) ? '2A' : '2B'; return I; }
+  I.err = 'is not a GSTR-2B / 2A / IMS file from the portal (use its JSON, Excel or CSV)'; return I; }
+
+// Runs before the older guard (odGuardFiles: one client and one month, a month not yet due, the GSTIN remembered for the
+// company). This one adds: the wrong return (GSTR-1 / 3B / 8A), a cut or empty file, an Excel that is not the 2B, the same
+// file twice, the GSTIN of the company really open in Tally (read from Tally), and the year chosen at the top.
+(() => { if (typeof p2Load !== 'function') return; const _l = p2Load; p2Load = async function (files) {
+  let F = [...(files || [])]; if (!F.length) return _l.call(this, F);
+  if (typeof odExpandZips === 'function') F = await odExpandZips(F); // a zip from the portal: every file inside is checked too
+  if (!P2.inv.length) { P2._r6 = []; P2._r6w = []; } const had = P2._r6 = P2._r6 || [], ok = [], now = new Date(), cur = now.getFullYear() * 12 + now.getMonth();
+  if (state.live && typeof p2CmpRegLoad === 'function') { try { await p2CmpRegLoad(); } catch (e) {} }
+  const cmp = (typeof P2CR !== 'undefined' && P2CR && P2CR.co === ((typeof TDK !== 'undefined' && TDK.company) || state.company || '') && P2CR.gstin) || '';
+  for (const f of F) { const I = await r6Inspect(f), bad = m => toast(`${f.name} not loaded: it ${m}.`, 'bad'), warn = m => { toast(`${f.name}: ${m}`, 'warn'); (P2._r6w = P2._r6w || []).push(`${f.name}: ${m}`); };
+    if (I.err) { bad(I.err); continue; }
+    if ([...had, ...ok.map(x => x.I)].some(x => x.name === I.name && x.size === I.size)) { bad('is already loaded'); continue; }
+    if (I.g && cmp && cmp !== I.g) { bad(`is for GSTIN ${I.g}, but the company open in Tally (${state.company || ''}) is registered as ${cmp}. Load this client's own file, or open the right company in Tally`); continue; }
+    if (I.per && typeof TDK !== 'undefined' && TDK.fy) { const m = +I.per.slice(2) * 12 + (+I.per.slice(0, 2) - 1), y = +TDK.fy, fyS = y * 12 + 3;
+      if (m < fyS || m > fyS + 11) warn(`${r6PerTxt(I.per)} is outside FY ${y}-${String(y + 1).slice(2)} chosen at the top. Change the year at the top, and open that year's company in Tally, before pushing.`); }
+    ok.push({ f, I }); }
+  if (!ok.length) { p2Render(); return; }
+  const r = await _l.call(this, ok.map(x => x.f));
+  const inNow = new Set(P2.inv.map(o => o.file)); had.push(...ok.map(x => x.I).filter(I => inNow.has(I.name))); // only files really loaded count as loaded
+  if (P2._r6w && P2._r6w.length) p2Render(); return r; }; })();
+(() => { if (typeof p2Clear !== 'function') return; const _c = p2Clear; p2Clear = function () { P2._r6 = []; P2._r6w = []; P2.period = ''; return _c.apply(this, arguments); }; })();
+
+// push: never into a company whose GSTIN is not the 2B's
+(() => { if (typeof p2Push !== 'function') return; const _p = p2Push; p2Push = async function (xmlOnly) {
+  if (!xmlOnly && state.live && P2.gstin && typeof p2CmpRegLoad === 'function') { try { await p2CmpRegLoad(); } catch (e) {}
+    const cg = typeof P2CR !== 'undefined' && P2CR && P2CR.gstin; if (cg && cg !== P2.gstin) return toast(`Not pushed: this 2B is for GSTIN ${P2.gstin}, the company open in Tally (${state.company || ''}) is ${cg}. Open the right company in Tally.`, 'bad'); }
+  return _p.apply(this, arguments); }; })();
+
+// PDF: the same supplier list as the card
+function r6PdfHtml() { const K = r6Risk(); if (!K.length) return ''; const H = tdH, tot = tdR2(K.reduce((a, s) => a + s.gst, 0));
+  return `<h2>ITC at risk, by supplier <span>${K.length}</span></h2><p class="note">GST on bills in Tally or the 2A but not in the 2B, and GST in Tally above the 2B by more than ₹${p2rTol().tax}. Largest first: follow up the top suppliers first (s.16(2)(aa) CGST Act). Total ₹${fmt(tot)}.</p><table class="l"><thead><tr><th>#</th><th>Supplier</th><th class="n">Bills</th><th class="n">GST at risk ₹</th><th class="n">Bill value ₹</th><th>Why</th></tr></thead><tbody>${K.map((s, i) => `<tr><td>${i + 1}</td><td><b>${H(s.nm || '')}</b><small>${H(s.g || '')}</small></td><td class="n">${s.n}</td><td class="n">${s.gst ? fmt(s.gst) : '–'}</td><td class="n">${s.val ? fmt(s.val) : '–'}</td><td>${H(s.whyTxt)}</td></tr>`).join('')}</tbody></table>`; }
+
+// warnings from loading stay on the page (a toast goes away), above the 2B list
+function r6Banner() { try { const host = ix$('p2u') || ix$('p2Box'); if (!host) return; let w = ix$('r6Warn'); const W = [...new Set(P2._r6w || [])];
+    if (!P2.inv.length || !W.length) { if (w) w.remove(); return; }
+    if (!w || !host.contains(w)) { w = document.createElement('div'); w.id = 'r6Warn'; w.className = 'r6-warn'; host.prepend(w); }
+    w.innerHTML = W.map(t => `<div>⚠ ${p2H(t)}</div>`).join(''); } catch (e) {} }
+(() => { ['p2Render', 'p2uPaint'].forEach(n => { if (typeof window[n] !== 'function') return; const _f = window[n]; window[n] = function () { const r = _f.apply(this, arguments); r6Banner(); return r; }; }); })();
+
+// The supplier-wise view already ranked "ITC at risk", but took the Tally bill TOTAL as GST, or 0 when Tally's GST lines
+// were not read (the usual case), so a supplier missing from the 2B could show "no ITC at risk". Same figures as the card now.
+(() => { if (typeof p2sRows !== 'function') return; const _r = p2sRows; p2sRows = function () { const S = _r.apply(this, arguments); let K;
+  try { K = new Map(r6Risk().map(x => [x.g || x.nm, x])); } catch (e) { return S; }
+  S.forEach(s => { const k = K.get(s.g || s.nm); s.risk = k ? k.gst : 0; s.riskVal = k ? k.val : 0; s.riskUnk = k ? k.unk : 0; });
+  return S.sort((a, b) => b.risk - a.risk || b.riskVal - a.riskVal || b.enterP - a.enterP || b.chk - a.chk || String(a.nm).localeCompare(String(b.nm))); }; })();
+(() => { if (typeof p2sHtml !== 'function') return; const _h = p2sHtml; p2sHtml = function () { let h = _h.apply(this, arguments);
+  try { const S = p2sRows(), unk = S.filter(s => s.riskUnk), v = tdR2(unk.reduce((t, s) => t + s.riskVal, 0));
+    if (unk.length) h = h.replace(/<\/p>/, ` <span class="p2s-unk">⚠ ${unk.length} supplier(s) have bills in Tally not in the 2B whose GST was not read from Tally (bill value ₹${fmt(v)}): ${unk.slice(0, 3).map(s => tdH(s.nm || s.g)).join(', ')}${unk.length > 3 ? '…' : ''}. They are listed first after the GST figures.</span></p>`); } catch (e) {}
+  return h; }; })();
+
+// =====================================================================
+// Bills in Tally, not in the GSTR-2B: a third choice, "Reverse ITC by JV" (Dec 2026).
+// As the office enters it by hand in TallyPrime (Journal 153 and 172 of GALAXY TRADING COMPANY 2024-25):
+//   reversal  Journal, Stat Adjustment "Reversal of Input Tax Credit", Additional Details "Others",
+//             Dr GST Receivable, Cr each GST ledger of the bill (with its rate and taxable value)
+//   reclaim   Journal, "Increase in Input Tax Credit", "Others", the same lines the other way round,
+//             in the month the bill comes in a 2B
+// Dated the last day of the return month; Reference = supplier's bill no., Reference date = bill date.
+// The GST ledgers are the ones on the bill's own purchase voucher in Tally (one voucher read), so each company's own
+// names ("Input CGST", "CGST @ 9%", "IGST 18%"...) are used. ITC only once the bill is in a 2B: s.16(2)(aa) CGST Act;
+// taken when it comes, within s.16(4). Before passing, the month's Journals with a GST stat adjustment are read, so a
+// bill is never reversed or reclaimed twice, and only what was reversed is reclaimed.
+// =====================================================================
+const JV_LK = 'od_jv_ledger';
+const JV = { key: '', list: null, busy: false, err: '', sup: null, supCo: '' };
+function jvLed() { try { return (localStorage.getItem(JV_LK) || '').trim() || 'GST Receivable'; } catch (e) { return 'GST Receivable'; } }
+function jvLedSet(v) { try { localStorage.setItem(JV_LK, String(v || '').trim() || 'GST Receivable'); } catch (e) {} p2uPaint(); }
+const jvYmd = iso => String(iso || '').replace(/-/g, '');
+const jvIso = y => String(y || '').replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+function jvLastDay() { const per = rxPerIso(); if (!per) return ''; const d = new Date(Date.UTC(+per.slice(0, 4), +per.slice(5, 7), 0)); return d.toISOString().slice(0, 10); }
+const jvKey = (ref, rdate) => r6Key(ref) + '|' + jvYmd(rdate);
+const jvH = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const jvRateOf = n => { const m = String(n || '').match(/(\d+(?:\.\d+)?)\s*%/); return m ? +m[1] : 0; };
+
+// ---------- the year's Journals with a GST stat adjustment (light: only those vouchers, with their lines) ----------
+function jvReadXml(from, to) { return `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>ODJvRead</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${jvYmd(from)}</SVFROMDATE><SVTODATE>${jvYmd(to)}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE>`
+  + `<COLLECTION NAME="ODJvRead" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>Date,VoucherNumber,VoucherTypeName,Reference,ReferenceDate,TaxAdjustment,Narration,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount</FETCH><FILTER>ODJvReadF</FILTER></COLLECTION>`
+  + `<SYSTEM TYPE="Formulae" NAME="ODJvReadF">NOT $$IsEmpty:$TaxAdjustment AND NOT $IsCancelled</SYSTEM></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`; }
+function jvParseList(xml) { const doc = new DOMParser().parseFromString(String(xml || ''), 'text/xml'), g = (el, t) => ((el.querySelector(':scope > ' + t) || {}).textContent || '').trim();
+  return [...doc.querySelectorAll('VOUCHER')].map(v => ({ d: jvIso(g(v, 'DATE')), vno: g(v, 'VOUCHERNUMBER'), vt: g(v, 'VOUCHERTYPENAME'), ref: g(v, 'REFERENCE'), rdate: jvIso(g(v, 'REFERENCEDATE')), adj: g(v, 'TAXADJUSTMENT'), narr: g(v, 'NARRATION'),
+    E: [...v.querySelectorAll(':scope > ALLLEDGERENTRIES\\.LIST, :scope > LEDGERENTRIES\\.LIST')].map(e => ({ l: g(e, 'LEDGERNAME'), a: parseFloat(g(e, 'AMOUNT').replace(/,/g, '')) || 0 })).filter(e => e.l && e.a) }))
+    .filter(j => /reversal of input tax credit|increase (in|of) input tax credit/i.test(j.adj) && j.ref); }
+async function jvRead(force) { const co = (typeof TDK !== 'undefined' && TDK.company) || state.company || '', per = p2Period(), k = co + '|' + per;
+  if (!state.live || !per || (JV.busy && !force)) return JV.list; if (!force && JV.key === k && JV.list) return JV.list;
+  // from 1 April to the later of the month-end and today (JVs are sometimes passed late), never past 31 March
+  const F = tdFyR(), late = [jvLastDay(), spIso(new Date())].sort()[1], to = late > F.e ? F.e : late;
+  JV.key = k; // set first: a failed read is not retried on every repaint (the buttons read again)
+  try { const raw = await (typeof tdTallyRaw === 'function' ? tdTallyRaw(jvReadXml(F.s, to)) : sendTallyXml(jvReadXml(F.s, to))); JV.list = jvParseList(raw); JV.err = ''; }
+  catch (e) { JV.err = 'Could not read the Journals in Tally: ' + e.message; JV.list = null; }
+  return JV.list; }
+// bill → what the Journals already did with it
+function jvState(ref, rdate, party) { const L = JV.list || [], k = jvKey(ref, rdate), pn = String(party || '').toLowerCase().slice(0, 12);
+  const mine = L.filter(j => jvKey(j.ref, j.rdate) === k || (r6Key(j.ref) === r6Key(ref) && !j.rdate && pn && j.narr.toLowerCase().includes(pn)));
+  const rev = mine.filter(j => /reversal/i.test(j.adj)), rec = mine.filter(j => /increase/i.test(j.adj));
+  return { rev, rec, open: rev.length > rec.length }; }
+
+// ---------- what to pass ----------
+function jvToReverse() { return nfBills().filter(({ x }) => x.kind !== 'Credit note').map(o => ({ ...o, s: jvState(o.v.no || o.x.tl.no, o.v.d || o.x.tl.d, o.x.nm) })); }
+function jvToReclaim() { const ps = (rxPerIso() || '') + '-01'; if (!JV.list) return [];
+  return P2.inv.filter(o => o.st === 'tally' && o.hitV && String(o.hitV.vd || '') < ps && o.kind !== 'Credit note').map(o => ({ o, v: o.hitV, s: jvState(o.hitV.no || o.no, o.hitV.d || o.d, o.nm) })).filter(r => r.s.open); }
+
+// the bill's GST lines in Tally, with rate and taxable value
+function jvGstLines(P) { const LB = (P2.led && P2.led.byName) || {}, inf = l => LB[String(l).toLowerCase()] || {};
+  const T = P.E.filter(e => inf(e.l).duty && p2Head(inf(e.l))), pur = P.E.filter(e => inf(e.l).pur), taxable = Math.abs(pur.reduce((s, e) => s + e.a, 0));
+  if (!T.length) return { err: 'no GST ledger on the voucher (GST not entered, or the ledgers are not under Duties & Taxes)' };
+  const heads = {}; T.forEach(e => { const h = p2Head(inf(e.l)); (heads[h] = heads[h] || []).push(e); });
+  const tot = T.filter(e => p2Head(inf(e.l)) !== 'ce').reduce((s, e) => s + Math.abs(e.a), 0), all = taxable && typeof p2Rate === 'function' ? p2Rate(tot, taxable) : 0;
+  return { L: T.map(e => { const h = p2Head(inf(e.l)); let r = jvRateOf(e.l); if (!r && h !== 'ce' && heads[h].length === 1 && all) r = h === 'ig' ? all : all / 2;
+    return { l: e.l, h, a: tdR2(Math.abs(e.a)), r, tv: r ? tdR2(Math.abs(e.a) * 100 / r) : 0 }; }), pur: pur.map(e => e.l) }; }
+async function jvSupply(ledgers) { // Goods or Services, from the purchase ledger's GST details
+  const co = (typeof TDK !== 'undefined' && TDK.company) || state.company || '';
+  if (JV.supCo !== co) { JV.sup = {}; JV.supCo = co; try { const d = await tdCollection('Ledger', 'Name,GSTTypeOfSupply'); d.querySelectorAll('LEDGER').forEach(l => { const n = (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(), t = (l.querySelector('GSTTYPEOFSUPPLY')?.textContent || '').trim(); if (n && t) JV.sup[n.toLowerCase()] = t; }); } catch (e) {} }
+  return (ledgers || []).some(n => /services?/i.test(JV.sup[String(n).toLowerCase()] || '')) && !(ledgers || []).some(n => /goods/i.test(JV.sup[String(n).toLowerCase()] || '')) ? 'Services' : 'Goods'; }
+
+function jvXml({ kind, date, ref, rdate, party, lines, sup, note }) { const rev = kind === 'rev', led = jvLed(), sum = tdR2(lines.reduce((s, e) => s + e.a, 0)), adj = rev ? 'Reversal of Input Tax Credit' : 'Increase in Input Tax Credit';
+  const g = p2CmpGstin(), st = p2CmpState(), reg = P2CR.name || (st ? st + ' Registration' : '');
+  const narr = `${rev ? 'Reversal of Input Tax Credit (Others)' : 'Increase in Input Tax Credit (Others): reclaim of ITC reversed earlier'} for Bill No. ${ref}, Date: ${tdD(jvIso(rdate))}, Party:- ${party}${note ? '. ' + note : ''}`;
+  const L = l => `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${jvH(l.l)}</LEDGERNAME><ISDEEMEDPOSITIVE>${l.a < 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE>${l.r ? `<GSTTAXRATE>${l.r}</GSTTAXRATE>` : ''}<AMOUNT>${l.a.toFixed(2)}</AMOUNT>${l.r ? `<GSTASSESSABLEVALUE>${(l.a < 0 ? -l.tv : l.tv).toFixed(2)}</GSTASSESSABLEVALUE>` : ''}</ALLLEDGERENTRIES.LIST>`;
+  const tax = lines.map(e => ({ ...e, a: rev ? e.a : -e.a })), ctr = { l: led, a: rev ? -sum : sum };
+  const body = rev ? [ctr, ...tax] : [...tax, ctr];
+  return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER VCHTYPE="Journal" ACTION="Create" OBJVIEW="Accounting Voucher View"><DATE>${jvYmd(date)}</DATE>${rdate ? `<REFERENCEDATE>${jvYmd(rdate)}</REFERENCEDATE>` : ''}<NARRATION>${jvH(narr)}</NARRATION><VOUCHERTYPENAME>Journal</VOUCHERTYPENAME>`
+    + (g && reg ? `<GSTREGISTRATION TAXTYPE="GST" TAXREGISTRATION="${g}">${jvH(reg)}</GSTREGISTRATION><CMPGSTIN>${g}</CMPGSTIN><CMPGSTREGISTRATIONTYPE>Regular</CMPGSTREGISTRATIONTYPE><CMPGSTSTATE>${jvH(st)}</CMPGSTSTATE><VCHSTATUSTAXUNIT>${jvH(reg)}</VCHSTATUSTAXUNIT>` : '')
+    + `<TAXADJUSTMENT>${adj}</TAXADJUSTMENT><VCHSTATUSTAXADJUSTMENT>${adj}</VCHSTATUSTAXADJUSTMENT><STATPAYMENTTYPE>GST</STATPAYMENTTYPE><GSTADDITIONALDETAILS>Others</GSTADDITIONALDETAILS><REFERENCE>${jvH(ref)}</REFERENCE><GSTITCDOCUMENTTYPE>${sup || 'Goods'}</GSTITCDOCUMENTTYPE>`
+    + `<PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><VCHSTATUSVOUCHERTYPE>Journal</VCHSTATUSVOUCHERTYPE><VCHENTRYMODE>As Voucher</VCHENTRYMODE><ISINVOICE>No</ISINVOICE><ISELIGIBLEFORITC>Yes</ISELIGIBLEFORITC>`
+    + body.map(L).join('') + `</VOUCHER></TALLYMESSAGE>`; }
+
+// the counter ledger: made under Current Assets when the company has none (as in the office's companies)
+async function jvEnsureLedger() { const n = jvLed(), LB = (P2.led && P2.led.byName) || {}; if (LB[n.toLowerCase()]) return '';
+  const r = await sendTallyXml(p2Env('All Masters', [`<TALLYMESSAGE xmlns:UDF="TallyUDF"><LEDGER NAME="${jvH(n)}" ACTION="Create"><NAME.LIST><NAME>${jvH(n)}</NAME></NAME.LIST><PARENT>Current Assets</PARENT></LEDGER></TALLYMESSAGE>`]));
+  const ok = /<CREATED>\s*1/.test(r) || /already exists/i.test(r); if (ok && P2.led) { const l = { n, p: 'Current Assets', g: '', gs: [], h: '' }; P2.led.all.push(l); P2.led.byName[n.toLowerCase()] = l; }
+  return ok ? `Ledger "${n}" created under Current Assets.` : `Could not create the ledger "${n}" in Tally: ${(String(r).match(/<LINEERROR>([^<]*)/) || [])[1] || 'no reply'}`; }
+
+// build every JV (reads each bill's voucher once); returns { blocks:[{xml,label,kind,key}], bad:[] }
+async function jvPlan(kind) { const date = jvLastDay(), out = [], bad = [], F = tdFyR();
+  if (!date) return { blocks: [], bad: ['Load the GSTR-2B first.'] };
+  if (date < F.s || date > F.e) return { blocks: [], bad: [`${tdD(date)} is outside ${F.label} chosen at the top: change the year at the top and open that year's company in Tally.`] };
+  try { await p2CmpRegLoad(); } catch (e) {}
+  const R = kind === 'rev' ? jvToReverse().filter(r => !r.s.open) : jvToReclaim();
+  for (const [i, r] of R.entries()) { const v = r.v, nm = r.x ? r.x.nm : r.o.nm, ref = v.no || (r.x ? r.x.tl.no : r.o.no), label = `${nm} ${ref}`;
+    P2.msg = `Reading ${i + 1} of ${R.length}: ${label}…`; p2Render();
+    let lines, sup = 'Goods';
+    if (kind === 'rev') { const raw = await (typeof tdTallyRaw === 'function' ? tdTallyRaw(nfVchXml(v)) : sendTallyXml(nfVchXml(v))), P = nfParse(raw);
+      if (P.err) { bad.push(`${label}: ${P.err}`); continue; } const G = jvGstLines(P); if (G.err) { bad.push(`${label}: ${G.err}`); continue; }
+      if (G.L.some(l => !l.r)) bad.push(`${label}: the rate of ${G.L.filter(l => !l.r).map(l => l.l).join(', ')} could not be worked out, so the taxable value is left out of the JV (Tally takes the JV; check GSTR-3B)`);
+      lines = G.L; sup = await jvSupply(G.pur); r.rdate = P.rdate || jvYmd(v.d || ''); r.ref = P.ref || ref; }
+    else { // reclaim exactly what the reversal JV(s) took off, line by line
+      const J = r.s.rev[r.s.rev.length - 1], ctr = jvLed().toLowerCase();
+      lines = J.E.filter(e => e.l.toLowerCase() !== ctr && e.a > 0).map(e => ({ l: e.l, h: '', a: tdR2(e.a), r: jvRateOf(e.l), tv: 0 }));
+      if (!lines.length) { bad.push(`${label}: the reversal (Journal ${J.vno}) has no GST lines to reclaim`); continue; }
+      // rate and taxable value as on the purchase voucher (one voucher read), matched by ledger, else by GST head
+      if (lines.some(l => !l.r)) { try { const P = nfParse(await (typeof tdTallyRaw === 'function' ? tdTallyRaw(nfVchXml(r.v)) : sendTallyXml(nfVchXml(r.v)))), G = P.err ? null : jvGstLines(P), LB = (P2.led && P2.led.byName) || {};
+          if (G && !G.err) lines.forEach(l => { if (l.r) return; const same = G.L.find(x => x.l.toLowerCase() === l.l.toLowerCase()), h = p2Head(LB[l.l.toLowerCase()] || { h: '', n: l.l }), byH = G.L.filter(x => x.h === h && x.r);
+            l.r = same && same.r ? same.r : (new Set(byH.map(x => x.r)).size === 1 ? byH[0].r : 0); }); } catch (e) {} }
+      lines.forEach(l => { l.tv = l.r ? tdR2(l.a * 100 / l.r) : 0; });
+      const ddl = typeof r6S164 === 'function' ? r6S164(r.o.d || J.rdate) : ''; if (ddl && date > ddl) { bad.push(`${label}: past the s.16(4) time limit (${tdD(ddl)}); not reclaimed`); continue; }
+      r.rdate = J.rdate || r.o.d; r.ref = J.ref; r.J = J; }
+    out.push({ kind, key: jvKey(r.ref, r.rdate), label, sum: tdR2(lines.reduce((s, e) => s + e.a, 0)),
+      xml: jvXml({ kind, date, ref: r.ref, rdate: r.rdate, party: nm, lines, sup, note: kind === 'rev' ? `Not in the GSTR-2B of ${p2MonTxt(p2Mon(p2Period()))}` : `In the GSTR-2B of ${p2MonTxt(p2Mon(p2Period()))}; reversed by Journal ${r.J.vno} dated ${tdD(r.J.d)}` }) }); }
+  return { blocks: out, bad }; }
+// s.16(4): 30 November after the end of the financial year of the bill (CGST Act, as amended by Finance (No. 2) Act 2022)
+function r6S164(d) { const s = String(d || '').replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3'); if (!/^\d{4}-\d{2}/.test(s)) return ''; const y = +s.slice(0, 4), m = +s.slice(5, 7), fy = m >= 4 ? y : y - 1; return `${fy + 1}-11-30`; }
+
+async function jvRun(kind, xmlOnly) { if (JV.busy || P2.busy) return toast('Wait for the current step to finish.', 'warn');
+  if (!state.live) return toast('Connect Tally first: the JVs are built from each bill\'s own voucher in Tally.', 'warn');
+  JV.busy = true; P2.busy = true; const msgs = [];
+  try { await jvRead(true); if (JV.err) throw new Error(JV.err);
+    const { blocks, bad } = await jvPlan(kind); msgs.push(...bad);
+    if (!blocks.length) { P2.msg = kind === 'rev' ? 'No reversal JV to pass.' : 'No reclaim JV to pass.'; P2.err = bad.join(' · '); return; }
+    const what = kind === 'rev' ? 'reversal' : 'reclaim', date = tdD(jvLastDay());
+    let X = blocks.map(b => b.xml); if (typeof p2VtLoad === 'function') { try { await p2VtLoad(); } catch (e) {} } if (typeof p2VtNumber === 'function') X = p2VtNumber(X);
+    if (xmlOnly) { const blob = new Blob([p2Env('Vouchers', X)], { type: 'text/xml' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ITC ${what} JVs ${p2Period()}.xml`; a.click(); P2.msg = `${blocks.length} ${what} JV(s) saved as XML.`; P2.err = bad.join(' · '); return; }
+    P2.busy = false; JV.busy = false;
+    if (!confirm(`Pass ${blocks.length} ${what} JV(s) in Tally, dated ${date}?\n\n${blocks.slice(0, 12).map(b => `• ${b.label}: ₹${fmt(b.sum)}`).join('\n')}${blocks.length > 12 ? `\n• and ${blocks.length - 12} more` : ''}\n\nJournal, ${kind === 'rev' ? 'Reversal of Input Tax Credit (Others): Dr ' + jvLed() + ', Cr the bill\'s GST ledgers' : 'Increase in Input Tax Credit (Others): Dr the GST ledgers, Cr ' + jvLed()}.${bad.length ? `\n\n${bad.length} bill(s) left out: see the message after.` : ''}`)) { P2.msg = ''; return; }
+    JV.busy = true; P2.busy = true;
+    const lm = await jvEnsureLedger(); if (lm) msgs.unshift(lm); if (/Could not/.test(lm)) throw new Error(lm);
+    let done = 0; for (const [i, x] of X.entries()) { P2.msg = `Passing ${i + 1} of ${X.length}: ${blocks[i].label}…`; p2Render();
+      const r = await sendTallyXml(p2Env('Vouchers', [x])); if (/<CREATED>\s*1/.test(r)) done++; else msgs.push(`${blocks[i].label}: Tally refused (${(String(r).match(/<LINEERROR>([^<]*)/) || [])[1] || 'no reason given'})`); }
+    // Tally's reply is a first answer only: read the Journals back and count what is really there
+    await jvRead(true); const there = blocks.filter(b => (JV.list || []).some(j => jvKey(j.ref, j.rdate) === b.key && (kind === 'rev' ? /reversal/i : /increase/i).test(j.adj) && j.d === jvLastDay())).length;
+    P2.msg = `Checked in Tally: ${there} of ${blocks.length} ${what} JV(s) dated ${date} are entered.`; if (there < done) msgs.push(`Tally said ${done} created, but ${there} are found: check the Day Book.`);
+  } catch (e) { msgs.push('Stopped: ' + e.message); }
+  finally { JV.busy = false; P2.busy = false; P2.err = msgs.join(' · '); p2Render(); if (typeof p2uPaint === 'function') p2uPaint(); if (P2.msg) toast(P2.msg, msgs.length ? 'warn' : 'ok'); } }
+
+// ---------- on the Reconciliation card ----------
+(() => { if (typeof nfLine !== 'function') return; const _n = nfLine; nfLine = function () { const L = rxRows().filter(x => x.key === 'notfiled'), m = nfMode();
+  const btn = (k, t) => `<button type="button" class="${m === k ? 'is-on' : ''}" onclick="nfSetMode('${k}')">${t}</button>`;
+  if (m !== 'jv') { const h = _n.apply(this, arguments); if (!h) return h; return h.replace(/(<div class="cal-mode"[^>]*>)/, `$1${btn('jv', 'Reverse ITC by JV')}`); }
+  if (state.live && JV.key !== ((typeof TDK !== 'undefined' && TDK.company) || state.company || '') + '|' + p2Period() && !JV.busy) setTimeout(() => jvRead().then(() => p2uPaint()), 0);
+  const day = jvLastDay(), R = L.length ? jvToReverse() : [], done = R.filter(r => r.s.open).length, todo = R.length - done, C = jvToReclaim(), dis = state.live ? '' : 'disabled title="Connect Tally first"';
+  const head = `<span>In Tally, not in the 2B (<b>${L.length}</b>):</span><div class="cal-mode" role="group" aria-label="Bills in Tally, not in the 2B">${btn('jv', 'Reverse ITC by JV')}${btn('defer', 'Keep the date, defer ITC')}${btn('move', 'Move to next month')}</div>`;
+  const rev = !L.length ? '' : todo ? `<button type="button" class="btn sm primary" onclick="jvRun('rev')" ${dis}>Pass ${todo} reversal JV${todo === 1 ? '' : 's'} dated ${tdD(day)}</button><button type="button" class="btn sm" onclick="jvRun('rev', true)" ${dis}>XML</button>` : `<span class="muted">All ${L.length} already reversed by JV.</span>`;
+  const rec = !JV.list ? (state.live ? '<span class="muted">Reading the Journals in Tally…</span>' : '<span class="muted">Connect Tally to see bills reversed earlier that are now in this 2B.</span>')
+    : C.length ? `<span class="jv-rec"><b>${C.length}</b> bill(s) reversed earlier are in this 2B: <button type="button" class="btn sm primary" onclick="jvRun('rec')" ${dis}>Pass ${C.length} reclaim JV${C.length === 1 ? '' : 's'} dated ${tdD(day)}</button><button type="button" class="btn sm" onclick="jvRun('rec', true)" ${dis}>XML</button></span>` : '';
+  return `<div class="rx-nf jv-nf">${head}${rev}${rec}<span class="muted">Journal, Stat Adjustment "Reversal of Input Tax Credit" / "Increase in Input Tax Credit", Others. Counter ledger <input class="jv-led" value="${jvH(jvLed())}" onchange="jvLedSet(this.value)" aria-label="Counter ledger"> (made under Current Assets if missing). ITC only once the bill is in a 2B (s.16(2)(aa)).${done && todo ? ` ${done} already reversed.` : ''}</span>${JV.err ? `<span class="jv-err">${jvH(JV.err)}</span>` : ''}</div>`; }; })();
+// the default for a new office PC is "Move to next month" (what the staff know); the choice is kept per browser
+(() => { if (typeof nfMode !== 'function') return; nfMode = function () { try { return localStorage.getItem(NFM_K) || 'move'; } catch (e) { return 'move'; } }; })();
+// "what to do" for these bills follows the choice
+(() => { const _r = rxRows; rxRows = function () { const X = _r.apply(this, arguments); if (nfMode() !== 'jv') return X; const day = jvLastDay();
+  X.forEach(x => { if (x.key !== 'notfiled' || !x.tl) return; const s = JV.list ? jvState(x.tl.no, x.tl.d, x.nm) : null;
+    x.todo = s && s.open ? `ITC already reversed by Journal ${s.rev[s.rev.length - 1].vno} dated ${tdD(s.rev[s.rev.length - 1].d)}; reclaim by JV when the bill comes in a 2B. Write to the supplier.` : `Reverse the ITC by JV dated ${tdD(day)} (Reversal of Input Tax Credit, Others); reclaim by JV when the bill comes in a 2B (s.16(2)(aa)). Write to the supplier.`; });
+  return X; }; })();
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
