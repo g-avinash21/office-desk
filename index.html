@@ -591,6 +591,36 @@ html.dark .tm-count{background:#3B1512;color:#F5A9A1}html.dark .tm-count.is-ok{b
 @media (prefers-reduced-motion:reduce){.gs-s.is-next>i{animation:none}}
 html.dark .gs-s.is-next{background:#0E2A26;border-color:#5FB8A8}html.dark .gs-s small em{color:#9BD8C8}html.dark .gs-s>i{background:transparent}
 html.dark .gs-s.is-done>i{background:#2E7D4F;border-color:#2E7D4F}html.dark .gs-s.is-need>i{background:#3A2C0F;color:#F5D79B}
+/* GSTR-2A one line per invoice, own screen (Dec 2026) */
+.a2x-steps{display:flex;align-items:center;gap:0;margin:2px 0 14px;flex-wrap:wrap}
+.a2x-st{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted,#5b6b68);padding:4px 0}
+.a2x-st i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;border:1.5px solid #c9d4d1;color:#7b8a87;background:#fff}
+.a2x-st.done i{background:#0f5c55;border-color:#0f5c55;color:#fff}.a2x-st.done{color:#0f5c55}
+.a2x-st.now i{border-color:#0f5c55;color:#0f5c55;box-shadow:0 0 0 4px rgba(15,92,85,.12)}.a2x-st.now{color:#14231f;font-weight:600}
+.a2x-st.bad i{background:#b42318;border-color:#b42318;color:#fff}.a2x-st.bad{color:#b42318;font-weight:600}
+.a2x-ln{flex:0 0 34px;height:2px;background:#dce3e1;margin:0 10px}
+.a2x-row{gap:14px;flex-wrap:wrap}
+.a2x-empty{color:var(--muted,#5b6b68);padding:18px 0 6px}
+.a2x-gate{border-radius:10px;padding:11px 14px;margin:12px 0 8px;font-size:13px;line-height:1.5}
+.a2x-gate.ok{background:#e7f5ec;color:#1e6b3a}.a2x-gate.bad{background:#fdebec;color:#7a1a12;border:1px solid #f3c1bd}
+.a2x-gate ul{margin:6px 0 8px 18px;padding:0}.a2x-over{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
+.a2x-warn{margin:6px 0 10px 18px;padding:0;color:#8a5300;font-size:12.5px;line-height:1.55}
+.a2x-names{border:1px solid #dce3e1;border-radius:10px;padding:10px 14px;margin:10px 0 14px}
+.a2x-names summary{cursor:pointer;font-size:13px}
+.a2x-ng{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:8px 18px;margin-top:10px}
+.a2x-ng label{display:grid;grid-template-columns:140px 1fr;gap:2px 10px;align-items:center;font-size:12.5px}
+.a2x-ng code{font-size:11.5px;color:#3b4b48}.a2x-ng label small{grid-column:2;color:#5b6b68!important;font-size:11.5px!important;opacity:1!important}
+.a2x-ng input,.a2x-ng select{height:30px;font-size:12.5px}.a2x-ng .y{background:#fff6d6;border-color:#e8c766}
+.a2x-y{color:#8a5300;font-weight:600}
+.a2x-bar{display:flex;align-items:center;gap:12px;margin:4px 0 8px}.a2x-bar .muted{font-size:12px}
+.a2x-seg{margin-left:auto;display:inline-flex;border:1px solid #c9d4d1;border-radius:8px;overflow:hidden}
+.a2x-seg button{border:0;background:#fff;padding:5px 12px;font-size:12px;cursor:pointer}.a2x-seg button.on{background:#0f5c55;color:#fff}
+.a2x-wrap{max-height:560px;overflow:auto}
+.a2x-t{font-size:12.5px;border-collapse:collapse;width:100%}.a2x-t th{position:sticky;top:0;background:#0f5c55;color:#fff;font-weight:600;padding:7px 8px;text-align:left;white-space:nowrap}
+.a2x-t td{padding:6px 8px;border-bottom:1px solid #edf1f0;vertical-align:top}.a2x-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.a2x-t tbody tr:nth-child(even){background:#f7faf9}.a2x-t td small{color:#7b8a87;font-size:11px}
+.a2x-t tfoot td{position:sticky;bottom:0;background:#e6f2ef;border-top:2px solid #0f5c55}
+.a2x-f{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;margin:1px 0;white-space:nowrap}.a2x-f.bad{background:#fdebec;color:#b42318}.a2x-f.warn{background:#fff4dd;color:#8a5300}
 
 /* ---- UX: GST screens (2B page) · readability, dark theme, hierarchy ---- */
 /* 1. "What to do" cell: bold figures stay inside the sentence (the generic ".p2u-t td b{display:block}" is for supplier names) */
@@ -3318,6 +3348,16 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         <div class="card"><div class="card-header"><div><h2 class="card-title">3 · In GSTR-2A, not in Tally</h2><p class="card-desc">Bills the suppliers uploaded for these months that are not entered in Tally. To book them, load the portal CSV on <a href="#" onclick="showTab('gstr2b');return false">2A / 2B to Tally</a>: it leaves out the ones already entered and pushes the rest.</p></div></div><div class="card-content"><div class="table-wrap"><table id="n2Extra"></table></div></div></div>
       </section>
 
+      <section id="tab-a2x" class="tab">
+        <div class="kpi-grid"><div class="stat-card"><div class="stat-top"><span class="stat-label">Invoices in the 2A</span></div><div class="stat-val" id="a2xK1">—</div><div class="stat-foot"><span>one line each</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">Taxable value ₹</span></div><div class="stat-val" id="a2xK2">—</div><div class="stat-foot"><span>all rates</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">Total tax ₹</span></div><div class="stat-val" id="a2xK3">—</div><div class="stat-foot"><span>IGST + CGST + SGST + cess</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">To look at</span></div><div class="stat-val" id="a2xK4">—</div><div class="stat-foot"><span>GSTR-1 not filed, other month, value differs</span></div></div></div>
+        <div class="card"><div class="card-header"><div><h2 class="card-title">GSTR-2A · one line per invoice</h2><p class="card-desc">The 2A spreads one invoice over a line per GST rate plus a subtotal line. This puts each invoice on one line and gives an Excel with working formulas: Summary, By rate, By supplier, Parties, the 2A as downloaded, and how it works. Only the right client's 2A for the month chosen is taken.</p></div>
+          <div class="toolbar"><label class="btn primary sm" style="cursor:pointer">Load GSTR-2A<input type="file" accept=".csv,.json,.zip" style="display:none" onchange="a2xFiles(this)"></label><button class="btn sm" onclick="a2xTallyNames(false)">Names from Tally</button><label class="btn sm" style="cursor:pointer" title="Takes the names from the Parties sheet of an earlier workbook">Names from an earlier Excel<input type="file" accept=".xlsx" style="display:none" onchange="a2xOldBook(this)"></label><button class="btn success sm" id="a2xDl" onclick="a2xDownload()" disabled>Download Excel</button></div></div>
+          <div class="card-content"><div class="a2x-steps" id="a2xSteps"></div>
+            <div class="row a2x-row"><div class="field"><label>Client</label><input id="a2xClient" list="a2xClients" style="width:230px" placeholder="Client name" onchange="a2xPickClient(this.value)"><datalist id="a2xClients"></datalist></div><div class="field"><label>Client GSTIN</label><input id="a2xCg" style="width:170px" placeholder="from Tally or the JSON" onchange="a2xSet('cg',this.value)"></div><div class="field"><label>Return period</label><input id="a2xPer" type="month" style="width:150px" onchange="a2xSet('per',this.value)"></div><div class="field"><label>Rounding for Tally</label><select id="a2xRound" onchange="a2xSet('round',this.value)"><option value="TRUNC">TRUNC: cut the paise</option><option value="ROUND">ROUND: nearest rupee</option><option value="ROUNDUP">ROUNDUP: next rupee</option></select></div></div>
+            <p class="field-hint">File: the invoices CSV from GSTR-2A on the portal (name starts with MyReport_Taxable_inward_supplies), or the 2A JSON / zip. The JSON is checked exactly against the client GSTIN; a CSV has no client GSTIN, so its suppliers are compared with the client's Tally ledgers and earlier 2A files. Names are read from the company open in Tally (ledger list only) and used only when that company is this client.</p>
+            <div id="a2xBody"></div></div></div>
+      </section>
+
       <section id="tab-gabs" class="tab">
         <div class="kpi-grid"><div class="stat-card"><div class="stat-top"><span class="stat-label">Output tax (3B)</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg></span></div><div class="stat-val" id="gaK1">—</div><div class="stat-foot"><span>IGST + CGST + SGST</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">ITC taken (3B)</span><span class="stat-ico ico-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg></span></div><div class="stat-val" id="gaK2">—</div><div class="stat-foot"><span>Table 4(C)</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">Paid in cash (3B)</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg></span></div><div class="stat-val" id="gaK3">—</div><div class="stat-foot"><span>Tax + interest + late fee</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">Months with differences</span><span class="stat-ico ico-destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg></span></div><div class="stat-val" id="gaK4">—</div><div class="stat-foot"><span>3B vs books</span></div></div></div>
         <div class="card"><div class="card-header"><div><h2 class="card-title">1 · GSTR-3B folder &amp; Tally</h2><p class="card-desc">Staff download each month's GSTR-3B PDF from the portal into the client's folder: this page picks them up by itself. The books side comes from the Tally company in the header.</p></div>
@@ -4659,7 +4699,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 17:54 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 19:19 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -18774,12 +18814,12 @@ const TD_SECTIONS = [
   { key: 'home', label: 'Home', icon: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>', tabs: [['overview', 'Overview'], ['deadlines', 'Client deadlines'], ['guide', 'Guide & handbook']] },
   { key: 'bank', label: 'Bank', icon: '<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>', tabs: [['pdf', 'Statement → Tally'], ['mb', 'Analyse statements'], ['brs', 'Bank reconciliation'], ['suspense', 'Suspense clearing']] },
   { key: 'vouchers', label: 'Vouchers', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>', tabs: [['splitter', 'Batch entry'], ['bulk', 'Bulk sales / UPI'], ['mexp', 'Monthly expenses'], ['stage', 'Staging gate'], ['daybook', 'Day book changes']] },
-  { key: 'gst', label: 'GST', icon: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', def: 'gabs', tabs: [['gabs', 'GST Abstract (3B vs books)'], ['gstr2b', '2A / 2B → Tally (import)'], ['n2a', 'Not in 2A · 180 days (follow-up)'], ['gstr1', 'GSTR-1 vs sales'], ['gret', '3B vs GSTR-1 vs Tally']] },
+  { key: 'gst', label: 'GST', icon: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', def: 'gabs', tabs: [['gabs', 'GST Abstract (3B vs books)'], ['gstr2b', '2A / 2B → Tally (import)'], ['n2a', 'Not in 2A · 180 days (follow-up)'], ['gstr1', 'GSTR-1 vs sales'], ['gret', '3B vs GSTR-1 vs Tally'], ['a2x', 'GSTR-2A one line per invoice (Excel)']] },
   { key: 'tds', label: 'TDS & income tax', icon: '<circle cx="12" cy="12" r="8.5"/><path d="M9 9h6M9 12.5h6M12 9v8"/>', tabs: [['it2025tds', 'Auto-TDS'], ['tds26as', '26AS reconciler'], ['advtax', 'Advance tax']] },
   { key: 'parties', label: 'Parties', icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/>', tabs: [['dues', 'Outstandings & receipts'], ['fifo', 'FIFO bill clearing'], ['msme', 'MSME 43B(h) ageing']] },
   { key: 'reports', label: 'Reports & audit', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', tabs: [['vfs', 'Vertical financials'], ['depr', 'Depreciation'], ['comp', 'Audit pack & health check']] },
   { key: 'tools', label: 'Tools', icon: '<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4z"/>', tabs: [['pdft', 'PDF tools'], ['history', 'Push history & undo'], ['mcp', 'AI approvals']] }];
-const TD_PURPOSE = {"overview": "Where each company stands this month: what is done, what is pending, what needs a look.", "deadlines": "A calendar of the statutory dates, then every client's own due dates below.", "guide": "How each screen works, and the printable handbook for staff.", "pdf": "Turns a bank statement (PDF, Excel or CSV) into Tally vouchers, with the ledger for each line suggested.", "mb": "Reads many statements at once for a quick view of cash flow, big credits and repeated parties: no posting.", "brs": "Matches the bank statement with the bank ledger in Tally and lists what is not cleared on either side.", "suspense": "Clears entries parked in Suspense by finding the party and bill they belong to.", "splitter": "Enters many vouchers at once from a sheet: journals, payments, receipts: after checking each one.", "bulk": "Books day-wise sales from UPI, POS or a sales sheet with the GST split by rate.", "mexp": "Creates the same expense entries every month (rent, salary, interest) in one go.", "stage": "Purchase bills wait here and are checked (GSTIN, tax, duplicates) before they reach Tally.", "daybook": "Changes many existing vouchers at once: ledger, date, voucher type: instead of one by one.", "dues": "Who owes what and to whom: bill-wise outstandings, receipts against sales bills, party ledger recon.", "fifo": "Settles open bills oldest-first against payments and receipts left on account.", "msme": "Payments to MSME suppliers older than 45 days: disallowed u/s 43B(h) until paid.", "gstrrecon": "Which purchase bills are in the portal (2B, 2A, IMS) and which are not: what credit is safe to take.", "gstr2b": "Books the portal's purchase bills and credit notes into Tally: leaving out duplicates and bills already entered.", "n2a": "Bills in Tally that suppliers have not uploaded: the 180-day watch and the letters to send them.", "gabs": "Every month's GSTR-3B as filed, side by side with what the books in Tally say.", "gstr1": "Each sales invoice in GSTR-1 against the sales in Tally: what was reported but not booked, and the other way.", "gret": "Outward supplies month by month, with cess: what was reported in GSTR-1, paid in 3B and booked in Tally.", "it2025tds": "Works out TDS for each payment under the IT Act 2025, including 194Q-type and partner payments.", "tds26as": "TDS shown in Form 26AS against the TDS receivable in the books, party by party.", "advtax": "Tax for the year, the four instalments and the interest if one is missed.", "vfs": "Financial statements in the ICAI format for non-corporate entities, from the trial balance.", "depr": "Income-tax depreciation by block of assets (WDV), with the half-rate rule for assets used under 180 days.", "comp": "Checks the books for what usually draws a notice or an audit remark, with the section and the fix.", "pdft": "Merge, split, unlock, protect, number and stamp PDFs: on this computer, nothing is uploaded.", "history": "Everything Office Desk sent to Tally, with one-click undo.", "mcp": "Entries prepared by an AI assistant wait here until a person approves them."};
+const TD_PURPOSE = {"a2x": "Puts each GSTR-2A invoice on one line, split by GST rate, and gives an Excel with working formulas. Takes only the right client's 2A for the month.", "overview": "Where each company stands this month: what is done, what is pending, what needs a look.", "deadlines": "A calendar of the statutory dates, then every client's own due dates below.", "guide": "How each screen works, and the printable handbook for staff.", "pdf": "Turns a bank statement (PDF, Excel or CSV) into Tally vouchers, with the ledger for each line suggested.", "mb": "Reads many statements at once for a quick view of cash flow, big credits and repeated parties: no posting.", "brs": "Matches the bank statement with the bank ledger in Tally and lists what is not cleared on either side.", "suspense": "Clears entries parked in Suspense by finding the party and bill they belong to.", "splitter": "Enters many vouchers at once from a sheet: journals, payments, receipts: after checking each one.", "bulk": "Books day-wise sales from UPI, POS or a sales sheet with the GST split by rate.", "mexp": "Creates the same expense entries every month (rent, salary, interest) in one go.", "stage": "Purchase bills wait here and are checked (GSTIN, tax, duplicates) before they reach Tally.", "daybook": "Changes many existing vouchers at once: ledger, date, voucher type: instead of one by one.", "dues": "Who owes what and to whom: bill-wise outstandings, receipts against sales bills, party ledger recon.", "fifo": "Settles open bills oldest-first against payments and receipts left on account.", "msme": "Payments to MSME suppliers older than 45 days: disallowed u/s 43B(h) until paid.", "gstrrecon": "Which purchase bills are in the portal (2B, 2A, IMS) and which are not: what credit is safe to take.", "gstr2b": "Books the portal's purchase bills and credit notes into Tally: leaving out duplicates and bills already entered.", "n2a": "Bills in Tally that suppliers have not uploaded: the 180-day watch and the letters to send them.", "gabs": "Every month's GSTR-3B as filed, side by side with what the books in Tally say.", "gstr1": "Each sales invoice in GSTR-1 against the sales in Tally: what was reported but not booked, and the other way.", "gret": "Outward supplies month by month, with cess: what was reported in GSTR-1, paid in 3B and booked in Tally.", "it2025tds": "Works out TDS for each payment under the IT Act 2025, including 194Q-type and partner payments.", "tds26as": "TDS shown in Form 26AS against the TDS receivable in the books, party by party.", "advtax": "Tax for the year, the four instalments and the interest if one is missed.", "vfs": "Financial statements in the ICAI format for non-corporate entities, from the trial balance.", "depr": "Income-tax depreciation by block of assets (WDV), with the half-rate rule for assets used under 180 days.", "comp": "Checks the books for what usually draws a notice or an audit remark, with the section and the fix.", "pdft": "Merge, split, unlock, protect, number and stamp PDFs: on this computer, nothing is uploaded.", "history": "Everything Office Desk sent to Tally, with one-click undo.", "mcp": "Entries prepared by an AI assistant wait here until a person approves them."};
 TD_GROUPS.length = 0; TD_SECTIONS.forEach(s => TD_GROUPS.push(s)); // the tab strip (add46) now follows these sections
 function tdNavBuild() {
   if (ix$('tdNav8')) return; const first = document.querySelector('.nav-list'); if (!first) return;
@@ -22587,6 +22627,365 @@ function uxStepsHtml() { if (!P2.inv || !P2.inv.some(o => o.src === '2B')) retur
   return `<div class="gs" role="list" aria-label="This month's work, step by step"><div class="gs-h"><b>This month's work</b><span>${done} of ${st.length} done</span></div><div class="gs-row">`
     + st.map((s, i) => `<button type="button" role="listitem" class="gs-s is-${s[2]}${i === nx ? ' is-next' : ''}" ${s[3] ? `onclick="${s[3]}"` : 'disabled'} ${i === nx ? 'aria-current="step"' : ''}><i>${ico[s[2]] || i + 1}</i><span><b>${s[0]}</b><small>${i === nx ? '<em>Next</em> · ' : ''}${s[1]}</small></span></button>`).join('<span class="gs-line" aria-hidden="true"></span>')
     + `</div><input id="gsPick" type="file" multiple accept=".json,.zip,.xlsx,.csv,.txt" style="display:none" onchange="p2Load(this.files);this.value=''"></div>`; }
+
+if (typeof TAB_META !== 'undefined') TAB_META.a2x = ['GSTR-2A one line per invoice', 'GSTR-2A · one line per invoice → Excel', 'Each 2A invoice on one line, split by GST rate, with party names from Tally. Only the right client\'s 2A for the month is taken. The Excel keeps working formulas.'];
+// =====================================================================
+// GSTR-2A: one line per invoice, as an Excel workbook with working formulas (Dec 2026)
+// Its own screen, last in the GST menu. Takes the portal's B2B CSV ("MyReport_Taxable_inward_supplies…"), the 2A JSON,
+// or a zip of either. Takes only the right 2A: right client (GSTIN in the JSON; for a CSV, the suppliers must be this
+// client's, judged from Tally ledgers and earlier 2A files), right month, right kind of file.
+// Party names come from Tally (ledger list only, read from the company already open; Office Desk never switches company).
+// The workbook: Summary (one line per invoice, formulas, checks), By rate, By supplier, Parties, 2A Data (the file as
+// downloaded + two helper columns), How it works. Every formula carries its result, so the file reads right even in
+// Protected View, and Excel recalculates on opening. Lookups are INDEX/MATCH: any Excel from 2010, and LibreOffice.
+// =====================================================================
+const A2X = { src: null, names: {}, nsrc: {}, multi: {}, pan: {}, per: '', client: '', cg: '', round: 'TRUNC', blocks: [], warns: [], over: false, show: 'all', tally: null };
+const A2X_HEAD = ['GSTIN of supplier', 'Invoice number', 'Invoice type', 'Invoice Date', 'Invoice Value (₹)', 'Place of supply', 'Supply Attract Reverse Charge', 'Rate (%)', 'Taxable Value', 'Integrated Tax', 'Central Tax', 'State/UT tax', 'Cess', 'GSTR-1/IFF/GSTR-1A/GSTR-5 Filing Status', 'GSTR-3B Filing Status', 'Amendment made if any', 'Tax Period in which Amended', 'Effective date of cancellation', 'Source', 'IRN', 'IRN Date'];
+const A2X_STATES = { '01': 'Jammu and Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh', '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura', '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat', '26': 'Dadra and Nagar Haveli and Daman and Diu', '27': 'Maharashtra', '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala', '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman and Nicobar Islands', '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh', '97': 'Other Territory' };
+const A2X_GST = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/;
+const a2xR2 = v => Math.round((+v || 0) * 100) / 100;
+const a2xMon = iso => iso ? +iso.slice(0, 4) * 12 + +iso.slice(5, 7) - 1 : NaN;
+const a2xMonTxt = m => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m % 12] + ' ' + Math.floor(m / 12);
+function a2xIso(t) { const s = String(t == null ? '' : t).trim(), M = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  let m = s.match(/^(\d{1,2})[-\/.](\d{1,2}|[A-Za-z]{3})[-\/.](\d{2}|\d{4})$/); if (!m) { m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]}` : ''; }
+  const mo = /\d/.test(m[2]) ? +m[2] : M[m[2].toLowerCase()], y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; if (!mo || mo > 12 || +m[1] > 31) return '';
+  return `${y}-${String(mo).padStart(2, '0')}-${String(+m[1]).padStart(2, '0')}`; }
+
+// ---------- reading the file ----------
+// The portal's CSV is not clean: the subtotal line writes the rate as ""- and ends with a stray comma. Quotes are read
+// leniently (a quoted part and plain characters after it are one cell), which is also how Excel reads it.
+function a2xCsvLine(l) { const out = []; let f = '', q = false; for (let i = 0; i < l.length; i++) { const c = l[i];
+    if (q) { if (c === '"') { if (l[i + 1] === '"' && f !== '' ) { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { out.push(f); f = ''; } else f += c; }
+  out.push(f); return out; }
+function a2xFromCsv(text, name) { const L = String(text).replace(/^\uFEFF/, '').split(/\r?\n/), at = L.findIndex(l => /^"?GSTIN of supplier/i.test(l.trim()));
+  if (at < 0) { if (/Note (number|type)|Credit\/Debit/i.test(L.slice(0, 6).join(' '))) return { err: 'is the credit / debit notes CSV. This screen takes the invoices CSV (file name starts with MyReport_Taxable_inward_supplies)' };
+    if (/GSTR-?2B/i.test(L.slice(0, 4).join(' '))) return { err: 'is a GSTR-2B file. This screen takes the GSTR-2A' };
+    return { err: 'is not the GSTR-2A invoices CSV from the portal (no "GSTIN of supplier" heading)' }; }
+  const H = a2xCsvLine(L[at]).map(h => h.trim()), ix = re => H.findIndex(h => re.test(h));
+  if (H.some(h => /^Note (number|type)/i.test(h))) return { err: 'is the credit / debit notes CSV. This screen takes the invoices CSV (file name starts with MyReport_Taxable_inward_supplies)' };
+  const c = { g: ix(/^GSTIN of supplier/i), no: ix(/^Invoice number/i), d: ix(/^Invoice Date/i), val: ix(/^Invoice Value/i), rt: ix(/^Rate/i), tx: ix(/^Taxable Value/i), ig: ix(/^Integrated Tax/i), cg: ix(/^Central Tax/i), sg: ix(/^State\/UT tax/i), ce: ix(/^Cess/i), g1: ix(/^GSTR-1/i), g3: ix(/^GSTR-3B/i), rc: ix(/Reverse Charge/i), am: ix(/^Amendment made/i) };
+  const miss = Object.entries({ g: 'GSTIN of supplier', no: 'Invoice number', d: 'Invoice Date', rt: 'Rate (%)', tx: 'Taxable Value' }).filter(([k]) => c[k] < 0).map(([, v]) => v);
+  if (miss.length) return { err: `has no column ${miss.join(', ')}: not the GSTR-2A invoices CSV` };
+  const title = L.slice(0, at).map(l => a2xCsvLine(l)[0] || '').filter(Boolean), lines = [];
+  for (let i = at + 1; i < L.length; i++) { if (!L[i].trim()) { lines.push(null); continue; } const r = a2xCsvLine(L[i]).slice(0, H.length); while (r.length < H.length) r.push(''); lines.push(r); }
+  while (lines.length && lines[lines.length - 1] === null) lines.pop();
+  if (title.some(t => /GSTR-?2B/i.test(t))) return { err: 'is a GSTR-2B file. This screen takes the GSTR-2A' };
+  return { kind: 'csv', name, title: title.length ? title : ['Goods and Services Tax - GSTR-2A', 'Taxable inward supplies received from registered persons'], head: H, c, lines, gstin: '', fp: '' }; }
+// The JSON (or the zip with it) is turned into the same rows as the CSV, so the workbook is the same either way.
+function a2xFromJson(j, name) { const d = (j && j.data && !j.data.docdata && j.data.b2b ? j.data : j) || {};
+  if (j && j.data && j.data.docdata) return { err: 'is a GSTR-2B file. This screen takes the GSTR-2A' };
+  if (!Array.isArray(d.b2b)) { if (d.sup_details || d.b2cs || d.itc_elg) return { err: 'is a GSTR-1 or GSTR-3B file, not a GSTR-2A' }; return { err: 'has no B2B invoices: not a GSTR-2A file' }; }
+  const H = A2X_HEAD.slice(), c = { g: 0, no: 1, d: 3, val: 4, rt: 7, tx: 8, ig: 9, cg: 10, sg: 11, ce: 12, g1: 13, g3: 14, rc: 6, am: 15 }, lines = [];
+  d.b2b.forEach(s => (s.inv || []).forEach(v => { const by = {}; (v.itms || []).forEach(i => { const t = i.itm_det || i, k = String(+t.rt || 0); const a = by[k] = by[k] || [0, 0, 0, 0, 0]; a[0] += +t.txval || 0; a[1] += +t.iamt || 0; a[2] += +t.camt || 0; a[3] += +t.samt || 0; a[4] += +t.csamt || 0; });
+    const base = r => [s.ctin || '', String(v.inum == null ? '' : v.inum), v.inv_typ || 'R', ' ' + (v.idt || ''), String(+v.val || 0), A2X_STATES[String(v.pos || '').padStart(2, '0')] || v.pos || '', v.rchrg || 'N', r];
+    const tail = [s.cfs || '', s.cfs3b || '', v.atyp ? 'Yes' : '-', v.aspd || '-', s.dtcancel || '-', v.srctyp || '-', v.irn || '-', ' ' + (v.irngendate || '-')], T = [0, 0, 0, 0, 0];
+    Object.keys(by).sort((a, b) => a - b).forEach(k => { const a = by[k]; a.forEach((x, n) => T[n] += x); lines.push([...base(k), ...a.map(x => String(a2xR2(x))), ...tail]); });
+    lines.push([...base('-'), ...T.map(x => String(a2xR2(x))), ...tail]); lines.push(null); }));
+  while (lines.length && lines[lines.length - 1] === null) lines.pop();
+  return { kind: 'json', name, title: ['Goods and Services Tax - GSTR-2A', 'Taxable inward supplies received from registered persons'], head: H, c, lines, gstin: String(d.gstin || '').toUpperCase(), fp: String(d.fp || ''), cdn: (d.cdn || []).reduce((n, s) => n + (s.nt || []).length, 0) }; }
+
+// one invoice = GSTIN + invoice no. (as text); the subtotal line ("-") is never added in
+function a2xInvoices(S) { const c = S.c, M = new Map(), dup = new Set(); let last = '';
+  S.lines.forEach(r => { if (!r) { last = ''; return; } const g = String(r[c.g] || '').trim().toUpperCase(), no = String(r[c.no] || '').trim(); if (!g && !no) return;
+    const k = g + '|' + no; let o = M.get(k);
+    if (!o) M.set(k, o = { k, g, no, d: a2xIso(r[c.d]), val: +r[c.val] || 0, rates: {}, sub: null, ig: 0, cg: 0, sg: 0, ce: 0, g1: String(r[c.g1] || '').trim(), g3: String(r[c.g3] || '').trim(), rc: String(r[c.rc] || '').trim(), am: String(c.am >= 0 ? r[c.am] || '' : '').trim() });
+    else if (last && last !== k) dup.add(k);
+    last = k; const rt = String(r[c.rt] || '').trim();
+    if (rt === '-' || rt === '') o.sub = (o.sub || 0) + (+r[c.tx] || 0);
+    else { o.rates[+rt] = (o.rates[+rt] || 0) + (+r[c.tx] || 0); o.ig += +r[c.ig] || 0; o.cg += +r[c.cg] || 0; o.sg += c.sg >= 0 ? +r[c.sg] || 0 : 0; o.ce += c.ce >= 0 ? +r[c.ce] || 0 : 0; } });
+  const I = [...M.values()]; I.forEach(o => { o.tx = Object.values(o.rates).reduce((a, b) => a + b, 0); o.tax = o.ig + o.cg + o.sg + o.ce; o.chk = a2xR2((o.sub || 0) - o.tx); o.vd = a2xR2(o.val - o.tx - o.tax); });
+  return { I, dup: [...dup] }; }
+
+// ---------- is it the right 2A? ----------
+// per = 'YYYY-MM' chosen on screen. known = supplier GSTINs already known for this client (Tally ledgers, earlier 2A files).
+function a2xJudge(S, I, opt) { const blocks = [], warns = [], per = opt.per, pm = per ? +per.slice(0, 4) * 12 + +per.slice(5, 7) - 1 : NaN, cg = String(opt.cg || '').toUpperCase();
+  if (!I.length) blocks.push('The file has no invoices.');
+  if (S.kind === 'json') { if (cg && S.gstin && S.gstin !== cg) blocks.push(`The file is the 2A of GSTIN ${S.gstin}, not of this client (${cg}).`);
+    if (S.fp && per && S.fp !== per.slice(5, 7) + per.slice(0, 4)) blocks.push(`The file is the 2A of ${a2xMonTxt(+S.fp.slice(2) * 12 + +S.fp.slice(0, 2) - 1)}, but the month chosen is ${a2xMonTxt(pm)}.`); }
+  const ms = I.map(o => a2xMon(o.d)).filter(m => !isNaN(m)), cnt = {}; ms.forEach(m => cnt[m] = (cnt[m] || 0) + 1);
+  const top = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], later = I.filter(o => a2xMon(o.d) > pm);
+  if (!isNaN(pm) && later.length) blocks.push(`${later.length} bill(s) are dated after ${a2xMonTxt(pm)} (e.g. ${later[0].no} of ${later[0].d.split('-').reverse().join('-')}): this is a later month's 2A, or the wrong month is chosen.`);
+  else if (!isNaN(pm) && ms.length && top !== pm && (cnt[pm] || 0) < ms.length / 2) blocks.push(`Most bills are of ${a2xMonTxt(top)} (${cnt[top]} of ${ms.length}); only ${cnt[pm] || 0} are of ${a2xMonTxt(pm)}, the month chosen.`);
+  const sup = [...new Set(I.map(o => o.g))], known = opt.known || new Set(), hit = sup.filter(g => known.has(g)).length;
+  if (S.kind !== 'json' || !S.gstin) {
+    if (known.size >= 5 && sup.length >= 3 && hit / sup.length < 0.3) blocks.push(`Only ${hit} of the ${sup.length} suppliers in this file are known for ${opt.client || 'this client'} (${opt.knownFrom || 'Tally and earlier 2A files'}). It looks like another client's 2A.${opt.other ? ` It matches ${opt.other} better.` : ''}`);
+    else if (!known.size) warns.push(`The client could not be checked: a CSV has no client GSTIN, and no Tally ledgers or earlier 2A of ${opt.client || 'this client'} are here to compare with. The JSON / zip download is checked exactly.`); }
+  if (sup.includes(cg)) warns.push('The client\'s own GSTIN appears as a supplier in this file.');
+  if (opt.dup && opt.dup.length) warns.push(`${opt.dup.length} invoice(s) appear in two places in the file (${opt.dup.slice(0, 3).map(k => k.split('|')[1]).join(', ')}): their lines are added together.`);
+  if (opt.prev && opt.prev.n && opt.prev.n !== I.length) warns.push(`A 2A of this client for ${a2xMonTxt(pm)} was used before on ${opt.prev.on} with ${opt.prev.n} invoices; this one has ${I.length}. Fine if it is a fresh download.`);
+  if (S.cdn) warns.push(`The file also has ${S.cdn} credit / debit note(s): they are not in this summary (invoices only).`);
+  return { blocks, warns }; }
+
+// ---------- the workbook ----------
+// cell: { v } value · { f, v } formula with its result · s = style id (list in a2xStyles)
+function a2xCol(n) { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+function a2xStyles() { const fmt = (a, b) => `<numFmt numFmtId="${a}" formatCode="${b.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"/>`;
+  const nf = [[164, '[>=10000000]##\\,##\\,##\\,##0.00;[>=100000]##\\,##\\,##0.00;##,##0.00'], [165, '[>=10000000]##\\,##\\,##\\,##0;[>=100000]##\\,##\\,##0;##,##0'], [166, 'dd-mm-yyyy'], [167, '0"%"'], [168, 'mmm-yyyy'], [169, '"–"'], [170, '#,##0']];
+  const F = (o = {}) => `<font>${o.b ? '<b/>' : ''}${o.i ? '<i/>' : ''}<sz val="${o.sz || 10}"/><color rgb="FF${o.c || '1F2A28'}"/><name val="Calibri"/><family val="2"/></font>`;
+  const fonts = [F(), F({ b: 1 }), F({ b: 1, c: 'FFFFFF' }), F({ b: 1, sz: 16, c: '0B3B36' }), F({ sz: 9, c: '5B6B68' }), F({ b: 1, sz: 14, c: '0B3B36' }), F({ i: 1, sz: 9, c: '5B6B68' }), F({ b: 1, sz: 11, c: '0F5C55' }), F({ c: '1D4ED8' }), F({ b: 1, c: 'B42318' }), F({ b: 1, c: '1E6B3A' }), F({ b: 1, sz: 8, c: '5B6B68' })];
+  const fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>', fill('0F5C55'), fill('E6F2EF'), fill('FFF6D6'), fill('F4F7F6')];
+  const side = (n, st, c) => st ? `<${n} style="${st}"><color rgb="FF${c}"/></${n}>` : `<${n}/>`, B = (l, r, t, b) => `<border>${side('left', ...l)}${side('right', ...r)}${side('top', ...t)}${side('bottom', ...b)}<diagonal/></border>`;
+  const th = ['thin', 'DCE3E1'], none = [];
+  const borders = [B(none, none, none, none), B(th, th, th, th), B(th, th, ['medium', '0F5C55'], th), B(none, none, none, ['medium', '0F5C55'])];
+  const XF = [[0, 0, 0, 0], [49, 0, 0, 1], [164, 0, 0, 1], [165, 0, 0, 1], [166, 0, 0, 1, 'c'], [0, 2, 2, 1, 'hw'], [0, 7, 3, 1, 'h'], [0, 3, 0, 0], [0, 4, 0, 0], [0, 11, 5, 0, 'top'], [165, 5, 5, 0, 'l'], [170, 5, 5, 0, 'l'], [0, 1, 3, 2], [164, 1, 3, 2], [165, 1, 3, 2], [49, 8, 4, 1, 'c'],
+    [170, 0, 0, 1, 'c'], [167, 2, 2, 1, 'hw'], [0, 0, 0, 1, 'c'], [0, 0, 0, 0, 'w'], [0, 7, 0, 0], [0, 6, 0, 0], [170, 1, 3, 2, 'c'], [0, 1, 0, 0], [164, 1, 0, 1], [0, 0, 0, 1], [49, 0, 0, 0], [0, 0, 0, 0], [168, 8, 4, 1, 'c'], [0, 2, 2, 1, 'hlw'], [10, 0, 0, 1],
+    [10, 1, 3, 2], [167, 0, 0, 1, 'c'], [167, 1, 3, 2, 'c'], [0, 1, 0, 0, 'w'], [165, 1, 0, 1], [0, 1, 3, 1, 'hw'], [166, 0, 0, 0], [0, 4, 0, 0], [0, 4, 0, 1], [49, 8, 4, 1], [0, 9, 0, 0, 'w'], [0, 10, 0, 0, 'w'], [0, 4, 0, 0, 'w']];
+  const al = a => !a ? '' : ({ c: '<alignment horizontal="center" vertical="center"/>', hw: '<alignment horizontal="center" vertical="center" wrapText="1"/>', h: '<alignment horizontal="center" vertical="center"/>', w: '<alignment vertical="top" wrapText="1"/>', l: '<alignment horizontal="left" vertical="center"/>', top: '<alignment vertical="bottom"/>', hlw: '<alignment horizontal="left" vertical="center" wrapText="1"/>' })[a];
+  const xfs = XF.map(([n, f, fi, b, a]) => `<xf numFmtId="${n}" fontId="${f}" fillId="${fi}" borderId="${b}" xfId="0"${n ? ' applyNumberFormat="1"' : ''} applyFont="1"${fi ? ' applyFill="1"' : ''}${b ? ' applyBorder="1"' : ''}${a ? ` applyAlignment="1">${al(a)}</xf>` : '/>'}`);
+  const dfill = c => `<fill><patternFill patternType="solid"><bgColor rgb="FF${c}"/></patternFill></fill>`, dfont = (c, b) => `<font>${b ? '<b/>' : ''}<color rgb="FF${c}"/></font>`;
+  // dxf: 0 yellow (name missing) · 1 red (check failed) · 2 amber (note) · 3 band · 4 zero shown as "–" · 5 green
+  const dxfs = [`<dxf>${dfill('FFF0B3')}</dxf>`, `<dxf>${dfont('B42318', 1)}${dfill('FDEBEC')}</dxf>`, `<dxf>${dfont('8A5300')}${dfill('FFF4DD')}</dxf>`, `<dxf>${dfill('F5F8F7')}</dxf>`, `<dxf>${dfont('9AA5A2')}<numFmt numFmtId="169" formatCode="&quot;–&quot;"/></dxf>`, `<dxf>${dfont('1E6B3A', 1)}</dxf>`];
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="${nf.length}">${nf.map(x => fmt(...x)).join('')}</numFmts><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="${dxfs.length}">${dxfs.join('')}</dxfs></styleSheet>`; }
+// style ids: 1 text · 2 money · 3 whole ₹ · 4 date · 5 header · 6 group band · 7 title · 8 muted · 9 KPI label · 10 KPI ₹ · 11 KPI count · 12 total label · 13 total ₹ · 14 total whole ₹ · 15 input · 16 count · 17 rate header
+// 18 centred · 19 wrap · 20 section · 21 italic note · 22 total count · 23 bold · 24 bold ₹ · 25 bordered · 26 raw text · 27 raw number · 28 input month · 29 header left · 30 % · 31 total % · 32 rate · 33 total rate · 34 bold wrap
+// 35 bold whole ₹ · 36 raw header · 37 date · 38 grey · 39 grey bordered · 40 input left · 41 red wrap · 42 green wrap · 43 muted wrap
+function a2xSheet(sh) { const X = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const rows = sh.rows.map((r, i) => { if (!r) return ''; const ht = r.ht ? ` ht="${r.ht}" customHeight="1"` : '';
+    const cells = r.map((c, j) => { if (!c) return ''; const ref = a2xCol(j) + (i + 1), s = c.s || 0;
+      if (c.f != null) { const v = c.v; if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}" s="${s}"><f>${X(c.f)}</f><v>${v}</v></c>`; return `<c r="${ref}" s="${s}" t="str"><f>${X(c.f)}</f><v>${X(v == null ? '' : v)}</v></c>`; }
+      if (typeof c.v === 'number' && isFinite(c.v)) return `<c r="${ref}" s="${s}"><v>${c.v}</v></c>`;
+      if (c.v == null || c.v === '') return `<c r="${ref}" s="${s}"/>`;
+      return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`; }).join('');
+    return `<row r="${i + 1}"${ht}>${cells}</row>`; }).join('');
+  const fz = sh.freeze ? (() => { const m = sh.freeze.match(/^([A-Z]+)(\d+)$/), cN = m[1].split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1, rN = +m[2] - 1; return `<pane${cN ? ` xSplit="${cN}"` : ''}${rN ? ` ySplit="${rN}"` : ''} topLeftCell="${sh.freeze}" activePane="${cN && rN ? 'bottomRight' : rN ? 'bottomLeft' : 'topRight'}" state="frozen"/><selection pane="${cN && rN ? 'bottomRight' : rN ? 'bottomLeft' : 'topRight'}" activeCell="${sh.freeze}" sqref="${sh.freeze}"/>`; })() : '';
+  let pr = 1; const cf = (sh.cf || []).map(([ref, rules]) => `<conditionalFormatting sqref="${ref}">${rules.map(([type, dxf, f, op]) => type === 'cell' ? `<cfRule type="cellIs" dxfId="${dxf}" priority="${pr++}" operator="${op}"><formula>${X(f)}</formula></cfRule>` : `<cfRule type="expression" dxfId="${dxf}" priority="${pr++}"><formula>${X(f)}</formula></cfRule>`).join('')}</conditionalFormatting>`).join('');
+  const dv = (sh.dv || []).length ? `<dataValidations count="${sh.dv.length}">${sh.dv.map(([ref, list, prompt]) => `<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" promptTitle="Choose" prompt="${X(prompt)}" sqref="${ref}"><formula1>"${X(list)}"</formula1></dataValidation>`).join('')}</dataValidations>` : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr>${sh.tab ? `<tabColor rgb="FF${sh.tab}"/>` : ''}<pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"${sh.grid ? '' : ' showGridLines="0"'}${sh.active ? ' tabSelected="1"' : ''}>${fz}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>`
+    + `<cols>${sh.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"${sh.hide && sh.hide.includes(i) ? ' hidden="1"' : ''}/>`).join('')}</cols><sheetData>${rows}</sheetData>`
+    + `${sh.filter ? `<autoFilter ref="${sh.filter}"/>` : ''}${(sh.merges || []).length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}${cf}${dv}`
+    + `<printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="${sh.portrait ? 'portrait' : 'landscape'}" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L${X(sh.foot || '')}&amp;RPage &amp;P of &amp;N</oddFooter></headerFooter></worksheet>`; }
+function a2xBookParts(sheets, names) { const X = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), q = n => `'${n.replace(/'/g, "''")}'`;
+  const defs = [...names.map(([n, ref]) => `<definedName name="${n}">${X(ref)}</definedName>`), ...sheets.map((s, i) => s.filter ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">${X(q(s.name) + '!' + s.filter.replace(/([A-Z]+)(\d+)/g, '$$$1$$$2'))}</definedName>` : ''), ...sheets.map((s, i) => s.titles ? `<definedName name="_xlnm.Print_Titles" localSheetId="${i}">${X(q(s.name) + '!' + s.titles)}</definedName>` : '')].join('');
+  const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
+  const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  return [['[Content_Types].xml', ct],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'],
+    ['docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>GSTR-2A one line per invoice</dc:title><dc:creator>Office Desk</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created></cp:coreProperties>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map((s, i) => `<sheet name="${X(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><definedNames>${defs}</definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', a2xStyles()], ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, a2xSheet(s)])]; }
+
+const a2xSer = iso => Math.round((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 864e5);
+const a2xRound = (v, m) => { const a = Math.abs(v), s = v < 0 ? -1 : 1, e = 1e-9; return s * (m === 'TRUNC' ? Math.floor(a + e) : m === 'ROUNDUP' ? Math.ceil(a - e) : Math.floor(a + 0.5 + e)); };
+// o = { S, I, names: {gstin: name}, per: 'YYYY-MM', round, client, cg, judge: {blocks, warns}, over, nameFrom }
+function a2xWorkbook(o) { const { S, I } = o, c = S.c, rates = [...new Set(I.flatMap(v => Object.keys(v.rates).map(Number)))].sort((a, b) => a - b), cess = I.some(v => Math.abs(v.ce) > 0.004);
+  const nm = g => (o.names || {})[g] || '', mode = o.round || 'TRUNC', pm = a2xMon(o.per + '-01'), perIso = o.per + '-01';
+  // ---- 2A Data: the file as downloaded, then two helper columns ----
+  const NH = S.head.length, KC = NH + 1, DC = NH + 2, L = a2xCol, last = 3 + S.lines.length, END = Math.max(5003, last + 500);
+  const numCols = new Set([c.val, c.tx, c.ig, c.cg, c.sg, c.ce].filter(x => x >= 0));
+  const raw = [[{ v: S.title[0] || 'Goods and Services Tax - GSTR-2A', s: 23 }], [{ v: S.title[1] || '', s: 8 }], [...S.head.map(h => ({ v: h, s: 36 })), null, { v: 'Key (helper)', s: 36 }, { v: 'Date (helper)', s: 36 }]];
+  raw[2].ht = 45;
+  S.lines.forEach((r, i) => { const R = i + 4; if (!r) { raw.push(null); return; }
+    const row = r.map((v, j) => { const t = String(v == null ? '' : v); if ((numCols.has(j) || j === c.rt) && t.trim() !== '' && t.trim() !== '-' && isFinite(+t)) return { v: +t, s: 27 }; return { v: t, s: 26 }; });
+    const g = String(r[c.g] || '').trim().toUpperCase(), no = String(r[c.no] || '').trim(), iso = a2xIso(r[c.d]), dt = L(c.d);
+    row[KC] = { f: `IF(${L(c.g)}${R}="","",TRIM(${L(c.g)}${R})&"|"&TRIM(${L(c.no)}${R}))`, v: g ? g + '|' + no : '', s: 38 };
+    row[DC] = { f: `IF(${L(c.g)}${R}="","",IF(ISNUMBER(${dt}${R}),${dt}${R},DATE(RIGHT(TRIM(${dt}${R}),4),MID(TRIM(${dt}${R}),4,2),LEFT(TRIM(${dt}${R}),2))))`, v: iso ? a2xSer(iso) : '', s: 37 };
+    raw.push(row); });
+  const rng = col => `'2A Data'!$${L(col)}$4:$${L(col)}$${END}`;
+  const names = [['A2_GSTIN', rng(c.g)], ['A2_Inv', rng(c.no)], ['A2_Rate', rng(c.rt)], ['A2_Taxable', rng(c.tx)], ['A2_IGST', rng(c.ig)], ['A2_CGST', rng(c.cg)], ['A2_SGST', rng(c.sg)], ...(c.ce >= 0 ? [['A2_Cess', rng(c.ce)]] : []), ['A2_Value', rng(c.val)],
+    ['A2_GSTR1', rng(c.g1)], ['A2_GSTR3B', rng(c.g3)], ['A2_RCM', rng(c.rc)], ['A2_Amend', rng(c.am >= 0 ? c.am : c.rc)], ['A2_Key', rng(KC)], ['A2_Date', rng(DC)], ['Party_GSTIN', `Parties!$A$5:$A$2000`], ['Party_Name', `Parties!$B$5:$B$2000`], ['Rounding', `Summary!$C$6`], ['Period', `Summary!$E$6`]];
+
+  // ---- Summary ----
+  const H0 = 11, R0 = 12, n = I.length, RL = R0 + n - 1, cols = [], add = (key, head, group, w, s) => cols.push({ key, head, group, w, s });
+  add('sn', '#', 'Invoice', 5, 16); add('g', 'Supplier GSTIN', 'Invoice', 17, 25); add('p', 'Party name (Parties sheet)', 'Invoice', 32, 25); add('no', 'Invoice no.', 'Invoice', 19, 1); add('d', 'Date', 'Invoice', 11, 4);
+  rates.forEach(r => add('r' + r, r, 'Taxable value by GST rate', 12.5, 2)); add('tx', 'Total taxable', 'Taxable value by GST rate', 13.5, 24);
+  add('ig', 'IGST', 'Tax', 11, 2); add('cg', 'CGST', 'Tax', 11, 2); add('sg', 'SGST', 'Tax', 11, 2); if (cess) add('ce', 'Cess', 'Tax', 10, 2); add('tt', 'Total tax', 'Tax', 12, 24); add('val', 'Invoice value', 'Tax', 13, 2);
+  add('g1', 'GSTR-1 filed', "Supplier's returns", 8.5, 18); add('g3', 'GSTR-3B filed', "Supplier's returns", 8.5, 18);
+  add('c1', 'Rate lines vs 2A subtotal', 'Checks', 11, 2); add('c2', 'Value − taxable − tax', 'Checks', 11, 2); add('note', 'Look at', 'Checks', 34, 25);
+  rates.forEach(r => add('w' + r, r, 'For Tally: whole ₹ (Rounding in C6)', 11, 3)); add('wt', 'Total', 'For Tally: whole ₹ (Rounding in C6)', 12, 35);
+  const at = {}; cols.forEach((x, i) => at[x.key] = L(i)); const A = k => at[k], last2 = L(cols.length - 1);
+  const K = r => `$${A('g')}${r}&"|"&$${A('no')}${r}`, MT = r => `MATCH(${K(r)},A2_Key,0)`;
+  const pend = o2 => { const m = a2xMon(o2.d), f = []; if (Math.abs(o2.chk) > 0.004) f.push('Rate lines do not add to the subtotal'); if (o2.g1 && o2.g1 !== 'Y') f.push('GSTR-1 not filed: not in 2B yet'); if (!isNaN(pm) && m !== pm) f.push('Bill of another month'); if (Math.abs(o2.vd) > 1) f.push('Value ≠ taxable + tax'); if (o2.rc === 'Y') f.push('Reverse charge'); if (o2.am && o2.am !== '-' && o2.am !== '') f.push('Amended'); return f.join(' · '); };
+  const rowsS = [], kp = (lab, f, v, s) => [{ v: lab, s: 9 }, { f, v, s }];
+  const tot = k => I.reduce((a, v) => a + (k === 'tx' ? v.tx : k === 'tt' ? v.tax : v[k] || 0), 0), sup = new Set(I.map(v => v.g)).size;
+  const taxdiff = a2xR2(I.reduce((a, v) => a + (v.sub == null ? 0 : v.sub), 0) - tot('tx')), subN = S.lines.filter(r => r && String(r[c.rt]).trim() === '-').length, notes = I.map(pend), noteN = notes.filter(Boolean).length;
+  const ok = taxdiff === 0 && subN === n;
+  rowsS[0] = [{ v: 'GSTR-2A · one line per invoice', s: 7 }]; rowsS[0].ht = 26;
+  rowsS[1] = [{ v: [o.client || 'Client', o.cg ? 'GSTIN ' + o.cg : '', 'Return period ' + a2xMonTxt(pm), 'File: ' + (S.name || ''), 'Made by Office Desk on ' + new Date().toLocaleDateString('en-GB').replace(/\//g, '-')].filter(Boolean).join('   ·   '), s: 8 }];
+  if (o.over && o.judge && o.judge.blocks.length) rowsS[2] = [{ v: 'Used although the checks stopped it: ' + o.judge.blocks.join(' '), s: 41 }];
+  const kpis = [['INVOICES', `COUNTA(${A('no')}${R0}:${A('no')}${RL})`, n, 11], ['SUPPLIERS', `SUMPRODUCT(1/COUNTIF(${A('g')}${R0}:${A('g')}${RL},${A('g')}${R0}:${A('g')}${RL}))`, sup, 11], ['TAXABLE ₹', `SUM(${A('tx')}${R0}:${A('tx')}${RL})`, a2xR2(tot('tx')), 10], ['IGST ₹', `SUM(${A('ig')}${R0}:${A('ig')}${RL})`, a2xR2(tot('ig')), 10], ['CGST ₹', `SUM(${A('cg')}${R0}:${A('cg')}${RL})`, a2xR2(tot('cg')), 10], ['SGST ₹', `SUM(${A('sg')}${R0}:${A('sg')}${RL})`, a2xR2(tot('sg')), 10], ['TOTAL TAX ₹', `SUM(${A('tt')}${R0}:${A('tt')}${RL})`, a2xR2(tot('tt')), 10], ['INVOICE VALUE ₹', `SUM(${A('val')}${R0}:${A('val')}${RL})`, a2xR2(tot('val')), 10]];
+  rowsS[3] = [null]; rowsS[4] = [null]; kpis.forEach(([l, f, v, s], i) => { rowsS[3][1 + i * 2] = { v: l, s: 9 }; rowsS[3][2 + i * 2] = { v: '', s: 9 }; rowsS[4][1 + i * 2] = { f, v, s }; rowsS[4][2 + i * 2] = { v: '', s: 9 }; }); rowsS[4].ht = 24; const kpiM = kpis.flatMap((x, i) => [`${L(1 + i * 2)}4:${L(2 + i * 2)}4`, `${L(1 + i * 2)}5:${L(2 + i * 2)}5`]);
+  rowsS[5] = [null, { v: 'Rounding for Tally', s: 23 }, { v: mode, s: 15 }, { v: 'Return period', s: 23 }, { v: a2xSer(perIso), s: 28 }, { v: 'C6: TRUNC cuts the paise, ROUND goes to the nearest rupee, ROUNDUP goes up. E6: bills of other months are marked.', s: 21 }];
+  rowsS[6] = [null, { v: 'Checks', s: 23 }, { f: `IF(AND(C8=0,E8=0),"✓ Every 2A invoice is on one line, totals agree","✗ Totals do not agree with the 2A data: see C8 and E8")`, v: ok ? '✓ Every 2A invoice is on one line, totals agree' : '✗ Totals do not agree with the 2A data: see C8 and E8', s: 23 }];
+  rowsS[7] = [null, { v: '2A taxable − this sheet', s: 8 }, { f: `ROUND(SUMIFS(A2_Taxable,A2_Rate,"-")-SUM(${A('tx')}${R0}:${A('tx')}${RL}),2)`, v: taxdiff, s: 2 }, { v: '2A invoices − lines here', s: 8 }, { f: `COUNTIF(A2_Rate,"-")-COUNTA(${A('no')}${R0}:${A('no')}${RL})`, v: subN - n, s: 16 }, { f: `IF(COUNTIF(${A('note')}${R0}:${A('note')}${RL},"?*")=0,"Nothing to look at",COUNTIF(${A('note')}${R0}:${A('note')}${RL},"?*")&" invoice(s) to look at: filter the Look at column")`, v: noteN ? `${noteN} invoice(s) to look at: filter the Look at column` : 'Nothing to look at', s: 23 }];
+  // row 9: totals of the rows shown (follow the filter) · row 10: groups · row 11: headings
+  const sub = k => ({ f: `SUBTOTAL(9,${A(k)}${R0}:${A(k)}${RL})`, v: a2xR2(k[0] === 'r' ? I.reduce((a, v) => a + (v.rates[+k.slice(1)] || 0), 0) : k[0] === 'w' && k !== 'wt' ? I.reduce((a, v) => a + a2xRound(v.rates[+k.slice(1)] || 0, mode), 0) : k === 'wt' ? I.reduce((a, v) => a + rates.reduce((b, r) => b + a2xRound(v.rates[r] || 0, mode), 0), 0) : k === 'c1' ? I.reduce((a, v) => a + v.chk, 0) : k === 'c2' ? I.reduce((a, v) => a + v.vd, 0) : tot(k)), s: k[0] === 'w' ? 14 : 13 });
+  rowsS[8] = cols.map((x, i) => i === 0 ? { f: `SUBTOTAL(3,${A('no')}${R0}:${A('no')}${RL})`, v: n, s: 22 } : i === 1 ? { v: 'Total of the rows shown', s: 12 } : /^(r\d|tx|ig|cg|sg|ce|tt|val|c1|w)/.test(x.key) ? sub(x.key) : { v: '', s: 12 });
+  const grp = [], merges = []; let gs = 0; cols.forEach((x, i) => { if (i === cols.length - 1 || cols[i + 1].group !== x.group) { if (i > gs) merges.push(`${L(gs)}10:${L(i)}10`); grp[gs] = { v: x.group, s: 6 }; for (let j = gs + 1; j <= i; j++) grp[j] = { v: '', s: 6 }; gs = i + 1; } });
+  rowsS[9] = grp; rowsS[10] = cols.map(x => typeof x.head === 'number' ? { v: x.head, s: 17 } : { v: x.head, s: 5 }); rowsS[10].ht = 32;
+  I.forEach((v, i) => { const r = R0 + i, row = [];
+    cols.forEach((x, j) => { const k = x.key; let cell;
+      if (k === 'sn') cell = { v: i + 1, s: 16 }; else if (k === 'g') cell = { v: v.g, s: 25 }; else if (k === 'no') cell = { v: v.no, s: 1 };
+      else if (k === 'p') cell = { f: `IFERROR(INDEX(Party_Name,MATCH($${A('g')}${r},Party_GSTIN,0))&"","")`, v: nm(v.g), s: 25 };
+      else if (k === 'd') cell = { f: `IFERROR(INDEX(A2_Date,${MT(r)}),"Not found")`, v: v.d ? a2xSer(v.d) : 'Not found', s: 4 };
+      else if (k[0] === 'r') cell = { f: `SUMIFS(A2_Taxable,A2_Key,${K(r)},A2_Rate,${A(k)}$${H0})`, v: a2xR2(v.rates[+k.slice(1)] || 0), s: 2 };
+      else if (k === 'tx') cell = { f: `SUM(${A('r' + rates[0])}${r}:${A('r' + rates[rates.length - 1])}${r})`, v: a2xR2(v.tx), s: 24 };
+      else if (['ig', 'cg', 'sg', 'ce'].includes(k)) cell = { f: `SUMIFS(A2_${{ ig: 'IGST', cg: 'CGST', sg: 'SGST', ce: 'Cess' }[k]},A2_Key,${K(r)},A2_Rate,">=0")`, v: a2xR2(v[k]), s: 2 };
+      else if (k === 'tt') cell = { f: `SUM(${A('ig')}${r}:${A(cess ? 'ce' : 'sg')}${r})`, v: a2xR2(v.tax), s: 24 };
+      else if (k === 'val') cell = { f: `IFERROR(INDEX(A2_Value,${MT(r)}),0)`, v: v.val, s: 2 };
+      else if (k === 'g1') cell = { f: `IFERROR(INDEX(A2_GSTR1,${MT(r)})&"","")`, v: v.g1, s: 18 };
+      else if (k === 'g3') cell = { f: `IFERROR(INDEX(A2_GSTR3B,${MT(r)})&"","")`, v: v.g3, s: 18 };
+      else if (k === 'c1') cell = { f: `ROUND(SUMIFS(A2_Taxable,A2_Key,${K(r)},A2_Rate,"-")-${A('tx')}${r},2)`, v: v.chk, s: 2 };
+      else if (k === 'c2') cell = { f: `ROUND(${A('val')}${r}-${A('tx')}${r}-${A('tt')}${r},2)`, v: v.vd, s: 2 };
+      else if (k === 'note') cell = { f: `IFERROR(MID(IF(${A('c1')}${r}<>0," · Rate lines do not add to the subtotal","")&IF(${A('g1')}${r}<>"Y"," · GSTR-1 not filed: not in 2B yet","")&IF(YEAR(${A('d')}${r})*12+MONTH(${A('d')}${r})<>YEAR(Period)*12+MONTH(Period)," · Bill of another month","")&IF(ABS(${A('c2')}${r})>1," · Value ≠ taxable + tax","")&IF(INDEX(A2_RCM,${MT(r)})="Y"," · Reverse charge","")&IF(OR(INDEX(A2_Amend,${MT(r)})="-",INDEX(A2_Amend,${MT(r)})="")," · "," · Amended"),4,300),"Not found in 2A Data")`, v: pend(v), s: 25 };
+      else if (k[0] === 'w' && k !== 'wt') cell = { f: `_xlfn.SWITCH(Rounding,"TRUNC",TRUNC(${A('r' + k.slice(1))}${r},0),"ROUNDUP",ROUNDUP(${A('r' + k.slice(1))}${r},0),ROUND(${A('r' + k.slice(1))}${r},0))`, v: a2xRound(v.rates[+k.slice(1)] || 0, mode), s: 3 };
+      else if (k === 'wt') cell = { f: `SUM(${A('w' + rates[0])}${r}:${A('w' + rates[rates.length - 1])}${r})`, v: rates.reduce((b, q) => b + a2xRound(v.rates[q] || 0, mode), 0), s: 35 };
+      row[j] = cell; });
+    rowsS.push(row); });
+  // the note formula ends with " · " when nothing applies to the amendment: trim that
+  rowsS.slice(R0 - 1).forEach(row => { const c0 = row[cols.findIndex(x => x.key === 'note')]; c0.f = c0.f.replace('," · "," · Amended"),4,300)', ',""," · Amended"),4,300)'); });
+  const dr = `${A('sn')}${R0}:${last2}${RL}`, col = k => `${A(k)}${R0}:${A(k)}${RL}`, moneyR = `${A('r' + rates[0])}${R0}:${A('val')}${RL}`;
+  const cfS = [[col('p'), [['expr', 0, `LEN($${A('p')}${R0})=0`]]], [col('c1'), [['expr', 1, `ABS($${A('c1')}${R0})>0`]]], [col('c2'), [['expr', 2, `ABS($${A('c2')}${R0})>1`]]], ['C8 E8', [['cell', 1, '0', 'notEqual']]],
+    [col('g1'), [['expr', 1, `AND($${A('g1')}${R0}<>"Y",$${A('g1')}${R0}<>"")`]]], [col('d'), [['expr', 2, `YEAR($${A('d')}${R0})*12+MONTH($${A('d')}${R0})<>YEAR(Period)*12+MONTH(Period)`]]], [col('note'), [['expr', 2, `LEN($${A('note')}${R0})>0`]]],
+    [`${moneyR} ${A('w' + rates[0])}${R0}:${A('wt')}${RL}`, [['cell', 4, '0', 'equal']]], [dr, [['expr', 3, `MOD(SUBTOTAL(3,$${A('no')}$${R0}:$${A('no')}${R0}),2)=0`]]], ['C7', [['expr', 5, `LEFT(C7,1)="✓"`], ['expr', 1, `LEFT(C7,1)="✗"`]]], [col('c1'), [['expr', 4, `ABS($${A('c1')}${R0})<0.005`]]], [col('c2'), [['expr', 4, `ABS($${A('c2')}${R0})<0.005`]]]];
+  const summary = { name: 'Summary', rows: rowsS, cols: cols.map(x => x.w), freeze: `${A('no')}${R0}`, filter: `A${H0}:${last2}${RL}`, merges: [...merges, ...kpiM], cf: cfS, dv: [['C6', 'TRUNC,ROUND,ROUNDUP', 'TRUNC cuts the paise · ROUND to the nearest rupee · ROUNDUP goes up']], tab: '0F5C55', active: 1, titles: `$${H0}:$${H0}`, foot: `GSTR-2A ${a2xMonTxt(pm)} · ${o.client || ''}` };
+  summary.cols[0] = 5;
+
+  // ---- By rate ----
+  const SR = c2 => `Summary!$${A(c2)}$${R0}:$${A(c2)}$${RL}`, rr = [[{ v: 'GSTR-2A · by GST rate', s: 7 }], [{ v: 'Straight from the 2A Data sheet (rate lines only). Tax ÷ taxable should equal the rate: a different figure is marked.', s: 8 }], null,
+    [{ v: 'Rate', s: 5 }, { v: 'Invoices', s: 5 }, { v: 'Taxable ₹', s: 5 }, { v: 'IGST ₹', s: 5 }, { v: 'CGST ₹', s: 5 }, { v: 'SGST ₹', s: 5 }, ...(cess ? [{ v: 'Cess ₹', s: 5 }] : []), { v: 'Total tax ₹', s: 5 }, { v: 'Tax ÷ taxable', s: 5 }, { v: 'Taxable, whole ₹ (Summary)', s: 5 }]];
+  rr[3].ht = 32; const tcol = cess ? 'H' : 'G', rs = 5;
+  rates.forEach((r, i) => { const R = rs + i, X2 = I.filter(v => v.rates[r] != null), sum = k => a2xR2(X2.reduce((a, v) => a + (k === 'tx' ? v.rates[r] : 0), 0)), tk = k => a2xR2(S.lines.filter(x => x && String(x[c.rt]).trim() !== '-' && +x[c.rt] === r).reduce((a, x) => a + (+x[c[k]] || 0), 0));
+    const t = tk('ig') + tk('cg') + tk('sg') + (cess ? tk('ce') : 0), tx = tk('tx');
+    rr.push([{ v: r, s: 32 }, { f: `COUNTIF(${SR('r' + r)},"<>0")`, v: X2.filter(v => Math.abs(v.rates[r]) > 0.004).length, s: 16 }, { f: `SUMIFS(A2_Taxable,A2_Rate,A${R})`, v: tx, s: 2 }, { f: `SUMIFS(A2_IGST,A2_Rate,A${R})`, v: tk('ig'), s: 2 }, { f: `SUMIFS(A2_CGST,A2_Rate,A${R})`, v: tk('cg'), s: 2 }, { f: `SUMIFS(A2_SGST,A2_Rate,A${R})`, v: tk('sg'), s: 2 },
+      ...(cess ? [{ f: `SUMIFS(A2_Cess,A2_Rate,A${R})`, v: tk('ce'), s: 2 }] : []), { f: `SUM(D${R}:${String.fromCharCode(tcol.charCodeAt(0) - 1)}${R})`, v: a2xR2(t), s: 24 }, { f: `IF(C${R}=0,0,${tcol}${R}/C${R})`, v: tx ? t / tx : 0, s: 30 }, { f: `SUM(${SR('w' + r)})`, v: I.reduce((a, v) => a + a2xRound(v.rates[r] || 0, mode), 0), s: 3 }]); void sum; });
+  const rE = rs + rates.length - 1, TR = rE + 1, sumC = (L2, s) => ({ f: `SUM(${L2}${rs}:${L2}${rE})`, v: rr.slice(rs - 1).reduce((a, x) => a + (x[L2.charCodeAt(0) - 65].v || 0), 0), s });
+  const totRow = [{ v: 'Total', s: 12 }, sumC('B', 22), sumC('C', 13), sumC('D', 13), sumC('E', 13), sumC('F', 13)]; if (cess) totRow.push(sumC('G', 13)); totRow.push(sumC(tcol, 13), { f: `IF(C${TR}=0,0,${tcol}${TR}/C${TR})`, v: 0, s: 31 }, sumC(String.fromCharCode(tcol.charCodeAt(0) + 2), 14));
+  totRow[totRow.length - 2].v = totRow[2].v ? totRow[totRow.length - 3].v / totRow[2].v : 0; rr.push(totRow);
+  rr.push(null, [{ v: `Check: taxable here (${'C' + TR}) = Summary total taxable`, s: 8 }, null, { f: `ROUND(C${TR}-SUM(${SR('tx')}),2)`, v: 0, s: 2 }]);
+  const effC = String.fromCharCode(tcol.charCodeAt(0) + 1), byRate = { name: 'By rate', rows: rr, cols: [9, 10, 15, 13, 13, 13, ...(cess ? [12] : []), 14, 12, 18], freeze: 'A5', tab: '2F7D6D', portrait: 1, cf: [[`${effC}${rs}:${effC}${rE}`, [['expr', 2, `ABS(${effC}${rs}*100-A${rs})>0.1`]]], [`C${TR + 2}`, [['cell', 1, '0', 'notEqual']]]], foot: `GSTR-2A ${a2xMonTxt(pm)} · by rate` };
+
+  // ---- By supplier ----
+  const S2 = [...new Set(I.map(v => v.g))].map(g => { const X2 = I.filter(v => v.g === g); return { g, n: X2.length, tx: X2.reduce((a, v) => a + v.tx, 0), tt: X2.reduce((a, v) => a + v.tax, 0), val: X2.reduce((a, v) => a + v.val, 0), g1: X2.filter(v => v.g1 && v.g1 !== 'Y').length, g3: X2.filter(v => v.g3 && v.g3 !== 'Y').length }; }).sort((a, b) => b.tx - a.tx);
+  const bs = [[{ v: 'GSTR-2A · by supplier', s: 7 }], [{ v: 'Largest first. Counts and totals come from the Summary sheet, so they follow any change there.', s: 8 }], null, [{ v: 'Supplier GSTIN', s: 5 }, { v: 'Party name', s: 5 }, { v: 'Invoices', s: 5 }, { v: 'Taxable ₹', s: 5 }, { v: 'Total tax ₹', s: 5 }, { v: 'Invoice value ₹', s: 5 }, { v: 'GSTR-1 not filed', s: 5 }, { v: 'GSTR-3B not filed', s: 5 }]];
+  bs[3].ht = 32; const b0 = 5;
+  S2.forEach((x, i) => { const R = b0 + i; bs.push([{ v: x.g, s: 25 }, { f: `IFERROR(INDEX(Party_Name,MATCH(A${R},Party_GSTIN,0))&"","")`, v: nm(x.g), s: 25 }, { f: `COUNTIF(${SR('g')},A${R})`, v: x.n, s: 16 }, { f: `SUMIF(${SR('g')},A${R},${SR('tx')})`, v: a2xR2(x.tx), s: 2 }, { f: `SUMIF(${SR('g')},A${R},${SR('tt')})`, v: a2xR2(x.tt), s: 2 }, { f: `SUMIF(${SR('g')},A${R},${SR('val')})`, v: a2xR2(x.val), s: 2 }, { f: `COUNTIFS(${SR('g')},A${R},${SR('g1')},"<>Y")`, v: x.g1, s: 16 }, { f: `COUNTIFS(${SR('g')},A${R},${SR('g3')},"<>Y")`, v: x.g3, s: 16 }]); });
+  const bE = b0 + S2.length - 1, bsum = (L2, s, v) => ({ f: `SUM(${L2}${b0}:${L2}${bE})`, v, s });
+  bs.push([{ v: `Total · ${S2.length} suppliers`, s: 12 }, { v: '', s: 12 }, bsum('C', 22, n), bsum('D', 13, a2xR2(tot('tx'))), bsum('E', 13, a2xR2(tot('tt'))), bsum('F', 13, a2xR2(tot('val'))), bsum('G', 22, S2.reduce((a, x) => a + x.g1, 0)), bsum('H', 22, S2.reduce((a, x) => a + x.g3, 0))]);
+  const bySup = { name: 'By supplier', rows: bs, cols: [17, 36, 10, 15, 14, 15, 10, 10], freeze: 'A5', filter: `A4:H${bE}`, tab: '2F7D6D', cf: [[`B${b0}:B${bE}`, [['expr', 0, `LEN($B${b0})=0`]]], [`G${b0}:G${bE}`, [['cell', 1, '0', 'greaterThan']]], [`A${b0}:H${bE}`, [['expr', 3, `MOD(ROW(),2)=0`]]]], foot: `GSTR-2A ${a2xMonTxt(pm)} · by supplier`, titles: '$4:$4' };
+
+  // ---- Parties ----
+  const pa = [[{ v: 'Parties · supplier GSTIN and the name as in Tally', s: 7 }], [{ v: `Names ${o.nameFrom || 'typed here'}. A yellow cell has no name yet: type it once. A new supplier next month: add a line at the bottom. Every sheet reads its names from here.`, s: 43 }], null, [{ v: 'GSTIN', s: 5 }, { v: 'Party name (as in Tally)', s: 29 }, { v: 'Invoices this month', s: 5 }, { v: 'Name came from', s: 5 }, { v: 'Other Tally ledgers with this GSTIN (merge them)', s: 29 }, { v: 'Same PAN as (other GSTIN of the same supplier)', s: 29 }]];
+  pa[1].ht = 30; pa[3].ht = 30; const P0 = 5;
+  [...new Set(I.map(v => v.g))].sort((a, b) => (nm(a) || '~' + a).localeCompare(nm(b) || '~' + b)).forEach((g, i) => { const R = P0 + i; pa.push([{ v: g, s: 25 }, { v: nm(g), s: 40 }, { f: `COUNTIF(${SR('g')},A${R})`, v: I.filter(v => v.g === g).length, s: 16 }, { v: (o.nsrc || {})[g] || (nm(g) ? 'typed' : ''), s: 39 }, { v: ((o.multi || {})[g] || []).filter(x => x !== nm(g)).join(' · '), s: 25 }, { v: ((o.pan || {})[g] || []).join(', '), s: 25 }]); });
+  const pE = P0 + sup - 1, parties = { name: 'Parties', rows: pa, cols: [18, 44, 12, 24, 40, 30], freeze: 'A5', tab: 'C88A12', cf: [[`B${P0}:B${pE + 50}`, [['expr', 0, `AND(LEN($A${P0})>0,LEN($B${P0})=0)`]]], [`E${P0}:E${pE}`, [['expr', 2, `LEN($E${P0})>0`]]]] };
+  pa[1].push(null, null, null); merges.length; parties.merges = ['A2:F2'];
+
+  // ---- How it works ----
+  const how = [['GSTR-2A · one line per invoice · how this workbook works', 7], ['', 0],
+    ['What it does', 20], ['The 2A file spreads one invoice over several lines: one for each GST rate, then a subtotal line whose rate is "-". The Summary puts each invoice back on one line, with the taxable value split by rate, and the taxes.', 19],
+    ['The key', 20], ['Supplier GSTIN and invoice number together find an invoice ("2A Data" column ' + L(KC) + ' joins them). Two suppliers can both have an invoice 2088; the pair is never confused. Invoice numbers are kept as text, so 2619 stays 2619 and 00123 keeps its zeros.', 19],
+    ['The formulas (row ' + R0 + ' of the Summary)', 20],
+    [`Date: =IFERROR(INDEX(A2_Date,MATCH(key,A2_Key,0)),"Not found"). The 2A writes the date as text with a space in front; "2A Data" column ${L(DC)} turns it into a real date, so it sorts and filters.`, 19],
+    [`Party name: =IFERROR(INDEX(Party_Name,MATCH(GSTIN,Party_GSTIN,0))&"",""). Names come from the Parties sheet. &"" keeps an empty name empty instead of 0.`, 19],
+    [`Taxable by rate: =SUMIFS(A2_Taxable,A2_Key,key,A2_Rate,rate in the heading). The subtotal line has "-" as its rate, so it is never added twice. Two lines at the same rate are both added.`, 19],
+    ['Taxes: the same SUMIFS with the rate ">=0" (every real rate, never the "-" line).', 19],
+    ['Whole rupees for Tally: =SWITCH(Rounding,"TRUNC",TRUNC(x,0),"ROUNDUP",ROUNDUP(x,0),ROUND(x,0)). Change C6 on the Summary and every rounded figure follows. Each rate is rounded, then the rounded figures are added, so a voucher built from them adds up.', 19],
+    ['Names used in formulas: A2_GSTIN, A2_Inv, A2_Rate, A2_Taxable, A2_IGST, A2_CGST, A2_SGST, A2_Value, A2_GSTR1, A2_GSTR3B, A2_Key, A2_Date (rows 4 to ' + END + ' of "2A Data"), Party_GSTIN, Party_Name, Rounding (C6), Period (E6). See Formulas > Name Manager.', 19],
+    ['The checks', 20],
+    ['C8 must be 0: the 2A\'s own subtotal lines added up, minus the Total taxable column. E8 must be 0: the number of invoices in the 2A, minus the lines in the Summary. Red means an invoice is missing or counted twice.', 19],
+    ['"Rate lines vs 2A subtotal" must be 0 on every line: the rate lines of an invoice must add up to the subtotal the portal gives.', 19],
+    ['"Value − taxable − tax": a few paise is round-off. More than ₹1 is marked: the supplier reported an invoice value that does not agree with its own lines (often freight, TCS, or a wrong value). Check the bill before booking.', 19],
+    ['"Look at" column: GSTR-1 not filed (the bill is in the 2A but will not be in your GSTR-2B until the supplier files: no ITC until then, Section 16(2)(aa) of the CGST Act), bill of another month (check it is not booked already), reverse charge (tax is paid by you and claimed in Table 4(A)(3) of GSTR-3B, not 4(A)(5)), amended by the supplier.', 19],
+    ['A point of law on rounding', 20], ['Section 170 of the CGST Act rounds tax payable to the nearest rupee. It does not ask you to round the taxable value of a purchase bill, so TRUNC or ROUNDUP here is an office convention, not a legal rule: pick one and use it for every client.', 19],
+    ['Next month', 20], ['Load the new 2A in Office Desk (GST > GSTR-2A one line per invoice) and download a fresh workbook: it checks the client and the month first. Party names typed in Office Desk are kept for next time.', 19],
+    ['By hand, if Office Desk is not at hand: in "2A Data" clear A1:' + L(NH - 1) + ' and paste the new CSV at A1, fill ' + L(KC) + ':' + L(DC) + ' down to the last line, then put the GSTIN and invoice no. of each subtotal line ("-") in the Summary columns ' + A('g') + ' and ' + A('no') + ' and fill the other columns down.', 19],
+    ['If Excel opens the file in Protected View, the figures already show; click Enable Editing to let the formulas work on changes.', 21]];
+  const howS = { name: 'How it works', rows: how.map(([v, s]) => [{ v, s }]), cols: [120], tab: '8A9592', portrait: 1 };
+  const data = { name: '2A Data', rows: raw, cols: [...S.head.map((h, j) => j === c.g ? 17 : j === c.no ? 19 : j === c.d ? 11 : /IRN$/.test(h) ? 24 : 11), 3, 26, 11], freeze: 'C4', tab: '8A9592', grid: 1, foot: 'GSTR-2A as downloaded' };
+  return { sheets: [summary, byRate, bySup, parties, data, howS], names, rates, ok, taxdiff, subN, noteN }; }
+
+// ---------- the screen ----------
+const a2xLS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('od.a2x.' + k) || 'null'); localStorage.setItem('od.a2x.' + k, JSON.stringify(v)); } catch (e) { return null; } };
+const a2xH = s => (typeof tdH === 'function' ? tdH(s) : String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
+const a2xMoney = v => (typeof fmt === 'function' ? fmt(v) : (+v || 0).toFixed(2));
+const a2xToast = (m, t) => { if (typeof toast === 'function') toast(m, t); };
+function a2xPerDefault() { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+function a2xClientKey() { return (A2X.cg || A2X.client || '').trim().toUpperCase(); }
+function a2xHist() { return a2xLS('hist') || {}; }
+async function a2xFiles(input) { let F = [...(input.files || [])]; input.value = ''; if (!F.length) return;
+  if (typeof odExpandZips === 'function') F = await odExpandZips(F);
+  F = F.filter(f => /\.(csv|json)$/i.test(f.name)); if (!F.length) return a2xToast('No GSTR-2A CSV or JSON in what was picked.', 'warn');
+  const pick = F.find(f => /taxable_inward|b2b/i.test(f.name)) || F[0]; if (F.length > 1) a2xToast(`${F.length} files picked: using ${pick.name}.`, 'warn');
+  let S; try { const t = await pick.text(); S = /\.json$/i.test(pick.name) || /^\s*\{/.test(t) ? a2xFromJson(JSON.parse(t.replace(/^\uFEFF/, '')), pick.name) : a2xFromCsv(t, pick.name); } catch (e) { S = { err: 'could not be read (' + e.message + ')' }; }
+  if (S.err) { A2X.src = null; a2xPaint(); return a2xToast(`${pick.name} not taken: it ${S.err}.`, 'bad'); }
+  const prev = A2X.src; if (prev && prev.name === S.name && prev.lines.length === S.lines.length) a2xToast('This is the same file as before.', 'warn');
+  A2X.src = S; A2X.over = false; Object.assign(A2X, a2xInvoices(S));
+  if (S.kind === 'json' && S.gstin && !A2X.cg) { A2X.cg = S.gstin; const e = document.getElementById('a2xCg'); if (e) e.value = S.gstin; }
+  await a2xTallyNames(true); a2xCheck(); a2xPaint(); }
+// party names: from the company open in Tally (ledger list only). Never switches company. Used only if the ledgers are this client's.
+async function a2xTallyNames(auto) { if (typeof state === 'undefined' || !state.live) { if (!auto) a2xToast('Tally is not connected.', 'warn'); return; }
+  try { const co = (typeof TDK !== 'undefined' && TDK.company) || state.company || '';
+    if (typeof p2CmpRegLoad === 'function') { try { await p2CmpRegLoad(); } catch (e) {} }
+    if (!(typeof P2 !== 'undefined' && P2.led && P2.led.all && P2.led.all.length && P2._a2xCo === co) && typeof p2ReadTally === 'function') { await p2ReadTally(); P2._a2xCo = co; }
+    const L = (typeof P2 !== 'undefined' && P2.led && P2.led.all) || [], byG = {};
+    L.forEach(l => [...new Set(l.gs && l.gs.length ? l.gs : [l.g])].forEach(g => { if (!A2X_GST.test(g || '')) return; (byG[g] = byG[g] || []).push(l); }));
+    Object.values(byG).forEach(a => a.sort((x, y) => (y.cred - x.cred) || x.n.localeCompare(y.n)));
+    const cg = (typeof P2CR !== 'undefined' && P2CR && P2CR.co === co && P2CR.gstin) || '';
+    A2X.tally = { co, cg, byG }; if (!A2X.cg && cg) { A2X.cg = cg; A2X.client = A2X.client || co; const e = document.getElementById('a2xCg'); if (e) e.value = cg; const c2 = document.getElementById('a2xClient'); if (c2 && !c2.value) c2.value = co; }
+    if (!auto) { a2xCheck(); a2xPaint(); a2xToast(`Ledgers read from ${co || 'the company open in Tally'}.`, 'ok'); }
+  } catch (e) { if (!auto) a2xToast('Could not read ledgers from Tally: ' + e.message, 'warn'); } }
+// the Tally company counts as this client when its GSTIN is the client's, or (no GSTIN typed) its name is the client's
+function a2xTallyIsClient() { const T = A2X.tally; if (!T) return false; if (A2X.cg && T.cg) return T.cg === A2X.cg; const a = (A2X.client || '').trim().toLowerCase(); return !A2X.cg && (!a || a === String(T.co || '').trim().toLowerCase()); }
+function a2xCheck() { const S = A2X.src; if (!S) return; const H = a2xHist(), key = a2xClientKey(), mine = (H[key] && H[key].sup) || [], known = new Set(mine), from = [];
+  if (mine.length) from.push('earlier 2A files');
+  const T = A2X.tally, sup = [...new Set(A2X.I.map(v => v.g))];
+  if (T && a2xTallyIsClient()) { Object.keys(T.byG).forEach(g => known.add(g)); from.push('Tally ledgers of ' + T.co); }
+  let other = ''; if (known.size) { let best = 0; Object.entries(H).forEach(([k, h]) => { if (k === key) return; const n = sup.filter(g => (h.sup || []).includes(g)).length; if (n > best && n / sup.length >= 0.5) { best = n; other = h.name || k; } }); }
+  const prev = H[key] && H[key].m && H[key].m[A2X.per]; A2X.judge = a2xJudge(S, A2X.I, { per: A2X.per, cg: A2X.cg, client: A2X.client || A2X.cg, known, knownFrom: from.join(' and '), other, dup: A2X.dup, prev });
+  // names: what was typed before wins; then Tally (only this client's company); the rest stay empty (yellow)
+  const saved = a2xLS('names') || {}; A2X.names = {}; A2X.nsrc = {};
+  A2X.multi = {}; A2X.pan = {};
+  sup.forEach(g => { const led = T && a2xTallyIsClient() ? T.byG[g] || [] : [], cr = led.filter(l => l.cred);
+    if (led.length > 1) A2X.multi[g] = led.map(l => l.n);
+    if (saved[g]) { A2X.names[g] = saved[g]; A2X.nsrc[g] = 'saved in Office Desk'; }
+    else if (cr.length > 1) { A2X.nsrc[g] = `${cr.length} creditor ledgers in Tally: choose one`; }
+    else if (led.length) { A2X.names[g] = (cr[0] || led[0]).n; A2X.nsrc[g] = led.length > 1 ? 'Tally ledger (the creditor one)' : 'Tally ledger'; } });
+  sup.forEach(g => { const o = sup.filter(h => h !== g && h.slice(2, 12) === g.slice(2, 12)); if (o.length) A2X.pan[g] = o; });
+  const tl = sup.filter(g => A2X.nsrc[g] === 'Tally ledger').length; A2X.nameFrom = tl ? `from Tally (${T.co}) and typed here` : 'typed here'; }
+function a2xName(g, v) { const s = a2xLS('names') || {}; v = String(v || '').trim(); if (v) s[g] = v; else delete s[g]; a2xLS('names', s); A2X.names[g] = v; A2X.nsrc[g] = v ? 'saved in Office Desk' : ''; a2xPaint(true); }
+async function a2xOldBook(input) { const f = input.files && input.files[0]; input.value = ''; if (!f) return; try { const B = await tdXlsxBook(await f.arrayBuffer()), sh = B.find(s => /^part/i.test(s.name)) || B.find(s => s.grid.some(r => A2X_GST.test(String(r[0] || '').trim())));
+    if (!sh) return a2xToast('No Parties sheet in that Excel.', 'warn'); const s = a2xLS('names') || {}; let n = 0;
+    sh.grid.forEach(r => { const g = String(r[0] || '').trim().toUpperCase(), v = String(r[1] || '').trim(); if (A2X_GST.test(g) && v && !/^not in/i.test(v)) { if (!s[g]) n++; s[g] = v; } }); a2xLS('names', s); a2xCheck(); a2xPaint(); a2xToast(`${n} party name(s) taken from ${f.name}.`, n ? 'ok' : 'warn'); } catch (e) { a2xToast('Could not read that Excel: ' + e.message, 'bad'); } }
+function a2xSet(k, v) { A2X[k] = String(v || '').trim(); if (k === 'cg') A2X.cg = A2X.cg.toUpperCase(); a2xLS('last', { per: A2X.per, client: A2X.client, cg: A2X.cg, round: A2X.round }); a2xCheck(); a2xPaint(); }
+function a2xDownload() { const S = A2X.src; if (!S) return a2xToast('Load the GSTR-2A first.', 'warn');
+  if (A2X.judge.blocks.length && !A2X.over) return a2xToast('This 2A is stopped by the checks above. Load the right file, or tick "use anyway".', 'bad');
+  const W = a2xWorkbook({ S, I: A2X.I, names: A2X.names, nsrc: A2X.nsrc, per: A2X.per, round: A2X.round, client: A2X.client, cg: A2X.cg, judge: A2X.judge, over: A2X.over, nameFrom: A2X.nameFrom, multi: A2X.multi, pan: A2X.pan });
+  const blob = TDX.zip(a2xBookParts(W.sheets, W.names)), a = document.createElement('a'), co = (A2X.client || A2X.cg || 'Client').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '');
+  a.href = URL.createObjectURL(blob instanceof Blob ? blob : new Blob([blob], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = `GSTR-2A ${co} ${A2X.per} one line per invoice.xlsx`; document.body.appendChild(a); a.click(); a.remove();
+  const H = a2xHist(), key = a2xClientKey(); if (key) { const h = H[key] = H[key] || { sup: [], m: {} }; h.name = A2X.client || h.name || key; h.sup = [...new Set([...(h.sup || []), ...A2X.I.map(v => v.g)])].slice(-3000); (h.m = h.m || {})[A2X.per] = { n: A2X.I.length, on: new Date().toLocaleDateString('en-GB').replace(/\//g, '-') }; a2xLS('hist', H); }
+  a2xToast(`Excel saved: ${A2X.I.length} invoices, ${W.rates.length} rate column(s), formulas working.`, 'ok'); }
+function a2xPaint(soft) { const host = document.getElementById('a2xBody'); if (!host) return; const S = A2X.src, J = A2X.judge || { blocks: [], warns: [] };
+  const k = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  if (!S) { k('a2xK1', '—'); k('a2xK2', '—'); k('a2xK3', '—'); k('a2xK4', '—'); host.innerHTML = `<p class="a2x-empty">Load the GSTR-2A to see it here, one line per invoice.</p>`; a2xSteps(); return; }
+  const I = A2X.I, tx = I.reduce((a, v) => a + v.tx, 0), tax = I.reduce((a, v) => a + v.tax, 0), rates = [...new Set(I.flatMap(v => Object.keys(v.rates).map(Number)))].sort((a, b) => a - b), pm = a2xMon(A2X.per + '-01');
+  const flags = v => { const f = []; if (Math.abs(v.chk) > 0.004) f.push(['bad', 'Rate lines ≠ subtotal']); if (v.g1 && v.g1 !== 'Y') f.push(['bad', 'GSTR-1 not filed']); if (a2xMon(v.d) !== pm) f.push(['warn', 'Other month']); if (Math.abs(v.vd) > 1) f.push(['warn', 'Value ≠ taxable + tax']); if (v.rc === 'Y') f.push(['warn', 'Reverse charge']); if (!A2X.names[v.g]) f.push(['mute', 'No name']); return f; };
+  const look = I.filter(v => flags(v).some(x => x[0] !== 'mute')).length, noName = [...new Set(I.filter(v => !A2X.names[v.g]).map(v => v.g))];
+  k('a2xK1', I.length); k('a2xK2', a2xMoney(tx)); k('a2xK3', a2xMoney(tax)); k('a2xK4', look);
+  const gate = J.blocks.length ? `<div class="a2x-gate bad"><b>Stopped: this may not be the right 2A</b><ul>${J.blocks.map(b => `<li>${a2xH(b)}</li>`).join('')}</ul><label class="a2x-over"><input type="checkbox" ${A2X.over ? 'checked' : ''} onchange="A2X.over=this.checked;a2xPaint()"> I have checked: use this file anyway (the Excel will say so)</label></div>`
+    : `<div class="a2x-gate ok"><b>✓ ${S.kind === 'json' && S.gstin ? 'Right client and month' : 'Right month'}</b> ${a2xH(S.kind === 'json' && S.gstin ? `GSTR-2A of ${S.gstin} for ${a2xMonTxt(+S.fp.slice(2) * 12 + +S.fp.slice(0, 2) - 1)}.` : `Bills are of ${a2xMonTxt(pm)}. Client: ${A2X.tally && a2xTallyIsClient() ? `suppliers match the ledgers of ${A2X.tally.co}` : (a2xHist()[a2xClientKey()] || {}).sup ? 'suppliers match earlier 2A files of this client' : 'not checked (see below)'}.`)}</div>`;
+  const warns = J.warns.length ? `<ul class="a2x-warn">${J.warns.map(w => `<li>${a2xH(w)}</li>`).join('')}</ul>` : '';
+  const sup = [...new Set(I.map(v => v.g))], names = `<details class="a2x-names" ${noName.length ? 'open' : ''}><summary><b>Party names</b> · ${sup.length - noName.length} of ${sup.length} known${noName.length ? ` · <span class="a2x-y">${noName.length} to type</span>` : ''} <span class="muted">· ${a2xH(A2X.nameFrom || '')}</span></summary><div class="a2x-ng">${sup.map(g => `<label><code>${g}</code>${A2X.multi[g] ? `<select class="${A2X.names[g] ? '' : 'y'}" onchange="a2xName('${g}',this.value)"><option value="">Choose the ledger…</option>${A2X.multi[g].map(n => `<option ${n === A2X.names[g] ? 'selected' : ''}>${a2xH(n)}</option>`).join('')}</select>` : `<input value="${a2xH(A2X.names[g] || '')}" placeholder="Type the name as in Tally" class="${A2X.names[g] ? '' : 'y'}" onchange="a2xName('${g}',this.value)">`}<small>${a2xH(A2X.nsrc[g] || '')} · ${I.filter(v => v.g === g).length} bill(s)${A2X.multi[g] ? ` · <span class="a2x-y">Tally has ${A2X.multi[g].length} ledgers with this GSTIN: merge them</span>` : ''}${A2X.pan[g] ? ` · same PAN as ${A2X.pan[g].join(', ')}` : ''}</small></label>`).join('')}</div></details>`;
+  const rows = I.filter(v => A2X.show === 'all' || flags(v).some(x => x[0] !== 'mute'));
+  const tbl = `<div class="a2x-bar"><b>One line per invoice</b><span class="muted">${I.length} invoices · rates ${rates.map(r => r + '%').join(', ')}</span><span class="a2x-seg"><button class="${A2X.show === 'all' ? 'on' : ''}" onclick="A2X.show='all';a2xPaint()">All</button><button class="${A2X.show === 'look' ? 'on' : ''}" onclick="A2X.show='look';a2xPaint()">To look at · ${look}</button></span></div>
+    <div class="table-wrap a2x-wrap"><table class="a2x-t"><thead><tr><th>#</th><th>Supplier</th><th>Invoice no.</th><th>Date</th>${rates.map(r => `<th class="n">${r}%</th>`).join('')}<th class="n">Taxable</th><th class="n">IGST</th><th class="n">CGST</th><th class="n">SGST</th><th class="n">Value</th><th>Look at</th></tr></thead><tbody>
+    ${rows.map(v => `<tr><td>${I.indexOf(v) + 1}</td><td>${A2X.names[v.g] ? a2xH(A2X.names[v.g]) : '<span class="a2x-y">name not known</span>'}<br><small>${v.g}</small></td><td>${a2xH(v.no)}</td><td>${v.d ? v.d.split('-').reverse().join('-') : ''}</td>${rates.map(r => `<td class="n">${v.rates[r] ? a2xMoney(v.rates[r]) : '–'}</td>`).join('')}<td class="n"><b>${a2xMoney(v.tx)}</b></td><td class="n">${v.ig ? a2xMoney(v.ig) : '–'}</td><td class="n">${v.cg ? a2xMoney(v.cg) : '–'}</td><td class="n">${v.sg ? a2xMoney(v.sg) : '–'}</td><td class="n">${a2xMoney(v.val)}</td><td>${flags(v).filter(x => x[0] !== 'mute').map(([t, m]) => `<span class="a2x-f ${t}">${m}</span>`).join(' ')}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td></td><td><b>Total</b></td><td></td><td></td>${rates.map(r => `<td class="n"><b>${a2xMoney(I.reduce((a, v) => a + (v.rates[r] || 0), 0))}</b></td>`).join('')}<td class="n"><b>${a2xMoney(tx)}</b></td><td class="n"><b>${a2xMoney(I.reduce((a, v) => a + v.ig, 0))}</b></td><td class="n"><b>${a2xMoney(I.reduce((a, v) => a + v.cg, 0))}</b></td><td class="n"><b>${a2xMoney(I.reduce((a, v) => a + v.sg, 0))}</b></td><td class="n"><b>${a2xMoney(I.reduce((a, v) => a + v.val, 0))}</b></td><td></td></tr></tfoot></table></div>`;
+  if (soft) { const n = host.querySelector('.a2x-names summary'); if (n) { const d = document.createElement('div'); d.innerHTML = names; n.innerHTML = d.querySelector('summary').innerHTML; } a2xSteps(); return; }
+  host.innerHTML = gate + warns + names + tbl; a2xSteps(); }
+function a2xSteps() { const el = document.getElementById('a2xSteps'); if (!el) return; const S = A2X.src, J = A2X.judge || { blocks: [] }, nn = S ? [...new Set(A2X.I.map(v => v.g))].filter(g => !A2X.names[g]).length : 0;
+  const st = [['Client and month', A2X.per && (A2X.client || A2X.cg) ? 'done' : 'now'], ['Load the 2A', S ? 'done' : 'now'], ['Right file?', !S ? '' : J.blocks.length && !A2X.over ? 'bad' : 'done'], ['Party names', !S ? '' : nn ? 'now' : 'done'], ['Download Excel', S && (!J.blocks.length || A2X.over) ? 'now' : '']];
+  let seen = false; el.innerHTML = st.map(([t, s], i) => { let c = s; if (s === 'now') { if (seen) c = ''; seen = true; } return `<span class="a2x-st ${c}"><i>${c === 'done' ? '✓' : c === 'bad' ? '!' : i + 1}</i>${t}</span>`; }).join('<span class="a2x-ln"></span>');
+  const b = document.getElementById('a2xDl'); if (b) b.disabled = !S || (J.blocks.length && !A2X.over); }
+function a2xInit() { const L = a2xLS('last') || {}; A2X.per = a2xPerDefault(); A2X.round = L.round || 'TRUNC'; A2X.client = (typeof TDK !== 'undefined' && TDK.company) || ''; A2X.cg = '';
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; }; set('a2xPer', A2X.per); set('a2xRound', A2X.round); set('a2xClient', A2X.client); set('a2xCg', A2X.cg);
+  const dl = document.getElementById('a2xClients'); if (dl) dl.innerHTML = Object.entries(a2xHist()).map(([k, h]) => `<option value="${a2xH(h.name || k)}">${a2xH(k)}</option>`).join('');
+  a2xPaint(); }
+function a2xPickClient(v) { const H = a2xHist(), e = Object.entries(H).find(([k, h]) => (h.name || '').toLowerCase() === String(v).trim().toLowerCase()); A2X.client = String(v || '').trim(); if (e && A2X2gst(e[0])) { A2X.cg = e[0]; const c = document.getElementById('a2xCg'); if (c) c.value = e[0]; } a2xSet('client', A2X.client); }
+const A2X2gst = k => A2X_GST.test(k);
+(() => { const go = () => { if (document.getElementById('tab-a2x')) a2xInit(); }; document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 0)) : setTimeout(go, 0); })();
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;
