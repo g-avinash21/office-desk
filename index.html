@@ -546,6 +546,29 @@ td.kb-note{color:var(--mint-accent-ink)!important;cursor:help}
 .tm-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mint-ink,var(--foreground))}.tm-m b{font-weight:600}
 .tm-m span{line-height:1.4}.tm-m span b{font-weight:600}.tm-fix{font-size:12.5px;color:var(--mint-accent-ink,var(--primary-ink))}
 .rx-sum > b{white-space:nowrap}.rx-sum .rx-pills{flex:1;min-width:0}
+/* Mistakes in Tally: one-line header, kinds as filter chips inside (Dec 2026) */
+.tm-sum{flex-wrap:nowrap!important}
+.tm-sum>b{white-space:nowrap}
+.tm-count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:600;background:#FDECEA;color:#B42318;font-variant-numeric:tabular-nums}
+.tm-count.is-ok{background:#E6F4EA;color:#1E6B3A}
+.tm-count:not(.is-bad):not(.is-ok){background:#FFF4DD;color:#8A5300}
+.tm-sub{font-size:13px;color:var(--muted-foreground,#5B6B68);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tm-sub b{color:#B42318;font-weight:600}
+.tm-act{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex:none}
+.tm-act .btn svg{vertical-align:-2px;margin-right:2px}
+.tm-gst{font-size:12px;color:var(--muted-foreground,#5B6B68);white-space:nowrap}.tm-gst b{color:inherit;font-weight:600}
+.tm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.tm-chips button{border:1px solid var(--border,#E3E7E5);background:transparent;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;color:inherit;cursor:pointer}
+.tm-chips button span{font-variant-numeric:tabular-nums;opacity:.65;margin-left:2px}
+.tm-chips button:hover{background:var(--muted,#F3F5F4)}
+.tm-chips button.is-on{background:var(--foreground,#0F1F1C);color:var(--background,#fff);border-color:transparent}
+.tm-chips button.is-on span{opacity:.8}
+.tm-chips .tm-k-bad:not(.is-on){border-color:#F4C7C3}
+.tm-foot{margin-top:12px!important;font-size:12px}
+html.dark .tm-count{background:#3B1512;color:#F5A9A1}html.dark .tm-count.is-ok{background:#123222;color:#9BD8B0}html.dark .tm-count:not(.is-bad):not(.is-ok){background:#3A2C0F;color:#F5D79B}
+.tm-sum .tm-sub b,.tm-sum .tm-gst b{font-size:inherit!important;line-height:inherit;letter-spacing:0}
+.tm-row{display:grid!important;grid-template-columns:212px minmax(0,1fr);column-gap:14px}
+.tm-row .n2p-chip{justify-self:start}
 
 /* ---- UX: GST screens (2B page) · readability, dark theme, hierarchy ---- */
 /* 1. "What to do" cell: bold figures stay inside the sentence (the generic ".p2u-t td b{display:block}" is for supplier names) */
@@ -4614,7 +4637,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 10:46 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 15:35 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -21880,7 +21903,7 @@ function plainTips() { try { const u = document.getElementById('p2u'); if (!u) r
 // (voucher headers and ledgers; no extra load on Tally). GST lines are read only when asked, one bill at a time.
 // Every mistake says, in plain words, what is wrong and how to correct it in Tally.
 // =====================================================================
-const TM = { lines: {}, busy: false, all: false };
+const TM = { lines: {}, busy: false, all: false, f: '' };
 const TM_TYPE = { // key: [label, tone]
   dup: ['Entered twice', 'bad'], typed: ['Bill no. or date typed wrong', 'warn'], after: ['Bill date after entry date', 'warn'], noref: ['Supplier bill no. empty', 'warn'],
   nogst: ['Ledger has no GSTIN', 'warn'], gstdiff: ['Ledger GSTIN differs', 'bad'], twoled: ['Same GSTIN in two ledgers', 'warn'],
@@ -21930,23 +21953,38 @@ async function tmReadLines() { if (TM.busy) return; if (!state.live) return toas
       done++; await new Promise(r => setTimeout(r, 400)); } }
   finally { TM.busy = false; tmPaint(); toast(`GST lines checked for ${done - bad} bill(s)${bad ? `; ${bad} could not be read` : ''}.`, bad ? 'warn' : 'ok'); } }
 function tmHtml(msg) { if (!P2.inv.some(o => o.src === '2B') || !P2.hist) return ''; const M = tmFind(), byT = {}; M.forEach(m => (byT[m.t] = byT[m.t] || []).push(m));
-  const show = TM.all ? M : M.slice(0, 8), known = P2.inv.filter(o => o.src === '2B' && o.hitV).length, lined = P2.inv.filter(o => o.src === '2B' && o.hitV && (TM.lines[tmKey(o.hitV)] || (o.hitV.ents && o.hitV.ents.length))).length;
-  return `<details class="card p2u-fold tm-card" id="tmCard" ${M.length ? 'open' : ''} ontoggle="if(event.isTrusted!==false&&!TM.painting)TM.userOpen=this.open"><summary class="rx-sum"><span class="rx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><b>Mistakes in Tally</b>`
-    + `<span class="rx-pills">${M.length ? Object.keys(TM_TYPE).filter(t => byT[t]).map(t => `<span class="rx-pill rx-${TM_TYPE[t][1]}">${byT[t].length} · ${TM_TYPE[t][0]}</span>`).join('') : '<span class="rx-pill rx-ok">None found</span>'}</span>`
-    + `<button type="button" class="btn sm" onclick="event.preventDefault();tmReadLines()" ${state.live && known ? '' : 'disabled'} title="Reads each bill's ledger lines from Tally, one bill at a time">Check GST lines (${lined}/${known})</button></summary>`
-    + `<div class="rx-wrap">${msg ? `<p class="rx-note">${tdH(msg)}</p>` : ''}<p class="rx-note" style="margin-top:12px">Found from what Office Desk read from Tally. Each line says what is wrong and how to correct it in Tally. Correct them, then load the 2B again to check.${lined < known ? ` Tax type and tax amount are checked only for bills whose GST lines are read (${lined} of ${known}): click "Check GST lines".` : ''}</p>`
+  if (TM.f && !byT[TM.f]) TM.f = '';
+  const F = TM.f ? byT[TM.f] : M, show = TM.all ? F : F.slice(0, 8), known = P2.inv.filter(o => o.src === '2B' && o.hitV).length, lined = P2.inv.filter(o => o.src === '2B' && o.hitV && (TM.lines[tmKey(o.hitV)] || (o.hitV.ents && o.hitV.ents.length))).length;
+  const bad = M.filter(m => TM_TYPE[m.t][1] === 'bad').length, kinds = Object.keys(TM_TYPE).filter(t => byT[t]);
+  const ico = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+  const dl = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+  const sum = M.length ? `<span class="tm-count ${bad ? 'is-bad' : ''}">${M.length}</span><span class="tm-sub">${M.length === 1 ? 'mistake' : 'mistakes'} in ${kinds.length} ${kinds.length === 1 ? 'kind' : 'kinds'}${bad ? ` · <b>${bad}</b> to correct first` : ''}</span>` : '<span class="tm-count is-ok">0</span><span class="tm-sub">none found</span>';
+  const gst = lined < known ? `<span class="tm-gst" title="Tax type and tax amount are checked only for bills whose GST lines are read">GST lines read <b>${lined}</b>/${known}</span><button type="button" class="btn sm ghost" onclick="event.preventDefault();tmReadLines()" ${state.live && known ? '' : 'disabled title="Connect Tally first"'}>Check GST lines</button>` : `<span class="tm-gst">GST lines read for all ${known}</span>`;
+  const chips = kinds.length > 1 ? `<div class="tm-chips" role="group" aria-label="Show one kind"><button type="button" class="${TM.f ? '' : 'is-on'}" onclick="TM.f='';TM.all=false;tmPaint()">All <span>${M.length}</span></button>${kinds.map(t => `<button type="button" class="tm-k-${TM_TYPE[t][1]} ${TM.f === t ? 'is-on' : ''}" onclick="TM.f='${t}';TM.all=false;tmPaint()">${TM_TYPE[t][0]} <span>${byT[t].length}</span></button>`).join('')}</div>` : '';
+  return `<details class="card p2u-fold tm-card" id="tmCard" ${M.length ? 'open' : ''} ontoggle="if(event.isTrusted!==false&&!TM.painting)TM.userOpen=this.open"><summary class="rx-sum tm-sum"><span class="rx-ic" aria-hidden="true">${ico}</span><b>Mistakes in Tally</b>${sum}`
+    + `<span class="tm-act">${gst}<button type="button" class="btn sm" onclick="event.preventDefault();tmXlsx()" ${M.length ? '' : 'disabled'} title="Download these mistakes as an Excel sheet">${dl} Export to Excel</button></span></summary>`
+    + `<div class="rx-wrap">${msg ? `<p class="rx-note">${tdH(msg)}</p>` : ''}${chips}`
     + (M.length ? `<div class="tm-list">${show.map(m => `<div class="tm-row"><span class="n2p-chip n2p-${TM_TYPE[m.t][1] === 'bad' ? 'urgent' : 'follow'}">${TM_TYPE[m.t][0]}</span><div class="tm-m"><b>${tdH(m.party || '')}</b><span>${typeof rxMark === 'function' ? rxMark(m.msg) : tdH(m.msg)}</span><span class="tm-fix">How to correct: ${tdH(m.fix)}</span></div></div>`).join('')}</div>`
-      + (M.length > 8 ? `<button type="button" class="btn sm ghost" style="margin-top:10px" onclick="TM.all=!TM.all;tmPaint()">${TM.all ? 'Show fewer' : `Show all ${M.length}`}</button>` : '') : '<p class="muted" style="margin:8px 0 4px">No mistakes found in what was read.</p>') + `</div></details>`; }
+      + (F.length > 8 ? `<button type="button" class="btn sm ghost" style="margin-top:10px" onclick="TM.all=!TM.all;tmPaint()">${TM.all ? 'Show fewer' : `Show all ${F.length}`}</button>` : '') : '<p class="muted" style="margin:8px 0 4px">No mistakes found in what was read.</p>')
+    + `<p class="rx-note tm-foot">Found from what Office Desk read from Tally. Correct them in Tally, then load the 2B again to check.${lined < known ? ` Tax type and tax amount are checked only for bills whose GST lines are read (${lined} of ${known}).` : ''}</p></div></details>`; }
+// the "Tally mistakes" sheet: inside the reconciliation Excel, and on its own from the card
+function tmSheet(title) { const M = tmFind(), rows = [[{ v: title || 'MISTAKES IN TALLY', s: 7 }], [{ v: 'Found from what Office Desk read from Tally. Correct them in Tally, then load the 2B again.', s: 21 }], []];
+  rows.push(['#', 'Mistake', 'Supplier', 'GSTIN', 'Bill no.', 'What is wrong', 'How to correct it in Tally'].map(c => ({ v: c, s: 5 })));
+  M.forEach((m, i) => rows.push([{ v: i + 1, s: 3 }, { v: TM_TYPE[m.t][0], s: TM_TYPE[m.t][1] === 'bad' ? 12 : 11 }, { v: m.party || '', s: 1 }, { v: m.g || '', s: 1 }, { v: m.no || '', s: 1 }, { v: m.msg, s: 19 }, { v: m.fix, s: 19 }]));
+  if (!M.length) rows.push([{ v: 'No mistakes found in what was read.', s: 1 }]);
+  return { name: 'Tally mistakes', rows, cols: [5, 26, 32, 17, 18, 60, 64], freeze: 'A5', filter: M.length ? `A4:G${rows.length}` : undefined, tab: 'FFB42318' }; }
+function tmXlsx() { const M = tmFind(); if (!M.length) return toast('No mistakes found in what was read: nothing to export.', 'warn');
+  const co = (typeof TDK !== 'undefined' && TDK.company) || state.company || 'Company', per = p2Period() || '', lined = P2.inv.filter(o => o.src === '2B' && o.hitV && (TM.lines[tmKey(o.hitV)] || (o.hitV.ents && o.hitV.ents.length))).length, known = P2.inv.filter(o => o.src === '2B' && o.hitV).length;
+  const sh = tmSheet(`MISTAKES IN TALLY: ${co.toUpperCase()}${per ? ' · GSTR-2B ' + p2MonTxt(p2Mon(per)) : ''}`);
+  if (lined < known) sh.rows[1] = [{ v: `Found from what Office Desk read from Tally. Tax type and tax amount were checked for ${lined} of ${known} bills (GST lines read). Correct them in Tally, then load the 2B again.`, s: 21 }];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(rxBook([sh])); a.download = `Tally_mistakes_${co.replace(/[^\w]+/g, '_')}_${per || 'period'}.xlsx`; document.body.appendChild(a); a.click(); a.remove();
+  toast(`Exported ${M.length} mistake(s) to Excel.`, 'ok'); }
 function tmPaint(msg) { try { const u = document.getElementById('p2u'); if (!u) return; let c = document.getElementById('tmCard'); const h = tmHtml(msg); if (!h) { if (c) c.remove(); return; }
   const open = TM.userOpen != null ? TM.userOpen : null, tmp = document.createElement('div'); tmp.innerHTML = h; const n = tmp.firstElementChild; if (open !== null) n.open = open;
   TM.painting = 1; if (c) c.replaceWith(n); else { const r = document.getElementById('rxCard'); r ? r.after(n) : u.prepend(n); } setTimeout(() => { TM.painting = 0; }, 0); } catch (e) { TM.painting = 0; console.warn('tm', e); } }
 (() => { if (typeof p2uPaint === 'function') { const _p = p2uPaint; p2uPaint = function () { const r = _p.apply(this, arguments); tmPaint(); return r; }; }
   // Excel: a "Tally mistakes" sheet after the Summary
-  if (typeof rxBook === 'function') { const _b = rxBook; rxBook = function (sheets) { try { if (sheets && sheets[0] && sheets[0].name === 'Summary' && sheets.some(s => s.name === 'All bills')) { const M = tmFind(), rows = [[{ v: 'MISTAKES IN TALLY', s: 7 }], [{ v: 'Found from what Office Desk read from Tally. Correct them in Tally, then load the 2B again.', s: 21 }], []];
-        rows.push(['#', 'Mistake', 'Supplier', 'GSTIN', 'Bill no.', 'What is wrong', 'How to correct it in Tally'].map(c => ({ v: c, s: 5 })));
-        M.forEach((m, i) => rows.push([{ v: i + 1, s: 3 }, { v: TM_TYPE[m.t][0], s: TM_TYPE[m.t][1] === 'bad' ? 12 : 11 }, { v: m.party || '', s: 1 }, { v: m.g || '', s: 1 }, { v: m.no || '', s: 1 }, { v: m.msg, s: 19 }, { v: m.fix, s: 19 }]));
-        if (!M.length) rows.push([{ v: 'No mistakes found in what was read.', s: 1 }]);
-        sheets.splice(1, 0, { name: 'Tally mistakes', rows, cols: [5, 26, 32, 17, 18, 60, 64], freeze: 'A5', filter: `A4:G${Math.max(4, rows.length)}`, tab: 'FFB42318' }); } } catch (e) { console.warn('tm xlsx', e); } return _b.apply(this, arguments); }; } })();
+  if (typeof rxBook === 'function') { const _b = rxBook; rxBook = function (sheets) { try { if (sheets && sheets[0] && sheets[0].name === 'Summary' && sheets.some(s => s.name === 'All bills')) { sheets.splice(1, 0, tmSheet()); } } catch (e) { console.warn('tm xlsx', e); } return _b.apply(this, arguments); }; } })();
 
 // Hero band (idea: a dark banner behind the title, with the first tiles/cards overlapping its bottom edge), in Mint
 function odBandFit() { try { const w = document.querySelector('.main-wrap'); if (!w) return; let b = document.getElementById('odBand');
