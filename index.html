@@ -630,6 +630,9 @@ html.dark .gs-s.is-done>i{background:#2E7D4F;border-color:#2E7D4F}html.dark .gs-
 .a2x-f{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;margin:1px 0;white-space:nowrap}.a2x-f.bad{background:#fdebec;color:#b42318}.a2x-f.warn{background:#fff4dd;color:#8a5300}
 .a2x-nl{color:#b42318;font-weight:600}
 #tab-a2x .toolbar{flex-wrap:wrap;justify-content:flex-end}
+.a2x-mk{margin-left:10px;height:26px;padding:0 10px;font-size:12px}.a2x-mk:disabled{opacity:.45;cursor:not-allowed}
+.a2x-c{white-space:normal!important;max-width:100%}.a2x-nr{min-width:0}.a2x-cs{min-width:0}
+.a2x-how{margin:10px 0 2px;padding:9px 12px;background:#f4f7f6;border-radius:8px;font-size:12.5px;line-height:1.6;color:#2b3a37}
 
 /* ---- UX: GST screens (2B page) · readability, dark theme, hierarchy ---- */
 /* 1. "What to do" cell: bold figures stay inside the sentence (the generic ".p2u-t td b{display:block}" is for supplier names) */
@@ -4708,7 +4711,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 19:58 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 20:27 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -22648,7 +22651,7 @@ if (typeof TAB_META !== 'undefined') TAB_META.a2x = ['GSTR-2A one line per invoi
 // downloaded + two helper columns), How it works. Every formula carries its result, so the file reads right even in
 // Protected View, and Excel recalculates on opening. Lookups are INDEX/MATCH: any Excel from 2010, and LibreOffice.
 // =====================================================================
-const A2X = { src: null, names: {}, nsrc: {}, multi: {}, pan: {}, per: '', client: '', cg: '', round: 'TRUNC', blocks: [], warns: [], over: false, show: 'all', tally: null };
+const A2X = { src: null, names: {}, nsrc: {}, multi: {}, pan: {}, used: {}, busy: '', per: '', client: '', cg: '', round: 'TRUNC', blocks: [], warns: [], over: false, show: 'all', tally: null };
 const A2X_HEAD = ['GSTIN of supplier', 'Invoice number', 'Invoice type', 'Invoice Date', 'Invoice Value (₹)', 'Place of supply', 'Supply Attract Reverse Charge', 'Rate (%)', 'Taxable Value', 'Integrated Tax', 'Central Tax', 'State/UT tax', 'Cess', 'GSTR-1/IFF/GSTR-1A/GSTR-5 Filing Status', 'GSTR-3B Filing Status', 'Amendment made if any', 'Tax Period in which Amended', 'Effective date of cancellation', 'Source', 'IRN', 'IRN Date'];
 const A2X_STATES = { '01': 'Jammu and Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh', '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura', '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat', '26': 'Dadra and Nagar Haveli and Daman and Diu', '27': 'Maharashtra', '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala', '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman and Nicobar Islands', '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh', '97': 'Other Territory' };
 const A2X_GST = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/;
@@ -22905,6 +22908,7 @@ function a2xWorkbook(o) { const { S, I } = o, c = S.c, rates = [...new Set(I.fla
     ['"Value − taxable − tax": a few paise is round-off. More than ₹1 is marked: the supplier reported an invoice value that does not agree with its own lines (often freight, TCS, or a wrong value). Check the bill before booking.', 19],
     ['"Look at" column: GSTR-1 not filed (the bill is in the 2A but will not be in your GSTR-2B until the supplier files: no ITC until then, Section 16(2)(aa) of the CGST Act), bill of another month (check it is not booked already), reverse charge (tax is paid by you and claimed in Table 4(A)(3) of GSTR-3B, not 4(A)(5)), amended by the supplier.', 19],
     ['A point of law on rounding', 20], ['Section 170 of the CGST Act rounds tax payable to the nearest rupee. It does not ask you to round the taxable value of a purchase bill, so TRUNC or ROUNDUP here is an office convention, not a legal rule: pick one and use it for every client.', 19],
+    ['GSTINs for Tally', 20], ['The tab "GSTINs for Tally" lists, from A1 with no heading, the suppliers that have no ledger in Tally (every supplier when Tally was not read). In TallyPrime: Alt+G > Create Party Using GSTIN/UIN > Alt+F (Alt+L after release 6.2) > choose this Excel, worksheet "GSTINs for Tally", column A > Ctrl+A. Tally fetches each name, address and registration from the GST portal (it may ask for the e-Invoice / e-Way Bill login); check them and the group (Sundry Creditors), Ctrl+A to save. Then in Office Desk click Names from Tally.', 19],
     ['Next month', 20], ['Load the new 2A in Office Desk (GST > GSTR-2A one line per invoice) and download a fresh workbook: it checks the client and the month first. Party names typed in Office Desk are kept for next time.', 19],
     ['By hand, if Office Desk is not at hand: in "2A Data" clear A1:' + L(NH - 1) + ' and paste the new CSV at A1, fill ' + L(KC) + ':' + L(DC) + ' down to the last line, then put the GSTIN and invoice no. of each subtotal line ("-") in the Summary columns ' + A('g') + ' and ' + A('no') + ' and fill the other columns down.', 19],
     ['If Excel opens the file in Protected View, the figures already show; click Enable Editing to let the formulas work on changes.', 21]];
@@ -22921,12 +22925,14 @@ function a2xWorkbook(o) { const { S, I } = o, c = S.c, rates = [...new Set(I.fla
   ft.push([{ v: '', s: 12 }, { v: '', s: 12 }, { v: `Total · ${n} bills`, s: 12 }, { v: '', s: 12 }, ...rates.map((q, k) => fsum(4 + k, 14, I.reduce((a2, v) => a2 + a2xRound(v.rates[q] || 0, mode), 0))), fsum(FL, 14, I.reduce((a2, v) => a2 + rates.reduce((b, q) => b + a2xRound(v.rates[q] || 0, mode), 0), 0)), fsum(FL + 1, 13, a2xR2(tot('tt'))), fsum(FL + 2, 13, a2xR2(tot('val'))), { f: `COUNTIF(${L(FL + 3)}${T0}:${L(FL + 3)}${TE},"?*")&" of ${n} entered"`, v: `0 of ${n} entered`, s: 12 }]);
   const forTally = { name: 'For Tally', rows: ft, cols: [5, 11, 36, 20, ...rates.map(() => 11), 12, 11, 12, 10], freeze: `A${T0}`, filter: `A4:${L(FL + 3)}${TE}`, tab: 'B45309', titles: '$4:$4', foot: `For Tally · GSTR-2A ${a2xMonTxt(pm)} · ${o.client || ''}`,
     cf: [[`C${T0}:C${TE}`, [['expr', 0, `LEFT($C${T0},6)="GSTIN "`]]], [`E${T0}:${L(FL + 2)}${TE}`, [['cell', 4, '0', 'equal']]], [`A${T0}:${L(FL + 3)}${TE}`, [['expr', 5, `LEN($${L(FL + 3)}${T0})>0`], ['expr', 3, `MOD(ROW(),2)=0`]]]] };
-  return { sheets: [summary, forTally, byRate, bySup, parties, data, howS], names, rates, ok, taxdiff, subN, noteN }; }
+  const gl = led ? order.filter(g => inT(g).startsWith('No')) : order, gt = gl.length ? [{ name: 'GSTINs for Tally', rows: gl.map(g => [{ v: g, s: 0 }]), cols: [20], tab: 'B42318', grid: 1, portrait: 1 }] : [];
+  return { sheets: [summary, forTally, byRate, bySup, parties, ...gt, data, howS], names, rates, ok, taxdiff, subN, noteN, gstinTab: gl.length }; }
 
 // ---------- the screen ----------
 const a2xLS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('od.a2x.' + k) || 'null'); localStorage.setItem('od.a2x.' + k, JSON.stringify(v)); } catch (e) { return null; } };
 const a2xH = s => (typeof tdH === 'function' ? tdH(s) : String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
 const a2xMoney = v => (typeof fmt === 'function' ? fmt(v) : (+v || 0).toFixed(2));
+const tdDx = iso => iso ? iso.split('-').reverse().join('-') : '';
 const a2xToast = (m, t) => { if (typeof toast === 'function') toast(m, t); };
 function a2xPerDefault() { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
 function a2xClientKey() { return (A2X.cg || A2X.client || '').trim().toUpperCase(); }
@@ -22940,20 +22946,44 @@ async function a2xFiles(input) { let F = [...(input.files || [])]; input.value =
   const prev = A2X.src; if (prev && prev.name === S.name && prev.lines.length === S.lines.length) a2xToast('This is the same file as before.', 'warn');
   A2X.src = S; A2X.over = false; Object.assign(A2X, a2xInvoices(S));
   if (S.kind === 'json' && S.gstin && !A2X.cg) { A2X.cg = S.gstin; const e = document.getElementById('a2xCg'); if (e) e.value = S.gstin; }
-  await a2xTallyNames(true); a2xCheck(); a2xPaint(); }
+  A2X.used = {}; await a2xTallyNames(true); a2xCheck(); a2xPaint(); a2xUsed(); }
 // party names: from the company open in Tally (ledger list only). Never switches company. Used only if the ledgers are this client's.
 async function a2xTallyNames(auto) { if (typeof state === 'undefined' || !state.live) { if (!auto) a2xToast('Tally is not connected.', 'warn'); return; }
   try { const co = (typeof TDK !== 'undefined' && TDK.company) || state.company || '';
     if (typeof p2CmpRegLoad === 'function') { try { await p2CmpRegLoad(); } catch (e) {} }
-    if (!(typeof P2 !== 'undefined' && P2.led && P2.led.all && P2.led.all.length && P2._a2xCo === co) && typeof p2ReadTally === 'function') { await p2ReadTally(); P2._a2xCo = co; }
+    if ((!auto || !(typeof P2 !== 'undefined' && P2.led && P2.led.all && P2.led.all.length && P2._a2xCo === co)) && typeof p2ReadTally === 'function') { await p2ReadTally(); P2._a2xCo = co; }
     const L = (typeof P2 !== 'undefined' && P2.led && P2.led.all) || [], byG = {};
     L.forEach(l => [...new Set(l.gs && l.gs.length ? l.gs : [l.g])].forEach(g => { if (!A2X_GST.test(g || '')) return; (byG[g] = byG[g] || []).push(l); }));
     Object.values(byG).forEach(a => a.sort((x, y) => (y.cred - x.cred) || x.n.localeCompare(y.n)));
     const cg = (typeof P2CR !== 'undefined' && P2CR && P2CR.co === co && P2CR.gstin) || '';
     const prev = A2X.tally; if (prev && prev.co && prev.co !== co && (A2X.client === prev.co || !A2X.client) && (!A2X.cg || A2X.cg === prev.cg)) { A2X.client = co; A2X.cg = cg; const c1 = document.getElementById('a2xClient'), c2 = document.getElementById('a2xCg'); if (c1) c1.value = co; if (c2) c2.value = cg; }
     A2X.tally = { co, cg, byG }; if (!A2X.cg && cg) { A2X.cg = cg; A2X.client = A2X.client || co; const e = document.getElementById('a2xCg'); if (e) e.value = cg; const c2 = document.getElementById('a2xClient'); if (c2 && !c2.value) c2.value = co; }
-    if (!auto) { a2xCheck(); a2xPaint(); a2xToast(`Ledgers read from ${co || 'the company open in Tally'}.`, 'ok'); }
+    if (!auto) { a2xCheck(); a2xPaint(); a2xToast(`Ledgers read from ${co || 'the company open in Tally'}.`, 'ok'); a2xUsed(); }
   } catch (e) { if (!auto) a2xToast('Could not read ledgers from Tally: ' + e.message, 'warn'); } }
+async function a2xUsed() { const T = A2X.tally; if (!T || !a2xTallyIsClient() || !A2X.src || typeof state === 'undefined' || !state.live) return;
+  const sup = [...new Set(A2X.I.map(v => v.g))], amb = {}; sup.forEach(g => { const cr = (T.byG[g] || []).filter(l => l.cred); if (cr.length > 1 && !A2X.used[g]) amb[g] = cr.map(l => l.n); });
+  let want = Object.keys(amb); if (!want.length) return;
+  A2X.busy = 'Reading opening balances of the ledgers that share a GSTIN…'; a2xSteps();
+  try { const d = await tdCollection('Ledger', 'Name,OpeningBalance'), ob = {}; d.querySelectorAll('LEDGER').forEach(l => { const n = (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim().toLowerCase(); ob[n] = Math.abs(parseFloat((l.querySelector('OPENINGBALANCE')?.textContent || '0').replace(/[^\d.-]/g, '')) || 0); });
+    want.forEach(g => { const z = amb[g].filter(n => (ob[n.toLowerCase()] || 0) < 0.005); if (z.length === 1) A2X.used[g] = { n: z[0], ob: true, other: amb[g].filter(n => n !== z[0]).map(n => ({ k: n, ob: ob[n.toLowerCase()] || 0 })) }; }); } catch (e) {}
+  want = want.filter(g => !A2X.used[g]); if (!want.length) { A2X.busy = ''; a2xCheck(); a2xPaint(); a2xToast('Ledgers that share a GSTIN: the one with no opening balance was picked.', 'ok'); return; }
+  const byName = {}; want.forEach(g => amb[g].forEach(n => byName[n.toLowerCase()] = g));
+  const seen = {}, note = (party, d) => { const g = byName[String(party || '').toLowerCase()]; if (!g || !d) return; const o = seen[g] = seen[g] || {}; const x = o[party] = o[party] || { n: 0, d: '' }; x.n++; if (d > x.d) x.d = d; };
+  // bills the 2B page already read from this company: no second read
+  if (typeof P2 !== 'undefined' && P2.hist && P2.hist.bills && P2._a2xCo === T.co) P2.hist.bills.forEach(v => /purchase/i.test(v.vt) && note(v.party, v.vd || v.d));
+  const per = A2X.per || a2xPerDefault(), y = +per.slice(0, 4), m = +per.slice(5, 7), fy0 = `${m >= 4 ? y : y - 1}-04-01`; let to = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  const done = () => want.every(g => seen[g] && Object.keys(seen[g]).length);
+  A2X.busy = `Finding which ledger is in use for ${want.length} supplier(s) with two ledgers…`; a2xSteps();
+  try { for (let i = 0; i < 60 && to >= fy0 && !done(); i++) { const from0 = ixAddDays(to, -6), from = from0 < fy0 ? fy0 : from0;
+      A2X.busy = `Finding which ledger is in use: reading purchase bills ${tdD(from)} to ${tdD(to)} (bill headers only)…`; a2xSteps();
+      const doc = await Promise.race([tdCollection('Voucher', 'Date,VoucherTypeName,PartyLedgerName,IsCancelled,IsOptional', from, to), new Promise((_, j) => setTimeout(() => j(new Error('Tally did not answer within 60 seconds')), 60000))]);
+      doc.querySelectorAll('VOUCHER').forEach(v => { const g = t => (v.querySelector(t)?.textContent || '').trim(); if (/yes/i.test(g('ISCANCELLED')) || /yes/i.test(g('ISOPTIONAL')) || !/purchase/i.test(g('VOUCHERTYPENAME'))) return; note(g('PARTYLEDGERNAME'), tdIso(g('DATE'))); });
+      to = ixAddDays(from, -1); await new Promise(r => setTimeout(r, 500)); } }
+  catch (e) { a2xToast('Could not finish reading Tally: ' + e.message + '. Choose those ledgers by hand.', 'warn'); }
+  let n = 0; want.forEach(g => { const o = seen[g]; if (!o) return; const L = Object.entries(o).sort((a, b) => b[1].d.localeCompare(a[1].d) || b[1].n - a[1].n);
+    if (L.length > 1 && L[0][1].d === L[1][1].d && L[0][1].n === L[1][1].n) return; // a true tie: leave it to the person
+    A2X.used[g] = { n: amb[g].find(x => x.toLowerCase() === L[0][0].toLowerCase()) || L[0][0], d: L[0][1].d, c: L[0][1].n, other: L.slice(1).map(([k, x]) => ({ k, n: x.n, d: x.d })) }; n++; });
+  A2X.busy = ''; a2xCheck(); a2xPaint(); const ob = Object.values(A2X.used).filter(u => u.ob).length, all = ob + want.length, left = want.length - n; a2xToast(`Suppliers with two ledgers: ${all}. Picked by no opening balance: ${ob}; by last purchase bill: ${n}${left ? `; ${left} left for you to choose (no bills found, or a tie)` : ''}.`, left ? 'warn' : 'ok'); }
 // the Tally company counts as this client when its GSTIN is the client's, or (no GSTIN typed) its name is the client's
 function a2xTallyIsClient() { const T = A2X.tally; if (!T) return false; if (A2X.cg && T.cg) return T.cg === A2X.cg; const a = (A2X.client || '').trim().toLowerCase(); return !A2X.cg && (!a || a === String(T.co || '').trim().toLowerCase()); }
 function a2xCheck() { const S = A2X.src; if (!S) return; const H = a2xHist(), key = a2xClientKey(), mine = (H[key] && H[key].sup) || [], known = new Set(mine), from = [];
@@ -22968,10 +22998,28 @@ function a2xCheck() { const S = A2X.src; if (!S) return; const H = a2xHist(), ke
   sup.forEach(g => { const led = T && a2xTallyIsClient() ? T.byG[g] || [] : [], cr = led.filter(l => l.cred);
     if (led.length > 1) A2X.multi[g] = led.map(l => l.n);
     if (saved[g]) { A2X.names[g] = saved[g]; A2X.nsrc[g] = 'saved in Office Desk'; }
+    else if (cr.length > 1 && A2X.used[g] && cr.some(l => l.n === A2X.used[g].n)) { const u = A2X.used[g]; A2X.names[g] = u.n; A2X.nsrc[g] = u.ob ? 'Tally ledger with no opening balance' : `Tally ledger last used for purchases (${u.c} bill${u.c > 1 ? 's' : ''}, last ${tdDx(u.d)})`; }
     else if (cr.length > 1) { A2X.nsrc[g] = `${cr.length} creditor ledgers in Tally: choose one`; }
+    else if (!led.length && T && a2xTallyIsClient() && typeof p2NameOf === 'function' && p2NameOf(g)) { A2X.names[g] = p2NameOf(g); A2X.nsrc[g] = 'Suggested from the GSTR-2B: check the spelling'; }
     else if (led.length) { A2X.names[g] = (cr[0] || led[0]).n; A2X.nsrc[g] = led.length > 1 ? 'Tally ledger (the creditor one)' : 'Tally ledger'; } });
   sup.forEach(g => { const o = sup.filter(h => h !== g && h.slice(2, 12) === g.slice(2, 12)); if (o.length) A2X.pan[g] = o; });
   const tl = sup.filter(g => A2X.nsrc[g] === 'Tally ledger').length; A2X.nameFrom = tl ? `from Tally (${T.co}) and typed here` : 'typed here'; }
+async function a2xCreate() { const T = A2X.tally; if (!T || !a2xTallyIsClient() || typeof state === 'undefined' || !state.live) return a2xToast('Connect Tally with this client\'s company open first.', 'warn');
+  const sup = [...new Set(A2X.I.map(v => v.g))], miss = sup.filter(g => !(T.byG[g] || []).length), go = miss.filter(g => A2X.names[g]), nk = x => String(x || '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!go.length) return a2xToast(miss.length ? 'Type the names of the suppliers with no ledger first.' : 'Every supplier has a ledger in Tally.', 'warn');
+  const taken = new Set(((typeof P2 !== 'undefined' && P2.led && P2.led.all) || []).map(l => nk(l.n))), clash = go.filter(g => taken.has(nk(A2X.names[g]))), mk = go.filter(g => !taken.has(nk(A2X.names[g])));
+  if (clash.length) a2xToast(`Not created (a ledger with this name already exists in Tally without this GSTIN: add the GSTIN to it in Tally): ${clash.map(g => A2X.names[g]).join(', ')}.`, 'warn');
+  if (!mk.length) return;
+  if (!confirm(`Create ${mk.length} ledger(s) in ${T.co} under Sundry Creditors (GST Regular, with GSTIN and state, no opening balance)?\n\n${mk.map(g => `• ${A2X.names[g]}  ·  ${g}  ·  ${A2X_STATES[g.slice(0, 2)] || ''}`).join('\n')}`)) return;
+  const E = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const M = mk.map(g => { const N = E(A2X.names[g]), st = E(A2X_STATES[g.slice(0, 2)] || ''); return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><LEDGER NAME="${N}" ACTION="Create"><NAME.LIST><NAME>${N}</NAME></NAME.LIST><PARENT>Sundry Creditors</PARENT><ISBILLWISEON>Yes</ISBILLWISEON><GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE><PARTYGSTIN>${g}</PARTYGSTIN><COUNTRYNAME>India</COUNTRYNAME>${st ? `<LEDSTATENAME>${st}</LEDSTATENAME>` : ''}<LEDGSTREGDETAILS.LIST><APPLICABLEFROM>20170701</APPLICABLEFROM><GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE>${st ? `<STATE>${st}</STATE>` : ''}<GSTIN>${g}</GSTIN></LEDGSTREGDETAILS.LIST></LEDGER></TALLYMESSAGE>`; });
+  A2X.busy = `Creating ${mk.length} ledger(s) in Tally…`; a2xSteps();
+  try { const co = (typeof TDK !== 'undefined' && TDK.company) || state.company || ''; if (co !== T.co) throw new Error(`the company open in Tally is now ${co}, not ${T.co}: nothing created`);
+    await sendTallyXml(`<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME></REQUESTDESC><REQUESTDATA>\n${M.join('\n')}\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`);
+    let left = mk; for (let t = 0; t < 3 && left.length; t++) { if (t) await new Promise(z => setTimeout(z, 1500)); try { if (typeof TDF_C !== 'undefined' && TDF_C.map) TDF_C.map.clear(); } catch (x) {} P2._a2xCo = ''; await a2xTallyNames(true); left = mk.filter(g => !(A2X.tally.byG[g] || []).length); }
+    A2X.busy = ''; a2xCheck(); a2xPaint();
+    a2xToast(left.length ? `Tally did not create ${left.length} of ${mk.length}: ${left.map(g => A2X.names[g]).join(', ')}. Create them by hand.` : `${mk.length} ledger(s) created in ${T.co} and checked in Tally.`, left.length ? 'bad' : 'ok');
+  } catch (e) { A2X.busy = ''; a2xSteps(); a2xToast('Ledgers not created: ' + e.message, 'bad'); } }
 function a2xName(g, v) { const s = a2xLS('names') || {}; v = String(v || '').trim(); if (v) s[g] = v; else delete s[g]; a2xLS('names', s); A2X.names[g] = v; A2X.nsrc[g] = v ? 'saved in Office Desk' : ''; a2xPaint(); }
 async function a2xOldBook(input) { const f = input.files && input.files[0]; input.value = ''; if (!f) return; try { const B = await tdXlsxBook(await f.arrayBuffer()), sh = B.find(s => /^part/i.test(s.name)) || B.find(s => s.grid.some(r => A2X_GST.test(String(r[0] || '').trim())));
     if (!sh) return a2xToast('No Party Master / Parties sheet in that Excel.', 'warn'); const s = a2xLS('names') || {}; let n = 0;
@@ -22994,8 +23042,8 @@ function a2xPaint(soft) { const host = document.getElementById('a2xBody'); if (!
   const gate = J.blocks.length ? `<div class="a2x-gate bad"><b>Stopped: this may not be the right 2A</b><ul>${J.blocks.map(b => `<li>${a2xH(b)}</li>`).join('')}</ul><label class="a2x-over"><input type="checkbox" ${A2X.over ? 'checked' : ''} onchange="A2X.over=this.checked;a2xPaint()"> I have checked: use this file anyway (the Excel will say so)</label></div>`
     : `<div class="a2x-gate ok"><b>✓ ${S.kind === 'json' && S.gstin ? 'Right client and month' : 'Right month'}</b> ${a2xH(S.kind === 'json' && S.gstin ? `GSTR-2A of ${S.gstin} for ${a2xMonTxt(+S.fp.slice(2) * 12 + +S.fp.slice(0, 2) - 1)}.` : `Bills are of ${a2xMonTxt(pm)}. Client: ${A2X.tally && a2xTallyIsClient() ? `suppliers match the ledgers of ${A2X.tally.co}` : (a2xHist()[a2xClientKey()] || {}).sup ? 'suppliers match earlier 2A files of this client' : 'not checked (see below)'}.`)}</div>`;
   const warns = J.warns.length ? `<ul class="a2x-warn">${J.warns.map(w => `<li>${a2xH(w)}</li>`).join('')}</ul>` : '';
-  const T = A2X.tally && a2xTallyIsClient() ? A2X.tally : null, noL = g => T && !(T.byG[g] || []).length, sup = [...new Set(I.map(v => v.g))].sort((a, b) => (noL(b) - noL(a)) || ((!A2X.names[b]) - (!A2X.names[a]))), nl = sup.filter(noL).length, names = `<details class="a2x-names" ${A2X.nOpen != null ? (A2X.nOpen ? 'open' : '') : noName.length ? 'open' : ''} ontoggle="A2X.nOpen=this.open"><summary><b>Party names</b> · ${sup.length - noName.length} of ${sup.length} named${noName.length ? ` · <span class="a2x-y">${noName.length} still to name</span>` : ' · <span class="a2x-ok">all named</span>'}${nl ? ` · <span class="a2x-nl">${nl} with no ledger in Tally</span>` : ''}</summary><div class="a2x-ng">${sup.map(g => { const n = I.filter(v => v.g === g).length, M = A2X.multi[g], tags = [`<span class="a2x-c">${n} bill${n > 1 ? 's' : ''}</span>`];
-      if (A2X.names[g]) tags.push(`<span class="a2x-c">${a2xH(/saved/.test(A2X.nsrc[g] || '') ? 'Typed / chosen here' : /Tally/.test(A2X.nsrc[g] || '') ? 'From Tally' : 'Typed here')}</span>`);
+  const T = A2X.tally && a2xTallyIsClient() ? A2X.tally : null, noL = g => T && !(T.byG[g] || []).length, sup = [...new Set(I.map(v => v.g))].sort((a, b) => (noL(b) - noL(a)) || ((!A2X.names[b]) - (!A2X.names[a]))), nl = sup.filter(noL).length, names = `<details class="a2x-names" ${A2X.nOpen != null ? (A2X.nOpen ? 'open' : '') : noName.length ? 'open' : ''} ontoggle="A2X.nOpen=this.open"><summary><b>Party names</b> · ${sup.length - noName.length} of ${sup.length} named${noName.length ? ` · <span class="a2x-y">${noName.length} still to name</span>` : ' · <span class="a2x-ok">all named</span>'}${nl ? ` · <span class="a2x-nl">${nl} with no ledger in Tally</span> <button class="btn sm a2x-mk" onclick="event.preventDefault();a2xCreate()" ${sup.filter(noL).some(g => A2X.names[g]) ? '' : 'disabled title="Type their names first"'}>Create ${sup.filter(g => noL(g) && A2X.names[g]).length || ''} ledger(s) in Tally</button>` : ''}</summary>${nl ? `<div class="a2x-how"><b>Let Tally fetch the names from the GST portal (best):</b> 1. <i>Download Excel</i>: its tab <i>GSTINs for Tally</i> has only these GSTINs, from A1. 2. In TallyPrime: Alt+G › <i>Create Party Using GSTIN/UIN</i> › Alt+F (Alt+L after release 6.2) › choose that Excel, worksheet <i>GSTINs for Tally</i>, column <i>A</i> › Ctrl+A. If asked, log in with the e-Invoice / e-Way Bill login. Check the names and group (Sundry Creditors) › Ctrl+A to save. 3. Back here: <i>Names from Tally</i>. <span class="muted">Or type the names and use <i>Create ledger(s) in Tally</i>.</span></div>` : ''}<div class="a2x-ng">${sup.map(g => { const n = I.filter(v => v.g === g).length, M = A2X.multi[g], tags = [`<span class="a2x-c">${n} bill${n > 1 ? 's' : ''}</span>`];
+      const u = A2X.used[g]; if (A2X.names[g]) tags.push(`<span class="a2x-c">${a2xH(/saved/.test(A2X.nsrc[g] || '') ? 'Typed / chosen here' : /no opening balance/.test(A2X.nsrc[g] || '') ? `Picked: no opening balance (${u.other.map(x => `${x.k}: opening ₹${a2xMoney(x.ob)}`).join('; ')})` : /last used/.test(A2X.nsrc[g] || '') ? `Picked: last used in Tally ${tdDx(u.d)} (${u.c} bill${u.c > 1 ? 's' : ''})${u.other.length ? `; ${u.other.map(x => `${x.k}: ${x.n}, last ${tdDx(x.d)}`).join('; ')}` : ''}` : /Tally/.test(A2X.nsrc[g] || '') ? 'From Tally' : 'Typed here')}</span>`);
       if (noL(g)) tags.push('<span class="a2x-c bad">No ledger in Tally: create it</span>');
       if (M && !A2X.names[g]) tags.push(`<span class="a2x-c warn">Choose 1 of ${M.length} ledgers</span>`);
       if (M) tags.push(`<span class="a2x-c warn">${M.length} ledgers share this GSTIN: merge in Tally</span>`);
@@ -23010,13 +23058,14 @@ function a2xPaint(soft) { const host = document.getElementById('a2xBody'); if (!
   if (soft) { const n = host.querySelector('.a2x-names summary'); if (n) { const d = document.createElement('div'); d.innerHTML = names; n.innerHTML = d.querySelector('summary').innerHTML; } a2xSteps(); return; }
   host.innerHTML = gate + warns + names + tbl; a2xSteps(); }
 function a2xLeft() { const S = A2X.src, J = A2X.judge || { blocks: [] }, L = [];
+  if (A2X.busy) L.push('wait: ' + A2X.busy.replace(/…$/, ''));
   if (!A2X.per) L.push('choose the return period'); if (!(A2X.client || A2X.cg)) L.push('type the client');
   if (!S) { L.push('load the GSTR-2A'); return L; }
   if (J.blocks.length && !A2X.over) L.push('load the right 2A (or tick "use anyway")');
-  const nn = [...new Set(A2X.I.map(v => v.g))].filter(g => !A2X.names[g]).length; if (nn) L.push(`name ${nn} part${nn > 1 ? 'ies' : 'y'}`);
+  const T = A2X.tally && a2xTallyIsClient() ? A2X.tally : null, nn = [...new Set(A2X.I.map(v => v.g))].filter(g => !A2X.names[g] && !(T && !(T.byG[g] || []).length)).length; if (nn) L.push(`name ${nn} part${nn > 1 ? 'ies' : 'y'}`);
   return L; }
 function a2xSteps() { const el = document.getElementById('a2xSteps'); if (!el) return; const S = A2X.src, J = A2X.judge || { blocks: [] }, nn = S ? [...new Set(A2X.I.map(v => v.g))].filter(g => !A2X.names[g]).length : 0, left = a2xLeft();
-  const st = [['Client and month', A2X.per && (A2X.client || A2X.cg) ? 'done' : 'now'], ['Load the 2A', S ? 'done' : 'now'], ['Right file?', !S ? '' : J.blocks.length && !A2X.over ? 'bad' : 'done'], ['Party names', !S ? '' : nn ? 'now' : 'done'], ['Download Excel', left.length ? '' : 'now']];
+  const st = [['Client and month', A2X.per && (A2X.client || A2X.cg) ? 'done' : 'now'], ['Load the 2A', S ? 'done' : 'now'], ['Right file?', !S ? '' : J.blocks.length && !A2X.over ? 'bad' : 'done'], ['Party names', !S ? '' : left.some(x => /^name /.test(x)) ? 'now' : 'done'], ['Download Excel', left.length ? '' : 'now']];
   let seen = false; el.innerHTML = st.map(([t, s], i) => { let c = s; if (s === 'now') { if (seen) c = ''; seen = true; } return `<span class="a2x-st ${c}"><i>${c === 'done' ? '✓' : c === 'bad' ? '!' : i + 1}</i>${t}</span>`; }).join('<span class="a2x-ln"></span>');
   const b = document.getElementById('a2xDl'); if (b) { b.disabled = left.length > 0; b.title = left.length ? 'First: ' + left.join(', ') : 'Download the workbook'; }
   const h = document.getElementById('a2xLeft'); if (h) h.textContent = left.length ? 'Download opens when you ' + left.join(', ') + '.' : 'Ready: every step done.'; }
