@@ -569,6 +569,28 @@ html.dark .tm-count{background:#3B1512;color:#F5A9A1}html.dark .tm-count.is-ok{b
 .tm-sum .tm-sub b,.tm-sum .tm-gst b{font-size:inherit!important;line-height:inherit;letter-spacing:0}
 .tm-row{display:grid!important;grid-template-columns:212px minmax(0,1fr);column-gap:14px}
 .tm-row .n2p-chip{justify-self:start}
+/* this month's work: live guide (Dec 2026) */
+.gs{margin:0 0 16px;padding:12px 14px 14px;border:1px solid var(--rv-border,var(--border,#E3E7E5));border-radius:12px;background:var(--rv-surface,transparent)}
+.gs-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;font-size:13px}.gs-h span{color:var(--rv-muted,#5B6B68);font-size:12px}
+.gs-row{display:flex;align-items:stretch;gap:0;overflow-x:auto}
+.gs-line{flex:1 1 14px;min-width:10px;max-width:40px;align-self:center;height:2px;background:var(--rv-border,#E3E7E5);margin:0 4px}
+.gs-s{flex:0 1 auto;display:flex;align-items:flex-start;gap:8px;min-width:0;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.gs-s:disabled{cursor:default}
+.gs-s:not(:disabled):hover{background:var(--muted,#F3F5F4)}
+.gs-s>i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;font-style:normal;font-size:12px;font-weight:600;border:1.5px solid var(--rv-border,#D5DEDB);color:var(--rv-muted,#5B6B68);background:var(--card,#fff)}
+.gs-s>span{display:flex;flex-direction:column;min-width:0}.gs-s b{font-size:13px;font-weight:600;white-space:nowrap}
+.gs-s small{font-size:11.5px;color:var(--rv-muted,#5B6B68);white-space:nowrap}.gs-s small em{font-style:normal;font-weight:600;color:#0D4A44}
+.gs-s.is-done>i{background:#1E6B3A;border-color:#1E6B3A;color:#fff}
+.gs-s.is-done b{color:var(--rv-muted,#5B6B68);font-weight:500}
+.gs-s.is-skip>i{border-style:dashed}.gs-s.is-skip b{color:var(--rv-muted,#5B6B68);font-weight:500}
+.gs-s.is-need>i{background:#FFF4DD;border-color:#E0A100;color:#8A5300}.gs-s.is-need small{color:#8A5300}
+.gs-s.is-next{border-color:#0D4A44;background:#F2F8F6;box-shadow:0 0 0 3px rgba(13,74,68,.10)}
+.gs-s.is-next>i{background:#0D4A44;border-color:#0D4A44;color:#fff;animation:gsPulse 2s ease-out infinite}
+.gs-s.is-next.is-need>i{background:#B26B00;border-color:#B26B00}
+@keyframes gsPulse{0%{box-shadow:0 0 0 0 rgba(13,74,68,.35)}70%{box-shadow:0 0 0 7px rgba(13,74,68,0)}100%{box-shadow:0 0 0 0 rgba(13,74,68,0)}}
+@media (prefers-reduced-motion:reduce){.gs-s.is-next>i{animation:none}}
+html.dark .gs-s.is-next{background:#0E2A26;border-color:#5FB8A8}html.dark .gs-s small em{color:#9BD8C8}html.dark .gs-s>i{background:transparent}
+html.dark .gs-s.is-done>i{background:#2E7D4F;border-color:#2E7D4F}html.dark .gs-s.is-need>i{background:#3A2C0F;color:#F5D79B}
 
 /* ---- UX: GST screens (2B page) · readability, dark theme, hierarchy ---- */
 /* 1. "What to do" cell: bold figures stay inside the sentence (the generic ".p2u-t td b{display:block}" is for supplier names) */
@@ -4637,7 +4659,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 17:34 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.18 · Updated on 18-12-2026 17:54 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -18581,7 +18603,7 @@ function p2Render() {
 }
 (() => { const go = () => { const sec = ix$('tab-gstr2b'); if (!sec || ix$('p2Box')) return;
   sec.innerHTML = `<div class="card" id="p2Card"><div class="card-header"><div><h2 class="card-title">GSTR-2A / 2B → Tally purchases</h2><p class="card-desc">Load the GSTR-2A (till the 11th) or GSTR-2B (from the 14th): JSON, Excel or CSV from the portal. Bills already in Tally are left out (same bill no., or same amount within ₹1), supplier, purchase, GST and round-off ledgers are picked from Tally, and one click books the rest. TDS u/s 194Q is on the Auto-TDS screen.</p></div>
-    <div class="row" style="margin:0;gap:8px;align-items:center"><label class="btn sm" style="cursor:pointer">Load portal file<input type="file" multiple accept=".csv,.txt,.json,.xlsx" style="display:none" onchange="p2Load(this.files);this.value=''"></label>
+    <div class="row" style="margin:0;gap:8px;align-items:center"><label class="btn sm" style="cursor:pointer">Load portal file<input type="file" multiple accept=".csv,.txt,.json,.xlsx,.zip" style="display:none" onchange="p2Load(this.files);this.value=''"></label>
       <select id="p2On" class="sm" title="Date the purchase voucher gets in Tally: the supplier's invoice date, or the last day of that month (when ITC is booked month-end)" style="height:32px"><option value="inv">Voucher date: invoice date</option><option value="eom">Voucher date: last day of the month</option></select>
       <button class="btn sm" onclick="p2Push(true)">Download XML</button><button class="btn primary sm" id="p2PushBtn" onclick="p2Push()" title="Only the bills not yet in Tally (Ready) are pushed">Push to Tally</button><button class="btn success sm" id="p2Dl" onclick="p2Xlsx()" disabled style="opacity:.45">Working…</button><button class="btn sm" onclick="p2Clear()">Clear</button></div></div>
     <div class="card-content"><div id="p2Status" class="muted" style="font-size:12.5px;min-height:18px"></div><div id="p2Box"></div></div></div>`;
@@ -20398,7 +20420,7 @@ function p2uHtml() {
   const day = new Date().getDate(), lastMon = p2MonTxt(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1));
   const hint = day <= 11 ? `Till the 11th: load the GSTR-2A of ${lastMon}` : day < 14 ? `The 2A window closed on the 11th; the GSTR-2B of ${lastMon} comes on the 14th` : `From the 14th: load the GSTR-2B of ${lastMon}`;
   if (!P2.inv.length) return `<div class="p2u-head"><div><h1>GSTR-2B → Tally</h1><p>${tdH(co)} · ${hint}</p></div></div>
-    <label class="p2u-drop"><input type="file" multiple accept=".csv,.txt,.json,.xlsx" style="display:none" onchange="p2Load(this.files);this.value=''"><b>${hint.replace(/^.*?: /, '').replace(/^l/, 'L')}</b><span>Click to pick the file, or drop it here · JSON, Excel or CSV from the portal</span></label>`;
+    <label class="p2u-drop"><input type="file" multiple accept=".csv,.txt,.json,.xlsx,.zip" style="display:none" onchange="p2Load(this.files);this.value=''"><b>${hint.replace(/^.*?: /, '').replace(/^l/, 'L')}</b><span>Click to pick the file, or drop it here · JSON, Excel or CSV from the portal</span></label>`;
   const R = p2uRows(), S = p2uStats(R), q = P2U.q.toLowerCase();
   const F = { all: () => true, enter: r => r.st === 'enter', todo: r => !['match', 'sent', 'enter'].includes(r.st) || (r.it && r.it.k === 'chk'), ok: r => ['match', 'sent'].includes(r.st) };
   const L = R.filter(F[P2U.f] || (String(P2U.f).startsWith('rx:') && typeof rxKey === 'function' ? (r => rxKey(r) === String(P2U.f).slice(3)) : F.all)).filter(r => !q || (r.nm + ' ' + r.no + ' ' + r.g).toLowerCase().includes(q)), pages = Math.max(1, Math.ceil(L.length / P2U.per)); if (P2U.pg > pages) P2U.pg = pages;
@@ -20410,7 +20432,7 @@ function p2uHtml() {
   const pill = st => { const x = P2U_ST[st] || [st, '']; return `<span class="p2u-pill ${x[1]}"><i></i>${x[0]}</span>`; };
   const extra = [P2W.claimNow && P2W.claimNow.length ? `${P2W.claimNow.length} bill(s) kept for later are in this 2B: claim their ITC now` : '', !P2.checked ? (state.live ? 'Checking Tally for bills already entered…' : 'Tally is not connected: open Tally and Office Desk Auto to check and push') : ''].filter(Boolean);
   return `<div class="p2u-head"><div><h1>GSTR-2B → Tally</h1><p>${tdH(co)} · ${mon} · ${P2.files.map(f => tdH(f.name || f)).join(', ')}</p></div>
-      <div class="p2u-tools"><label class="p2u-b">Load file<input type="file" multiple accept=".csv,.txt,.json,.xlsx" style="display:none" onchange="p2Load(this.files);this.value=''"></label></div></div>
+      <div class="p2u-tools"><label class="p2u-b">Load file<input type="file" multiple accept=".csv,.txt,.json,.xlsx,.zip" style="display:none" onchange="p2Load(this.files);this.value=''"></label></div></div>
     <div class="p2u-stats">${card('ITC you can claim', money(S.claim), S.no ? `${money(S.all)} in the 2B less ${money(S.no)} no ITC` : 'as per the 2B', 'all')}${card('To enter in Tally', S.toEnter, S.toEnter ? `${S.enter} ticked · ${money(S.enterAmt)}` : 'all entered', 'enter')}${card('Supplier not filed', S.nf.length, S.nf.length ? `ITC at risk ${money(S.nfAmt)}` : 'nothing pending', 'todo')}${card('Matched', S.ok, `${S.chk} to check`, 'ok')}</div>
     ${extra.length ? `<div class="p2u-note">${extra.join(' · ')}</div>` : ''}
     <div class="p2u-bar"><div class="p2u-seg">${[['all', 'All'], ['enter', 'To enter'], ['todo', 'Problems'], ['ok', 'Matched']].map(([k, t]) => `<button type="button" class="${P2U.f === k ? 'on' : ''}" onclick="P2U.f='${k}';P2U.pg=1;p2uPaint()">${t}</button>`).join('')}</div>
@@ -22538,6 +22560,33 @@ function r2aApply() { let used = 0, off = 0;
 // "what to do" for a bill split from the 2A says so
 (() => { if (typeof rxRows !== 'function') return; const _r = rxRows; rxRows = function () { const X = _r.apply(this, arguments);
   X.forEach(x => { const o = x.two && P2.inv.find(o => o.src !== '2A' && o.g === x.g && o.no === x.two.no && o.rates2a); if (o && x.todo && !/GSTR-2A/.test(x.todo)) x.todo += ` (rates from the GSTR-2A: ${o.rates2a})`; }); return X; }; })();
+
+// ---------- GSTR-2B → Tally: the month's work as a live guide (Dec 2026) ----------
+// Replaces the "Steps" chips. In order: the GSTR-2B, the GSTR-2A (only when bills have more than one GST rate), Tally
+// checked, bills to check, push, letters, ITC for the 3B. Done steps tick themselves; the next one is marked "Next";
+// a step not needed is shown as such. Each step does its job on a click. Presentation only.
+function gsHeld() { return P2.inv.filter(o => o.src !== '2A' && o.st === 'check' && /^More than one GST rate/.test(o.why || '')).length; }
+function gsPick() { const i = ix$('gsPick'); if (i) i.click(); }
+function uxStepsHtml() { if (!P2.inv || !P2.inv.some(o => o.src === '2B')) return '';
+  const R = p2uRows(), S = p2uStats(R), nfS = new Set(S.nf.map(r => r.g)).size, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+  const per = p2Period(), mon = per ? p2MonTxt(p2Mon(per)) : '', held = gsHeld(), has2a = P2.inv.some(o => o.src === '2A') || (P2._r6 || []).some(x => x.kind === '2A'), split = P2.inv.filter(o => o.src !== '2A' && o.rates2a).length;
+  // [title, sub-line, state: done | need | todo | skip | info, click]
+  const st = [
+    ['GSTR-2B loaded', mon ? `${mon} · ${P2.inv.filter(o => o.src === '2B').length} bills` : 'loaded', 'done', ''],
+    has2a ? ['GSTR-2A loaded', (split ? `split ${pl(split, 'bill', 'bills')} by rate` : 'rate-wise lines') + (held ? ` · ${held} by hand` : ''), 'done', held ? "uxFilter('todo')" : '']
+      : held ? ['Load the GSTR-2A', `${pl(held, 'bill has', 'bills have')} more than one rate`, 'need', 'gsPick()']
+      : ['GSTR-2A', 'not needed this month', 'skip', 'gsPick()'],
+    P2.checked ? ['Tally checked', `${S.ok || 0} already in Tally`, 'done', "uxFilter('ok')"] : [state.live ? 'Check with Tally' : 'Connect Tally', state.live ? 'reads the bills entered' : 'Office Desk Auto must be running', 'todo', state.live ? 'p2Check(true)' : ''],
+    S.chk ? ['Check ' + pl(S.chk, 'bill', 'bills'), 'held: do not push yet', 'todo', "uxFilter('todo')"] : ['Nothing to check', 'no bill held', 'done', "uxFilter('todo')"],
+    S.enter ? ['Push ' + pl(S.enter, 'bill', 'bills'), 'ticked, into Tally', 'todo', 'uxGoBar()'] : S.toEnter ? ['Tick the bills to push', pl(S.toEnter, 'bill', 'bills') + ' not in Tally', 'todo', "uxFilter('enter')"] : ['All bills in Tally', 'nothing to push', 'done', "uxFilter('ok')"],
+    nfS ? ['Write to ' + pl(nfS, 'supplier', 'suppliers'), 'bills not in their GSTR-1', 'todo', "p2uOpen('p2uLet')"] : ['No letters needed', 'every bill is in the 2B', 'done', "p2uOpen('p2uLet')"],
+    ['ITC for GSTR-3B', 'figures for 4(A)(5) and 4(B)', 'todo', "p2uOpen('p2uItcF')"]];
+  // "Next": the first step not done (a needed 2A comes first; Tally before checking and pushing)
+  const nx = st.findIndex(s => s[2] === 'need' || s[2] === 'todo'), done = st.filter(s => s[2] === 'done' || s[2] === 'skip').length;
+  const ico = { done: '✓', skip: '–' };
+  return `<div class="gs" role="list" aria-label="This month's work, step by step"><div class="gs-h"><b>This month's work</b><span>${done} of ${st.length} done</span></div><div class="gs-row">`
+    + st.map((s, i) => `<button type="button" role="listitem" class="gs-s is-${s[2]}${i === nx ? ' is-next' : ''}" ${s[3] ? `onclick="${s[3]}"` : 'disabled'} ${i === nx ? 'aria-current="step"' : ''}><i>${ico[s[2]] || i + 1}</i><span><b>${s[0]}</b><small>${i === nx ? '<em>Next</em> · ' : ''}${s[1]}</small></span></button>`).join('<span class="gs-line" aria-hidden="true"></span>')
+    + `</div><input id="gsPick" type="file" multiple accept=".json,.zip,.xlsx,.csv,.txt" style="display:none" onchange="p2Load(this.files);this.value=''"></div>`; }
 
 function tdTopLayout() {
   if (document.body.classList.contains('td-top')) return; const nav = ix$('tdNav8'), top = document.querySelector('header.topbar'), wrap = document.querySelector('.main-wrap'); if (!nav || !top || !wrap) return;

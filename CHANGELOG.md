@@ -3,6 +3,8 @@
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
 ## 2026-12-18
+- **2B page: "This month's work", a live guide.** The Steps chips became one row of steps in order: GSTR-2B loaded → GSTR-2A (asked for only when bills have more than one GST rate, with a click to load it; "not needed this month" otherwise) → Check with Tally → Check N bills → Push N bills → Write to N suppliers → ITC for GSTR-3B. Done steps tick themselves, the next one is marked "Next" and highlighted, and each step does its job on a click.
+- **2B page: the portal's zip shows in the file dialog.** "Load file" now lists .zip too, so the GSTR-2A (or 2B) zip from the portal can be picked as it is; the files inside are read.
 - **Bills with more than one GST rate: split from the GSTR-2A.** The 2B gives only each bill's totals. Load the client's GSTR-2A JSON (the zip from the portal is fine) with the 2B: each bill held as "more than one GST rate" takes its rate-wise lines from the same bill in the 2A (e.g. AG2111 = ₹64,480 @0% + ₹12,904.72 @5%) and is ready to push, only when the 2A lines add up to the 2B's taxable value and GST within ₹1; otherwise (supplier amended the bill) it stays held with both totals shown. Tested on St. Antony Family Bazar's Nov 2026 2A: 24 of 25 held bills split, the altered one held.
 - **Reconciliation "Save as PDF" downloads a real PDF** (A4 landscape, page numbers) instead of opening the print window with "about:blank" and the time on every page.
 - **Letters: every supplier the card counts gets a letter.** The step "Write to N suppliers" and the letters list now use the same bills (a bill dated outside the month in Tally, or whose ledger has no GSTIN, was left out of the letters).
