@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 19:48 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 20:50 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -23605,6 +23605,9 @@ function rxTallyBillFor(g, no) { const B = ((P2.hist && P2.hist.bills) || []).fi
   return B.find(v => grCore(v.no || '') === k && ((v.gst || v.pg) === g || names.has(String(v.party || '').toLowerCase()))) || null; }
 document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
   if (typeof p2uRows === 'function') { const _u = p2uRows; p2uRows = function () { const R = _u.apply(this, arguments);
+    // 3. an amended bill (B2BA in the 2B): say so, and that only the difference counts if the original was claimed earlier
+    R.forEach(r => { const o = r.o; if (!o || o.src !== '2B' || !o.am || r._amd) return; r._amd = 1;
+      r.todo = `Amended by the supplier (B2BA; original bill no. ${o.am}). If the original was in an earlier GSTR-2B and its ITC was taken, only the difference counts now. ` + (r.todo || ''); });
     R.forEach(r => { if (r.st !== 'follow') return; const v = rxTallyBillFor(r.g, r.no); if (!v) return;
       r.st = 'notfiled'; r.tlv = v; r.b = +v.amt || 0;
       r.todo = `Booked in Tally (${v.vt} ${v.vno} of ${tdD(v.vd)}) but not in the GSTR-2B: no ITC this month (s.16(2)(aa)). Reverse its ITC by a Journal (GST reversal of ITC) and ask the supplier to file; reclaim it by a Journal in the month it reaches the 2B.`; });
@@ -23614,6 +23617,7 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
       if (r.tlv && !x.tl) { const v = r.tlv; x.tl = { vt: v.vt || '', vno: v.vno || '', no: v.no || '', d: v.vd || v.d || '', amt: tdR2(+v.amt || 0) }; x.key = 'notfiled'; x.label = RX_ST.notfiled[0]; x.tone = RX_ST.notfiled[1]; x.itc = 'Not yet: s.16(2)(aa)';
         if (x.two && x.tl.amt) { x.dv = tdR2(x.tl.amt - x.two.val); x.dd = x.tl.d && x.two.d ? Math.round((new Date(x.tl.d) - new Date(x.two.d)) / 864e5) : null; }
         x.todo = r.todo; x.short = 'Reverse the ITC by a Journal; ask the supplier to file'; }
+      if (r.o && r.o.am && r.o.src === '2B') { x.amd = 1; x.dyn = `Amended bill (B2BA), original no. ${r.o.am}` + (x.dyn ? ': ' + x.dyn : ''); x.short = 'Amended bill: check whether the original was claimed earlier'; }
       const o = r.o; if (!o || !o.hitV || !['match', 'match2', 'sent'].includes(x.key) || typeof tmLineCheck !== 'function') return;
       const v = o.hitV, E = (typeof TM !== 'undefined' && TM.lines[tmKey(v)]) || (v.ents && v.ents.length ? v.ents : null); if (!E) return;
       const m = tmLineCheck(o, v, E).find(q => q.t === 'taxamt'); if (!m) return;
