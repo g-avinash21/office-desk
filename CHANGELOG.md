@@ -3,6 +3,7 @@
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
 ## 2026-12-19
+- **GSTR-2A one line per invoice: with "Wait for every party name" off it is Excel only.** Creating ledgers in Tally is locked until the switch is on again, so nothing goes to Tally from a download whose names are not settled.
 - **GSTR-2A one line per invoice: "Wait for every party name" switch.** On (as before): Download Excel waits until every party has a name and the two-ledger picks are done. Off: download at once and fill the names in the Excel (Party Master sheet; every other sheet picks them up). The checks that it is the right client's 2A for the right month still apply either way. The choice is remembered.
 - **2B reconciliation: a 2A bill not in the 2B that is booked in Tally is now found.** It shows as "In Tally, not in 2B" with its voucher and the step: reverse its ITC by a Journal (GST reversal of ITC) and reclaim it when it reaches a 2B (s.16(2)(aa)). Before, it showed only "In 2A, not yet in 2B" with In Tally "No".
 - **2B reconciliation: a bill whose GST in Tally differs from the 2B** (seen from its GST lines) is no longer "Matched" on "All bills": it is "In both, amount or date differs" with both GST figures, the same as on "Tally mistakes" (and not listed twice there).
