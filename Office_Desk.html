@@ -5081,7 +5081,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 19:10 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 19:17 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -22359,7 +22359,7 @@ function tmFind() { const out = [], B = ((P2.hist && P2.hist.bills) || []).filte
   const vtag = v => `${v.vt} ${v.vno} of ${tdD(v.vd)}`;
   // 1. the same supplier bill entered twice
   const G = {}; B.forEach(v => { const k = grCore(v.no || ''); if (!k) return; const id = (v.gst || v.pg || (v.party || '').toLowerCase()) + '|' + k + '|' + (/debit/i.test(v.vt) ? 'dn' : 'p'); (G[id] = G[id] || []).push(v); });
-  Object.values(G).filter(L => L.length > 1).forEach(L => out.push({ t: 'dup', party: L[0].party, g: L[0].gst || L[0].pg || '', v: L[0], no: L[0].no,
+  Object.values(G).filter(L => L.length > 1).forEach(L => out.push({ t: 'dup', party: L[0].party, g: L[0].gst || L[0].pg || '', v: L[0], no: L[0].no, vd: L.map(v => v.vd || '').sort().pop(), // the latest entry: usually the extra one
     msg: `Supplier bill ${L[0].no} is in Tally ${L.length} times: ${L.map(vtag).join(', ')}.`, fix: `Open the Day Book, keep one entry, delete the other${L.length > 2 ? 's' : ''}. Otherwise the ITC is counted twice.` }));
   // 2. supplier bill no. empty (Tally cannot match it to the 2B)
   B.filter(v => !String(v.no || '').trim() && (v.gst || v.pg)).forEach(v => out.push({ t: 'noref', party: v.party, g: v.gst || v.pg, v, no: '',
@@ -22415,14 +22415,16 @@ function tmHtml(msg) { if (!P2.inv.some(o => o.src === '2B') || !P2.hist) return
     + `<p class="rx-note tm-foot">Found from what Office Desk read from Tally. Correct them in Tally, then load the 2B again to check.${lined < known ? ` Tax type and tax amount are checked only for bills whose GST lines are read (${lined} of ${known}).` : ''}</p></div></details>`; }
 // the "Tally mistakes" sheet: inside the reconciliation Excel, and on its own from the card
 function tmSheet(title) { const M = tmFind(), rows = [[{ v: title || 'MISTAKES IN TALLY', s: 7 }], [{ v: 'Found from what Office Desk read from Tally. Correct them in Tally, then load the 2B again.', s: 21 }], []];
-  rows.push(['#', 'Mistake', 'Supplier', 'GSTIN', 'Bill no.', 'What is wrong', 'How to correct it in Tally'].map(c => ({ v: c, s: 5 })));
-  M.forEach((m, i) => rows.push([{ v: i + 1, s: 3 }, { v: TM_TYPE[m.t][0], s: TM_TYPE[m.t][1] === 'bad' ? 12 : 11 }, { v: m.party || '', s: 1 }, { v: m.g || '', s: 1 }, { v: m.no || '', s: 1 }, { v: m.msg, s: 19 }, { v: m.fix, s: 19 }]));
+  // "Entered in Tally" is a real date, so Excel's filter on it groups by year and month (pick a month in the filter list)
+  rows[1] = [{ v: 'Found from what Office Desk read from Tally. Filter "Entered in Tally" to see one month (a supplier ledger mistake has no date: it is in every month). Correct them in Tally, then load the 2B again.', s: 21 }];
+  rows.push(['#', 'Mistake', 'Supplier', 'GSTIN', 'Bill no.', 'Entered in Tally', 'What is wrong', 'How to correct it in Tally'].map(c => ({ v: c, s: 5 })));
+  M.forEach((m, i) => { const vd = m.vd || (m.v && m.v.vd) || ''; rows.push([{ v: i + 1, s: 3 }, { v: TM_TYPE[m.t][0], s: TM_TYPE[m.t][1] === 'bad' ? 12 : 11 }, { v: m.party || '', s: 1 }, { v: m.g || '', s: 1 }, { v: m.no || '', s: 1 }, vd ? { d: vd, s: 4 } : { v: '', s: 1 }, { v: m.msg, s: 19 }, { v: m.fix, s: 19 }]); });
   if (!M.length) rows.push([{ v: 'No mistakes found in what was read.', s: 1 }]);
-  return { name: 'Tally mistakes', rows, cols: [5, 26, 32, 17, 18, 60, 64], freeze: 'A5', filter: M.length ? `A4:G${rows.length}` : undefined, tab: 'FFB42318' }; }
+  return { name: 'Tally mistakes', rows, cols: [5, 26, 32, 17, 18, 13, 60, 64], freeze: 'A5', filter: M.length ? `A4:H${rows.length}` : undefined, tab: 'FFB42318' }; }
 function tmXlsx() { const M = tmFind(); if (!M.length) return toast('No mistakes found in what was read: nothing to export.', 'warn');
   const co = (typeof TDK !== 'undefined' && TDK.company) || state.company || 'Company', per = p2Period() || '', lined = P2.inv.filter(o => o.src === '2B' && o.hitV && (TM.lines[tmKey(o.hitV)] || (o.hitV.ents && o.hitV.ents.length))).length, known = P2.inv.filter(o => o.src === '2B' && o.hitV).length;
   const sh = tmSheet(`MISTAKES IN TALLY: ${co.toUpperCase()}${per ? ' · GSTR-2B ' + p2MonTxt(p2Mon(per)) : ''}`);
-  if (lined < known) sh.rows[1] = [{ v: `Found from what Office Desk read from Tally. Tax type and tax amount were checked for ${lined} of ${known} bills (GST lines read). Correct them in Tally, then load the 2B again.`, s: 21 }];
+  if (lined < known) sh.rows[1] = [{ v: `Found from what Office Desk read from Tally. Tax type and tax amount were checked for ${lined} of ${known} bills (GST lines read). Filter "Entered in Tally" to see one month. Correct them in Tally, then load the 2B again.`, s: 21 }];
   const a = document.createElement('a'); a.href = URL.createObjectURL(rxBook([sh])); a.download = `Tally_mistakes_${co.replace(/[^\w]+/g, '_')}_${per || 'period'}.xlsx`; document.body.appendChild(a); a.click(); a.remove();
   toast(`Exported ${M.length} mistake(s) to Excel.`, 'ok'); }
 function tmPaint(msg) { try { const u = document.getElementById('p2u'); if (!u) return; let c = document.getElementById('tmCard'); const h = tmHtml(msg); if (!h) { if (c) c.remove(); return; }
