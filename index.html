@@ -5081,7 +5081,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 19:17 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 19:41 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -21797,8 +21797,8 @@ function rxKey(r) { const o = r.o, per = rxPerIso();
 function rxItc(r) { const k = r.it && r.it.k; if (k === 'no') return 'No (office rule)'; if (k === 'blk') return 'Blocked s.17(5)'; if (k === 'chk') return 'Confirm s.17(5)';
   if (r.st === 'notfiled' || r.st === 'cn' || r.st === 'follow') return 'Not yet: s.16(2)(aa)'; return 'Yes'; }
 function rxRows() { const R = p2uRows(), rec = (P2R.out && P2R.out.rows) || [], recBy = {}; rec.forEach(x => String(x.rawDocNo || '').split(' / ').forEach(n => { recBy[x.ctin + '|' + grCore(n)] = x; }));
-  return R.map(r => { const o = r.o || (r.st === 'follow' && r.i != null ? P2.inv[r.i] : null), key = rxKey(r) /* a 2A-only row carries its bill by index: bill no., date and tax come from it */, sg = o && o.kind === 'CN' ? -1 : 1, P = o ? o.parts || [] : [], s = f => tdR2(sg * P.reduce((t, p) => t + (+p[f] || 0), 0));
-    const two = o && o.src === '2B' ? { no: o.no, d: o.d, tx: s('tx'), ig: s('ig'), cg: s('cg'), sg: s('sg'), ce: s('ce'), val: tdR2(sg * (o.tot || 0)) } : r.st === 'follow' && o ? { no: o.no, d: o.d, tx: s('tx'), ig: s('ig'), cg: s('cg'), sg: s('sg'), ce: s('ce'), val: tdR2(o.tot || 0), a2: 1 } : null;
+  return R.map(r => { const o = r.o || (r.i != null && P2.inv[r.i] && P2.inv[r.i].src === '2A' ? P2.inv[r.i] : null), key = rxKey(r) /* a 2A-only row carries its bill by index: bill no., date and tax come from it */, sg = o && o.kind === 'CN' ? -1 : 1, P = o ? o.parts || [] : [], s = f => tdR2(sg * P.reduce((t, p) => t + (+p[f] || 0), 0));
+    const two = o && o.src === '2B' ? { no: o.no, d: o.d, tx: s('tx'), ig: s('ig'), cg: s('cg'), sg: s('sg'), ce: s('ce'), val: tdR2(sg * (o.tot || 0)) } : o && o.src === '2A' ? { no: o.no, d: o.d, tx: s('tx'), ig: s('ig'), cg: s('cg'), sg: s('sg'), ce: s('ce'), val: tdR2(o.tot || 0), a2: 1 } : null;
     if (two) two.gst = tdR2(two.ig + two.cg + two.sg + two.ce);
     let tl = null; const h = o && o.hitV, rc = o ? recBy[o.g + '|' + grCore(o.no)] : rec.find(x => x.bucket === 'BOOKS_ONLY' && x.ctin === r.g && x.rawDocNo === r.no);
     if (h) tl = { vt: h.vt || '', vno: h.vno || '', no: h.no || '', d: h.d || h.vd || '', amt: tdR2(h.amt || (rc && rc.basis && rc.basis.amt) || 0) };
@@ -22374,7 +22374,7 @@ function tmFind() { const out = [], B = ((P2.hist && P2.hist.bills) || []).filte
   const seen = new Set(); Object.entries((P2.led && P2.led.byG) || {}).forEach(([g, L]) => { const C = L.filter(l => l.cred); if (C.length > 1 && !seen.has(g)) { seen.add(g); out.push({ t: 'twoled', party: C.map(l => l.n).join(' / '), g, no: '',
     msg: `GSTIN ${g} is in ${C.length} supplier ledgers: ${C.map(l => l.n).join(', ')}.`, fix: `Keep one ledger. Move the bills to it (alter each voucher's party), then delete or rename the extra ledger.` }); } });
   // 5. from the reconciliation: bill no. / date / amount typed differently
-  if (typeof rxRows === 'function') rxRows().filter(x => ['diff', 'match2'].includes(x.key) && x.tl).forEach(x => out.push({ t: 'typed', party: x.nm, g: x.g, no: x.two ? x.two.no : '', v: x.r && x.r.o && x.r.o.hitV,
+  if (typeof rxRows === 'function') rxRows().filter(x => ['diff', 'match2'].includes(x.key) && x.tl && !x.gstd).forEach(x => out.push({ t: 'typed', party: x.nm, g: x.g, no: x.two ? x.two.no : '', v: x.r && x.r.o && x.r.o.hitV,
     msg: x.dyn || x.todo, fix: x.key === 'match2' ? `Open ${x.tl.vt} ${x.tl.vno}, change "Supplier Invoice No." to ${x.two.no}.` : `Open ${x.tl.vt} ${x.tl.vno} and correct it to match the supplier's bill (${x.two.no} of ${tdD(x.two.d)}, ${'₹' + fmt(Math.abs(x.two.val))}).` }));
   // 6. GST lines (only for bills whose lines are known: read on request, or already in the read)
   P2.inv.filter(o => o.src === '2B' && o.hitV).forEach(o => { const v = o.hitV, E = TM.lines[tmKey(v)] || (v.ents && v.ents.length ? v.ents : null); if (!E) return; tmLineCheck(o, v, E).forEach(m => out.push(m)); });
@@ -23581,6 +23581,33 @@ function tdPipeStmt(text) {
       if (dep + wd === 1 && !H.some(c => /balance/.test(c))) { const k = H.findIndex(c => /deposit|credit|receipt|withdraw|debit|payment/.test(c));
         return g.map((r, i) => i < hi ? r : i === hi ? [...r.slice(0, k), wd ? r[k] : 'Withdrawal', wd ? 'Deposit' : r[k], ...r.slice(k + 1)] : [...r.slice(0, k), wd ? r[k] : '', wd ? '' : r[k], ...r.slice(k + 1)]); } } } catch (e) {}
   return g; }; })();
+
+// ---- 2B reconciliation: two gaps found by comparing with another tool's output (Dec 2026) ----
+// 1. A bill in the 2A but not in the 2B that IS booked in Tally: it was shown only as "In 2A, not yet in 2B" with In Tally "No".
+//    Now it is found in Tally (GSTIN + supplier bill no.), shown as "In Tally, not in 2B" with its voucher, and the ITC is to be
+//    reversed by a Journal until the supplier's bill reaches a 2B (s.16(2)(aa) CGST Act; Rule 36(4) CGST Rules).
+// 2. A bill matched on its total whose GST in Tally differs from the 2B (found from its GST lines) said "Matched" on "All bills"
+//    while "Tally mistakes" listed it. Now it is "In both, amount or date differs" with the GST figures, so the sheets agree.
+function rxTallyBillFor(g, no) { const B = ((P2.hist && P2.hist.bills) || []).filter(v => /purchase/i.test(v.vt || '')), k = grCore(no || ''); if (!g || !k) return null;
+  const names = new Set((((P2.led && P2.led.byG) || {})[g] || []).map(l => String(l.n || '').toLowerCase()));
+  return B.find(v => grCore(v.no || '') === k && ((v.gst || v.pg) === g || names.has(String(v.party || '').toLowerCase()))) || null; }
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+  if (typeof p2uRows === 'function') { const _u = p2uRows; p2uRows = function () { const R = _u.apply(this, arguments);
+    R.forEach(r => { if (r.st !== 'follow') return; const v = rxTallyBillFor(r.g, r.no); if (!v) return;
+      r.st = 'notfiled'; r.tlv = v; r.b = +v.amt || 0;
+      r.todo = `Booked in Tally (${v.vt} ${v.vno} of ${tdD(v.vd)}) but not in the GSTR-2B: no ITC this month (s.16(2)(aa)). Reverse its ITC by a Journal (GST reversal of ITC) and ask the supplier to file; reclaim it by a Journal in the month it reaches the 2B.`; });
+    return R; }; }
+  if (typeof rxRows === 'function') { const _x = rxRows; rxRows = function () { const X = _x.apply(this, arguments);
+    X.forEach(x => { const r = x.r || {};
+      if (r.tlv && !x.tl) { const v = r.tlv; x.tl = { vt: v.vt || '', vno: v.vno || '', no: v.no || '', d: v.vd || v.d || '', amt: tdR2(+v.amt || 0) }; x.key = 'notfiled'; x.label = RX_ST.notfiled[0]; x.tone = RX_ST.notfiled[1]; x.itc = 'Not yet: s.16(2)(aa)';
+        if (x.two && x.tl.amt) { x.dv = tdR2(x.tl.amt - x.two.val); x.dd = x.tl.d && x.two.d ? Math.round((new Date(x.tl.d) - new Date(x.two.d)) / 864e5) : null; }
+        x.todo = r.todo; x.short = 'Reverse the ITC by a Journal; ask the supplier to file'; }
+      const o = r.o; if (!o || !o.hitV || !['match', 'match2', 'sent'].includes(x.key) || typeof tmLineCheck !== 'function') return;
+      const v = o.hitV, E = (typeof TM !== 'undefined' && TM.lines[tmKey(v)]) || (v.ents && v.ents.length ? v.ents : null); if (!E) return;
+      const m = tmLineCheck(o, v, E).find(q => q.t === 'taxamt'); if (!m) return;
+      x.key = 'diff'; x.label = RX_ST.diff[0]; x.tone = RX_ST.diff[1]; x.gstd = 1; x.dyn = m.msg; x.todo = m.fix; x.short = 'Correct the GST in Tally to the supplier\'s bill'; });
+    return X; }; }
+}, 0));
 
 // ===== Bank statement → Tally: Suspense ledger by its Tally name, and bulk "send lines without a ledger to Suspense" (Dec 2026)
 // The Suspense ledger is picked from the company's own Tally ledgers (a company may have "Suspense" and "Suspens A/c";
