@@ -2,6 +2,9 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-19
+- **Top bar: the sun / moon switch is removed.** Light / Dark is chosen in the Tally connection panel (click Offline / Online). The remaining items are evenly spaced; the client and year dropdowns are as wide as their text, with a small arrow.
+
 ## 2026-12-18
 - **GST: six screens merged into three.** Returns vs books (GSTR-3B vs books, and 3B vs GSTR-1 vs Tally), Purchases & ITC (2A / 2B to Tally, Not in 2A · 180 days, 2A one line per invoice Excel) and GSTR-1 vs sales. Each part works exactly as before; the parts sit on a second row on the screen, and search still opens each one.
 - **Cards removed:** the Working Mode tile on Home (the top bar switch shows the mode), the nil-balance list in Masters Health (Reports & audit > Audit pack > Unused ledgers checks real use and can delete), and an unused hidden copy of the GSTR-1 vs 3B table inside GST Abstract.
