@@ -3463,7 +3463,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         <div class="steps"><span>Bank &amp; statement</span><span>Read &amp; verify</span><span>Ledgers matched</span><span>Excel / XML / Push</span></div>
         <div class="card">
           <div class="card-header"><div><h2 class="card-title">1 · Bank statement</h2>
-            <p class="card-desc">Pick the bank, then drop the statement: bank PDF, scanned PDF, Excel or CSV. Everything is read on this computer; the password is not stored.</p></div></div>
+            <p class="card-desc">Pick the bank, then drop the statement: bank PDF, scanned PDF, Excel, CSV or text (.txt). Everything is read on this computer; the password is not stored.</p></div></div>
           <div class="card-content">
             <div class="form-grid">
               <div class="field"><label>Bank</label><input id="pdBankIn" data-src="banks" value="Other Bank" onchange="pdBankTyped(this.value)"></div>
@@ -3472,7 +3472,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field span-2"><label>Bank ledger in Tally</label><input id="pdLedger" list="dlLedgers" data-grp="bank" placeholder="found from the account number" oninput="this.dataset.manual=this.value?1:''"><small id="pdLedgerHint" class="field-hint"></small></div>
             </div>
             <div class="pd-drop pd-drop-row">
-              <div class="pd-drop-main"><input type="file" id="pdFile" accept="application/pdf,.pdf,.xlsx,.xls,.csv,.txt" onchange="pdFileChosen(this)"><small>PDF (also scanned) · Excel · CSV: any number of pages</small></div>
+              <div class="pd-drop-main"><input type="file" id="pdFile" accept="application/pdf,.pdf,.xlsx,.xls,.csv,.txt" onchange="pdFileChosen(this)"><small>PDF (also scanned) · Excel · CSV · Text: any number of pages</small></div>
               <button class="btn" onclick="pdConvert()" title="Read the chosen file again, e.g. after typing the password">Read again</button>
             </div>
             <div style="margin-top:8px;font-size:13px" id="pdStatus"></div>
@@ -3506,7 +3506,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
 
       <!-- ==================== BANK RECONCILIATION ==================== -->
       <section id="tab-brs" class="tab">
-        <div class="steps"><span>Passbook (PDF / Excel / CSV)</span><span>Tally side</span><span>Auto-match</span><span>Fix: push / delete / review</span></div>
+        <div class="steps"><span>Passbook (PDF / Excel / CSV / Text)</span><span>Tally side</span><span>Auto-match</span><span>Fix: push / delete / review</span></div>
         <div class="kpi-grid">
           <div class="stat-card"><div class="stat-top"><span class="stat-label">Balance as per bank</span><span class="stat-ico ico-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M5 10v8M19 10v8M2 21h20M12 2l10 6H2z"/></svg></span></div><div class="stat-val" id="brsK1">—</div><div class="stat-foot"><span>Statement closing</span></div></div>
           <div class="stat-card"><div class="stat-top"><span class="stat-label">Balance as per books</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5h16v14z"/><path d="M8 9h8M8 13h5"/></svg></span></div><div class="stat-val" id="brsK2">—</div><div class="stat-foot"><span>Tally closing</span></div></div>
@@ -3515,7 +3515,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         </div>
         <div class="split-grid" style="grid-template-columns:1.2fr 1fr">
           <div class="card">
-            <div class="card-header"><div><h2 class="card-title">1 · Passbook</h2><p class="card-desc">Drop all the files at once: any bank, month or format (PDF, Excel, CSV). They are grouped by account number, overlaps removed, missing months and broken balances flagged.</p></div></div>
+            <div class="card-header"><div><h2 class="card-title">1 · Passbook</h2><p class="card-desc">Drop all the files at once: any bank, month or format (PDF, Excel, CSV, text). They are grouped by account number, overlaps removed, missing months and broken balances flagged.</p></div></div>
             <div class="card-content">
               <div class="pd-drop"><input type="file" id="brsFiles" multiple accept=".pdf,.xlsx,.xls,.csv,.txt" onchange="brsLoadStatement()"></div>
               <div class="row" style="margin-top:12px">
@@ -3933,7 +3933,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
                   </select>
                 </div>
                 <div class="field" style="flex:1;min-width:170px">
-                  <label>Statement file (PDF / Excel / CSV)</label>
+                  <label>Statement file (PDF / Excel / CSV / Text)</label>
                   <input type="file" id="bankCsvFile" accept=".pdf,.xlsx,.xls,.csv,.txt" onchange="loadBankFile(event)" />
                 </div>
                 <div class="field" style="min-width:130px">
@@ -5081,7 +5081,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 11:03 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 11:53 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -12313,7 +12313,7 @@ function pdBankTyped(v) { const b = PD_BANKS.find(x => x.toLowerCase() === v.tri
 // ---- every statement box takes PDF / Excel / CSV; anything else is refused ----
 const TD_STMT_RE = /\.(pdf|xlsx|xls|csv|txt|tsv)$/i;
 async function tdReadStatement(f, pw) {
-  if (!TD_STMT_RE.test(f.name)) throw new Error('not a bank statement — use the bank’s PDF, Excel (.xlsx) or CSV');
+  if (!TD_STMT_RE.test(f.name)) throw new Error('not a bank statement — use the bank’s PDF, Excel (.xlsx), CSV or text (.txt)');
   const P = await brsReadOne(f, pw || '');
   const rows = P.rows.filter(r => !r.failed && (r.wd || r.dep));
   if (!rows.length) throw new Error('no transactions recognised');
@@ -12342,7 +12342,7 @@ async function mbReadFile(inp) {
 // statement file in the PDF tab: read as soon as it is chosen (no separate Convert button)
 async function pdFileChosen(inp) {
   const f = inp.files[0]; if (!f) return;
-  if (!TD_STMT_RE.test(f.name)) { inp.value = ''; return toast(`${f.name}: not a bank statement — use the bank’s PDF, Excel or CSV.`, 'bad'); }
+  if (!TD_STMT_RE.test(f.name)) { inp.value = ''; return toast(`${f.name}: not a bank statement — use the bank’s PDF, Excel, CSV or text (.txt).`, 'bad'); }
   await pdConvert();
   if (TD_NBFC.includes(pdBank) && pdLast && mbBanks[pdLast]) mbBanks[pdLast].loan = true;
 }
@@ -23482,7 +23482,7 @@ function tdFixedWidthStmt(text) {
   const names = hdr.split(/\t+|\s{2,}/).map(x => x.trim()).filter(Boolean);
   if (names.length !== spans.length) return null;
   const dateRe = /^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\s/, nA = spans[1], nB = spans[2];
-  const meta = L.slice(0, r0).map(l => l.trim().split(/\s{3,}/).filter(Boolean)).filter(c => c.length);
+  const meta = L.slice(0, r0).map(l => l.trim().split(/\s{3,}/).filter(Boolean)).filter(c => c.length).map(c => [...c, '·']); // the ending '·' keeps an account number from running into the next line's digits
   const rows = []; let cur = null;
   for (let i = r0 + 2; i < L.length; i++) {
     const l = L[i].replace(/\t/g, '    ');
@@ -23493,7 +23493,82 @@ function tdFixedWidthStmt(text) {
   if (!rows.length) return null;
   return [...meta, names, ...rows.map(r => r.map(c => c.replace(/\s+/g, ' ').trim()))];
 }
-(() => { const base = pdTableRows; pdTableRows = function (text) { try { const g = tdFixedWidthStmt(text); if (g) return g; } catch (e) { console.warn('fixed-width statement', e); } return base.apply(this, arguments); }; })();
+
+// ---- Text statements laid out in columns without a dashed rule per column (Bank of Baroda, Union Bank, Central Bank and the like) ----
+// A transaction line starts with its date. The last amount on it is the balance (Cr / Dr kept as + / −); the amount before it is
+// the transaction, and whether it is a withdrawal or a deposit is decided by the balance moving down or up, so it never depends on
+// exact column positions. Lines under a transaction (not dated) add to its narration until the page's footer rule; page headers,
+// page totals and "brought forward" lines are not transactions. A line with only a balance sets the opening balance.
+function tdTextColumns(text) {
+  const L = String(text || '').replace(/\r/g, '').replace(/\f/g, '\n').replace(/\t/g, '    ').split('\n');
+  const isHdr = l => /\bdate\b/i.test(l) && /balance/i.test(l) && /withdraw|debit|\bdr\b/i.test(l) && /deposit|credit|\bcr\b/i.test(l);
+  const hdrAt = i => isHdr(L[i]) || (/balance/i.test(L[i]) && L[i + 1] != null && isHdr(L[i] + ' ' + L[i + 1]));
+  const h0 = L.findIndex((l, i) => hdrAt(i)); if (h0 < 0 || /\t/.test(String(text).split('\n').find(l => /balance/i.test(l) && /date/i.test(l)) || '')) return null;
+  const hdr = L[h0], low = hdr.toLowerCase();
+  const pos = re => { const m = low.match(re); return m ? m.index : -1; };
+  const pW = pos(/withdraw\w*|debit\w*|\bdr\b/), pD = pos(/deposit\w*|credit\w*|\bcr\b/), pB = pos(/balance/), pC = pos(/chq|cheque|ref|instr/);
+  const endOf = (p, re) => { const m = low.slice(p).match(re); return p + (m ? m[0].length : 0); };
+  const eW = endOf(pW, /^\S+/), eD = endOf(pD, /^\S+/);
+  const amtFrom = pC >= 0 && pC < Math.min(pW, pD) ? pC : Math.min(pW, pD) - 14;
+  const D = '(\\d{1,2}[-/.](?:\\d{1,2}|[A-Za-z]{3})[-/.]\\d{2,4})';
+  const dateRe = new RegExp('^\\s{0,6}' + D + '(?:\\s+' + D + ')?\\s');
+  const amtRe = /(?<![\w.,\/:-])-?\d{1,3}(?:,\d{2,3})*\.\d{2}(?:\s?(?:Cr|Dr|CR|DR)\b)?(?![\w.\/%])/g;
+  const toNum = t => { const n = +t.replace(/,|\s|cr|dr/gi, ''); return /dr$/i.test(t.trim()) ? -n : n; };
+  const meta = L.slice(0, h0).map(l => l.trim().split(/\s{3,}/).filter(Boolean)).filter(c => c.length).map(c => [...c, '·']); // the ending '·' keeps an account number from running into the next line's digits
+  const out = []; let cur = null, inT = false, open = null, prev = null;
+  for (let i = h0; i < L.length; i++) {
+    const l = L[i];
+    if (hdrAt(i)) { inT = true; cur = null; if (!isHdr(l)) i++; continue; }
+    if (/^\s*[-_=*]{20,}\s*$/.test(l)) { if (cur) inT = false; cur = null; continue; }
+    if (/page\s*total|cumulative|carried\s*forward|\*\*\s*continue|statement\s*summary|end\s*of\s*statement|closing\s*balance|^\s*total\b/i.test(l)) { inT = false; cur = null; continue; }
+    const dm = l.match(dateRe), toks = [...l.matchAll(amtRe)].filter(m => m.index >= amtFrom - 2);
+    if (!dm) {
+      if (/brought\s*forward|\bb\/f\b|opening\s*balance/i.test(l) && toks.length) { open = prev = toNum(toks[toks.length - 1][0]); continue; }
+      if (!out.length && toks.length && !/[a-z]{3}/i.test(l)) { open = prev = toNum(toks[toks.length - 1][0]); continue; }
+      if (cur && inT && !toks.length && /[A-Za-z0-9]{2}/.test(l)) cur.narr += ' ' + l.trim();
+      continue;
+    }
+    inT = true;
+    const body = l.slice(dm[0].length);
+    if (!toks.length) { cur = null; continue; } // a dated note without amounts (rate change and the like)
+    const bal = toNum(toks[toks.length - 1][0]);
+    if (toks.length === 1) { if (!out.length) { open = prev = bal; } cur = null; continue; }
+    const t = toks[toks.length - 2], amt = Math.abs(toNum(t[0]));
+    let wd = 0, dep = 0;
+    if (prev != null && Math.abs(Math.abs(bal - prev) - amt) < 0.006 && amt) { if (bal > prev) dep = amt; else wd = amt; }
+    else { const e = t.index + t[0].replace(/\s?(cr|dr)$/i, '').length; if (Math.abs(e - eW) <= Math.abs(e - eD)) wd = amt; else dep = amt; }
+    const nEnd = Math.max(0, amtFrom - dm[0].length), narr = body.slice(0, nEnd).trim();
+    const ref = pC >= 0 ? l.slice(Math.max(amtFrom, dm[0].length), toks[0].index).trim() : '';
+    cur = { date: dm[1], narr: /^(n\/a\/?)$/i.test(narr) ? '' : narr.replace(/^N\/A\//i, ''), ref, wd, dep, bal }; out.push(cur); prev = bal;
+  }
+  if (out.length < 2) return null;
+  const f2 = n => n ? n.toFixed(2) : '';
+  return [...meta, ...(open != null ? [['Opening balance', open.toFixed(2)]] : []), ['Date', 'Narration', 'Chq./Ref.No.', 'Withdrawal', 'Deposit', 'Balance'],
+    ...out.map(r => [r.date, r.narr.replace(/\s+/g, ' '), r.ref, f2(r.wd), f2(r.dep), r.bal.toFixed(2)])];
+}
+// ---- Pipe-separated text statements (ICICI "Account Number|Tran Date|…", co-operative banks) ----
+function tdPipeStmt(text) {
+  const L = String(text || '').replace(/\r/g, '').split('\n'); const h = L.findIndex(l => (l.match(/\|/g) || []).length >= 3 && /date/i.test(l) && /bal/i.test(l)); if (h < 0) return null;
+  const meta = L.slice(0, h).map(l => l.trim()).filter(Boolean).map(l => [l, '·']);
+  const rows = L.slice(h).filter(l => (l.match(/\|/g) || []).length >= 3 && !/^[\s|-]+$/.test(l) && !/^-{4,}\s/.test(l)).map(l => l.split('|').map(c => c.trim()));
+  if (rows.length < 2) return null;
+  if (/account/i.test(rows[0][0] || '') && /\d{6,}/.test(rows[1][0] || '')) meta.push(['Account No : ' + rows[1][0].replace(/^0+/, ''), '·']);
+  const H = rows[0].map(c => c.toLowerCase()), one = H.findIndex(c => /amt|amount/.test(c) && !/bal|dr|cr|debit|credit|withdraw|deposit/.test(c));
+  if (one >= 0 && !H.some(c => /\bdr\b|\bcr\b|debit|credit|withdraw|deposit/.test(c))) {
+    const dk = H.findIndex(c => /date/.test(c)), ok = r => dk < 0 || /[1-9]/.test(r[dk] || '') && !/^0+$/.test(r[dk]);
+    const sp = r => { const v = +String(r[one]).replace(/,/g, ''); return [v < 0 ? (-v).toFixed(2) : '', v > 0 ? v.toFixed(2) : '']; };
+    return [...meta, [...rows[0].slice(0, one), 'Withdrawal', 'Deposit', ...rows[0].slice(one + 1)], ...rows.slice(1).filter(ok).map(r => [...r.slice(0, one), ...sp(r), ...r.slice(one + 1)])];
+  }
+  return [...meta, ...rows];
+}
+(() => { const base = pdTableRows; pdTableRows = function (text) {
+  if (!/<table/i.test(text)) { for (const fn of [tdFixedWidthStmt, tdPipeStmt, tdTextColumns]) { try { const g = fn(text); if (g) return g; } catch (e) { console.warn('text statement', e); } } }
+  const g = base.apply(this, arguments);
+  try { const hi = g.findIndex(r => r.some(c => /date/i.test(c)) && r.some(c => /deposit|credit|withdraw|debit/i.test(c)));
+    if (hi >= 0) { const H = g[hi].map(c => String(c).toLowerCase()), dep = H.filter(c => /deposit|credit|receipt/.test(c)).length, wd = H.filter(c => /withdraw|debit|payment/.test(c)).length;
+      if (dep + wd === 1 && !H.some(c => /balance/.test(c))) { const k = H.findIndex(c => /deposit|credit|receipt|withdraw|debit|payment/.test(c));
+        return g.map((r, i) => i < hi ? r : i === hi ? [...r.slice(0, k), wd ? r[k] : 'Withdrawal', wd ? 'Deposit' : r[k], ...r.slice(k + 1)] : [...r.slice(0, k), wd ? r[k] : '', wd ? '' : r[k], ...r.slice(k + 1)]); } } } catch (e) {}
+  return g; }; })();
 
 // ===== Bank statement → Tally: Suspense ledger by its Tally name, and bulk "send lines without a ledger to Suspense" (Dec 2026)
 // The Suspense ledger is picked from the company's own Tally ledgers (a company may have "Suspense" and "Suspens A/c";
