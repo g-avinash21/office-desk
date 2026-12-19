@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 20:50 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 22:15 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -23471,7 +23471,8 @@ function odActBarHtml() { const t = document.querySelector('.tab.active'), id = 
       const d = document.createElement('div'); d.innerHTML = h; const bs = [...d.querySelectorAll('button')], why = (d.querySelector('span') || {}).textContent || '';
       bs.forEach(b => b.removeAttribute('style')); const push = bs.find(b => /p2Push\(false\)/.test(b.getAttribute('onclick') || '')), xml = bs.find(b => /p2Push\(true\)/.test(b.getAttribute('onclick') || ''));
       if (push) push.className = 'btn primary'; if (xml) xml.className = 'btn';
-      return `<span class="od-ab-t">${tdH(why)}</span>${xml ? xml.outerHTML : ''}${push ? push.outerHTML : ''}`; }
+      const np = typeof odNotPushedRows === 'function' ? odNotPushedRows().length : 0;
+      return `<span class="od-ab-t">${tdH(why)}</span>${np ? `<button type="button" class="btn" onclick="odNotPushedXlsx()" title="Excel of every bill not going to Tally now (held, refused, duplicate, not ticked), with the reason">Not pushed (${np}) Excel</button>` : ''}${xml ? xml.outerHTML : ''}${push ? push.outerHTML : ''}`; }
     if (id === 'a2x' && typeof A2X !== 'undefined' && A2X.src && typeof a2xLeft === 'function') { const L = a2xLeft();
       const soft = L.length || typeof a2xSoft !== 'function' ? [] : a2xSoft();
       return `<span class="od-ab-t">${L.length ? 'Download opens when you ' + tdH(L.join(', ')) + '.' : soft.length ? `Ready: ${A2X.I.length} invoices. ${tdH(soft.join('; '))}: fill them in the Excel.` : `Ready: ${A2X.I.length} invoices, every step done.`}</span><button type="button" class="btn primary" ${L.length ? 'disabled' : ''} onclick="a2xDownload()">Download Excel</button>`; }
@@ -23617,6 +23618,7 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
       if (r.tlv && !x.tl) { const v = r.tlv; x.tl = { vt: v.vt || '', vno: v.vno || '', no: v.no || '', d: v.vd || v.d || '', amt: tdR2(+v.amt || 0) }; x.key = 'notfiled'; x.label = RX_ST.notfiled[0]; x.tone = RX_ST.notfiled[1]; x.itc = 'Not yet: s.16(2)(aa)';
         if (x.two && x.tl.amt) { x.dv = tdR2(x.tl.amt - x.two.val); x.dd = x.tl.d && x.two.d ? Math.round((new Date(x.tl.d) - new Date(x.two.d)) / 864e5) : null; }
         x.todo = r.todo; x.short = 'Reverse the ITC by a Journal; ask the supplier to file'; }
+      if (typeof odSupName === 'function' && (!x.nm || x.nm === 'Name not in the portal file' || x.nm === x.g)) { const n = odSupName(x.g); if (n) x.nm = n; }
       if (r.o && r.o.am && r.o.src === '2B') { x.amd = 1; x.dyn = `Amended bill (B2BA), original no. ${r.o.am}` + (x.dyn ? ': ' + x.dyn : ''); x.short = 'Amended bill: check whether the original was claimed earlier'; }
       const o = r.o; if (!o || !o.hitV || !['match', 'match2', 'sent'].includes(x.key) || typeof tmLineCheck !== 'function') return;
       const v = o.hitV, E = (typeof TM !== 'undefined' && TM.lines[tmKey(v)]) || (v.ents && v.ents.length ? v.ents : null); if (!E) return;
@@ -23624,6 +23626,110 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
       x.key = 'diff'; x.label = RX_ST.diff[0]; x.tone = RX_ST.diff[1]; x.gstd = 1; x.dyn = m.msg; x.todo = m.fix; x.short = 'Correct the GST in Tally to the supplier\'s bill'; });
     return X; }; }
 }, 0));
+
+// =====================================================================
+// GST pages: names in letters, an Excel of what is not pushed, push guard rails, and lighter Tally reads (Dec 2026)
+// =====================================================================
+
+// ---- 1. Supplier name for a GSTIN, from everything Office Desk already has (no extra Tally read) ----
+// Order: a name typed here › the Tally ledger with this GSTIN › the 2B / 2A trade name of any bill of this GSTIN ›
+// the name on its bills already in Tally › the 2A one-line page › the recon tab's files / same PAN in another state.
+const OD_GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+function odSupName(g) { g = String(g || '').trim().toUpperCase(); if (!g) return '';
+  const ok = n => { n = String(n || '').trim(); return n && n.toUpperCase() !== g && !OD_GSTIN_RE.test(n.toUpperCase()) && n !== 'Party' ? n : ''; };
+  try { if (typeof P2 !== 'undefined') {
+    let n = ok(P2.names && P2.names[g]); if (n) return n;
+    const L = P2.led && P2.led.byG && P2.led.byG[g]; if (L && L.length) { const b = L.find(l => l.cred) || L.find(l => !l.debt && !l.duty) || L[0]; n = ok(b && b.n); if (n) return n; }
+    const inv = (P2.inv || []).find(o => o.g === g && ok(o.nm)); if (inv) return ok(inv.nm);
+    const v = ((P2.hist && P2.hist.bills) || []).find(x => (x.gst || x.pg) === g && ok(x.party)); if (v) return ok(v.party); } } catch (e) {}
+  try { if (typeof A2X !== 'undefined' && A2X.names) { const n = ok(A2X.names[g]); if (n) return n; } } catch (e) {}
+  try { if (typeof p2NameOf === 'function') { const n = ok(p2NameOf(g)); if (n) return n; } } catch (e) {}
+  return ''; }
+// letters: a supplier shown only by its GSTIN gets its name; with no name anywhere, the letter is addressed to
+// "The Proprietor / Authorised Signatory" (the GSTIN line stays in the address)
+function odFixParty(g) { if (!g) return g; const p = String(g.party || '').trim(), bad = !p || p === 'Party' || p.toUpperCase() === String(g.gstin || '').toUpperCase() || OD_GSTIN_RE.test(p.toUpperCase());
+  if (!bad) return g; const n = odSupName(g.gstin || p); return { ...g, party: n || 'The Proprietor / Authorised Signatory', gstin: g.gstin || (OD_GSTIN_RE.test(p.toUpperCase()) ? p.toUpperCase() : ''), noName: !n }; }
+(() => { if (typeof lkRender !== 'function') return; const _r = lkRender;
+  lkRender = function (key) { try { const kit = LK.kits[key]; if (kit && !kit._odName) { const g0 = kit.groups; kit.groups = function () { return (g0.apply(this, arguments) || []).map(odFixParty); }; kit._odName = 1; } } catch (e) {} return _r.apply(this, arguments); }; })();
+if (typeof p2LetterRows === 'function') { const _l = p2LetterRows; p2LetterRows = function () { return _l.apply(this, arguments).map(r => { const n = odSupName(r.ctin); return n && (!r.tradeName || OD_GSTIN_RE.test(String(r.tradeName).toUpperCase())) ? { ...r, tradeName: n } : r; }); }; }
+
+// ---- 2. Excel of every 2B / 2A bill that is not going to Tally, with the reason ----
+function odNotPushedRows() { if (typeof P2 === 'undefined') return [];
+  const lab = o => o.st === 'dup' ? 'Duplicate (left out)' : o.st === 'check' ? (o.follow ? 'In 2A, not in 2B' : 'Held: to check') : o.st === 'ready' && /^Pushed, but Tally did not take it/.test(o.why || '') ? 'Pushed, Tally refused it' : o.st === 'ready' && !o.tick ? 'Not ticked' : o.st === 'sent' ? 'Pushed, not yet found in Tally' : '';
+  return P2.inv.map(o => ({ o, l: lab(o) })).filter(x => x.l); }
+function odNotPushedXlsx() { const R = odNotPushedRows(); if (!R.length) return toast('Every bill is in Tally or pushed: nothing to list.', 'ok');
+  if (typeof rxBook !== 'function') return toast('Excel writer not available.', 'bad');
+  const co = (typeof TDK !== 'undefined' && TDK.company) || state.company || 'Company', per = (typeof p2Period === 'function' && p2Period()) || '';
+  const rows = [[{ v: `BILLS NOT PUSHED TO TALLY: ${String(co).toUpperCase()}${per ? ' · ' + p2MonTxt(p2Mon(per)) : ''}`, s: 7 }], [{ v: 'Every bill of the loaded GSTR-2B / 2A that is not going to Tally now, with the reason. Filter "Status".', s: 21 }], []];
+  rows.push(['#', 'Status', 'Supplier', 'GSTIN', 'Bill no.', 'Bill date', 'Taxable ₹', 'GST ₹', 'Bill value ₹', 'From', 'Reason'].map(c => ({ v: c, s: 5 })));
+  R.forEach(({ o, l }, i) => { const P = o.parts || [], gst = tdR2(P.reduce((s, p) => s + (+p.ig || 0) + (+p.cg || 0) + (+p.sg || 0) + (+p.ce || 0), 0)), tx = tdR2(P.reduce((s, p) => s + (+p.tx || 0), 0) || o.tx || 0);
+    rows.push([{ v: i + 1, s: 3 }, { v: l, s: /refused|Duplicate/.test(l) ? 12 : 11 }, { v: odSupName(o.g) || o.nm || '', s: 1 }, { v: o.g || '', s: 1 }, { v: o.no || '', s: 1 }, o.d ? { d: o.d, s: 4 } : { v: '', s: 1 },
+      { v: tx, s: 2 }, { v: gst || +o.tax || 0, s: 2 }, { v: tdR2(+o.tot || 0), s: 2 }, { v: o.src || '', s: 1 }, { v: String(o.why || '').replace(/\s+/g, ' ').trim(), s: 19 }]); });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(rxBook([{ name: 'Not pushed', rows, cols: [5, 26, 34, 17, 18, 11, 13, 12, 13, 6, 80], freeze: 'A5', filter: `A4:K${rows.length}`, tab: 'FFB45309' }]));
+  a.download = `Not_pushed_${String(co).replace(/[^\w]+/g, '_')}_${per || 'period'}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); toast(`Exported ${R.length} bill(s) not pushed, with reasons.`, 'ok'); }
+
+// ---- 3. Push guard rails (run by themselves; nothing for the user to do) ----
+// a) Same bill, same voucher ID: the voucher ID sent to Tally is made from the supplier GSTIN, kind and bill no., so
+//    sending the same bill again (second click, retry after a lost reply, another PC) cannot make a second voucher.
+// b) Tally changed since the check: right before pushing, Tally's change counter is read; if any voucher was entered or
+//    altered since the check, the check runs again first and bills now in Tally are left out.
+// c) Same bill ticked twice in one batch: only one is sent.
+// d) After the push: every pushed bill is looked for in Tally (bill no. and amount); not found, a different amount, or
+//    found twice is reported, and is listed in "Not pushed (Excel)".
+function odHash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36).toUpperCase(); }
+function odBillKey(o) { const no = typeof p2Loose === 'function' ? p2Loose(o.no || '') : String(o.no || '').replace(/\W+/g, '').toLowerCase(); const fy = o.d && typeof tdFyStart === 'function' ? tdFyStart(o.d).slice(0, 4) : ''; return `${o.g || ''}|${o.kind || 'INV'}|${no}|${fy}`; } // the financial year too: a supplier's bill no. can repeat next year
+if (typeof p2Xml === 'function') { const _x = p2Xml; p2Xml = function (sel) { const X = _x.apply(this, arguments);
+  try { const map = {}; X.blocks = X.blocks.map((b, i) => { const o = sel[i], old = X.ids[i]; if (!o || !old) return b; const id = 'TD-P2A-' + odHash(odBillKey(o)); map[old] = id; return b.split(`REMOTEID="${old}"`).join(`REMOTEID="${id}"`); }); X.ids = X.ids.map(id => map[id] || id); } catch (e) {}
+  return X; }; }
+if (typeof p2Check === 'function') { const _c = p2Check; p2Check = async function () { const r = await _c.apply(this, arguments); try { if (P2.checked && typeof tdfAlt === 'function') { TDF_C.at = 0; P2._alt = await tdfAlt(); } } catch (e) {} return r; }; }
+if (typeof p2Push === 'function') { const _p = p2Push; p2Push = async function (xmlOnly) {
+  if (!xmlOnly && state.live && !P2.busy) {
+    // c) one bill once
+    const seen = {}; let twice = 0; P2.inv.filter(o => o.tick).forEach(o => { const k = odBillKey(o); if (seen[k]) { o.tick = false; twice++; } else seen[k] = 1; });
+    if (twice) toast(`${twice} bill(s) were ticked twice: sent once.`, 'warn');
+    // b) Tally changed since the check?
+    try { if (typeof tdfAlt === 'function' && P2._alt) { TDF_C.at = 0; const now = await tdfAlt(); if (now && now !== P2._alt) { const before = P2.inv.filter(o => o.tick).length; P2.msg = 'Tally changed since the check: checking again before pushing…'; p2Render(); await p2Check(true); const after = P2.inv.filter(o => o.tick).length; if (before !== after) toast(`${before - after} bill(s) were entered in Tally meanwhile: left out.`, 'warn'); } } } catch (e) {}
+  }
+  const sent = xmlOnly ? [] : P2.inv.filter(o => o.tick).map(o => ({ o, k: odBillKey(o), amt: tdR2(o.rc ? o.tx : o.tot) }));
+  const r = await _p.apply(this, arguments);
+  if (sent.length && sent.some(x => x.o.st === 'sent' || x.o.st === 'tally')) odAfterPush(sent); // only when something went to Tally
+  return r; }; }
+async function odAfterPush(sent) { const t0 = Date.now(); while (Date.now() - t0 < 180000) { await new Promise(z => setTimeout(z, 1000)); if (!P2.busy && P2.checked) break; }
+  if (!P2.checked) return; const B = (P2.hist && P2.hist.bills) || [], loose = x => typeof p2Loose === 'function' ? p2Loose(x || '') : String(x || '').replace(/\W+/g, '').toLowerCase();
+  const miss = [], amt = [], dbl = [];
+  sent.forEach(({ o, amt: a }) => { const hits = B.filter(v => (v.gst || v.pg) === o.g && loose(v.no) === loose(o.no) && /purchase|debit/i.test(v.vt || ''));
+    if (!hits.length && o.st !== 'tally') { miss.push(o); return; }
+    if (hits.length > 1) dbl.push(o);
+    const t = hits.length ? Math.abs(+hits[0].amt || 0) : 0; if (t && a && Math.abs(t - Math.abs(a)) > 1) amt.push({ o, t, a }); });
+  P2.audit = { at: new Date().toISOString(), sent: sent.length, miss: miss.map(o => o.no), amt: amt.map(x => `${x.o.no}: Tally ₹${fmt(x.t)}, bill ₹${fmt(Math.abs(x.a))}`), dbl: dbl.map(o => o.no) };
+  miss.forEach(o => { if (o.st !== 'tally') { o.st = 'ready'; o.tick = false; o.why = `Pushed, but Tally did not take it${window.tdPushRefused && window.tdPushRefused.lines.length ? ': ' + window.tdPushRefused.lines.join(' · ') : ''}. It is listed in "Not pushed (Excel)".`; } });
+  const bad = miss.length + amt.length + dbl.length;
+  if (bad) toast(`Check after push: ${sent.length - miss.length} of ${sent.length} found in Tally.${miss.length ? ` Not found: ${miss.slice(0, 4).map(o => o.no).join(', ')}${miss.length > 4 ? '…' : ''}.` : ''}${amt.length ? ` Amount differs: ${amt.length}.` : ''}${dbl.length ? ` Found twice: ${dbl.map(o => o.no).join(', ')}.` : ''}`, 'bad');
+  try { p2Render(); } catch (e) {} }
+
+// ---- 4. Lighter on Tally: masters (ledgers, groups, voucher types…) are read again only when Tally's master counter
+// changed, and the copy is kept across reloads (in this browser, up to 12 hours), so opening the page again or checking
+// again does not read the masters from Tally again. Vouchers are not kept across reloads (a deleted voucher does not move
+// Tally's counter, so a kept copy could still show it): they keep the short in-memory reuse they had. Nothing heavier is
+// sent to Tally and requests still go one at a time.
+const ODC = { db: null, hits: 0 };
+function odcDb() { if (ODC.db) return ODC.db; ODC.db = new Promise(res => { try { const q = indexedDB.open('od_tally_cache', 1); q.onupgradeneeded = () => q.result.createObjectStore('c'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }); return ODC.db; }
+async function odcGet(k) { const db = await odcDb(); if (!db) return null; return new Promise(res => { try { const r = db.transaction('c').objectStore('c').get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); } catch (e) { res(null); } }); }
+async function odcPut(k, x) { const db = await odcDb(); if (!db) return; try { const st = db.transaction('c', 'readwrite').objectStore('c'); st.put({ x, t: Date.now() }, k);
+    const all = st.getAllKeys(); all.onsuccess = () => { const ks = all.result || []; if (ks.length > 40) ks.slice(0, ks.length - 40).forEach(z => st.delete(z)); }; } catch (e) {} }
+// A voucher list that came back cut off (Tally busy, answer truncated) would look like "fewer bills in Tally" and lead to
+// pushing bills again. So it is asked once more after a pause; still cut off, the check stops instead of guessing.
+if (typeof tdCollection === 'function') { const inner0 = tdCollection; tdCollection = async function (type, fetch, from, to) { const doc = await inner0(type, fetch, from, to);
+  if (!/^vouchers?$/i.test(type) || !doc || !doc.querySelector('parsererror')) return doc;
+  try { TDF_C.map.clear(); } catch (e) {} await new Promise(z => setTimeout(z, 2000)); const d2 = await inner0(type, fetch, from, to);
+  if (d2 && !d2.querySelector('parsererror')) return d2; throw new Error("Tally's answer was cut off twice: nothing was decided from it. Try again when Tally is free"); }; }
+if (typeof tdCollection === 'function') { const inner = tdCollection; tdCollection = async function (type, fetch, from, to) {
+  try { if (/^vouchers?$/i.test(type) || /balance|closing|opening|amount/i.test(fetch || '') || typeof tdfAlt !== 'function' || !state.live) return inner(type, fetch, from, to);
+    const alt = await tdfAlt(); if (!alt) return inner(type, fetch, from, to); const [co, , m] = alt.split('|'); if (!m) return inner(type, fetch, from, to);
+    const k = `${co}|${m}|${type}|${fetch}|${from || ''}|${to || ''}`, hit = await odcGet(k);
+    if (hit && hit.x && Date.now() - hit.t < 12 * 3600e3) { ODC.hits++; return new DOMParser().parseFromString(hit.x, 'text/xml'); }
+    const doc = await inner(type, fetch, from, to); try { const x = new XMLSerializer().serializeToString(doc); if (x.length < 25e6 && /<ENVELOPE|<[A-Z]/.test(x) && !/<LINEERROR>|<EXCEPTION>/i.test(x.slice(0, 4000))) odcPut(k, x); } catch (e) {}
+    return doc; } catch (e) { return inner(type, fetch, from, to); } }; }
 
 // ===== Bank statement → Tally: Suspense ledger by its Tally name, and bulk "send lines without a ledger to Suspense" (Dec 2026)
 // The Suspense ledger is picked from the company's own Tally ledgers (a company may have "Suspense" and "Suspens A/c";
