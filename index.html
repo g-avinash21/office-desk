@@ -3472,7 +3472,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field span-2"><label>Bank ledger in Tally</label><input id="pdLedger" list="dlLedgers" data-grp="bank" placeholder="found from the account number" oninput="this.dataset.manual=this.value?1:''"><small id="pdLedgerHint" class="field-hint"></small></div>
             </div>
             <div class="pd-drop pd-drop-row">
-              <div class="pd-drop-main"><input type="file" id="pdFile" accept="application/pdf,.pdf,.xlsx,.xls,.csv" onchange="pdFileChosen(this)"><small>PDF (also scanned) · Excel · CSV: any number of pages</small></div>
+              <div class="pd-drop-main"><input type="file" id="pdFile" accept="application/pdf,.pdf,.xlsx,.xls,.csv,.txt" onchange="pdFileChosen(this)"><small>PDF (also scanned) · Excel · CSV: any number of pages</small></div>
               <button class="btn" onclick="pdConvert()" title="Read the chosen file again, e.g. after typing the password">Read again</button>
             </div>
             <div style="margin-top:8px;font-size:13px" id="pdStatus"></div>
@@ -5081,7 +5081,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 07:26 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 11:03 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -23468,6 +23468,32 @@ function odActBar() { if (!document.documentElement.classList.contains('rv-d')) 
   if (!b) { b = document.createElement('div'); b.id = 'odActBar'; b.className = 'od-actbar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Main action'); document.body.appendChild(b); }
   if (b._h !== h) { b._h = h; b.innerHTML = h; } document.body.classList.add('od-has-actbar'); }
 (() => { const go = () => { odActBar(); setInterval(() => { if (!document.hidden) odActBar(); }, 700); }; document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : setTimeout(go, 0); })();
+
+// ---- Bank statements as fixed-width text (e.g. HDFC net banking "Statement of accounts" .txt) ----
+// Columns are taken from the dashed rule under the header (--------  ------  …), so amounts never slip into the wrong column.
+// A narration that wraps onto the next lines is joined back; page headers, "**Continue**" and the summary are left out.
+function tdFixedWidthStmt(text) {
+  const L = String(text || '').replace(/\r/g, '').split('\n');
+  const isRule = l => /^-{4,}(\s+-{4,}){4,}\s*$/.test(l);
+  const r0 = L.findIndex(isRule); if (r0 < 0) return null;
+  const hdr = L[r0 + 1] || '';
+  if (!/date/i.test(hdr) || !/balance|amount|amt|withdraw|deposit|debit|credit/i.test(hdr)) return null;
+  const spans = [...L[r0].matchAll(/-+/g)].map(m => m.index);
+  const names = hdr.split(/\t+|\s{2,}/).map(x => x.trim()).filter(Boolean);
+  if (names.length !== spans.length) return null;
+  const dateRe = /^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\s/, nA = spans[1], nB = spans[2];
+  const meta = L.slice(0, r0).map(l => l.trim().split(/\s{3,}/).filter(Boolean)).filter(c => c.length);
+  const rows = []; let cur = null;
+  for (let i = r0 + 2; i < L.length; i++) {
+    const l = L[i].replace(/\t/g, '    ');
+    if (/STATEMENT SUMMARY|End Of Statement/i.test(l) || /^\*{6,}/.test(l)) break;
+    if (dateRe.test(l)) { cur = spans.map((a, k) => l.slice(a, k + 1 < spans.length ? spans[k + 1] : undefined)); rows.push(cur); continue; }
+    if (cur && !l.slice(0, nA).trim() && l.slice(nA, nB).trim() && !l.slice(nB).trim()) cur[1] += l.slice(nA, nB).padEnd(nB - nA);
+  }
+  if (!rows.length) return null;
+  return [...meta, names, ...rows.map(r => r.map(c => c.replace(/\s+/g, ' ').trim()))];
+}
+(() => { const base = pdTableRows; pdTableRows = function (text) { try { const g = tdFixedWidthStmt(text); if (g) return g; } catch (e) { console.warn('fixed-width statement', e); } return base.apply(this, arguments); }; })();
 
 // ===== Bank statement → Tally: Suspense ledger by its Tally name, and bulk "send lines without a ledger to Suspense" (Dec 2026)
 // The Suspense ledger is picked from the company's own Tally ledgers (a company may have "Suspense" and "Suspens A/c";

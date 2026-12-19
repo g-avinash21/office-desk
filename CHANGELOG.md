@@ -3,6 +3,7 @@
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
 ## 2026-12-19
+- **Bank statements as fixed-width text (HDFC net banking .txt) are read correctly.** Columns are taken from the dashed line under the header, wrapped narrations are joined back, page headers and the summary are skipped. Works in Statement to Tally, the bank import screen, Analyse statements and Bank reconciliation; the Statement to Tally file dialog now lists .txt too. Tested on an HDFC current account statement for Nov 2026: 92 entries (33 debits, 59 credits), debits and credits equal to the bank's own summary, all 92 rows tie to the running balance.
 - **Top bar: the sun / moon switch is removed.** Light / Dark is chosen in the Tally connection panel (click Offline / Online). The remaining items are evenly spaced; the client and year dropdowns are as wide as their text, with a small arrow.
 
 ## 2026-12-18
