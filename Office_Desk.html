@@ -5081,7 +5081,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 12:10 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.19 · Updated on 19-12-2026 19:10 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -21797,7 +21797,7 @@ function rxKey(r) { const o = r.o, per = rxPerIso();
 function rxItc(r) { const k = r.it && r.it.k; if (k === 'no') return 'No (office rule)'; if (k === 'blk') return 'Blocked s.17(5)'; if (k === 'chk') return 'Confirm s.17(5)';
   if (r.st === 'notfiled' || r.st === 'cn' || r.st === 'follow') return 'Not yet: s.16(2)(aa)'; return 'Yes'; }
 function rxRows() { const R = p2uRows(), rec = (P2R.out && P2R.out.rows) || [], recBy = {}; rec.forEach(x => String(x.rawDocNo || '').split(' / ').forEach(n => { recBy[x.ctin + '|' + grCore(n)] = x; }));
-  return R.map(r => { const o = r.o, key = rxKey(r), sg = o && o.kind === 'CN' ? -1 : 1, P = o ? o.parts || [] : [], s = f => tdR2(sg * P.reduce((t, p) => t + (+p[f] || 0), 0));
+  return R.map(r => { const o = r.o || (r.st === 'follow' && r.i != null ? P2.inv[r.i] : null), key = rxKey(r) /* a 2A-only row carries its bill by index: bill no., date and tax come from it */, sg = o && o.kind === 'CN' ? -1 : 1, P = o ? o.parts || [] : [], s = f => tdR2(sg * P.reduce((t, p) => t + (+p[f] || 0), 0));
     const two = o && o.src === '2B' ? { no: o.no, d: o.d, tx: s('tx'), ig: s('ig'), cg: s('cg'), sg: s('sg'), ce: s('ce'), val: tdR2(sg * (o.tot || 0)) } : r.st === 'follow' && o ? { no: o.no, d: o.d, tx: s('tx'), ig: s('ig'), cg: s('cg'), sg: s('sg'), ce: s('ce'), val: tdR2(o.tot || 0), a2: 1 } : null;
     if (two) two.gst = tdR2(two.ig + two.cg + two.sg + two.ce);
     let tl = null; const h = o && o.hitV, rc = o ? recBy[o.g + '|' + grCore(o.no)] : rec.find(x => x.bucket === 'BOOKS_ONLY' && x.ctin === r.g && x.rawDocNo === r.no);
@@ -21806,7 +21806,7 @@ function rxRows() { const R = p2uRows(), rec = (P2R.out && P2R.out.rows) || [], 
     if (tl && sg < 0) tl.amt = -Math.abs(tl.amt);
     const kind = o ? (o.kind === 'CN' ? 'Credit note' : o.kind === 'DN' ? 'Debit note' : 'Invoice') : (r.st === 'cn' ? 'Credit note' : 'Invoice');
     const dv = two && tl && tl.amt ? tdR2(tl.amt - two.val) : null, dd = two && tl && tl.d && two.d ? Math.round((new Date(tl.d) - new Date(two.d)) / 864e5) : null;
-    return { key, label: RX_ST[key][0], tone: RX_ST[key][1], kind, g: r.g || '', nm: r.nm || '', two, tl, dv, dd, itc: rxItc(r), law: r.it ? r.it.law : '', why: typeof p2sWhy === 'function' ? String(p2sWhy(r) || '') : '', todo: String(r.todo || '').replace(/\s+/g, ' ').trim(), r }; }); }
+    return { key, label: RX_ST[key][0], tone: RX_ST[key][1], kind, g: r.g || '', nm: r.nm && r.nm !== r.g ? r.nm : (r.g ? 'Name not in the portal file' : ''), two, tl, dv, dd, itc: rxItc(r), law: r.it ? r.it.law : '', why: typeof p2sWhy === 'function' ? String(p2sWhy(r) || '') : '', todo: String(r.todo || '').replace(/\s+/g, ' ').trim(), r }; }); }
 function rxSum(L) { const t = { n: L.length, tx: 0, ig: 0, cg: 0, sg: 0, ce: 0, gst: 0, val: 0, tl: 0 }; L.forEach(x => { if (x.two) ['tx', 'ig', 'cg', 'sg', 'ce', 'gst', 'val'].forEach(k => t[k] += x.two[k]); if (x.tl) t.tl += x.tl.amt; });
   Object.keys(t).forEach(k => { if (k !== 'n') t[k] = tdR2(t[k]); }); return t; }
 
@@ -21869,7 +21869,7 @@ function rxXlsx() { if (!P2.inv.some(o => o.src === '2B')) return toast('Load th
   const COLS = ['S.No', 'Kind', 'Status', 'In short', 'GSTIN', 'Supplier', 'Bill no.', 'Bill date', 'Taxable ₹', 'IGST ₹', 'CGST ₹', 'SGST ₹', 'Cess ₹', 'Total GST ₹', 'Bill value ₹', 'Voucher', 'Bill no. in Tally', 'Date in Tally', 'Bill total ₹', 'Tally − 2B ₹', 'Days apart', 'ITC', 'Reason (from the figures)', 'What to do', 'In 2B', 'In Tally'];
   const WID = [6, 11, 30, 44, 17, 32, 18, 11, 13, 11, 11, 11, 9, 12, 13, 15, 18, 11, 13, 12, 8, 17, 42, 60, 7, 8];
   const detail = (name, L, tab, note) => { const rows = headBlock(`GSTR-2B RECONCILIATION · ${name.toUpperCase()}`); if (note) rows.splice(4, 1, [{ v: note, s: 21 }]);
-    rows.push([{ v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: 'As per GSTR-2B', s: 6 }, ...Array(8).fill({ v: '', s: 6 }), { v: 'As per Tally', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: 'Difference', s: 6 }, { v: '', s: 6 }, { v: 'ITC and action', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }]);
+    rows.push([{ v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: L.some(x => x.two && x.two.a2) ? (L.every(x => x.two && x.two.a2) ? 'As per GSTR-2A' : 'As per GSTR-2B (GSTR-2A for "In 2A" rows)') : 'As per GSTR-2B', s: 6 }, ...Array(8).fill({ v: '', s: 6 }), { v: 'As per Tally', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: 'Difference', s: 6 }, { v: '', s: 6 }, { v: 'ITC and action', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }, { v: '', s: 6 }]);
     const h = rows.length; rows.push(Object.assign(COLS.map(c => ({ v: c, s: 5 })), { ht: 30 }));
     L.forEach((x, i) => { const t = x.two || {}, l = x.tl || {}; rows.push([{ v: i + 1, s: 3 }, T(x.kind), { v: x.label, s: toneS(x.tone) }, { v: x.short || '', s: 19 }, T(x.g), T(x.nm), T(t.no || ''), x.two ? D(t.d) : T(''), ...(x.two ? [N(t.tx), N(t.ig), N(t.cg), N(t.sg), N(t.ce), N(t.gst, 22), N(t.val)] : Array(7).fill(T(''))),
       T(x.tl ? [l.vt, l.vno].filter(Boolean).join(' ') : ''), T(l.no || ''), x.tl ? D(l.d) : T(''), x.tl ? N(l.amt) : T(''), x.dv == null ? T('') : N(x.dv, 18), x.dd == null ? T('') : { v: x.dd, s: 3 }, { v: x.itc, s: /^Yes/.test(x.itc) ? 1 : /^No|Blocked/.test(x.itc) ? 13 : 11 }, { v: x.dyn || x.why, s: 19 }, { v: x.todo, s: 19 }, T(x.two && !x.two.a2 ? 'Yes' : 'No'), T(x.tl ? 'Yes' : 'No')]); });
