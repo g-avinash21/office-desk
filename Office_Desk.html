@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 14:20 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 14:27 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -24788,6 +24788,21 @@ function odItcPaint() {
       toast(`Tally has ${state.company} open, not ${ga.trade}: books not read.`, 'warn'); return; }
     return _b.apply(this, arguments);
   };
+})();
+// ===== GST Abstract: taxable vs exempt sales split (Dec 2026) =====
+// Sales are compared as taxable + exempt together, so a month where exempt sales went into 3B Table 3.1(a) as taxable
+// (or the reverse) showed nil in the month table, while the year table showed the taxable line off by lakhs. Each such
+// month is now listed under "Differences to explain", with the amount and what it means for GSTR-9.
+(() => {
+  if (typeof gaDiffs !== 'function') return; const _d = gaDiffs;
+  gaDiffs = function () { const out = _d.apply(this, arguments); try { const R = ga.r3 || {}, B = ga.books || {};
+    GA_MON.forEach((m, i) => { const r = R[i], b = B[i]; if (!r || !b) return;
+      const dt = tdR2((+r.tx || 0) - (+b.tx || 0)), de = tdR2((+r.ex || 0) - (+b.ex || 0));
+      if (Math.abs(dt) <= 1 || Math.abs(dt + de) > Math.max(1, Math.abs(dt) * 0.001)) return; // only a pure split: total sales agree
+      out.push([m, 'Sales split: taxable vs exempt', +r.tx || 0, +b.tx || 0, dt, dt > 0
+        ? `3B Table 3.1(a) shows ₹${fmt(dt)} more taxable sales, and 3.1(c) ₹${fmt(-de)} less exempt / nil, than the books: exempt or nil-rated sales were filed as taxable. No tax effect. In GSTR-9, report them as exempt / nil (Table 5), not taxable (Table 4).`
+        : `3B Table 3.1(a) shows ₹${fmt(-dt)} less taxable sales, and 3.1(c) ₹${fmt(de)} more exempt / nil, than the books: taxable sales were filed as exempt, or the books post taxable sales to an exempt ledger. Check the tax on them. In GSTR-9, report each in its own table (Table 4 taxable, Table 5 exempt / nil).`]); });
+  } catch (e) {} return out; };
 })();
 
 // ===== Ledger fields: only ledgers synced from Tally (Dec 2026) =====
