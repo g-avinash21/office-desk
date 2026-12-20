@@ -4,6 +4,8 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-20
 
+- Loan papers, any lender: a statement of account that mentions a sanction letter, welcome letter or Key Facts Statement in a footnote (TVS Credit: "as specified in the Key Fact Statement") is read as a statement of dues and receipts, not as that letter. A "Repayment Details" table (instalment no., due date, due amount, received amount) is recognised as dues. More facts: first EMI from "Instl. Period", loan date from "Agreement Date" or "Disbursed Date". Every loan paper checked before keeps its kind.
+
 - Office Desk Auto.bat now keeps Office Desk up to date: each time it starts, when the PC is online, it fetches the latest Office_Desk.html from the website into its folder (only if it changed; the copy in use is kept as Office_Desk_old.html), checks the download is the real page, then opens it. Offline, or if the website cannot be reached, it opens the copy already in the folder as before.
 
 - Loan papers, tax note: now follows the year of the figures. From tax year 2026-27 it cites the Income-tax Act, 2025 (home loan: interest s.22(1)(b), principal s.123 with Schedule XV; education loan: s.129; business interest: s.32(b); old regime only, not under s.202), with the 1961 section alongside; for FY 2025-26 and earlier it cites the 1961 Act (s.24(b), s.80C, s.80E, s.36(1)(iii)) with the 2025 section alongside.
