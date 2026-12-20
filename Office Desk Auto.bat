@@ -61,13 +61,19 @@ pause
 goto :eof
 
 ###BRIDGE###
-# Office Desk local bridge — Concept by Avinash G
+# Office Desk local bridge - Concept by Avinash G
 # Forwards browser requests to TallyPrime's HTTP port with CORS headers. Listens on 127.0.0.1 only.
 $Port=[int]$env:BPORT; $TallyPort=[int]$env:TPORT; $ImportFile=""
 $tally = "http://127.0.0.1:$TallyPort"
 function Send-Tally([string]$body, [int]$tp = $TallyPort) {
   $bytes = [Text.Encoding]::UTF8.GetBytes($body)
-  return (Invoke-WebRequest -Uri "http://127.0.0.1:$tp" -Method Post -Body $bytes -ContentType 'text/xml; charset=utf-8' -UseBasicParsing -TimeoutSec 180).Content
+  $r = Invoke-WebRequest -Uri "http://127.0.0.1:$tp" -Method Post -Body $bytes -ContentType 'text/xml; charset=utf-8' -UseBasicParsing -TimeoutSec 180
+  # read Tally's answer the way Tally wrote it: UTF-16 by its byte mark or charset, else UTF-8 (never Latin-1, which spoils the rupee sign and non-English names)
+  $raw = $r.RawContentStream.ToArray(); $ct = [string]$r.Headers['Content-Type']
+  if ($raw.Length -ge 2 -and $raw[0] -eq 0xFF -and $raw[1] -eq 0xFE) { return [Text.Encoding]::Unicode.GetString($raw, 2, $raw.Length - 2) }
+  if ($raw.Length -ge 3 -and $raw[0] -eq 0xEF -and $raw[1] -eq 0xBB -and $raw[2] -eq 0xBF) { return [Text.Encoding]::UTF8.GetString($raw, 3, $raw.Length - 3) }
+  if ($ct -match 'charset\s*=\s*"?utf-?16') { return [Text.Encoding]::Unicode.GetString($raw) }
+  return [Text.Encoding]::UTF8.GetString($raw)
 }
 if ($ImportFile) {
   $xml = Get-Content -Raw -Encoding UTF8 $ImportFile
@@ -86,7 +92,7 @@ try { $listener.Start() } catch {
 Write-Host "Office Desk bridge running on http://127.0.0.1:$Port  ->  TallyPrime $tally   (Ctrl+C to stop)" -ForegroundColor Green
 while ($listener.IsListening) {
   $ctx = $listener.GetContext(); $req = $ctx.Request; $res = $ctx.Response
-  # Only this file (Origin: null) or localhost pages may use the bridge — websites cannot write to your Tally
+  # Only this file (Origin: null) or localhost pages may use the bridge: websites cannot write to your Tally
   $origin = $req.Headers['Origin']
   $allowed = (-not $origin) -or ($origin -eq 'null') -or ($origin -match '^https?://(localhost|127\.0\.0\.1)(:\d+)?$') -or ($origin -eq 'https://g-avinash21.github.io')
   if ($origin -and $allowed) { $res.Headers.Add('Access-Control-Allow-Origin', $origin); $res.Headers.Add('Vary', 'Origin') }
@@ -102,20 +108,23 @@ while ($listener.IsListening) {
       $reader = New-Object System.IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)
       # several TallyPrime instances: the page names the port (9000-9099 on this PC only)
       $tp = $TallyPort; $hp = $req.Headers['X-Tally-Port']; if ($hp -match '^90\d\d$') { $tp = [int]$hp }
-      $out = Send-Tally ($reader.ReadToEnd()) $tp; $ctype = 'text/xml; charset=utf-8'
+      $sw = [Diagnostics.Stopwatch]::StartNew(); $out = Send-Tally ($reader.ReadToEnd()) $tp; $ctype = 'text/xml; charset=utf-8'
       Write-Host ("[{0}] Forwarded voucher XML to Tally" -f (Get-Date -Format 'HH:mm:ss'))
+      if ($sw.Elapsed.TotalSeconds -gt 10) { Write-Host ("  Tally took {0:N0} s to answer: it was busy, not stuck." -f $sw.Elapsed.TotalSeconds) -ForegroundColor Yellow }
     }
     elseif ($path -eq '/api/ping') { $out = '{"ok":true}' }
     elseif ($path -eq '/api/status') {
-      try { $c = Send-Tally '<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Function</TYPE><ID>$$String</ID></HEADER><BODY><DESC><FUNCPARAMLIST><PARAM>##SVCurrentCompany</PARAM></FUNCPARAMLIST></DESC></BODY></ENVELOPE>'
-            $name = ([regex]::Match($c, '<RESULT[^>]*>(.*?)</RESULT>')).Groups[1].Value
-            $out = '{"ok":true,"tally":true,"company":"' + ($name -replace '"', "'") + '"}' }
-      catch { $out = '{"ok":true,"tally":false}' }
+      # same Tally port as /api/tally (the page names it when several TallyPrime instances run)
+      $tp = $TallyPort; $hp = $req.Headers['X-Tally-Port']; if ($hp -match '^90\d\d$') { $tp = [int]$hp }
+      try { $c = Send-Tally '<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Function</TYPE><ID>$$String</ID></HEADER><BODY><DESC><FUNCPARAMLIST><PARAM>##SVCurrentCompany</PARAM></FUNCPARAMLIST></DESC></BODY></ENVELOPE>' $tp
+            $name = [System.Net.WebUtility]::HtmlDecode(([regex]::Match($c, '<RESULT[^>]*>(.*?)</RESULT>')).Groups[1].Value)
+            $out = (@{ ok = $true; tally = $true; company = $name; port = $tp } | ConvertTo-Json -Compress) }
+      catch { $out = (@{ ok = $true; tally = $false; port = $tp } | ConvertTo-Json -Compress) }
     }
     elseif ($path -eq '/api/drafts') { $out = '{"drafts":[]}' }
     else { $code = 404; $out = '{"error":"not found"}' }
   } catch {
-    $code = 502; $out = '{"error":"' + ($_.Exception.Message -replace '"', "'") + '"}'
+    $code = 502; $out = (@{ error = [string]$_.Exception.Message } | ConvertTo-Json -Compress)
   }
   $buf = [Text.Encoding]::UTF8.GetBytes($out)
   $res.StatusCode = $code; $res.ContentType = $ctype; $res.ContentLength64 = $buf.Length
