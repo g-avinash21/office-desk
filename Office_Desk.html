@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 06:48 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 07:06 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -5330,8 +5330,14 @@ function fuzzyScore(qRaw, cRaw) {
 function resolveLedger(narration, debit, credit) {
   const up = narration.toUpperCase();
   const flow = credit > 0 ? 'Receipt' : 'Payment';
-  if (/(CASH DEPOSIT|CASH DEP|ATM WDL|SELF WDL|CHQ WDL|CASH WITHDRAWAL|CASH WDL)/.test(up)) {
-    return { ledger: 'Cash', vchType: 'Contra', score: 0.99, note: 'Contra Auto' };
+  // cash taken out of / put into the bank is a Contra with Cash (ATM, self cheque, cash deposit machine); ATM fees and card buys are not
+  const notCash = /CHG|CHARGE|\bFEE|\bGST\b|\bAMC\b|ANNUAL|INTERCHANGE|\bPOS\b|PURCHASE|ECOM/.test(up);
+  const cashOut = debit > 0 && /\bATM\b|\bATW\b|\bNFS\b|\bCWDR\b|\bCASH\s*(WDL|WD|W\/D|WITHDRAW\w*|PAID)\b|\bSELF\s*(WDL|CHQ|CHEQUE)\b|\bCHQ\s*WDL\b|\bCASH\s*CHQ\b|\bBY\s*SELF\b|\bPAID\s*SELF\b|\b(CHQ|CHEQUE)\b.*\bSELF\b|\bSELF\b.*\b(CHQ|CHEQUE)\b/.test(up);
+  // a failed ATM withdrawal credited back is also on Cash, so the two net to nil in the cash book
+  const cashIn = credit > 0 && (/\bCASH\s*(DEP\w*|DPST|CR)\b|\bBY\s*CASH\b|\bCDM\b|\bBNA\b|\bATM\b.*\bDEP/.test(up) || (/\b(ATM|ATW|NFS|CWDR)\b/.test(up) && /REV|RVSL|REVERSAL|FAIL|DECLIN|RETURN|REFUND/.test(up)));
+  if (!notCash && (cashOut || cashIn)) {
+    const cl = (typeof state !== 'undefined' && (state.ledgers || []).find(l => /cash-in-hand/i.test(l.parent || '') && /^cash\b/i.test(l.name))) || (typeof state !== 'undefined' && (state.ledgers || []).find(l => /cash-in-hand/i.test(l.parent || '')));
+    return { ledger: cl ? cl.name : 'Cash', vchType: 'Contra', score: 0.99, note: 'Contra Auto' };
   }
   if (/(SMS CHARGE|BANK CHARGE|AMC CHARGE|IMPS CHG|NEFT CHG|CARD FEE|FOLIO CHG|MIN BAL|SERVICE CHARGE)/.test(up)) {
     return { ledger: 'Bank Charges', vchType: 'Payment', score: 0.98, note: 'GST Split' };
@@ -10197,13 +10203,17 @@ function mbSnap(name, narr) {
   pool.forEach(l => { const sc = smartLedgerScore(name, l.name); if (sc > bs) { bs = sc; best = l.name; } });
   return bs >= 0.72 ? { name: best, ok: true, score: bs } : { name, ok: false };
 }
+// a Cash-in-Hand ledger (by its group in Tally, or named Cash)
+function odIsCashLed(n) { const x = String(n || ''); return /^cash\b/i.test(x) || (state.ledgers || []).some(l => l.name.toLowerCase() === x.toLowerCase() && /cash-in-hand/i.test(l.parent || '')); }
 function mbResolve(narr, wd, dep) {
   const kw = mbKeyword(narr), rules = mbRules(), dir = dep > 0 ? 'CR' : 'DR', vt = dep > 0 ? 'Receipt' : 'Payment';
-  if (kw && rules[kw]) return { ledger: rules[kw], vchType: vt, score: 0.97, src: 'Learned' };
+  if (kw && rules[kw]) return { ledger: rules[kw], vchType: odIsCashLed(rules[kw]) ? 'Contra' : vt, score: 0.97, src: 'Learned' };
   const nb = TL.predict(narr, dir, wd || dep);
-  if (nb && nb.p >= 0.8) return { ledger: nb.ledger, vchType: /^cash$/i.test(nb.ledger) ? 'Contra' : vt, score: Math.min(0.96, nb.p), src: 'AI-learn' };
+  if (nb && nb.p >= 0.8) return { ledger: nb.ledger, vchType: odIsCashLed(nb.ledger) ? 'Contra' : vt, score: Math.min(0.96, nb.p), src: 'AI-learn' };
   const r = typeof resolveLedger === 'function' ? resolveLedger(narr, wd, dep) : { ledger: 'Suspense A/c', vchType: vt, score: 0 };
   if ((r.score || 0) < 0.6) { return { ledger: (typeof tdSuspense === 'function' && tdSuspense()) || 'Suspense A/c', vchType: vt, score: r.score || 0, src: 'Unidentified' }; }
+  // Cash only from the cash rule (ATM, self cheque, cash deposit) or what the office taught: a name that merely looks like "Cash" (CASHEW, CASH CREDIT) is not cash
+  if (odIsCashLed(r.ledger) && r.note !== 'Contra Auto') return { ledger: (typeof tdSuspense === 'function' && tdSuspense()) || 'Suspense A/c', vchType: vt, score: 0.3, src: 'Unidentified' };
   const sn = mbSnap(r.ledger || 'Suspense A/c', narr);
   if (!sn.ok && state.live) { const su0 = typeof tdSuspense === 'function' && tdSuspense(), su = su0 && inTally(su0) ? { name: su0 } : state.ledgers.find(l => /suspen[cs]/i.test(l.name) && inTally(l.name)); return { ledger: su ? su.name : 'Suspense A/c', vchType: vt, score: 0.4, src: `Not in Tally (${r.ledger})` }; }
   return { ledger: sn.name, vchType: r.vchType || vt, score: sn.ok ? (r.score || 0) : Math.min(0.5, r.score || 0), src: sn.ok ? 'Engine' : 'New ledger' };
@@ -16470,8 +16480,9 @@ const TD_GEN_RULES = [
   { re: 'MIN(IMUM)? ?BAL(ANCE)? ?CHG|INSUFFICIENT MINIMUM BALANCE|NON[- ]MAINTENANCE|AQB SER|INSTA ?ALERT|SMS (CHG|CHARGES)|IMPS CHARGES|NEFT CHG|RTGS CHG|CHQ RETN CHG|CHEQUE RETURN CHARGES|LATE SETTLEMENT FEE|SERVICE CHARGES|DEBIT CARD (AMC|ANNUAL)|CHQ BOOK|CHEQUE BOOK', dir: 'DR', ledger: ['Bank Charges', 'Bank Charge'] },
   { re: '^GST (ON|CHQ)|\\b[CSI]GST ON\\b', dir: 'DR', ledger: ['Input GST on Bank Charges', 'Bank Charges'] },
   { re: 'SBINT FOR THE PERIOD|\\bSB INT|\\bINT\\.? ?PD\\b|INTEREST CREDIT|CREDIT INTEREST', dir: 'CR', ledger: ['Bank Interest', 'Interest Received', 'Interest on Savings Bank', 'Interest Income'] },
-  { re: '^SELF$|^SELF[- ]|CASA\\.? CHEQUE WITHDRAWAL|CASH WDL|ATM WDL|ATM CASH', dir: 'DR', ledger: ['Cash'] },
-  { re: 'BY CASH|CASH DEP', dir: 'CR', ledger: ['Cash'] },
+  { re: '\\bATM\\b.*\\b(CHG|CHARGES?|FEE)\\b|\\b(CHG|CHARGES?|FEE)\\b.*\\bATM\\b', dir: 'DR', ledger: ['Bank Charges', 'Bank Charge'] },
+  { re: '^(?!.*\\b(CHG|CHARGES?|FEE|GST)\\b)(?:^SELF$|^SELF[- ]|CASA\\.? CHEQUE WITHDRAWAL|\\bCASH WDL\\b|\\bATM WDL\\b|\\bATM CASH\\b)', dir: 'DR', ledger: ['Cash'] },
+  { re: '\\bBY CASH\\b|\\bCASH DEP', dir: 'CR', ledger: ['Cash'] },
   { re: 'BESCOM|MESCOM|HESCOM|GESCOM|CESC\\b|TNEB|MSEDCL|BSES|ELECTRICITY', dir: 'DR', ledger: ['Electricity Charges', 'Electricity'] }
 ];
 (() => { const _m = mbResolve; mbResolve = function (narr, wd, dep) {
@@ -19207,7 +19218,7 @@ const TD_SECTIONS = [
   { key: 'parties', label: 'Parties', icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/>', tabs: [['dues', 'Outstandings & receipts'], ['fifo', 'FIFO bill clearing'], ['msme', 'MSME 43B(h) ageing']] },
   { key: 'reports', label: 'Reports & audit', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', tabs: [['vfs', 'Vertical financials'], ['depr', 'Depreciation'], ['comp', 'Audit pack & health check']] },
   { key: 'tools', label: 'Tools', icon: '<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4z"/>', tabs: [['pdft', 'PDF tools'], ['history', 'Push history & undo'], ['mcp', 'AI approvals']] }];
-const TD_PURPOSE = {"a2x": "Puts each GSTR-2A invoice on one line, split by GST rate, and gives an Excel with working formulas. Takes only the right client's 2A for the month.", "overview": "Where each company stands this month: what is done, what is pending, what needs a look.", "deadlines": "A calendar of the statutory dates, then every client's own due dates below.", "guide": "How each screen works, and the printable handbook for staff.", "pdf": "Turns a bank statement (PDF, Excel or CSV) into Tally vouchers, with the ledger for each line suggested.", "mb": "Reads many statements at once for a quick view of cash flow, big credits and repeated parties: no posting.", "brs": "Matches the bank statement with the bank ledger in Tally and lists what is not cleared on either side.", "suspense": "Clears entries parked in Suspense by finding the party and bill they belong to.", "splitter": "Enters many vouchers at once from a sheet: journals, payments, receipts: after checking each one.", "bulk": "Books day-wise sales from UPI, POS or a sales sheet with the GST split by rate.", "mexp": "Creates the same expense entries every month (rent, salary, interest) in one go.", "stage": "Purchase bills wait here and are checked (GSTIN, tax, duplicates) before they reach Tally.", "daybook": "Changes many existing vouchers at once: ledger, date, voucher type: instead of one by one.", "dues": "Who owes what and to whom: bill-wise outstandings, receipts against sales bills, party ledger recon.", "fifo": "Settles open bills oldest-first against payments and receipts left on account.", "msme": "Payments to MSME suppliers older than 45 days: disallowed u/s 43B(h) until paid.", "gstrrecon": "Which purchase bills are in the portal (2B, 2A, IMS) and which are not: what credit is safe to take.", "gstr2b": "Books the portal's purchase bills and credit notes into Tally: leaving out duplicates and bills already entered.", "n2a": "Bills in Tally that suppliers have not uploaded: the 180-day watch and the letters to send them.", "gabs": "Every month's GSTR-3B as filed, side by side with what the books in Tally say.", "gstr1": "Each sales invoice in GSTR-1 against the sales in Tally: what was reported but not booked, and the other way.", "gret": "Outward supplies month by month, with cess: what was reported in GSTR-1, paid in 3B and booked in Tally.", "it2025tds": "Works out TDS for each payment under the IT Act 2025, including 194Q-type and partner payments.", "tds26as": "TDS shown in Form 26AS against the TDS receivable in the books, party by party.", "advtax": "Tax for the year, the four instalments and the interest if one is missed.", "vfs": "Financial statements in the ICAI format for non-corporate entities, from the trial balance.", "depr": "Income-tax depreciation by block of assets (WDV), with the half-rate rule for assets used under 180 days.", "comp": "Checks the books for what usually draws a notice or an audit remark, with the section and the fix.", "pdft": "Merge, split, unlock, protect, number and stamp PDFs: on this computer, nothing is uploaded.", "history": "Everything Office Desk sent to Tally, with one-click undo.", "mcp": "Entries prepared by an AI assistant wait here until a person approves them."};
+const TD_PURPOSE = {"a2x": "Puts each GSTR-2A invoice on one line, split by GST rate, and gives an Excel with working formulas. Takes only the right client's 2A for the month.", "overview": "Where each company stands this month: what is done, what is pending, what needs a look.", "deadlines": "A calendar of the statutory dates, then every client's own due dates below.", "guide": "How each screen works, and the printable handbook for staff.", "pdf": "Turns bank statements (PDF, Excel, CSV or text; one bank or several) into Tally vouchers with a Tally ledger for each line. Transfers between the client's own banks and cash withdrawals / deposits become one Contra.", "mb": "Reads many statements at once for a quick view of cash flow, big credits and repeated parties: no posting.", "brs": "Matches the bank statement with the bank ledger in Tally and lists what is not cleared on either side.", "suspense": "Clears entries parked in Suspense by finding the party and bill they belong to.", "splitter": "Enters many vouchers at once from a sheet: journals, payments, receipts: after checking each one.", "bulk": "Books day-wise sales from UPI, POS or a sales sheet with the GST split by rate.", "mexp": "Creates the same expense entries every month (rent, salary, interest) in one go.", "stage": "Purchase bills wait here and are checked (GSTIN, tax, duplicates) before they reach Tally.", "daybook": "Changes many existing vouchers at once: ledger, date, voucher type: instead of one by one.", "dues": "Who owes what and to whom: bill-wise outstandings, receipts against sales bills, party ledger recon.", "fifo": "Settles open bills oldest-first against payments and receipts left on account.", "msme": "Payments to MSME suppliers older than 45 days: disallowed u/s 43B(h) until paid.", "gstrrecon": "Which purchase bills are in the portal (2B, 2A, IMS) and which are not: what credit is safe to take.", "gstr2b": "Books the portal's purchase bills and credit notes into Tally: leaving out duplicates and bills already entered.", "n2a": "Bills in Tally that suppliers have not uploaded: the 180-day watch and the letters to send them.", "gabs": "Every month's GSTR-3B as filed, side by side with what the books in Tally say.", "gstr1": "Each sales invoice in GSTR-1 against the sales in Tally: what was reported but not booked, and the other way.", "gret": "Outward supplies month by month, with cess: what was reported in GSTR-1, paid in 3B and booked in Tally.", "it2025tds": "Works out TDS for each payment under the IT Act 2025, including 194Q-type and partner payments.", "tds26as": "TDS shown in Form 26AS against the TDS receivable in the books, party by party.", "advtax": "Tax for the year, the four instalments and the interest if one is missed.", "vfs": "Financial statements in the ICAI format for non-corporate entities, from the trial balance.", "depr": "Income-tax depreciation by block of assets (WDV), with the half-rate rule for assets used under 180 days.", "comp": "Checks the books for what usually draws a notice or an audit remark, with the section and the fix.", "pdft": "Merge, split, unlock, protect, number and stamp PDFs: on this computer, nothing is uploaded.", "history": "Everything Office Desk sent to Tally, with one-click undo.", "mcp": "Entries prepared by an AI assistant wait here until a person approves them."};
 TD_GROUPS.length = 0; TD_SECTIONS.forEach(s => TD_GROUPS.push(s)); // the tab strip (add46) now follows these sections
 function tdNavBuild() {
   if (ix$('tdNav8')) return; const first = document.querySelector('.nav-list'); if (!first) return;
@@ -23956,6 +23967,9 @@ async function pdPushAll() { const g = Object.values(mbBanks).reduce((t, x) => t
           if (r.ibNote) { const n = tr.children[2]; if (n && !n.querySelector('.pd-ib')) n.insertAdjacentHTML('beforeend', `<br><span class="badge pd-ib ${r.pairSkip ? 'b-secondary' : r.ibAuto ? 'b-info' : 'b-warning'}">${escXml(r.ibNote)}</span>`); } }); }
       let h = ix$('pdBanks'); if (!h) { const st = ix$('pdStep3'); if (st) { h = document.createElement('div'); h.id = 'pdBanks'; st.before(h); } } if (h) h.innerHTML = pdBanksHtml();
     } catch (e) {} return out; };
+  // a row put on Cash is a Contra; a row taken off Cash / another bank goes back to Receipt or Payment
+  if (typeof mbSetLedger === 'function') { const _l = mbSetLedger; mbSetLedger = function (b, i, v) { const out = _l.apply(this, arguments); try { const r = mbBanks[b].rows[i], bank = tdBankLedgers().some(l => l.name.toLowerCase() === String(r.ledger).toLowerCase());
+    if (odIsCashLed(r.ledger) || bank) r.type = 'Contra'; else if (r.type === 'Contra') r.type = r.dep ? 'Receipt' : 'Payment'; } catch (e) {} return out; }; }
   // the old screen's name still opens the merged one (links, history, guide)
   if (typeof showTab === 'function') { const _s = showTab; showTab = function (t) { if (t === 'mb') { arguments[0] = 'pdf'; } return _s.apply(this, arguments); }; }
   const st = document.createElement('style'); st.textContent = `.pd-banks{border:1px solid var(--rv-border,#e5e7eb);border-radius:14px;padding:12px 14px;margin:0 0 16px;background:var(--rv-surface,#fff)}
@@ -23997,6 +24011,9 @@ function ibFind(V, banks) {
     if (co.length && co.every(w => np.includes(w)) && co.every(w => nr.includes(w))) return 'narration has the client\'s own name';
     return ''; };
   const fits = (p, r) => p.bank.toLowerCase() !== r.bank.toLowerCase() && p.amt === r.amt && Math.abs(ixDays(p.x.date, r.x.date)) <= OD_IB_DAYS && (p.other.toLowerCase() === r.other.toLowerCase() || (IB_SUSP.test(p.other) && IB_SUSP.test(r.other)));
+  // cash withdrawn / deposited (bank and Cash-in-Hand) entered as a Payment or Receipt: the same entry, as a Contra
+  const singles = V.filter(plain).map(x => { const bk = x.ents.filter(e => isB(e.l)), o = x.ents.find(e => !isB(e.l)); if (bk.length !== 1 || !o || !odIsCashLed(o.l)) return null; const b = bk[0];
+    return { k: x.rid, single: true, x, bank: b.l, cash: o.l, amt: tdR2(Math.abs(b.a)), be: b, out: b.a > 0, sure: true, sel: true, proof: b.a > 0 ? 'cash withdrawn from the bank' : 'cash deposited into the bank' }; }).filter(Boolean);
   const contras = V.filter(x => /contra/i.test(x.type) || x.ents.filter(e => isB(e.l)).length > 1);
   const out = [];
   P.forEach(p => { const C = R.filter(r => fits(p, r)); if (!C.length) return;
@@ -24006,15 +24023,16 @@ function ibFind(V, banks) {
     const why = dupC ? 'A Contra for this transfer is already in Tally: these two may be extra entries, not to convert' : C.length > 1 || back > 1 ? 'More than one possible match: check which is the pair' : !pr ? (p.x.date === r.x.date ? 'Same amount and date' : 'Same amount, a day apart') + ', but the narration does not show it is the client\'s own account' : '';
     out.push({ k: p.x.rid + '|' + r.x.rid, p, r, proof: pr, why, sure: !why, sel: !why, block: dupC }); });
   // one voucher in one pair only: keep the sure pair, else the first
-  const used = new Set(); return out.sort((a, b) => (b.sure - a.sure)).filter(z => { if (used.has(z.p.x.rid) || used.has(z.r.x.rid)) return false; used.add(z.p.x.rid); used.add(z.r.x.rid); return true; }).sort((a, b) => a.p.x.date.localeCompare(b.p.x.date)); }
-async function ibScan(quiet) {
+  const used = new Set(), pairs = out.sort((a, b) => (b.sure - a.sure)).filter(z => { if (used.has(z.p.x.rid) || used.has(z.r.x.rid)) return false; used.add(z.p.x.rid); used.add(z.r.x.rid); return true; });
+  return [...pairs, ...singles].sort((a, b) => (a.single ? a.x.date : a.p.x.date).localeCompare(b.single ? b.x.date : b.p.x.date)); }
+async function ibScan(quiet, rng) {
   if (!state.live) { try { await connectTally(true); } catch (e) {} } if (!state.live) { if (!quiet) toast('Connect Tally first.', 'warn'); return; }
-  const banks = tdBankLedgers().map(l => l.name); if (banks.length < 2) { IB.pairs = []; IB.read = true; ibRender(); if (!quiet) toast('Only one bank ledger in this company: no transfers between own banks to look for.', 'ok'); return; }
-  const { f, t } = ibRange(); IB.busy = true; IB.from = f; IB.to = t; ibRender();
+  const banks = tdBankLedgers().map(l => l.name); if (!banks.length) { IB.pairs = []; IB.read = true; ibRender(); if (!quiet) toast('No bank ledger in this company.', 'ok'); return; }
+  const { f, t } = rng || ibRange(); IB.busy = true; IB.from = f; IB.to = t; ibRender();
   try { const V = await ibRead(f, t, banks); IB.pairs = ibFind(V.filter(x => x.date >= ixAddDays(f, -1) && x.date <= ixAddDays(t, 1)), banks); IB.read = true; }
   catch (e) { IB.busy = false; ibRender(); if (!quiet) toast('Could not read Tally: ' + e.message, 'bad'); return; }
   IB.busy = false; ibRender();
-  const n = IB.pairs.length; if (n || !quiet) toast(n ? `${n} transfer(s) between the client's own banks are entered as a payment and a receipt. See "Transfers between own banks" on Bank reconciliation.` : 'No transfer between own banks entered twice.', n ? 'warn' : 'ok');
+  const n = IB.pairs.length; if (n || !quiet) toast(n ? `${n} entr${n === 1 ? 'y' : 'ies'} should be a Contra (own-bank transfer or cash). See "Contra: own banks and cash" on Bank reconciliation.` : 'Nothing to turn into a Contra.', n ? 'warn' : 'ok');
 }
 function ibAlloc(e, amt, date, other) { const d = parseDateToTally(date);
   return `<BANKALLOCATIONS.LIST><DATE>${d}</DATE><INSTRUMENTDATE>${d}</INSTRUMENTDATE>${e.bd ? `<BANKERSDATE>${parseDateToTally(e.bd)}</BANKERSDATE>` : ''}<TRANSACTIONTYPE>${escXml(e.tt || 'Others')}</TRANSACTIONTYPE>${e.inst ? `<INSTRUMENTNUMBER>${escXml(e.inst)}</INSTRUMENTNUMBER>` : ''}<PAYMENTFAVOURING>${escXml(other)}</PAYMENTFAVOURING><BANKPARTYNAME>${escXml(other)}</BANKPARTYNAME><STATUS>No</STATUS><PAYMENTMODE>Transacted</PAYMENTMODE><AMOUNT>${amt > 0 ? '-' : ''}${Math.abs(amt).toFixed(2)}</AMOUNT></BANKALLOCATIONS.LIST>`; }
@@ -24027,18 +24045,22 @@ function ibLog() { try { return JSON.parse(localStorage.getItem('od.ib.undo') ||
 function ibLogSave(L) { try { localStorage.setItem('od.ib.undo', JSON.stringify(L.slice(0, 5))); } catch (e) {} }
 async function ibConvert() {
   const S = IB.pairs.filter(z => z.sel && !z.block); if (!S.length) return toast('Tick the transfers to turn into a Contra.', 'warn'); if (IB.busy) return;
-  const tot = tdR2(S.reduce((t, z) => t + z.p.amt, 0));
-  if (!confirm(`Turn ${S.length} payment + receipt pair(s) (₹${fmt(tot)}) into ${S.length} Contra entr${S.length === 1 ? 'y' : 'ies'} in ${TDK.company || state.company || 'this company'}?\n\nFor each pair: the Contra is created first, the two old vouchers are deleted only once the Contra is in Tally, then Tally is read again. A backup of the old vouchers is downloaded and kept here for Undo.`)) return;
+  const tot = tdR2(S.reduce((t, z) => t + (z.single ? z.amt : z.p.amt), 0)), olds = z => z.single ? [z.x] : [z.p.x, z.r.x];
+  if (!confirm(`Turn ${S.length} entr${S.length === 1 ? 'y' : 'ies'} (₹${fmt(tot)}) into ${S.length} Contra entr${S.length === 1 ? 'y' : 'ies'} in ${TDK.company || state.company || 'this company'}?\n\nFor each: the Contra is created first, the old voucher(s) are deleted only once the Contra is in Tally, then Tally is read again. A backup of the old vouchers is downloaded and kept here for Undo.`)) return;
   IB.busy = true; ibRender();
-  const banks = [...new Set(S.flatMap(z => [z.p.bank, z.r.bank]))], d0 = S.map(z => z.p.x.date < z.r.x.date ? z.p.x.date : z.r.x.date).sort()[0], d1 = S.map(z => z.p.x.date > z.r.x.date ? z.p.x.date : z.r.x.date).sort().slice(-1)[0];
+  const banks = [...new Set(S.flatMap(z => z.single ? [z.bank] : [z.p.bank, z.r.bank]))], ds = S.flatMap(z => olds(z).map(x => x.date)).sort(), d0 = ds[0], d1 = ds[ds.length - 1];
   const before = {}; for (const b of banks) { try { before[b] = await pdTallyBalOn(b, d1); } catch (e) {} await tdSleep(200); }
-  const items = S.map(z => { const rid = 'TD-IB-' + spHash(z.p.x.rid + '|' + z.r.x.rid).toString(36).toUpperCase(), amt = z.p.amt, date = z.p.x.date;
+  const items = S.map(z => { if (z.single) { const x = z.x, rid = 'TD-IB-' + spHash(x.rid + '|C').toString(36).toUpperCase(), amt = z.amt;
+      const narr = `${z.out ? `Cash withdrawn from ${z.bank}` : `Cash deposited into ${z.bank}`}. Was ${x.type} ${x.vno} (${tdD(x.date)}). ${x.narr || ''}`.slice(0, 500);
+      const ents = z.out ? [{ l: z.cash, a: amt }, { l: z.bank, a: -amt, x: ibAlloc(z.be, -amt, x.date, z.cash) }] : [{ l: z.bank, a: amt, x: ibAlloc(z.be, amt, x.date, z.cash) }, { l: z.cash, a: -amt }];
+      return { z, rid, amt, date: x.date, from: z.out ? z.bank : z.cash, to: z.out ? z.cash : z.bank, block: ixVoucher(rid, 'Contra', x.date, narr, ents), keep: [{ x, block: ibOrigBlock(x, 'TD-IBU-' + spHash(x.rid).toString(36).toUpperCase()) }] }; }
+    const rid = 'TD-IB-' + spHash(z.p.x.rid + '|' + z.r.x.rid).toString(36).toUpperCase(), amt = z.p.amt, date = z.p.x.date;
     const narr = `Transfer from ${z.p.bank} to ${z.r.bank}. Was ${z.p.x.type} ${z.p.x.vno} (${tdD(z.p.x.date)}) and ${z.r.x.type} ${z.r.x.vno} (${tdD(z.r.x.date)}). ${[z.p.x.narr, z.r.x.narr].filter(Boolean).join(' / ')}`.slice(0, 500);
     const block = ixVoucher(rid, 'Contra', date, narr, [{ l: z.r.bank, a: amt, x: ibAlloc(z.r.be, amt, z.r.x.date, z.p.bank) }, { l: z.p.bank, a: -amt, x: ibAlloc(z.p.be, -amt, z.p.x.date, z.r.bank) }]);
     const keep = [z.p.x, z.r.x].map(x => ({ x, block: ibOrigBlock(x, 'TD-IBU-' + spHash(x.rid).toString(36).toUpperCase()) }));
-    return { z, rid, amt, date, block, keep }; });
+    return { z, rid, amt, date, from: z.p.bank, to: z.r.bank, block, keep }; });
   // backup first
-  const L = ibLog(), entry = { at: new Date().toISOString(), co: String(TDK.company || state.company || ''), items: items.map(i => ({ rid: i.rid, date: i.date, amt: i.amt, from: i.z.p.bank, to: i.z.r.bank, orig: i.keep.map(k => ({ block: k.block, vno: k.x.vno, type: k.x.type, date: k.x.date, rid: k.x.rid })) })), done: [], undone: false };
+  const L = ibLog(), entry = { at: new Date().toISOString(), co: String(TDK.company || state.company || ''), items: items.map(i => ({ rid: i.rid, date: i.date, amt: i.amt, from: i.from, to: i.to, orig: i.keep.map(k => ({ block: k.block, vno: k.x.vno, type: k.x.type, date: k.x.date, rid: k.x.rid })) })), done: [], undone: false };
   downloadXML(`interbank_backup_${spIso(new Date())}.xml`, ixEnvelope(items.flatMap(i => i.keep.map(k => k.block))));
   // 1. Contras
   let ok = []; try { for (let k = 0; k < items.length; k += 50) { const part = items.slice(k, k + 50), res = await sendTallyXml(ixEnvelope(part.map(i => i.block))); if (/<LINEERROR>/i.test(res) || ibNum(res, 'ERRORS')) throw new Error((String(res).match(/<LINEERROR>([^<]*)/) || [])[1] || 'Tally refused the Contra'); await tdSleep(300); } }
@@ -24055,27 +24077,27 @@ async function ibConvert() {
   const left = ok.filter(i => i.keep.some(k => V2.some(x => x.rid === k.x.rid)) || !V2.some(x => x.rid === i.rid));
   const moved = []; for (const b of banks) { try { const a = await pdTallyBalOn(b, d1); if (before[b] != null && a != null && Math.abs(a - before[b]) >= 0.01) moved.push(`${b} by ₹${fmt(tdR2(a - before[b]))}`); } catch (e) {} await tdSleep(200); }
   IB.busy = false; IB.pairs = IB.pairs.filter(z => !ok.some(i => i.z === z) || left.some(i => i.z === z)); ibRender();
-  if (!miss.length && !left.length && !moved.length) toast(`Done: ${ok.length} Contra entr${ok.length === 1 ? 'y' : 'ies'} in Tally, the old payment and receipt deleted, bank balances unchanged.`, 'ok');
-  else toast([miss.length ? `${miss.length} Contra(s) not found in Tally after creating; their old vouchers were left as they were` : '', left.length ? `${left.length} pair(s) not fully changed: ${left.slice(0, 3).map(i => i.z.p.x.vno + '/' + i.z.r.x.vno).join(', ')}` : '', moved.length ? `bank balance moved: ${moved.join('; ')} (should not)` : ''].filter(Boolean).join('. ') + '. Use Undo if needed.', 'bad');
+  if (!miss.length && !left.length && !moved.length) toast(`Done: ${ok.length} Contra entr${ok.length === 1 ? 'y' : 'ies'} in Tally, the old voucher(s) deleted, bank balances unchanged.`, 'ok');
+  else toast([miss.length ? `${miss.length} Contra(s) not found in Tally after creating; their old vouchers were left as they were` : '', left.length ? `${left.length} pair(s) not fully changed: ${left.slice(0, 3).map(i => i.keep.map(k => k.x.vno).join('/')).join(', ')}` : '', moved.length ? `bank balance moved: ${moved.join('; ')} (should not)` : ''].filter(Boolean).join('. ') + '. Use Undo if needed.', 'bad');
   try { if (typeof brsFetchBooks === 'function' && ix$('brsLedger') && ix$('brsLedger').value) setTimeout(brsFetchBooks, 600); } catch (e) {}
 }
 async function ibUndo() {
   const L = ibLog(), co = String(TDK.company || state.company || ''), E = L.find(x => !x.undone && x.co === co && x.done.length); if (!E) return toast('Nothing to undo for this company.', 'warn');
   const I = E.items.filter(i => E.done.includes(i.rid)), tot = tdR2(I.reduce((t, i) => t + i.amt, 0));
-  if (!confirm(`Undo: delete ${I.length} Contra entr${I.length === 1 ? 'y' : 'ies'} (₹${fmt(tot)}) made on ${new Date(E.at).toLocaleString('en-IN')} and put back the ${I.length * 2} old voucher(s)?`)) return;
+  if (!confirm(`Undo: delete ${I.length} Contra entr${I.length === 1 ? 'y' : 'ies'} (₹${fmt(tot)}) made on ${new Date(E.at).toLocaleString('en-IN')} and put back the ${I.reduce((t, i) => t + i.orig.length, 0)} old voucher(s)?`)) return;
   IB.busy = true; ibRender();
   try { let res = await sendTallyXml(ixEnvelope(I.map(i => ibDel(i.rid, 'Contra', i.date)))); if (/<LINEERROR>/i.test(res)) throw new Error((String(res).match(/<LINEERROR>([^<]*)/) || [])[1]);
     await tdSleep(300); res = await sendTallyXml(ixEnvelope(I.flatMap(i => i.orig.map(o => o.block)))); if (/<LINEERROR>/i.test(res) || ibNum(res, 'ERRORS')) throw new Error((String(res).match(/<LINEERROR>([^<]*)/) || [])[1] || 'Tally refused an old voucher; the backup XML file has them all'); }
   catch (e) { IB.busy = false; ibRender(); return toast('Undo stopped: ' + e.message, 'bad'); }
-  E.undone = true; ibLogSave(L); IB.busy = false; toast(`Undo done: ${I.length} Contra(s) deleted, the old payment and receipt vouchers are back.`, 'ok'); ibScan(true);
+  E.undone = true; ibLogSave(L); IB.busy = false; toast(`Undo done: ${I.length} Contra(s) deleted, the old vouchers are back.`, 'ok'); ibScan(true);
 }
 function ibRender() {
   let c = ix$('ibCard'); if (!c) { const sec = ix$('tab-brs'); if (!sec) return; c = document.createElement('div'); c.className = 'card'; c.id = 'ibCard'; sec.appendChild(c); }
   const P = IB.pairs, H = x => escXml(String(x == null ? '' : x)), sel = P.filter(z => z.sel && !z.block), undo = ibLog().find(x => !x.undone && x.co === String(TDK.company || state.company || '') && x.done.length);
-  c.innerHTML = `<div class="card-header"><div><h2 class="card-title">4 · Transfers between own banks</h2><p class="card-desc">Money moved between two of the client's bank accounts should be one Contra entry. This finds a payment in one bank and a receipt in the other for the same amount on the same day (or the next), entered as two vouchers, and turns each pair into one Contra.</p></div>
+  c.innerHTML = `<div class="card-header"><div><h2 class="card-title">4 · Contra: own banks and cash</h2><p class="card-desc">Money moved between the client's own bank accounts, or cash withdrawn from / deposited into a bank, is a Contra entry. This finds a payment in one bank and a receipt in another for the same amount on the same day (or the next) entered as two vouchers, and cash withdrawals / deposits entered as a Payment or Receipt, and turns each into one Contra.</p></div>
     <div class="toolbar"><button type="button" class="btn sm" onclick="ibScan()"${IB.busy ? ' disabled' : ''}>${IB.busy ? 'Working…' : 'Scan Tally'}</button>${undo ? `<button type="button" class="btn sm ghost" onclick="ibUndo()"${IB.busy ? ' disabled' : ''}>Undo last Contra change (${undo.done.length})</button>` : ''}<button type="button" class="btn success sm" onclick="ibConvert()"${!sel.length || IB.busy ? ' disabled' : ''}>Make one Contra${sel.length ? ` (${sel.length})` : ''}</button></div></div>
-    <div class="card-content">${!IB.read ? `<p class="muted">Reads only the bank ledgers' vouchers for the period above (${tdD(ibRange().f)} to ${tdD(ibRange().t)}). Nothing changes until you click Make one Contra.</p>` : !P.length ? `<p class="muted">No transfer between own banks is entered as two vouchers from ${tdD(IB.from)} to ${tdD(IB.to)}.</p>` :
-    `<div class="table-wrap" style="max-height:460px"><table><thead><tr><th></th><th>Date</th><th>Out of (Payment)</th><th>Into (Receipt)</th><th class="num">Amount</th><th>Why</th></tr></thead><tbody>${P.map((z, i) => `<tr><td><input type="checkbox" aria-label="Turn into one Contra" ${z.sel ? 'checked' : ''}${z.block ? ' disabled' : ''} onchange="IB.pairs[${i}].sel=this.checked;ibRender()"></td><td>${tdD(z.p.x.date)}${z.r.x.date !== z.p.x.date ? `<br><small class="muted">receipt ${tdD(z.r.x.date)}</small>` : ''}</td><td><b>${H(z.p.bank)}</b><br><small>${H(z.p.x.type)} ${H(z.p.x.vno)} · to ${H(z.p.other)}</small></td><td><b>${H(z.r.bank)}</b><br><small>${H(z.r.x.type)} ${H(z.r.x.vno)} · from ${H(z.r.other)}</small></td><td class="num">${fmt(z.p.amt)}</td><td>${z.sure ? `<span class="badge b-success">Sure</span> <small>${H(z.proof)}</small>` : `<span class="badge ${z.block ? 'b-secondary' : 'b-warning'}">${z.block ? 'Not to convert' : 'Check'}</span> <small>${H(z.why)}</small>`}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
+    <div class="card-content">${!IB.read ? `<p class="muted">Reads only the bank ledgers' vouchers for the period above (${tdD(ibRange().f)} to ${tdD(ibRange().t)}). Nothing changes until you click Make one Contra.</p>` : !P.length ? `<p class="muted">Nothing to turn into a Contra from ${tdD(IB.from)} to ${tdD(IB.to)}.</p>` :
+    `<div class="table-wrap" style="max-height:460px"><table><thead><tr><th></th><th>Date</th><th>Out of</th><th>Into</th><th class="num">Amount</th><th>Why</th></tr></thead><tbody>${P.map((z, i) => z.single ? `<tr><td><input type="checkbox" aria-label="Turn into a Contra" ${z.sel ? 'checked' : ''} onchange="IB.pairs[${i}].sel=this.checked;ibRender()"></td><td>${tdD(z.x.date)}</td><td><b>${H(z.out ? z.bank : z.cash)}</b><br><small>${H(z.x.type)} ${H(z.x.vno)}</small></td><td><b>${H(z.out ? z.cash : z.bank)}</b><br><small>same voucher, as a Contra</small></td><td class="num">${fmt(z.amt)}</td><td><span class="badge b-success">Sure</span> <small>${H(z.proof)}, entered as a ${H(z.x.type)}</small></td></tr>` : `<tr><td><input type="checkbox" aria-label="Turn into one Contra" ${z.sel ? 'checked' : ''}${z.block ? ' disabled' : ''} onchange="IB.pairs[${i}].sel=this.checked;ibRender()"></td><td>${tdD(z.p.x.date)}${z.r.x.date !== z.p.x.date ? `<br><small class="muted">receipt ${tdD(z.r.x.date)}</small>` : ''}</td><td><b>${H(z.p.bank)}</b><br><small>${H(z.p.x.type)} ${H(z.p.x.vno)} · to ${H(z.p.other)}</small></td><td><b>${H(z.r.bank)}</b><br><small>${H(z.r.x.type)} ${H(z.r.x.vno)} · from ${H(z.r.other)}</small></td><td class="num">${fmt(z.p.amt)}</td><td>${z.sure ? `<span class="badge b-success">Sure</span> <small>${H(z.proof)}</small>` : `<span class="badge ${z.block ? 'b-secondary' : 'b-warning'}">${z.block ? 'Not to convert' : 'Check'}</span> <small>${H(z.why)}</small>`}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
 }
 (() => {
   // the card sits on Bank reconciliation; it shows when the screen opens
@@ -24089,8 +24111,57 @@ function ibRender() {
       ibScan(true); } catch (e) {} }, 900);
     return r; }; }
   // Statement → Tally: after a push, look for transfers between own banks entered as two vouchers
-  if (typeof mbXml === 'function') { const _m = mbXml; mbXml = async function (push) { const r = await _m.apply(this, arguments); if (push && state.live) setTimeout(() => ibScan(true), 1200); return r; }; }
+  if (typeof mbXml === 'function') { const _m = mbXml; mbXml = async function (push, only) { const r = await _m.apply(this, arguments);
+    if (push && state.live) { const E = (only ? [only] : Object.keys(mbBanks)).map(b => typeof pdEnds === 'function' ? pdEnds(b) : null).filter(Boolean); // only the period just pushed: a light read
+      if (E.length) setTimeout(() => ibScan(true, { f: E.map(e => e.first).sort()[0], t: E.map(e => e.last).sort().slice(-1)[0] }), 1200); }
+    return r; }; }
 })();
+
+// ===== Bank reconciliation: one checklist per bank and period (XState, Dec 2026) =====
+// Same machine idea as the GST month checklist: steps tick themselves from what the screen already knows, in order, and go
+// back by themselves when something changes (a new passbook, Tally read again). "Reconciled" is reached only when the
+// difference between the passbook and the books is fully explained. The passbook is final: what is missing in Tally is posted.
+const BRF_K = 'od.brsflow.v1';
+const BRF_STEPS = [['pass', 'Passbook read'], ['books', 'Tally read'], ['missing', 'Missing entries posted'], ['dups', 'Duplicates removed'], ['contra', 'Contra checked'], ['review', 'Differences reviewed'], ['done', 'Reconciled']];
+const BRF_ORDER = ['pass', 'books', 'missing', 'dups', 'contra', 'review'];
+function brfFacts() { const it = brs.items || [], n = re => it.filter(i => re.test(i.kind)).length, led = String((ix$('brsLedger') || {}).value || '').trim();
+  const sC = brs.sClose ?? 0, bC = brs.bClose, diff = bC == null ? null : tdR2(bC - sC), openDiff = brs.bOpen != null && brs.sOpen != null ? tdR2(brs.bOpen - brs.sOpen) : 0, expl = tdR2(it.reduce((t, i) => t + (i.effect || 0), 0) + openDiff), un = diff == null ? null : tdR2(diff - expl);
+  const ran = !!(brs.matches && (brs.matches.length || it.length));
+  const ibIn = IB.read && IB.from <= (brs.from || '') && IB.to >= (brs.to || '') ? IB.pairs.filter(z => !z.block && (z.single ? z.bank : [z.p.bank, z.r.bank].join('|')).toLowerCase().split('|').includes(led.toLowerCase())).length : -1;
+  return { pass: brs.rows.length > 0, books: !!led && (brs.books.length > 0 || !!brs.booksRead) && ran, missing: n(/^Missing in Tally/), dups: n(/Duplicate in Tally|Contra entered twice/), contra: ibIn,
+    review: n(/Wrong side|Amount differs|In Tally, not in bank/), un, led, from: brs.from, to: brs.to }; }
+const brfOk = (f, k) => k === 'pass' ? f.pass : k === 'books' ? f.books : k === 'missing' ? f.missing === 0 : k === 'dups' ? f.dups === 0 : k === 'contra' ? f.contra === 0 : k === 'review' ? f.review === 0 : false;
+function brfMachine() { if (brfMachine.m) return brfMachine.m; const { createMachine, assign } = XState;
+  const ok = k => ({ context }) => brfOk(context.f, k), not = k => ({ context }) => !brfOk(context.f, k), back = n => BRF_ORDER.slice(0, n).map(k => ({ target: k, guard: not(k) }));
+  const st = {}; BRF_ORDER.forEach((k, i) => { st[k] = { always: [...back(i), { target: BRF_ORDER[i + 1] || 'done', guard: ok(k) }].filter(x => x.target !== k) }; });
+  st.review.always = [...back(5), { target: 'done', guard: ({ context }) => brfOk(context.f, 'review') && context.f.un != null && Math.abs(context.f.un) < 0.01 }];
+  st.done = { always: [...back(6), { target: 'review', guard: ({ context }) => context.f.un == null || Math.abs(context.f.un) >= 0.01 }] };
+  brfMachine.m = createMachine({ id: 'bankMonth', initial: 'pass', context: { f: {} }, on: { FACTS: { actions: assign({ f: ({ event }) => event.f }) } }, states: st }); return brfMachine.m; }
+function brfSync() { if (typeof XState === 'undefined' || !ix$('tab-brs')) return null; const f = brfFacts(); if (!f.pass) return { s: { value: 'pass' }, f };
+  const key = `${TDK.company || state.company || ''}|${f.led}|${f.from}|${f.to}`; let A = {}; try { A = JSON.parse(localStorage.getItem(BRF_K) || '{}'); } catch (e) {}
+  const a = XState.createActor(brfMachine()); a.start(); a.send({ type: 'FACTS', f }); const s = a.getSnapshot(); a.stop();
+  if (f.led && f.from) { A[key] = { at: new Date().toISOString(), step: s.value, un: f.un }; const K = Object.keys(A).sort((x, y) => A[y].at.localeCompare(A[x].at)).slice(0, 400), o = {}; K.forEach(k => o[k] = A[k]); try { localStorage.setItem(BRF_K, JSON.stringify(o)); } catch (e) {} }
+  return { s, f }; }
+function brfHtml() { const r = brfSync(); if (!r) return ''; const { s, f } = r, cur = s.value, idx = BRF_STEPS.findIndex(x => x[0] === cur), pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+  const sub = { pass: f.pass ? `${brs.rows.length} lines · ${tdD(brs.from)} to ${tdD(brs.to)}` : 'PDF, Excel, CSV or text', books: f.books ? `${pl(brs.books.length, 'entry', 'entries')} in ${f.led}` : f.led ? 'Fetch from Tally' : 'choose the bank ledger',
+    missing: f.missing ? pl(f.missing, 'line', 'lines') + ' to post' : 'none missing', dups: f.dups ? pl(f.dups, 'entry', 'entries') + ' to remove' : 'none', contra: f.contra < 0 ? 'scan Tally' : f.contra ? pl(f.contra, 'entry', 'entries') + ' to fix' : 'all fine',
+    review: f.review ? pl(f.review, 'item', 'items') + ' to look at' : 'nothing left', done: cur === 'done' ? 'difference fully explained' : cur === 'review' && f.review === 0 && f.un != null ? `₹${fmt(f.un)} not explained yet` : 'after the steps above' };
+  const go = { pass: "ix$('brsFiles').click()", books: 'brsFetchBooks()', missing: "brfFilter('Missing in Tally')", dups: "brfFilter('Duplicate in Tally')", contra: "ibScan();ix$('ibCard').scrollIntoView({behavior:'smooth'})", review: "brfFilter('')", done: '' };
+  const cells = BRF_STEPS.map(([k, t], i) => { const stt = i < idx || cur === 'done' ? 'done' : i === idx ? 'todo' : 'lock';
+    return `<button type="button" role="listitem" class="gs-s is-${stt}${i === idx && cur !== 'done' ? ' is-next' : ''}" ${go[k] && stt !== 'lock' ? `onclick="${go[k]}"` : 'disabled'}><i>${stt === 'done' ? '✓' : i + 1}</i><span><b>${t}</b><small>${i === idx && cur !== 'done' ? '<em>Next</em> · ' : ''}${sub[k]}</small></span></button>`; }).join('<span class="gs-line" aria-hidden="true"></span>');
+  return `<div class="gs brf" role="list" aria-label="This bank's reconciliation, step by step"><div class="gs-h"><b>This bank's reconciliation</b><span>${cur === 'done' ? 'Reconciled' : `${Math.max(0, idx)} of ${BRF_STEPS.length} done`}${f.led ? ' · ' + escXml(f.led) : ''}</span></div><div class="gs-row">${cells}</div></div>`; }
+function brfFilter(k) { const sel = ix$('brsFilter'); if (sel) { const o = [...sel.options].find(x => x.value === k || (k && x.value.startsWith(k))); sel.value = o ? o.value : ''; brsRender(); } ix$('brsTable')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function brfPaint() { const sec = ix$('tab-brs'); if (!sec) return; let h = ix$('brfBox'); if (!h) { h = document.createElement('div'); h.id = 'brfBox'; h.style.marginBottom = '16px'; const first = sec.querySelector('.card'), at = first && first.parentElement !== sec ? first.parentElement : first; if (at) at.before(h); else sec.prepend(h); h.style.gridColumn = '1 / -1'; } try { h.innerHTML = brfHtml(); } catch (e) { h.innerHTML = ''; } }
+(() => {
+  const after = r => { if (r && typeof r.then === 'function') r.then(() => { try { brfPaint(); } catch (e) {} }); else try { brfPaint(); } catch (e) {} return r; };
+  if (typeof brsRender === 'function') { const _a = brsRender; brsRender = function () { return after(_a.apply(this, arguments)); }; }
+  if (typeof brsLoadStatement === 'function') { const _b = brsLoadStatement; brsLoadStatement = function () { return after(_b.apply(this, arguments)); }; }
+  if (typeof ibRender === 'function') { const _c = ibRender; ibRender = function () { return after(_c.apply(this, arguments)); }; }
+  if (typeof showTab === 'function') { const _s = showTab; showTab = function (t) { const r = _s.apply(this, arguments); if (t === 'brs') try { brfPaint(); } catch (e) {} return r; }; }
+})();
+// Passbook card: password, From and To on one even row (they wrapped unevenly)
+(() => { const st = document.createElement('style'); st.textContent = `#tab-brs .brs-pw-row{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;align-items:end;margin-top:16px!important}#tab-brs .brs-pw-row .td-date{width:100%!important}#tab-brs .brs-pw-row>.field{grid-column:auto!important;flex:none!important;min-width:0;margin:0}#tab-brs .brs-pw-row input{width:100%!important}`; document.head.appendChild(st);
+  const fix = () => { const p = ix$('brsPass'); const r = p && p.closest('.row'); if (r) r.classList.add('brs-pw-row'); }; document.addEventListener('DOMContentLoaded', fix); setTimeout(fix, 800); })();
 
 // ===== Ledger fields: only ledgers synced from Tally (Dec 2026) =====
 // Every field that takes a ledger is a drop-down of the ledgers read from Tally. Typing only searches the list; a name that is
@@ -24125,6 +24196,14 @@ input.od-led:not(.tdc),#bksSel{background-image:linear-gradient(45deg,transparen
 input.od-led::-webkit-calendar-picker-indicator{opacity:0}
 input.od-led.od-led-bad{border-color:#dc2626!important;box-shadow:0 0 0 2px rgba(220,38,38,.15)}`; document.head.appendChild(st);
 })();
+// A ledger suggested for a bank line must also be a Tally ledger: a name that is not in Tally (e.g. "create Office Expenses")
+// goes to the Suspense ledger, with the suggestion kept in the reason. Checked against the ledgers last synced from Tally.
+(() => { if (typeof mbResolve !== 'function') return; const _m = mbResolve;
+  mbResolve = function () { const r = _m.apply(this, arguments); try { const L = state.ledgers || []; if (!L.length || !r || !r.ledger) return r;
+      if (L.some(l => l.name.toLowerCase() === String(r.ledger).toLowerCase())) return r;
+      const su = (typeof tdSuspense === 'function' && tdSuspense()) || (L.find(l => /suspen[cs]/i.test(l.name)) || {}).name || 'Suspense A/c';
+      if (String(r.ledger).toLowerCase() === String(su).toLowerCase()) return r;
+      return { ...r, ledger: su, vchType: r.vchType === 'Contra' ? (arguments[2] > 0 ? 'Receipt' : 'Payment') : r.vchType, score: Math.min(r.score || 0, 0.4), src: `Not in Tally (${r.ledger})` }; } catch (e) { return r; } }; })();
 
 // ===== Bank statement → Tally: Suspense ledger by its Tally name, and bulk "send lines without a ledger to Suspense" (Dec 2026)
 // The Suspense ledger is picked from the company's own Tally ledgers (a company may have "Suspense" and "Suspens A/c";
