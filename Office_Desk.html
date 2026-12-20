@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 11:59 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 13:25 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -24708,6 +24708,65 @@ async function ldPush() {
     P.ldKind = ldKind(t, ldSchedule(t.split('\n')), P); } catch (e) {} return P; }; }
   if (typeof brsReadOne === 'function') { const _r = brsReadOne; brsReadOne = async function () { const P = await _r.apply(this, arguments);
     if (P && LD_STOP.includes(P.ldKind)) throw new Error(`this is a ${LD_NAME[P.ldKind]}: no running account in it to reconcile${P.ldKind === 'dues' ? ' (EMIs are checked from the bank statement)' : ''}`); return P; }; }
+})();
+
+// ===== Ineligible-ITC flag on imported purchases (Dec 2026) =====
+// Seen at OPEN MART: purchase and debit note vouchers imported from GSTR-2A/2B came into Tally with the line-level
+// "ineligible for input credit" override set (GSTOVRDNINELIGIBLEITC = Applicable) while the purchase ledger says eligible.
+// GSTR-3B then shows every such bill under "Vouchers having conflicts with masters" and moves its ITC to Table 4B
+// (reversed), so 4C (net ITC) comes out short. This reads the flag straight from Tally (a light, read-only export of one
+// month) and says how many bills carry it, which ones, and the fix in Tally. It runs by itself after every push from this
+// page; nothing in Tally is changed by the check.
+const OD_ITCF = { last: null, busy: false };
+async function odItcFlagScan(from, to) {
+  const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>OdItcFlag</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${parseDateToTally(from)}</SVFROMDATE><SVTODATE>${parseDateToTally(to)}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE>`
+    + `<COLLECTION NAME="OdItcFlag" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>Date,VoucherNumber,Reference,VoucherTypeName,PartyLedgerName,RemoteId,AllLedgerEntries.LedgerName,AllLedgerEntries.GSTOvrdnIneligibleITC</FETCH><FILTER>OdItcPurDn</FILTER></COLLECTION>`
+    + `<SYSTEM TYPE="Formulae" NAME="OdItcPurDn">$$IsPurchase:$VoucherTypeName OR $$IsDebitNote:$VoucherTypeName</SYSTEM></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+  const text = String(await sendTallyXml(xml) || ''), doc = new DOMParser().parseFromString(text.replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''), 'text/xml'), out = { n: 0, flagged: [] };
+  doc.querySelectorAll('VOUCHER').forEach(v => { out.n++;
+    const g = t => (v.querySelector(t)?.textContent || '').trim(), d = g('DATE');
+    // "Applicable" means the line is marked ineligible; "Not Applicable" or blank means it follows the ledger
+    const led = [...v.querySelectorAll('ALLLEDGERENTRIES\\.LIST')].filter(e => /^applicable$/i.test((e.querySelector('GSTOVRDNINELIGIBLEITC')?.textContent || '').trim())).map(e => (e.querySelector('LEDGERNAME')?.textContent || '').trim());
+    if (led.length) out.flagged.push({ date: /^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d, no: g('VOUCHERNUMBER'), type: g('VOUCHERTYPENAME'), party: g('PARTYLEDGERNAME'), ref: g('REFERENCE'), rid: v.getAttribute('REMOTEID') || g('REMOTEID'), led: [...new Set(led)], ours: /^TD-P2A-/.test(v.getAttribute('REMOTEID') || g('REMOTEID')) }); });
+  // bills marked "Blocked" / "No ITC" on this page are meant to be ineligible: shown apart, not counted as a problem
+  const blk = new Set((typeof P2 !== 'undefined' && P2.inv || []).filter(o => o.itc && /no|blk/.test(o.itc.k)).map(o => String(o.no).trim().toUpperCase()));
+  out.flagged.forEach(x => { x.meant = !!x.ref && blk.has(x.ref.trim().toUpperCase()); });
+  out.meant = out.flagged.filter(x => x.meant); out.flagged = out.flagged.filter(x => !x.meant);
+  return out;
+}
+const odItcMonth = ym => { const [y, m] = ym.split('-').map(Number); return [`${ym}-01`, `${ym}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`]; };
+function odItcDefaultMonth() { const ds = (P2.inv || []).map(o => o.d).filter(Boolean).sort(); if (ds.length) return ds[ds.length - 1].slice(0, 7); const d = new Date(); d.setDate(0); return d.toISOString().slice(0, 7); }
+async function odItcCheck(ym, quiet) {
+  if (!state.live) { if (!quiet) toast('Not connected to Tally.', 'warn'); return; } if (OD_ITCF.busy) return;
+  ym = ym || (ix$('odItcYm') && ix$('odItcYm').value) || odItcDefaultMonth(); const [from, to] = odItcMonth(ym);
+  OD_ITCF.busy = true; odItcPaint();
+  try { const r = await odItcScan(from, to); OD_ITCF.last = { ym, ...r, at: new Date().toLocaleTimeString() };
+    const f = r.flagged.length; if (f) toast(`${f} purchase bill(s) of ${ym} carry Tally's "ineligible for ITC" flag: GSTR-3B will reverse their ITC in 4B. Fix shown on the 2A / 2B page.`, 'warn'); else if (!quiet) toast(`${ym}: ${r.n} purchase / debit note voucher(s) checked, none flagged ineligible.`, 'ok');
+  } catch (e) { OD_ITCF.last = { ym, err: e.message }; if (!quiet) toast('Could not read Tally: ' + e.message, 'bad'); }
+  finally { OD_ITCF.busy = false; odItcPaint(); }
+}
+const odItcScan = odItcFlagScan;
+function odItcPaint() {
+  const host = ix$('p2uMain') || ix$('p2Box'); if (!host) return; let box = ix$('odItcBox');
+  if (!box || box.previousElementSibling !== host) { if (box) box.remove(); host.insertAdjacentHTML('afterend', '<div id="odItcBox" style="margin:10px 0 0"></div>'); box = ix$('odItcBox'); }
+  const L = OD_ITCF.last, ym = (L && L.ym) || odItcDefaultMonth(), f = L && L.flagged || [];
+  box.innerHTML = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border,#e2e8f0);border-radius:10px;font-size:13px">
+    <b>ITC flag check</b><span class="muted" style="font-size:12px">Bills marked "ineligible for ITC" in Tally make GSTR-3B reverse their ITC (Table 4B).</span>
+    <input id="odItcYm" type="month" value="${ym}" style="width:150px"><button class="btn btn-sm" onclick="odItcCheck()" ${OD_ITCF.busy || !state.live ? 'disabled' : ''}>${OD_ITCF.busy ? 'Reading Tally…' : 'Check in Tally'}</button>
+    ${!L ? '' : L.err ? `<span class="badge b-warning">Not read: ${escXml(L.err)}</span>` : f.length ? `<span class="badge b-destructive">${f.length} flagged · ${L.n} checked</span>` : `<span class="badge b-success">${L.n} checked, none flagged</span>`}
+    ${L && !L.err ? `<span class="muted" style="font-size:11.5px">${L.ym}, read ${L.at}${L.meant && L.meant.length ? ` · ${L.meant.length} marked Blocked / No ITC here, correctly flagged` : ''}</span>` : ''}</div>
+    ${f.length ? `<div style="margin-top:6px;padding:10px 12px;border:1px solid #fecaca;background:#fff7f7;border-radius:10px;font-size:12.5px">
+      <div><b>Fix in Tally:</b> GSTR-3B → F2 period ${L.ym} → Vouchers having conflicts with masters → Mismatch in Tax Rate Details → Ctrl+Space (select all) → <b>Update as per Masters</b>. Before that, untick any bill whose ITC is truly blocked (section 17(5) of the CGST Act), used for exempt supplies (rule 42 / 43) or personal use: those should stay reversed. Then run this check again.</div>
+      <div class="muted" style="margin-top:6px">${f.slice(0, 12).map(x => `${tdD(x.date)} ${escXml(x.type)} ${escXml(x.no)} · ${escXml(x.party)} · ${escXml(x.led.join(', '))}${x.ours ? ' (pushed from here)' : ''}`).join('<br>')}${f.length > 12 ? `<br>and ${f.length - 12} more` : ''}</div></div>` : ''}`;
+}
+(() => {
+  if (typeof p2uPaint === 'function') { const _u = p2uPaint; p2uPaint = function () { const r = _u.apply(this, arguments); try { odItcPaint(); } catch (e) {} return r; }; }
+  if (typeof p2Render === 'function') { const _r = p2Render; p2Render = function () { const r = _r.apply(this, arguments); try { odItcPaint(); } catch (e) {} return r; }; }
+  // after every push from the 2A / 2B page, the month(s) pushed are checked in the background
+  if (typeof p2Push === 'function') { const _p = p2Push; p2Push = async function (xmlOnly) {
+    const months = [...new Set((P2.inv || []).filter(o => o.tick).map(o => (o.d || '').slice(0, 7)).filter(Boolean))];
+    const r = await _p.apply(this, arguments); if (xmlOnly || P2.err || !months.length) return r;
+    setTimeout(async () => { for (const ym of months.slice(-3)) await odItcCheck(ym, true); }, 4000); return r; }; }
 })();
 
 // ===== Ledger fields: only ledgers synced from Tally (Dec 2026) =====
