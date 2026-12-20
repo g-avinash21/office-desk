@@ -3,6 +3,10 @@
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
 ## 2026-12-20
+
+- Credit card statements: "Credit Card…" in the Bank selector (like NBFC) opens an issuer box. The card ledger is found from the card's last 4 digits, never typed, and never the issuer's savings account. Each statement is proved against its own summary (previous balance + debits - credits = total due, paise exact; whole-rupee totals handled). Anything that does not tie shows "Check: not fully tied". Kept in Tally as Bank OD: spends are Payments, refunds Receipts, card payment from a bank is a Contra.
+- Gemini audit fixes: month count for interest, 393(1) threshold, 26AS sections, comma-safe bank paste, A..ZZ Excel columns, rebate test on total income, safe rollback, P2C swap altered in place, history only for Create.
+- Staging gate moved into Purchases as "Bills not in 2A / 2B": Tally ledgers only, fixed voucher IDs, read-back check, Undo last push.
 - **Bridge (Office Desk Auto.bat, and the copy the app downloads):** Tally's answer is read as UTF-16 or UTF-8 as Tally wrote it, never Latin-1, so the rupee sign and non-English names come back right in read-back checks. Error replies are always valid JSON. `/api/status` uses the same Tally port as pushes and decodes the company name (A & B, not A &amp; B). The window notes when Tally took over 10 s ("busy, not stuck").
 - **Supplier letters:** an amount that is not known prints "Not known" (was a dash); reminder subjects read "(2nd Reminder)".
 - **Statement → Tally takes a month in pieces.** Pick several files at once (or one after another): files of the same account are joined in date order and lines present in both files are kept once (counted, so two genuine equal entries on one day stay). Before, a second file replaced the first. A file covering the whole earlier period is treated as a re-read and replaces it.
