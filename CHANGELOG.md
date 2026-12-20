@@ -4,6 +4,8 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-20
 
+- Credit cards, more layouts (read by layout, not by bank, since one bank prints several): new IndusInd, new HDFC "Billed statements", timed-row cards ("14 Aug 2025 · 21:31"), ICICI rows with a chart label in front ("Others-100%"). The card's own number is used for its last 4 digits (not HDFC's "Alternate Account Number"). The payment slip (due date + minimum due) is no longer taken as a spend. The opening balance must now match the paisa.
+
 - One PDF with two accounts (HDFC current + savings): cut where a new account number starts in a page header, each account read on its own. Bank reconciliation lists each account as its own statement; Statement → Tally uses the account matching the chosen ledger and names the others.
 - A misprinted amount ("150000" where the bank's own balances show ₹2,000.00) no longer becomes a ₹13,818.40 receipt: the amount is taken from the two printed balances and the row is marked "[amount from the balance column]".
 

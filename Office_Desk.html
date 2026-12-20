@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 10:12 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 11:26 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -11135,7 +11135,7 @@ async function pdConvert() {
     if (ifsc && TD_IFSC[ifsc] && (pdBank === 'Other Bank' || !ix$('pdLedger').value)) { pdPick(TD_IFSC[ifsc]); toast(`IFSC ${ifsc}… → ${TD_IFSC[ifsc]}`, 'ok'); }
     // detect the bank ledger already in Tally: account-number tail first, then bank name
     if (!state.live) { try { await connectTally(true); } catch (e) {} }
-    const acm = LN.map(l => l.text).join(' ').match(/a\/?c(?:count)?\.?\s*(?:no|number|num)?\.?\s*[:\-]?\s*([X*\d][X*\d \-]{5,24}\d)/i), tail = P.acctTail || (acm ? acm[1].replace(/\D/g, '').slice(-4) : (P.card && P.tail) || '');
+    const acm = LN.map(l => l.text).join(' ').match(/a\/?c(?:count)?\.?\s*(?:no|number|num)?\.?\s*[:\-]?\s*([X*\d][X*\d \-]{5,24}\d)/i), tail = P.acctTail || (P.card && P.tail) || (acm ? acm[1].replace(/\D/g, '').slice(-4) : '');
     const banksInTally = state.ledgers.filter(l => /bank accounts|bank od/i.test(l.parent || ''));
     let hit = tail && banksInTally.find(l => l.name.replace(/\D/g, '').endsWith(tail));
     if (!hit && pdBank !== 'Other Bank' && pdBank !== 'Other card issuer') { let bs = 0; banksInTally.filter(l => !(typeof ccIssuer === 'function' && ccIssuer(pdBank)) || /card/i.test(l.name)).forEach(l => { const sc = smartLedgerScore(pdBank, l.name); if (sc > bs) { bs = sc; hit = sc >= 0.6 ? l : hit; } }); }
@@ -11591,7 +11591,7 @@ async function brsReadOne(file, pw) {
   const m = htext.match(/(?:account|a\/c)\.?\s*(?:no|number|num)?\.?\s*[:\-]?\s*([X*\d][X*\d\-]{5,24}\d)(?![\d.,])/i) || htext.match(/(?:account|a\/c)\.?\s*(?:no|number|num)?\.?\s*[:\-]?\s*(\d{4}(?:[ \-]\d{4}){1,3})(?![\d.])/i) || htext.match(/(?:current|savings?|cc|od|cash credit)[^,\d]{0,20}?(?:number|no)?\s*[:\-]?\s*([X*]{2,}\d{3,})/i) || htext.match(/\b([X*]{3,}\d{3,6})\b/) || [];
   const P = grid ? tdSheetParse(grid) : pdParse(L.map(l => ({ ...l, cells: l.cells.map(c => ({ ...c })) })));
   const ifsc = (htext.match(/\b([A-Z]{4})0[A-Z0-9]{6}\b/) || [])[1] || '', bankByName = typeof TD_IFSC !== 'undefined' ? Object.values(TD_IFSC).concat(typeof TD_NBFC !== 'undefined' ? TD_NBFC.filter(n => /financ|housing|capital|credit|fincorp|finserv|loan|microfin/i.test(n)) : []).filter(n => new RegExp('\\b' + n.replace(/\s*(Ltd\.?|Limited)$/i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(htext)).sort((x, y) => y.length - x.length)[0] || '' : '', holder = ((text.match(/(?:account\s*name|a\/c\s*name|customer\s*name|name\s*of\s*(?:the\s*)?(?:account\s*holder|customer))\s*[:\-]?\s*([A-Z][A-Z0-9 .&'\/-]{2,60}?)(?=\s{2,}|\s+(?:a\/c|account|address|branch|ifsc|cust|date|period|from)\b|$)/i) || [])[1] || '').trim();
-  return { ...P, tail: m[1] ? m[1].replace(/\D/g, '').slice(-4) : (P.card && P.tail) || '', digits: m[1] ? m[1].replace(/\D/g, '').slice(-6) : '', name: file.name, ifsc, bank: (typeof TD_IFSC !== 'undefined' && TD_IFSC[ifsc]) || bankByName, holder };
+  return { ...P, tail: P.card && P.tail ? P.tail : m[1] ? m[1].replace(/\D/g, '').slice(-4) : '', digits: m[1] ? m[1].replace(/\D/g, '').slice(-6) : '', name: file.name, ifsc, bank: (typeof TD_IFSC !== 'undefined' && TD_IFSC[ifsc]) || bankByName, holder };
 }
 async function brsLoadStatement() {
   const files = [...ix$('brsFiles').files]; if (!files.length) return toast('Choose the passbook file(s): PDF, Excel or CSV.', 'warn');
@@ -24361,9 +24361,10 @@ function ccParse(lines) {
   for (let k = 0; k < L0.length; k++) { const a = L0[k].match(/^(\d{1,2})\s+(?=.*[A-Za-z])(.*)$/), x = L0[k + 1] || '', y = L0[k + 2] || '';
     if (a && !/\d\.\d{2}/.test(a[2])) { const am = AMT1.test(x) ? x : AMT1.test(y) ? y : '', mm = (MON1.test(x) ? x : MON1.test(y) ? y : '').match(MON1);
       if (am && mm) { L.push(`${a[1]} ${mm[1]} 20${mm[2]} ${a[2]} ${am.replace(/^\+/, '').trim()} ${mm[3]}`); k += 2; continue; } }
-    L.push(L0[k]); }
+    L.push(L0[k].replace(/^[A-Za-z-]*\d{1,3}%\s+(?=\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/, '')); } // a chart label ("Others-100%") printed in front of a row
   const text = L.join('\n'), sy = ccYear(text);
   const rows = [], used = new Set();
+  const minDue = new Set(); L.forEach((l, i) => { if (/min(imum)?\.?\s*(amount|amt|payment)\s*due/i.test(l)) [l, L[i + 1] || '', L[i + 2] || ''].forEach(x => { for (const m of x.matchAll(CC_AMT)) minDue.add(tdR2(Math.abs(+((m[2] || '').replace(/,/g, '') + '.' + m[3])))); }); }); CC_AMT.lastIndex = 0;
   let lastRow = -9;
   L.forEach((l, i) => {
     let dm = l.match(CC_DATE);
@@ -24383,13 +24384,14 @@ function ccParse(lines) {
     if (!/[A-Za-z]/.test(narr) && [L[i - 1], L[i - 2]].some(x => /:\s*$|\b(date|balance|due)\s*:/i.test(x || ''))) return; // values under "Statement Date: Previous balance:" labels, not a transaction
     if (!/[A-Za-z]/.test(narr) && !/\+\s*(C|₹|Rs\.?)?\s*$/.test(after.slice(0, pick.index))) { // details on the next line (layouts that wrap)
       const nx = L[i + 1] || ''; if (nx && !CC_DATE.test(nx) && /[A-Za-z]/.test(nx) && !CC_AMT.test(nx)) narr = nx; CC_AMT.lastIndex = 0; }
-    if (CC_LABEL.test(narr) && !/[A-Z]{3,}/.test(narr.replace(CC_LABEL, '')) && (narr.replace(new RegExp(CC_LABEL.source, 'gi'), '').match(/[A-Za-z]{3,}/g) || []).length < 3) return;
+    if (!/^\s*[·|]?\s*\d{1,2}:\d{2}\b/.test(after) && CC_LABEL.test(narr.replace(/\b(to|from)\b/gi, '')) && !/[A-Z]{3,}/.test(narr.replace(CC_LABEL, '')) && (narr.replace(new RegExp(CC_LABEL.source, 'gi'), '').match(/[A-Za-z]{3,}/g) || []).length < 3) return;
     if (/^(sub-?total|total|grand total|previous balance|opening balance)/i.test(narr)) return;
     if (!pick[4] && /^(.*\s)?CR$/i.test(L[i + 1] || '') && !CC_DATE.test(L[i + 1] || '') && !CC_AMT.test(L[i + 1] || '')) pick[4] = 'CR'; CC_AMT.lastIndex = 0; // Amex prints CR on the line below
     const sx = (pick[4] || '').toUpperCase(), plus = /\+\s*(C|₹|Rs\.?)?\s*$/.test(after.slice(0, pick.index)) || /\+\s*C?\s*$/.test(after.slice(0, pick.index).trim());
     const credit = sx === 'CR' || sx === 'C' ? true : sx === 'DR' || sx === 'D' || sx === 'M' ? false : plus || !!pick[1] || CC_CREDIT.test(narr);
     const date = ccDate(dm, sy); if (!date) return;
     const k = `${date}|${amt}|${narr}|${i}`; if (used.has(k)) return; used.add(k);
+    if (!/[A-Za-z]{3}/.test(l.slice(dm.index + dm[0].length)) && minDue.has(tdR2(amt))) return; // the payment slip: due date and minimum due
     lastRow = i; rows.push({ date, narr: narr || (credit ? 'Payment / credit' : 'Card transaction'), ref: '', wd: credit ? 0 : amt, dep: credit ? amt : 0, bal: null, i });
   });
   if (sy && sy.d) { const sd = `${sy.y}-${String(sy.m).padStart(2, '0')}-${String(sy.d).padStart(2, '0')}`, lo = ixAddDays(sd, -62), hi = ixAddDays(sd, 5), far = rows.filter(r => r.date < ixAddDays(sd, -180) || r.date > ixAddDays(sd, 31)); if (far.length <= rows.length / 2) far.forEach(r => rows.splice(rows.indexOf(r), 1)); const out = rows.filter(r => r.date < lo || r.date > hi);
@@ -24401,7 +24403,7 @@ function ccParse(lines) {
   LS.forEach((l, i) => { for (const x of l.matchAll(CC_AMT)) { const v = num(x); if (Math.abs(v) < 1e9) N.push(v); } });
   const dueVals = []; LS.forEach((l, i) => { if (!/total\s*(amount|payment)?\s*(due|dues)|total\s*dues|^total\s*:|grand\s*total/i.test(l)) return;
     ccLabelVals(LS, i, /total\s*(amount|payment)?\s*(due|dues)|total\s*dues|^total\s*:|grand\s*total/i).forEach(v => dueVals.push(v)); });
-  let open = null, close = null; const has = v => Math.abs(v) < 0.01 || N.some(n => Math.abs(n - v) < 0.02);
+  let open = null, close = null; const has = v => Math.abs(v) < 0.01 || N.some(n => Math.abs(n - v) < 0.005);
   // "a - b + c = d" summary rows: first figure is the previous balance, last the total due (when printed in whole rupees, the paise figure is opening + debits - credits)
   L.forEach((l, i) => { if (txl.has(i) || !/=/.test(l)) return; const xs = [...l.matchAll(CC_AMT)]; if (xs.length >= 3) { const a = num(xs[0]), d = num(xs[xs.length - 1]); if (Math.abs(a + S - d) < 0.02) { dueVals.unshift(d); N.push(a); } else if (Math.abs(a + S - d) <= 1 && Math.abs(d - Math.round(d)) < 0.005) { dueVals.unshift(tdR2(a + S)); N.push(a); } } });
   // SBI-style summary row under its labels: previous balance first, total outstanding last ("2,10,079.20 CR 2,50,000.00 4,50,000.00 0.00 10,079.00 CR")
