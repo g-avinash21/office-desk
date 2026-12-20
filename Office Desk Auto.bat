@@ -26,7 +26,9 @@ if errorlevel 1 (
   echo  TallyPrime is running.
 )
 rem ---- 2. Open Office Desk if the HTML sits next to this file or one folder up ----
-for %%F in ("%~dp0*Office_Desk*.html" "%~dp0..\*Office_Desk*.html" "%~dp0*Tally_Desk*.html" "%~dp0..\*Tally_Desk*.html") do if exist "%%~F" ( start "" "%%~F" & goto bridge )
+rem    the newest copy, so an older download (Office_Desk (1).html, a test copy) never opens instead
+for /f "usebackq delims=" %%F in (`powershell -NoProfile -Command "Get-ChildItem -Path '%~dp0*Office_Desk*.html','%~dp0..\*Office_Desk*.html' -File -ErrorAction SilentlyContinue | Sort-Object {$_.Name -match 'test|mock|review|backup|old'}, {-$_.LastWriteTime.Ticks} | Select-Object -First 1 -ExpandProperty FullName"`) do ( start "" "%%F" & goto bridge )
+for %%F in ("%~dp0*Tally_Desk*.html" "%~dp0..\*Tally_Desk*.html") do if exist "%%~F" ( start "" "%%~F" & goto bridge )
 :bridge
 echo.
 echo  Keep this window open while you use Office Desk. It reconnects by itself; Ctrl+C to stop.

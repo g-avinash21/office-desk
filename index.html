@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 13:25 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 14:13 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -9164,7 +9164,7 @@ while ($listener.IsListening) {
 }
 `;
   const ps1 = ps.replace(/^param\(.*$/m, '$Port=[int]$env:BPORT; $TallyPort=[int]$env:TPORT; $ImportFile=""').replace(/^# (Run|One-off).*$/mg, '');
-  const bat = `@echo off\r\nsetlocal\r\ntitle Office Desk Auto\r\ncd /d "%~dp0"\r\nset "TALLY=C:\\Program Files\\TallyPrime\\tally.exe"\r\nset "TPORT=${port}"\r\nset "BPORT=${bport}"\r\ntasklist /fi "imagename eq tally.exe" | find /i "tally.exe" >nul || (if exist "%TALLY%" start "" "%TALLY%")\r\nfor %%F in ("%~dp0*Office_Desk*.html") do if exist "%%~F" ( start "" "%%~F" & goto loop )\r\n:loop\r\necho Keep this window open while using Office Desk. Close it to stop.\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText('%~f0'); iex $t.Substring($t.LastIndexOf('#'+'##BRIDGE###'))"\r\ntimeout /t 3 >nul\r\ngoto loop\r\n\r\n###BRIDGE###\r\n` + ps1.replace(/\r?\n/g, '\r\n');
+  const bat = `@echo off\r\nsetlocal\r\ntitle Office Desk Auto\r\ncd /d "%~dp0"\r\nset "TALLY=C:\\Program Files\\TallyPrime\\tally.exe"\r\nset "TPORT=${port}"\r\nset "BPORT=${bport}"\r\ntasklist /fi "imagename eq tally.exe" | find /i "tally.exe" >nul || (if exist "%TALLY%" start "" "%TALLY%")\r\nfor /f "usebackq delims=" %%F in (\`powershell -NoProfile -Command "Get-ChildItem -Path '%~dp0*Office_Desk*.html','%~dp0..\\*Office_Desk*.html' -File -ErrorAction SilentlyContinue | Sort-Object {$_.Name -match 'test|mock|review|backup|old'}, {-$_.LastWriteTime.Ticks} | Select-Object -First 1 -ExpandProperty FullName"\`) do ( start "" "%%F" & goto loop )\r\n:loop\r\necho Keep this window open while using Office Desk. Close it to stop.\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText('%~f0'); iex $t.Substring($t.LastIndexOf('#'+'##BRIDGE###'))"\r\ntimeout /t 3 >nul\r\ngoto loop\r\n\r\n###BRIDGE###\r\n` + ps1.replace(/\r?\n/g, '\r\n');
   spDownload(bat, 'Office Desk Auto.bat', 'text/plain');
   toast('Downloaded Office Desk Auto.bat: one file, double-click it (keep it next to Office Desk).', 'ok');
 }
@@ -17877,9 +17877,11 @@ async function gaFindYear() {
       `powershell -NoProfile -Command "$w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut('%STARTUP%\\Office Desk Auto.lnk'); $s.TargetPath='powershell.exe'; $s.Arguments='-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \\"%PS1%\\"'; $s.WorkingDirectory='%ODHOME%'; $s.WindowStyle=7; $s.Save(); $r=$w.CreateShortcut('%ODHOME%\\Remove Office Desk Auto.lnk'); $r.TargetPath='%SELF%'; $r.Arguments='uninstall'; $r.Save()"`,
       'rem ---- 3. TallyPrime and Office Desk ----',
       'tasklist /fi "imagename eq tally.exe" | find /i "tally.exe" >nul || (if exist "%TALLY%" start "" "%TALLY%")',
-      'for %%F in ("%~dp0*Office_Desk*.html" "%~dp0..\\*Office_Desk*.html") do if exist "%%~F" ( start "" "%%~F" & goto run )',
+      'rem    the newest copy opens, never an older download (Office_Desk (1).html) or a test copy',
+      'for /f "usebackq delims=" %%F in (`powershell -NoProfile -Command "Get-ChildItem -Path \'%~dp0*Office_Desk*.html\',\'%~dp0..\\*Office_Desk*.html\' -File -ErrorAction SilentlyContinue | Sort-Object {$_.Name -match \'test|mock|review|backup|old\'}, {-$_.LastWriteTime.Ticks} | Select-Object -First 1 -ExpandProperty FullName"`) do ( start "" "%%F" & goto run )',
       ':run',
-      'rem ---- 4. start the bridge now, hidden (if it is already running this does nothing) ----',
+      'rem ---- 4. stop the bridge left running by an older install, then start this one, hidden ----',
+      'powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name=\'powershell.exe\'\\" | Where-Object { $_.CommandLine -like \'*Office Desk\\bridge.ps1*\' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"',
       'start "" powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%PS1%"',
       'echo  Done. The bridge runs in the background now and starts by itself at every Windows login - no window, nothing to keep open.',
       'echo  Kept at: %ODHOME%   (to remove it: open that folder and double-click "Remove Office Desk Auto")',
