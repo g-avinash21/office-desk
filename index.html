@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 18:49 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 18:56 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -24577,17 +24577,19 @@ const LD_MON = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8,
 const LD_DATE = /\b(\d{1,2})[\/.\- ]+(\d{1,2}|[A-Za-z]{3,9})[\/.\-, ]+(\d{4}|\d{2})\b/;
 function ldIso(s) { const m = String(s || '').match(LD_DATE); if (!m) return ''; let d = +m[1], mo = /\d/.test(m[2]) ? +m[2] : LD_MON[m[2].slice(0, 3).toUpperCase()] || 0, y = +m[3]; if (y < 100) y += 2000;
   if (mo > 12 && d <= 12) [d, mo] = [mo, d]; if (!mo || mo > 12 || !d || d > 31) return ''; return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+const LD_DATE_STRICT = /\b\d{1,2}([\/.\-])(?:\d{1,2}|[A-Za-z]{3,9})\1\d{2,4}\b|\b\d{1,2}\s+[A-Za-z]{3,9},?\s+\d{4}\b/;
 const ldNum = s => { const v = +String(s || '').replace(/[,\s]/g, ''); return isFinite(v) ? v : null; };
 const ldD = d => d ? d.split('-').reverse().join('-') : 'Not shown';
 const ldMoney = v => v == null || v === '' ? 'Not shown' : '₹' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // the schedule rows: a date and three figures where principal + interest = instalment (to the rupee)
 function ldSchedule(L) {
-  const hi = L.findIndex(l => /principal/i.test(l) && /interest/i.test(l) && l.length < 220); if (hi < 0) return ldReceipts(L); // a schedule has a heading with both columns
+  const both = l => /principal/i.test(l) && /interest/i.test(l) && l.length < 220, colh = l => both(l) && /date|due|emi|instal|o\/s|balance|outstanding|amount/i.test(l) && !/details\s*of|break\s*-?up|certificate/i.test(l);
+  let hi = L.findIndex(colh); if (hi < 0) hi = L.findIndex(both); if (hi < 0) return ldReceipts(L); // the column heading, not a title such as "Details of Interest and Principal Breakup" // a schedule has a heading with both columns
   const head = L[hi], pFirst = head.search(/principal/i) < head.search(/interest/i), paidHead = /paid/i.test(L.slice(Math.max(0, hi - 3), hi + 1).join(' '));
   const rows = [];
-  L.slice(hi + 1).forEach(l => { const dm = l.match(LD_DATE); if (!dm) return; const date = ldIso(dm[0]); if (!date) return;
-    const rest = l.slice(dm.index + dm[0].length).replace(/\d+(\.\d+)?\s*\/\s*\d+/g, ' ').replace(/\d+(\.\d+)?\s*%/g, ' ').replace(LD_DATE, ' ');
+  L.slice(hi + 1).forEach(l => { const dm = l.match(LD_DATE_STRICT) || l.match(LD_DATE); if (!dm) return; const date = ldIso(dm[0]); if (!date) return;
+    const rest = l.slice(dm.index + dm[0].length).replace(/\d+(\.\d+)?\s*\/\s*\d+/g, ' ').replace(/\d+(\.\d+)?\s*%/g, ' ').replace(new RegExp(LD_DATE_STRICT.source, 'g'), ' ');
     const n = (rest.match(/\d[\d,]*(?:\.\d{1,2})?/g) || []).map(ldNum).filter(v => v != null && v > 0);
     for (let a = 0; a < n.length - 1; a++) { const b = a + 1, e = n.findIndex((v, k) => k !== a && k !== b && Math.abs(n[a] + n[b] - v) <= 1);
       if (e < 0) continue; const [p, i] = pFirst ? [n[a], n[b]] : [n[b], n[a]]; if (p <= 0 && i <= 0) continue;
@@ -24624,11 +24626,11 @@ function ldFacts(t) {
   // a loan is more than three EMIs: a smaller "loan amount" is a charge or insurance line
   const amount = get([/total\s*loan\s*amount/i, /sanctioned\s*loan\s*amount/i, /\bloan\s*amount/i, /\bloan\s*amt/i, /amount\s*financed/i, /amt\.?\s*financed/i, /total\s*amount\s*disbursed[^:\d]*/i, /limit\s*in\s*\(rs\)/i], 'amt', v => v >= 1000 && (!emi0 || v >= emi0 * 3));
   return { lender, amount,
-    acct: get([/home\s*loan\s*account\s*no/i, /\bloan\s*(account|a\/c|agreement)\s*(no\.?|number)?/i, /agreement\s*(no\.?|number)/i, /customer\s*a\/c\s*no\.?/i, /\bloan\s*no\.?/i, /\blan\b/i, /^\s*account\s*number\b/i, /statement\s*of\s*account\s*for/i, /loan\s*account\s*statement\s*for/i, /^\s*a\/c\s*no\.?/i], 'txt') || (t.match(/agreement\s*(?:no\.?|number)\s*:?[\s\S]{0,120}?\b([A-Z]{2,}\d{8,})\b/i) || [])[1] || '',
+    acct: get([/home\s*loan\s*account\s*no/i, /\bloan\s*(account|a\/c|agreement)\s*(no\.?|number)?/i, /agreement\s*(no\.?|number)/i, /customer\s*a\/c\s*no\.?/i, /\bloan\s*no\.?/i, /\blan\b/i, /^\s*account\s*number\b/i, /statement\s*of\s*account\s*for/i, /loan\s*account\s*statement\s*for/i, /^\s*a\/c\s*no\.?/i, /contract\s*no\.?/i], 'txt') || (t.match(/agreement\s*(?:no\.?|number)\s*:?[\s\S]{0,120}?\b([A-Z]{2,}\d{8,})\b/i) || [])[1] || '',
     rate: get([/rate\s*of\s*interest/i, /interest\s*rate/i, /customer\s*irr/i, /annuali[sz]ed\s*rate/i, /\broi\b/i], 'pct', v => v >= 5 && v <= 40),
     tenure: get([/tenure(\s*in\s*months)?/i, /term\s*of\s*(the\s*)?loan/i, /no\.?\s*of\s*instal+ments/i], 'int', v => v >= 3 && v <= 360) || (() => { const m = t.match(/\bloan\s*tenure\b[\s\S]{0,400}?\b(\d{1,3})\s*months\b/i); return m && +m[1] >= 3 && +m[1] <= 360 ? +m[1] : null; })(),
-    emi: get([/emi\s*amount/i, /instal+ment\s*amount/i, /inst\s*amt/i, /\bemi\s*[:(]/i, /\bemi\b(?![-\s]*(int|prin|date|cycle|start|due|collection|\d))/i], 'amt', v => v >= 500 && v < 1e7 && (!amount || v < amount)) || ldDueEmi(L),
-    firstEmi: get([/first\s*emi\s*date/i, /instl\.?\s*period/i, /instal+ment\s*period/i, /first\s*instal+ment\s*(due\s*)?date/i, /emi\s*commencement\s*date/i, /emi\s*start\s*date/i, /instal+ment\s*start/i, /1st\s*inst\s*date/i, /\bfi\s*date/i], 'date'),
+    emi: get([/emi\s*amount/i, /instal+ment\s*amount/i, /inst\s*amt/i, /\bemi\s*[:(]/i, /\bemi\b(?![-\s]*(int|prin|date|cycle|start|due|collection|\d))/i], 'amt', v => v >= 500 && v < 1e7 && (!amount || v < amount)) || ldDueEmi(L) || (() => { let b = null; for (const m of t.matchAll(/\b(\d{3,7}(?:\.\d{1,2})?)\s*\*\s*(\d{1,3})\b/g)) if (!b || +m[2] > b[1]) b = [+m[1], +m[2]]; return b && b[1] >= 2 ? b[0] : null; })(),
+    firstEmi: get([/first\s*emi\s*date/i, /first\s*instal+ment\s*due\s*on/i, /instl\.?\s*period/i, /instal+ment\s*period/i, /first\s*instal+ment\s*(due\s*)?date/i, /emi\s*commencement\s*date/i, /emi\s*start\s*date/i, /instal+ment\s*start/i, /1st\s*inst\s*date/i, /\bfi\s*date/i], 'date'),
     disbursed: get([/current\s*disbursement\s*date/i, /disbursed\s*date/i, /agreement\s*date/i, /loan\s*creation\s*date/i, /disburs(e?ment|al)\s*date/i, /date\s*of\s*disburse?ment/i, /loan\s*start\s*date/i, /\bloan\s*date/i, /date\s*of\s*sanction/i], 'date') };
 }
 const L_DUEROWS = t => t.split('\n').filter(l => /^\s*\d{1,3}\s+\d{1,2}[-\/ ][A-Za-z0-9]{2,3}[-\/ ]\d{2,4}\s+[\d,]+/.test(l)).length; // "1 05-Jul-2023 99,246 ..."
@@ -24652,9 +24654,10 @@ function ldKind(t, sched, P) {
   const top = t.split('\n').slice(0, 40).join('\n'), loanish = /\b(loan|borrower|emi|instal+ments?|finance)\b/i.test(top); // the title area says loan; a bank statement only mentions EMIs in narrations
   if (!loanish) return '';
   const dueLines = t.split('\n').filter(l => LD_DATE.test(l) && /\b(due|demand)\b|\bist\s*\(\d+\/\d+\)|\binstal+ment\s*(amount\s*)?due|\bemi\s*\d+\s*(st|nd|rd|th)\b/i.test(l)).length;
+  if (/amount\s*repayable|total\s*amount\s*payable|hire\s*purchase|balance\s*instal+ment\s*payable/i.test(t) && (t.match(/loan\s*instal+ment|instal+ment\s*(received|paid)/gi) || []).length >= 3) return 'dues';
   if (dueLines >= 3 || /repayment\s*details|due\s*amount[\s\S]{0,40}rec(eived)?\.?\s*amount/i.test(t) && L_DUEROWS(t) >= 3) return 'dues';
   if (sched.paid && sched.length >= 3) return 'receipts';
-  if (sched.length >= 3 && (!P || !P.rows || P.rows.length < 3 || P.verified < P.rows.length / 2)) return 'schedule';
+  if (sched.length >= 3 && (!P || !P.rows || P.rows.length < 3 || P.verified < P.rows.length / 2 || sched.length >= P.rows.length * 0.8)) return 'schedule';
   return P && P.rows && P.rows.length >= 3 && P.verified >= P.rows.length * 0.8 ? 'loan' : sched.length ? 'schedule' : 'other';
 }
 // what the loan is for: decides the tax note (the lender's paper rarely says it in one place)
@@ -24698,18 +24701,24 @@ function ldLedgerRows(L) {
   return rows;
 }
 let LD = null;
+// Manual override (off until "Correct this" is opened): what the paper is, the loan type, the facts, and the year's interest
+const ldOvKey = t => 'od_ld_ov_' + spHash(String(t || '').slice(0, 3000)).toString(36);
+const ldOvGet = t => { try { return JSON.parse(localStorage.getItem(ldOvKey(t)) || '{}'); } catch (e) { return {}; } };
+const ldOvSet = (t, o) => { try { if (o && Object.keys(o).length) localStorage.setItem(ldOvKey(t), JSON.stringify(o)); else localStorage.removeItem(ldOvKey(t)); } catch (e) {} };
+function ldKindFinal(t, sched, P) { const o = ldOvGet(t); return o.kind === 'none' ? '' : o.kind || ldKind(t, sched, P); }
 function ldHook(LN, P, f) {
-  const t = (P && P.ldText) || LN.map(l => l.text || l).join('\n'), sched = ldSchedule(t.split('\n')), kind = ldKind(t, sched, P);
+  const t = (P && P.ldText) || LN.map(l => l.text || l).join('\n'), sched = ldSchedule(t.split('\n')), kindRead = ldKind(t, sched, P), ov = ldOvGet(t), kind = ov.kind === 'none' ? '' : ov.kind || kindRead;
   let box = ix$('ldCard'); if (!box) { ix$('pdStatus').insertAdjacentHTML('afterend', '<div id="ldCard" style="margin-top:10px"></div>'); box = ix$('ldCard'); }
   if (!kind) { box.innerHTML = ''; LD = null; return null; }
-  const facts = ldFacts(t), cert = kind === 'cert' ? ldCert(t) : null;
-  LD = { kind, facts, sched, cert, file: f && f.name, type: ldType(t, kind) };
+  const read = ldFacts(t), facts = { ...read, ...(ov.facts || {}) }, cert = kind === 'cert' ? ldCert(t) : null, typeRead = ldType(t, kindRead);
+  LD = { kind, kindRead, facts, read, sched, cert, file: f && f.name, type: ov.type === 'Not shown' ? '' : ov.type || typeRead, typeRead, ov, t, fyOv: ov.fy || {} };
   ldPaint();
   if (!LD_STOP.includes(kind)) return null;
   return { stop: true, status: `Read as loan papers: nothing from this file is posted as entries.` };
 }
-function ldFyList() { const s = new Set(); (LD.sched || []).forEach(r => s.add(ldFyOf(r.date))); if (LD.cert && LD.cert.to) s.add(ldFyOf(LD.cert.to)); return [...s].sort(); }
+function ldFyList() { const s = new Set(Object.keys(LD.fyOv || {}).map(Number)); (LD.sched || []).forEach(r => s.add(ldFyOf(r.date))); if (LD.cert && LD.cert.to) s.add(ldFyOf(LD.cert.to)); return [...s].sort(); }
 function ldSplit(fy) {
+  const h = LD.fyOv && LD.fyOv[fy]; if (h && (h.int != null || h.prin != null)) return { prin: +h.prin || 0, int: +h.int || 0, n: 0, src: 'figures entered by hand' };
   if (LD.kind === 'cert' && LD.cert && LD.cert.int != null) return { prin: LD.cert.prin, int: LD.cert.int, n: 0, src: 'the interest certificate' };
   if (LD.kind === 'receipts') { const r = LD.sched.filter(x => ldFyOf(x.date) === fy); return { prin: tdR2(r.reduce((s, x) => s + x.prin, 0)), int: tdR2(r.reduce((s, x) => s + x.int, 0)), n: r.length, src: `the lender's statement of EMIs paid (${r.length} EMI${r.length === 1 ? '' : 's'})`, part: r.length < 12 ? `Only ${r.length} EMI${r.length === 1 ? '' : 's'} of FY ${fy}-${String(fy + 1).slice(2)} are in this paper (${ldD(r[0].date)} to ${ldD(r[r.length - 1].date)}): the interest of the other months is not included. Use the interest certificate for the full year.` : '' }; }
   const r = LD.sched.filter(x => ldFyOf(x.date) === fy); return { prin: tdR2(r.reduce((s, x) => s + x.prin, 0)), int: tdR2(r.reduce((s, x) => s + x.int, 0)), n: r.length, src: `the repayment schedule (${r.length} EMI${r.length === 1 ? '' : 's'})` };
@@ -24724,7 +24733,7 @@ function ldPaint() {
     other: 'A loan paper with no running account in it: nothing to post. The terms found are below.',
     ppf: 'An investment, not a loan or bank: deposits are already in the bank statement; the entry here is the interest credited (Dr PPF A/c, Cr Interest on PPF).' }[k];
   const kv = [['Loan type', LD.type || 'Not shown'], ['Lender', F.lender || 'Not shown'], ['Loan account', F.acct || 'Not shown'], ['Loan amount', ldMoney(F.amount)], ['Rate', F.rate != null ? F.rate + '% p.a.' : 'Not shown'], ['Tenure', F.tenure ? F.tenure + ' months' : 'Not shown'], ['EMI', ldMoney(F.emi)], ['First EMI', ldD(F.firstEmi)], ['Disbursed / loan date', ldD(F.disbursed)]];
-  const fys = ldFyList(), canJv = (LD.sched.length >= 3 || (LD.cert && LD.cert.int != null)) && fys.length;
+  const fys = ldFyList(), canJv = (LD.sched.length >= 3 || (LD.cert && LD.cert.int != null) || Object.keys(LD.fyOv || {}).length) && fys.length;
   const fyNow = ldFyOf(new Date().toISOString().slice(0, 10)), fy = LD.fy != null && fys.includes(LD.fy) ? LD.fy : fys.includes(fyNow - 1) ? fyNow - 1 : fys.includes(fyNow) ? fyNow : fys[fys.length - 1];
   const sp = canJv ? ldSplit(fy) : null; LD.fy = fy;
   const intLed = LD.intLed || ((state.ledgers || []).find(l => /interest/i.test(l.name) && /loan/i.test(l.name)) || {}).name || '';
@@ -24771,10 +24780,51 @@ async function ldPush() {
   // the kind travels with the parse, so Bank reconciliation can refuse loan papers that are not a statement
   if (typeof pdParse === 'function') { const _p = pdParse; pdParse = function (L) { const t = (L || []).map(l => l.text || l).join('\n'); let P = _p.apply(this, arguments); try { P.ldText = t; // the reader trims lines while parsing; the papers are read from the text as printed
     if (/gold\s*loan\s*ledger/i.test(t) && (!P.rows.length || P.verified < P.rows.length)) { const rows = ldLedgerRows(t.split('\n')); if (rows.length) P = { ...P, rows, open: 0, close: rows[rows.length - 1].bal, verified: rows.length, cols: true }; }
-    P.ldKind = ldKind(t, ldSchedule(t.split('\n')), P); } catch (e) {} return P; }; }
+    P.ldKind = ldKindFinal(t, ldSchedule(t.split('\n')), P); } catch (e) {} return P; }; }
   if (typeof brsReadOne === 'function') { const _r = brsReadOne; brsReadOne = async function () { const P = await _r.apply(this, arguments);
     if (P && LD_STOP.includes(P.ldKind)) throw new Error(`this is a ${LD_NAME[P.ldKind]}: no running account in it to reconcile${P.ldKind === 'dues' ? ' (EMIs are checked from the bank statement)' : ''}`); return P; }; }
 })();
+
+// ---- "Correct this": the manual override panel (closed unless opened) ----
+const LD_TYPES = ['Home loan', 'Education loan', 'Gold loan', 'Vehicle loan', 'Personal loan', 'Business loan', 'Loan against property'];
+{ const _ldPaint = ldPaint; ldPaint = function () {
+  _ldPaint.apply(this, arguments); const box = ix$('ldCard'); if (!box || !LD) return; const card = box.querySelector('.card'); if (!card) return;
+  const ov = LD.ov || {}, has = Object.keys(ov).length, F = LD.facts, R = LD.read || {};
+  const fyNow = ldFyOf(new Date().toISOString().slice(0, 10)), fys = []; for (let y = fyNow; y >= fyNow - 6; y--) fys.push(y);
+  const inp = (k, lab, type) => `<div class="field"><label>${lab}${R[k] != null && R[k] !== '' && String(R[k]) !== String(F[k]) ? ` <span class="muted">(read: ${escXml(String(R[k]))})</span>` : ''}</label><input id="ldOv_${k}" type="${type || 'text'}" value="${escXml(F[k] == null ? '' : String(F[k]))}"></div>`;
+  const fyH = LD.ovFy != null ? LD.ovFy : (LD.fy != null ? LD.fy : fyNow - 1), h = (LD.fyOv || {})[fyH] || {};
+  card.insertAdjacentHTML('beforeend', `<div style="margin-top:10px;font-size:12px">${has ? '<span class="badge b-warn" style="margin-right:8px">Corrected by hand</span>' : ''}<a href="#" onclick="LD.ovOpen=!LD.ovOpen;ldPaint();return false">${LD.ovOpen ? 'Close correction' : 'Correct this'}</a></div>`
+    + (LD.ovOpen ? `<div style="margin-top:8px;padding:12px;border:1px dashed var(--border,#cbd5e1);border-radius:10px;font-size:12.5px">
+      <div class="muted" style="margin-bottom:8px">Use only when the tool read the paper wrong. Your corrections are kept for this paper and win over what is read.</div>
+      <div class="form-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+        <div class="field"><label>This paper is <span class="muted">(read: ${escXml(LD.kindRead ? LD_NAME[LD.kindRead] : 'not a loan paper')})</span></label><select id="ldOv_kind">${Object.keys(LD_NAME).map(k => `<option value="${k}" ${k === LD.kind ? 'selected' : ''}>${LD_NAME[k]}</option>`).join('')}<option value="none">Not a loan paper (read as a bank statement)</option></select></div>
+        <div class="field"><label>Loan type <span class="muted">(read: ${escXml(LD.typeRead || 'not shown')})</span></label><select id="ldOv_type"><option value="">Not shown</option>${LD_TYPES.map(x => `<option ${x === LD.type ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+        ${inp('lender', 'Lender')}${inp('acct', 'Loan account')}${inp('amount', 'Loan amount', 'number')}${inp('rate', 'Rate % p.a.', 'number')}${inp('tenure', 'Tenure (months)', 'number')}${inp('emi', 'EMI', 'number')}${inp('firstEmi', 'First EMI', 'date')}${inp('disbursed', 'Disbursed / loan date', 'date')}
+      </div>
+      <div style="margin-top:10px;font-weight:600">Interest for a year, by hand (from the lender's interest certificate)</div>
+      <div class="form-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px">
+        <div class="field"><label>Financial year</label><select id="ldOv_fy" onchange="LD.ovFy=+this.value;ldPaint()">${fys.map(y => `<option value="${y}" ${y === fyH ? 'selected' : ''}>FY ${y}-${String(y + 1).slice(2)}</option>`).join('')}</select></div>
+        <div class="field"><label>Principal</label><input id="ldOv_prin" type="number" step="0.01" value="${h.prin != null ? h.prin : ''}"></div>
+        <div class="field"><label>Interest</label><input id="ldOv_int" type="number" step="0.01" value="${h.int != null ? h.int : ''}"></div>
+      </div>
+      <div class="toolbar" style="margin-top:10px"><button class="btn primary sm" onclick="ldOvSave()">Save correction</button>${has ? '<button class="btn ghost sm" onclick="ldOvReset()">Back to what was read</button>' : ''}</div></div>` : ''));
+}; }
+function ldOvSave() {
+  const v = id => (ix$('ldOv_' + id) || {}).value, R = LD.read || {}, o = {}, facts = {};
+  const kind = v('kind'); if (kind && kind !== (LD.kindRead || 'none')) o.kind = kind;
+  const type = v('type'); if (type !== (LD.typeRead || '')) o.type = type || 'Not shown';
+  [['lender', 's'], ['acct', 's'], ['amount', 'n'], ['rate', 'n'], ['tenure', 'n'], ['emi', 'n'], ['firstEmi', 's'], ['disbursed', 's']].forEach(([k, t]) => { let x = (v(k) || '').trim(); const val = x === '' ? null : t === 'n' ? +x : x; const r = R[k] == null || R[k] === '' ? null : R[k]; if (String(val) !== String(r)) facts[k] = val; });
+  if (Object.keys(facts).length) o.facts = facts;
+  const fy = +v('fy'), prin = v('prin'), int = v('int'), fyo = { ...((LD.ov || {}).fy || {}) };
+  if (prin !== '' || int !== '') { if (!(+int >= 0) || !(+prin >= 0)) return toast('Interest and principal must be amounts.', 'warn'); fyo[fy] = { prin: tdR2(+prin || 0), int: tdR2(+int || 0) }; } else delete fyo[fy];
+  if (Object.keys(fyo).length) o.fy = fyo;
+  const kindChanged = (o.kind || '') !== ((LD.ov || {}).kind || ''); ldOvSet(LD.t, o); LD.ovOpen = false;
+  toast(Object.keys(o).length ? 'Correction saved for this paper.' : 'Nothing differs from what was read.', 'ok');
+  if (kindChanged && typeof pdConvert === 'function') return pdConvert(); // what the paper is decides what is posted: read it again
+  LD.ov = o; LD.facts = { ...R, ...(o.facts || {}) }; LD.type = o.type === 'Not shown' ? '' : o.type || LD.typeRead; LD.fyOv = o.fy || {}; if (o.fy && o.fy[fy]) LD.fy = fy; ldPaint();
+}
+function ldOvReset() { const kindWas = (LD.ov || {}).kind; ldOvSet(LD.t, {}); LD.ovOpen = false; toast('Back to what the tool read.', 'ok');
+  if (kindWas && typeof pdConvert === 'function') return pdConvert(); LD.ov = {}; LD.facts = { ...(LD.read || {}) }; LD.type = LD.typeRead; LD.fyOv = {}; ldPaint(); }
 
 // ===== Ineligible-ITC flag on imported purchases (Dec 2026) =====
 // Seen at OPEN MART: purchase and debit note vouchers imported from GSTR-2A/2B came into Tally with the line-level
@@ -25381,6 +25431,22 @@ async function odDlSelf() {
       d.innerHTML = `<b>Concept by Avinash G${stars}</b>`; document.body.appendChild(d); setTimeout(() => d.remove(), 2300); };
     chk.addEventListener('change', async () => { if (!chk.checked || busy) return; busy = true; glitter(); const ok = await odDlSelf();
       if (!ok) { chk.checked = false; busy = false; return; } setTimeout(() => { chk.checked = false; busy = false; }, 6500); }); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', add) : add();
+})();
+
+// ===== One size for toolbar controls (Dec 2026) =====
+// Switches, buttons, the row filter and date fields in a screen's toolbar share one height (36px), one radius and one gap,
+// so a toolbar reads as one row of equal controls instead of boxes of four sizes.
+(() => {
+  const css = `html body .card-header .toolbar:not(#_){gap:8px!important;row-gap:8px!important;align-items:flex-end!important;flex-wrap:wrap!important}
+html body .card-header .toolbar > .switch-wrap:not(#_):not(#_){height:36px!important;min-height:36px!important;padding:0 12px 0 6px!important;gap:8px!important;border-radius:8px!important;font-size:13px!important;font-weight:500!important;box-shadow:none!important;align-self:flex-end!important}
+html body .card-header .toolbar > .switch-wrap .switch:not(#_):not(#_):not(#_){font-size:11px!important}
+html body .card-header .toolbar > .btn:not(#_):not(#_),html body .card-header .toolbar > label.btn:not(#_):not(#_){height:36px!important;min-height:36px!important;padding:0 12px!important;font-size:13px!important;border-radius:8px!important;display:inline-flex!important;align-items:center!important;align-self:flex-end!important;box-shadow:none!important}
+html body .card-header .toolbar > .td-seg:not(#_):not(#_){height:36px!important;padding:3px!important;border-radius:8px!important;align-self:flex-end!important;display:inline-flex!important;align-items:center!important;box-sizing:border-box!important}
+html body .card-header .toolbar > .td-seg .td-seg-radio .td-seg-name:not(#_):not(#_){height:30px!important;min-height:30px!important;border-radius:6px!important;font-size:13px!important;padding:0 11px!important}
+html body .card-header .toolbar .field input:not([type=checkbox]):not([type=radio]):not(#_),html body .card-header .toolbar > select:not(#_){height:36px!important;min-height:36px!important;border-radius:8px!important;font-size:13px!important;box-sizing:border-box!important}
+html body .card-header .toolbar .field:not(#_){margin:0!important}`;
+  const add = () => { if (!document.getElementById('odUiFix')) document.head.insertAdjacentHTML('beforeend', `<style id="odUiFix">${css}</style>`); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', add) : add();
 })();
 
