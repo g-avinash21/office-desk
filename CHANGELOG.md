@@ -4,6 +4,8 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-20
 
+- Credit cards: more layouts read and proved: American Express (month-first dates, CR on the next line), AU (three-line rows), RBL 2025 (payments beside the summary), SBI's undated GST line, "1% convenience fee" rows, points credits. Total due printed in whole rupees is matched to the paise figure. Worked examples printed on the back of a statement are left out.
+
 - Credit card statements: "Credit Card…" in the Bank selector (like NBFC) opens an issuer box. The card ledger is found from the card's last 4 digits, never typed, and never the issuer's savings account. Each statement is proved against its own summary (previous balance + debits - credits = total due, paise exact; whole-rupee totals handled). Anything that does not tie shows "Check: not fully tied". Kept in Tally as Bank OD: spends are Payments, refunds Receipts, card payment from a bank is a Contra.
 - Gemini audit fixes: month count for interest, 393(1) threshold, 26AS sections, comma-safe bank paste, A..ZZ Excel columns, rebate test on total income, safe rollback, P2C swap altered in place, history only for Create.
 - Staging gate moved into Purchases as "Bills not in 2A / 2B": Tally ledgers only, fixed voucher IDs, read-back check, Undo last push.

@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 09:29 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 09:44 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -24321,7 +24321,7 @@ const CC_MON = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8,
 function ccIs(text) { const t = String(text || '').slice(0, 9000);
   return /credit\s*card|\bsbi\s*card|\bcard\s*(member|holder|account|no\b|number|ending)|\bbobcard\b|\bonecard\b/i.test(t) && /(total\s*(amount|payment)\s*due|minimum\s*(amount|payment)?\s*due|total\s*dues|payment\s*due\s*date)/i.test(t); }
 // date at a position: returns { iso | parts, end }
-const CC_DATE = /(\d{4})-(\d{2})-(\d{2})(?:\s+\d{2}:\d{2}:\d{2})?|(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?:\s*\|\s*\d{1,2}:\d{2})?|(\d{1,2})[\s-]([A-Za-z]{3,4})[a-z]*[\s,-]+(\d{4}|\d{2})\b|(\d{1,2})\s+([A-Za-z]{3})\b(?!\s*\d)|(\d{1,2})\/(\d{1,2})(?![\/\d])/;
+const CC_DATE = /(\d{4})-(\d{2})-(\d{2})(?:\s+\d{2}:\d{2}:\d{2})?|(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?:\s*\|\s*\d{1,2}:\d{2})?|(\d{1,2})[\s-]([A-Za-z]{3,4})[a-z]*[\s,-]+(\d{4}|\d{2})\b|(\d{1,2})\s+([A-Za-z]{3})\b(?!\s*\d)|(\d{1,2})\/(\d{1,2})(?![\/\d])|\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})\b(?!,?\s*\d{4})(?!\s*(?:st|nd|rd|th))/;
 const CC_AMT = /(-)?\s*(?:₹|Rs\.?|INR|`|Á|r(?=\d)|C(?=\s?\d)|\$|S\$)?\s*(\d{1,3}(?:,\d{2,3})+|\d+)\.(\d{2})(?!\d)(?:\s*(Cr|CR|Dr|DR|C|D|M)\b)?/g;
 const CC_LABEL = /\b(date|due|period|statement|from|to|balance|limit|total|minimum|opening|previous|closing|outstanding|summary|points?|expir|tenure|interest rate|rate of)\b/i;
 function ccYear(text) { // statement date: the year and month it closes in
@@ -24333,7 +24333,8 @@ function ccDate(m, sy) { let d, mo, y;
   else if (m[4]) { d = +m[4]; mo = +m[5]; y = +m[6]; }
   else if (m[7]) { d = +m[7]; mo = CC_MON[m[8].toUpperCase()] || CC_MON[m[8].slice(0, 3).toUpperCase()] || 0; y = +m[9]; }
   else if (m[10]) { d = +m[10]; mo = CC_MON[m[11].toUpperCase()] || 0; y = 0; }
-  else { d = +m[12]; mo = +m[13]; y = 0; }
+  else if (m[12]) { d = +m[12]; mo = +m[13]; y = 0; }
+  else { d = +m[15]; mo = CC_MON[m[14].slice(0, 3).toUpperCase()] || 0; y = 0; }
   if (y && y < 100) y += 2000;
   if (!y && sy) y = mo > sy.m ? sy.y - 1 : sy.y; // no year printed: the statement's year (a December line in a January statement is last year)
   if (!y || !mo || mo > 12 || !d || d > 31) return '';
@@ -24349,14 +24350,26 @@ function ccLabelVals(L, i, re) { const l = L[i], own = [...l.matchAll(CC_AMT)];
     const m = l.match(re), f = m ? (m.index + m[0].length / 2) / l.length : 0; return [nm(xs[Math.min(xs.length - 1, Math.floor(f * xs.length))])]; }
   return []; }
 function ccParse(lines) {
-  const L = lines.map(l => String(typeof l === 'string' ? l : (l.text || '')).replace(/\s+/g, ' ').trim()).filter(Boolean), text = L.join('\n'), sy = ccYear(text);
+  const cj = cs => cs.reduce((a, c) => { c = String(c); return !a ? c : /\d$/.test(a) && /^\d{2,3}(,\d{2,3})*\.\d{2}\b/.test(c) ? a + ',' + c : a + ' ' + c; }, '');
+  const L0 = lines.map(l => String(typeof l === 'string' ? l : l.cells && l.cells.length > 1 && l.cells.every(c => c.x2 - c.x === 90) ? cj(l.cells.map(c => c.s)) : (l.text || '')).replace(/\s+/g, ' ').trim()).filter(Boolean), L = [];
+  // AU-style rows over three lines: "20 ZEPTO ..." / "₹200.00" / "Nov 25 Dr" (amount and month line in either order) become one row
+  const AMT1 = /^\+?\s*(?:₹|Rs\.?)?\s*[\d,]+\.\d{2}$/, MON1 = /^([A-Z][a-z]{2})\s+(\d{2})\s+(Dr|Cr)\b/;
+  for (let k = 0; k < L0.length; k++) { const a = L0[k].match(/^(\d{1,2})\s+(?=.*[A-Za-z])(.*)$/), x = L0[k + 1] || '', y = L0[k + 2] || '';
+    if (a && !/\d\.\d{2}/.test(a[2])) { const am = AMT1.test(x) ? x : AMT1.test(y) ? y : '', mm = (MON1.test(x) ? x : MON1.test(y) ? y : '').match(MON1);
+      if (am && mm) { L.push(`${a[1]} ${mm[1]} 20${mm[2]} ${a[2]} ${am.replace(/^\+/, '').trim()} ${mm[3]}`); k += 2; continue; } }
+    L.push(L0[k]); }
+  const text = L.join('\n'), sy = ccYear(text);
   const rows = [], used = new Set();
+  let lastRow = -9;
   L.forEach((l, i) => {
-    const dm = l.match(CC_DATE); if (!dm) return;
+    let dm = l.match(CC_DATE);
+    if (!dm && rows.length && i - lastRow <= 2 && /\d\.\d{2}\s*(D|C|DR|CR|Dr|Cr)\s*$/.test(l) && !/^(grand\s*)?total\s*(amount|outstanding|due|of|:)/i.test(l) && /[A-Za-z]{3}/.test(l)) {
+      const pv = rows[rows.length - 1]; l = `${+pv.date.slice(8)}/${+pv.date.slice(5, 7)}/${pv.date.slice(0, 4)} ${l}`; dm = l.match(CC_DATE); } // an undated tax or charge line inside the list (SBI's IGST line): the date of the row above
+    if (!dm) return;
     const pre = l.slice(0, dm.index), after = l.slice(dm.index + dm[0].length);
-    if (/%/.test(l) && !/@\s*\d+%/.test(l)) return; // EMI / rate tables
+    if (/%/.test(l) && !/@\s*\d+%/.test(l) && !/^\S+(\s\S+){0,3}\s\d{1,2}%\s+[A-Z]{3,}/.test(l)) return; // EMI / rate tables (a "1% CONVENIENCE FEE" row is kept)
     if (/^\s*\S*\s*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\s+\d+\s+[\d,]+\.\d{2}/.test(after)) return; // EMI table: start date, finish date, instalments
-    if (pre.length > 25 && !/\d\.\d{2}\s*(Cr|Dr)?\s*$/i.test(pre)) return; // a date deep in a line is a summary figure, unless a two-column page puts the summary first
+    if (pre.length > 25 && !/\d\.\d{2}\s*(Cr|Dr)?\s*$/i.test(pre) && !/^card\s*(no\.?|number)\s*[X*\d -]{8,}$/i.test(pre.trim())) return; // a date deep in a line is a summary figure, unless a two-column page puts the summary first
     if (CC_LABEL.test(pre) && !/\d\.\d{2}\s*(Cr|Dr)?\s*$/i.test(pre)) return;
     if (/^\s*(to|-)\s*\d/i.test(after) || /\b(due date|statement date|payment due)\b/i.test(l)) return;
     const am = [...after.matchAll(CC_AMT)].filter(x => !/^\s*\d{1,3}\s*$/.test(x[0])); if (!am.length) return;
@@ -24366,27 +24379,29 @@ function ccParse(lines) {
     if (!/[A-Za-z]/.test(narr) && [L[i - 1], L[i - 2]].some(x => /:\s*$|\b(date|balance|due)\s*:/i.test(x || ''))) return; // values under "Statement Date: Previous balance:" labels, not a transaction
     if (!/[A-Za-z]/.test(narr) && !/\+\s*(C|₹|Rs\.?)?\s*$/.test(after.slice(0, pick.index))) { // details on the next line (layouts that wrap)
       const nx = L[i + 1] || ''; if (nx && !CC_DATE.test(nx) && /[A-Za-z]/.test(nx) && !CC_AMT.test(nx)) narr = nx; CC_AMT.lastIndex = 0; }
-    if (CC_LABEL.test(narr) && !/[A-Z]{3,}/.test(narr.replace(CC_LABEL, ''))) return;
+    if (CC_LABEL.test(narr) && !/[A-Z]{3,}/.test(narr.replace(CC_LABEL, '')) && (narr.replace(new RegExp(CC_LABEL.source, 'gi'), '').match(/[A-Za-z]{3,}/g) || []).length < 3) return;
     if (/^(sub-?total|total|grand total|previous balance|opening balance)/i.test(narr)) return;
+    if (!pick[4] && /^(.*\s)?CR$/i.test(L[i + 1] || '') && !CC_DATE.test(L[i + 1] || '') && !CC_AMT.test(L[i + 1] || '')) pick[4] = 'CR'; CC_AMT.lastIndex = 0; // Amex prints CR on the line below
     const sx = (pick[4] || '').toUpperCase(), plus = /\+\s*(C|₹|Rs\.?)?\s*$/.test(after.slice(0, pick.index)) || /\+\s*C?\s*$/.test(after.slice(0, pick.index).trim());
     const credit = sx === 'CR' || sx === 'C' ? true : sx === 'DR' || sx === 'D' || sx === 'M' ? false : plus || !!pick[1] || CC_CREDIT.test(narr);
     const date = ccDate(dm, sy); if (!date) return;
     const k = `${date}|${amt}|${narr}|${i}`; if (used.has(k)) return; used.add(k);
-    rows.push({ date, narr: narr || (credit ? 'Payment / credit' : 'Card transaction'), ref: '', wd: credit ? 0 : amt, dep: credit ? amt : 0, bal: null, i });
+    lastRow = i; rows.push({ date, narr: narr || (credit ? 'Payment / credit' : 'Card transaction'), ref: '', wd: credit ? 0 : amt, dep: credit ? amt : 0, bal: null, i });
   });
-  if (sy && sy.d) { const sd = `${sy.y}-${String(sy.m).padStart(2, '0')}-${String(sy.d).padStart(2, '0')}`, lo = ixAddDays(sd, -62), hi = ixAddDays(sd, 5), out = rows.filter(r => r.date < lo || r.date > hi);
+  if (sy && sy.d) { const sd = `${sy.y}-${String(sy.m).padStart(2, '0')}-${String(sy.d).padStart(2, '0')}`, lo = ixAddDays(sd, -62), hi = ixAddDays(sd, 5), far = rows.filter(r => r.date < ixAddDays(sd, -180) || r.date > ixAddDays(sd, 31)); if (far.length <= rows.length / 2) far.forEach(r => rows.splice(rows.indexOf(r), 1)); const out = rows.filter(r => r.date < lo || r.date > hi);
     if (out.length && rows.length >= 8 && out.length <= rows.length * 0.2) out.forEach(r => rows.splice(rows.indexOf(r), 1)); } // a few far-off dates are tables or worked examples; many mean the statement date was misread, so keep them all
   // summary: total amount due (closing) and a figure that equals it less debits plus credits (opening)
   const S = tdR2(rows.reduce((t, r) => t + r.wd - r.dep, 0)), num = x => { const v = +((x[2] || '').replace(/,/g, '') + '.' + x[3]); const neg = !!x[1] || /^C(R)?$/i.test(x[4] || '') && /CR/i.test(x[4] || ''); return neg ? -v : v; };
   const txl = new Set(rows.map(r => r.i)), N = [];
-  L.forEach((l, i) => { if (txl.has(i)) return; for (const x of l.matchAll(CC_AMT)) { const v = num(x); if (Math.abs(v) < 1e9) N.push(v); } });
-  const dueVals = []; L.forEach((l, i) => { if (txl.has(i) || !/total\s*(amount|payment)?\s*(due|dues)|total\s*dues|^total\s*:|grand\s*total/i.test(l)) return;
-    ccLabelVals(L, i, /total\s*(amount|payment)?\s*(due|dues)|total\s*dues|^total\s*:|grand\s*total/i).forEach(v => dueVals.push(v)); });
+  const LS = L.map((l, i) => txl.has(i) ? l.slice(0, l.search(CC_DATE) < 0 ? l.length : l.search(CC_DATE)) : l); // a summary figure printed on the same line as a transaction (two-column pages): only the part before the date
+  LS.forEach((l, i) => { for (const x of l.matchAll(CC_AMT)) { const v = num(x); if (Math.abs(v) < 1e9) N.push(v); } });
+  const dueVals = []; LS.forEach((l, i) => { if (!/total\s*(amount|payment)?\s*(due|dues)|total\s*dues|^total\s*:|grand\s*total/i.test(l)) return;
+    ccLabelVals(LS, i, /total\s*(amount|payment)?\s*(due|dues)|total\s*dues|^total\s*:|grand\s*total/i).forEach(v => dueVals.push(v)); });
   let open = null, close = null; const has = v => Math.abs(v) < 0.01 || N.some(n => Math.abs(n - v) < 0.02);
   // "a - b + c = d" summary rows: first figure is the previous balance, last the total due (when printed in whole rupees, the paise figure is opening + debits - credits)
   L.forEach((l, i) => { if (txl.has(i) || !/=/.test(l)) return; const xs = [...l.matchAll(CC_AMT)]; if (xs.length >= 3) { const a = num(xs[0]), d = num(xs[xs.length - 1]); if (Math.abs(a + S - d) < 0.02) { dueVals.unshift(d); N.push(a); } else if (Math.abs(a + S - d) <= 1 && Math.abs(d - Math.round(d)) < 0.005) { dueVals.unshift(tdR2(a + S)); N.push(a); } } });
   // the closing must be a labelled total (total due / outstanding / formula), never any stray number, so a chance match cannot pass as proof
-  L.forEach((l, i) => { if (txl.has(i) || !/total\s*outstanding|closing\s*balance|new\s*balance|current\s*outstanding/i.test(l)) return; ccLabelVals(L, i, /total\s*outstanding|closing\s*balance|new\s*balance|current\s*outstanding/i).forEach(v => dueVals.push(v)); });
+  LS.forEach((l, i) => { if (!/total\s*outstanding|closing\s*balance|new\s*balance|current\s*outstanding/i.test(l)) return; ccLabelVals(LS, i, /total\s*outstanding|closing\s*balance|new\s*balance|current\s*outstanding/i).forEach(v => dueVals.push(v)); });
   for (const c of dueVals) {  if (has(tdR2(c - S))) { open = tdR2(c - S); close = c; break; } }
   // rupee-rounded totals: due printed in whole rupees, debits in paise
   if (open == null) for (const c of dueVals) { if (has(tdR2(c - S))) continue; const o2 = N.find(n => Math.abs(tdR2(c - S) - n) <= 1 && Math.abs(c - Math.round(c)) < 0.005); if (o2 != null && open == null) { open = o2; close = tdR2(o2 + S); } }
