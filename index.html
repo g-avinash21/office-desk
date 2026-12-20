@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 14:27 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 15:38 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -19237,7 +19237,7 @@ const TD_SECTIONS = [
   { key: 'home', label: 'Home', icon: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>', tabs: [['overview', 'Overview'], ['deadlines', 'Client deadlines'], ['guide', 'Guide & handbook']] },
   { key: 'bank', label: 'Bank', icon: '<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>', tabs: [['pdf', 'Statement → Tally'], ['brs', 'Bank reconciliation'], ['suspense', 'Suspense clearing']] },
   { key: 'vouchers', label: 'Vouchers', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>', tabs: [['splitter', 'Batch entry'], ['bulk', 'Bulk sales / UPI'], ['mexp', 'Monthly expenses'], ['daybook', 'Day book changes']] },
-  { key: 'gst', label: 'GST', icon: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', def: 'gabs', tabs: [['gabs', 'Returns vs books'], ['gstr2b', 'Purchases & ITC (2A / 2B)'], ['gstr1', 'GSTR-1 vs sales']] },
+  { key: 'gst', label: 'GST', icon: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', def: 'gabs', tabs: [['gabs', 'Returns vs books'], ['gstr2b', 'Purchases & ITC (2A / 2B)'], ['gstr1', 'GSTR-1 vs sales'], ['gyc', 'GST close (portal ledgers)']] },
   { key: 'tds', label: 'TDS & income tax', icon: '<circle cx="12" cy="12" r="8.5"/><path d="M9 9h6M9 12.5h6M12 9v8"/>', tabs: [['it2025tds', 'Auto-TDS'], ['tds26as', '26AS reconciler'], ['advtax', 'Advance tax']] },
   { key: 'parties', label: 'Parties', icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/>', tabs: [['dues', 'Outstandings & receipts'], ['fifo', 'FIFO bill clearing'], ['msme', 'MSME 43B(h) ageing']] },
   { key: 'reports', label: 'Reports & audit', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', tabs: [['vfs', 'Vertical financials'], ['depr', 'Depreciation'], ['comp', 'Audit pack & health check']] },
@@ -24803,6 +24803,379 @@ function odItcPaint() {
         ? `3B Table 3.1(a) shows ₹${fmt(dt)} more taxable sales, and 3.1(c) ₹${fmt(-de)} less exempt / nil, than the books: exempt or nil-rated sales were filed as taxable. No tax effect. In GSTR-9, report them as exempt / nil (Table 5), not taxable (Table 4).`
         : `3B Table 3.1(a) shows ₹${fmt(-dt)} less taxable sales, and 3.1(c) ₹${fmt(de)} more exempt / nil, than the books: taxable sales were filed as exempt, or the books post taxable sales to an exempt ledger. Check the tax on them. In GSTR-9, report each in its own table (Table 4 taxable, Table 5 exempt / nil).`]); });
   } catch (e) {} return out; };
+})();
+
+// ===== GST close: the three portal ledgers → Tally (Dec 2026) =====
+// Load the Electronic Liability Register, Cash Ledger and Credit Ledger (any mix of downloads; best: 1 April to 30 April of the
+// next year, so the March return is in). For the year (default) or one month, the page works out from the portal what the GST
+// ledgers in Tally must show at the end of the period, reads Tally (light reads, a few days at a time), and proposes the entries.
+// Guard rails, all automatic: the GSTIN of every file and of the Tally company must agree; the Tally year must cover the period;
+// the files must cover the period and its return; ledgers are classed from Tally's own GST settings (never from the name), every
+// other GST ledger is mapped once by drop-down; challans are found in the bank books by amount and date; and nothing can be
+// posted unless books and portal agree (tie-out) within ₹10. Already-closed books show "nothing to post".
+// Law: s.49 (ledgers), s.49(5) + rule 88A (order of set-off), s.2(82) and s.49(4) (RCM is paid in cash), s.50 (interest),
+// rules 85, 86, 87 CGST Rules.
+const GYC = { files: [], R: { elr: [], ecl: [], ecr: [] }, mode: 'year', ym: '', res: null, T: null, busy: false, msg: '' };
+const GYC_H = ['i', 'c', 's', 'z'], GYC_HN = { i: 'IGST', c: 'CGST', s: 'SGST', z: 'Cess' };
+const GYC_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const GYC_CAT = { i: 'IGST (Tally GST head)', c: 'CGST (Tally GST head)', s: 'SGST (Tally GST head)', z: 'Cess (Tally GST head)', paid: 'GST paid / challans (to clear)', pay: 'GST payable (RCM, interest, fee)', cash: 'Electronic cash ledger (asset)', credit: 'Electronic credit ledger / ITC (to clear)', x: 'Not GST (leave out)' };
+const gycR = v => Math.round((+v || 0) * 100) / 100;
+const gycM = v => (v < 0 ? '−' : '') + '₹' + fmt(Math.abs(gycR(v)));
+const gycPer = s => { const m = String(s || '').trim().match(/^([A-Za-z]{3})[-\s']?(\d{2}|\d{4})$/); if (!m) return ''; const k = GYC_MON.findIndex(x => x.toLowerCase() === m[1].toLowerCase()); if (k < 0) return ''; const y = m[2].length === 2 ? 2000 + +m[2] : +m[2]; return `${y}-${String(k + 1).padStart(2, '0')}`; };
+const gycPerLab = p => p ? `${GYC_MON[+p.slice(5) - 1]}-${p.slice(2, 4)}` : '';
+const gycEnd = p => { const [y, m] = p.split('-').map(Number); return `${p}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`; };
+const gycPrev = p => { let [y, m] = p.split('-').map(Number); m--; if (!m) { m = 12; y--; } return `${y}-${String(m).padStart(2, '0')}`; };
+const gycIso = s => { const m = String(s || '').trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
+const gycNum = s => { const t = String(s == null ? '' : s).replace(/[,₹\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(t) ? +t : 0; };
+const gycZero = () => ({ i: 0, c: 0, s: 0, z: 0 });
+// return-related descriptions on the portal; anything else (voluntary payment, DRC-03, demand, refund, transfer) is "other"
+const gycRet = d => /reverse charge|other than reverse|itc accrued|^tax$|interest|late fee|\bfee\b/i.test(d || '') && !/voluntary|drc|demand|refund|penalty imposed/i.test(d || '');
+const gycOth = d => /voluntary|drc|demand|penalty|other than return|recovery/i.test(d || ''); // tax of earlier periods outside the returns
+const gycRcm = d => /reverse charge/i.test(d || '') && !/other than/i.test(d || '');
+
+function gycCsv(text) { // lenient: the portal writes cells like ""15/04/2025 (quotes stripped, commas inside quotes kept)
+  return String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).map(line => { const out = []; let cur = '', q = false;
+    for (const ch of line) { if (ch === '"') { q = !q; continue; } if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; } else cur += ch; }
+    out.push(cur.trim()); return out; }); }
+function gycParse(grid, name) {
+  const first = grid.map(r => r.join(' ')).slice(0, 4).join(' ');
+  const kind = /liability register/i.test(first) ? 'elr' : /cash ledger/i.test(first) ? 'ecl' : /credit ledger/i.test(first) ? 'ecr' : '';
+  if (!kind) throw new Error('not a GST portal Liability Register, Cash Ledger or Credit Ledger');
+  const meta = k => { for (const r of grid.slice(0, 8)) { const i = r.findIndex(c => k.test(c)); if (i >= 0) return (r.slice(i + 1).find(c => c) || '').trim(); } return ''; };
+  const F = { name, kind, gstin: meta(/^GSTIN$/i).toUpperCase(), legal: meta(/legal/i), from: gycIso(meta(/^from$/i)), to: gycIso(meta(/^to$/i)), taxPer: meta(/^tax period$/i), rows: [], open: null, close: null };
+  if (kind === 'elr' && F.taxPer) { const m = F.taxPer.split(/\s+to\s+/i); F.pFrom = gycPer(m[0]); F.pTo = gycPer(m[1]); }
+  const hi = grid.findIndex(r => /^sr\.?\s*no/i.test(r[0] || '')); if (hi < 0) throw new Error('column headings not found');
+  const H = grid[hi], S = grid[hi + 1] || [], col = re => H.findIndex(c => re.test(c));
+  const cDate = col(/^date/i), cRef = col(/reference/i), cPer = col(/tax period/i), cDesc = col(/description/i), cType = col(/transaction type/i), cUsed = col(/ledger used/i);
+  let amt = {}, bal = {};
+  if (kind === 'ecr') { const ix = S.map((c, i) => /integrated tax/i.test(c) ? i : -1).filter(i => i >= 0); if (ix.length < 2) throw new Error('credit ledger columns not found');
+    amt = { i: ix[0], c: ix[0] + 1, s: ix[0] + 2, z: ix[0] + 3 }; bal = { i: ix[1], c: ix[1] + 1, s: ix[1] + 2, z: ix[1] + 3 }; }
+  else { const g = (re, re2) => ({ i: col(new RegExp('^integrated tax' + re, 'i')), c: col(new RegExp('^central tax' + re, 'i')), s: col(new RegExp('^state tax' + re2, 'i')), z: col(new RegExp('^cess' + re, 'i')) });
+    amt = g(' amount', ' amount'); bal = g(' balance', '\\s*balance'); if (GYC_H.some(h => amt[h] < 0 || bal[h] < 0)) throw new Error('tax columns not found'); }
+  const six = (r, i) => ({ t: gycNum(r[i]), in: gycNum(r[i + 1]), p: gycNum(r[i + 2]), f: gycNum(r[i + 3]), o: gycNum(r[i + 4]) });
+  const sum6 = x => x.t + x.in + x.p + x.f + x.o;
+  grid.slice(hi + 2).forEach((r, k) => { if (r.length < 6 || r.every(c => !c)) return;
+    const desc = (r[cDesc] || '').trim(), A = {}, B = {};
+    GYC_H.forEach(h => { if (kind === 'ecr') { A[h] = { t: gycNum(r[amt[h]]), in: 0, p: 0, f: 0, o: 0 }; B[h] = gycNum(r[bal[h]]); } else { A[h] = six(r, amt[h]); B[h] = sum6(six(r, bal[h])); } });
+    if (/opening balance/i.test(desc)) { F.open = B; return; } if (/closing balance/i.test(desc)) { F.close = B; return; }
+    const date = gycIso(r[cDate]); if (!date) return;
+    const ref = (r[cRef] || '').trim(), dr = /^debit|\bdr\b/i.test(r[cType] || ''), used = cUsed >= 0 ? (r[cUsed] || '').trim() : '';
+    let per = cPer >= 0 ? gycPer(r[cPer]) : '';
+    if (!per && kind === 'elr' && dr) { const m = ref.match(/^A[A-Z](\d{2})(\d{2})(\d{2})/); if (m) per = `20${m[3]}-${m[2]}`; }
+    F.rows.push({ f: kind, k, date, ref, per, desc, dr, used, A, B, tot: GYC_H.reduce((t, h) => t + sum6(A[h]), 0) }); });
+  return F;
+}
+async function gycLoad(files) {
+  const bad = [];
+  for (const f of [...files]) { try { let grid;
+      if (/\.xlsx?$/i.test(f.name)) { if (typeof pdXlsxRows !== 'function') throw new Error('Excel not readable here: download the CSV'); grid = (await pdXlsxRows(await f.arrayBuffer())).map(r => (Array.isArray(r) ? r : (r.cells || r.c || [])).map(c => String(c == null ? '' : (c.v != null ? c.v : c)).trim())); }
+      else grid = gycCsv(await f.text());
+      const F = gycParse(grid, f.name), dup = GYC.files.find(x => x.kind === F.kind && x.from === F.from && x.to === F.to && x.rows.length === F.rows.length && x.gstin === F.gstin);
+      if (dup) { bad.push(`${f.name}: same as ${dup.name}, left out`); continue; } GYC.files.push(F);
+    } catch (e) { bad.push(`${f.name}: ${e.message}`); } }
+  gycMerge(); GYC.T = null; gycRender(); if (bad.length) toast(bad.join(' · '), 'warn');
+}
+function gycMerge() { // one list per ledger, in date order; the same line from two downloads is kept once
+  GYC.R = { elr: [], ecl: [], ecr: [] }; const seen = new Set();
+  GYC.files.slice().sort((a, b) => (a.from || a.pFrom || '').localeCompare(b.from || b.pFrom || '')).forEach((F, fi) => F.rows.forEach(r => {
+    const key = [r.f, r.date, r.ref, r.desc, r.dr, r.per, JSON.stringify(r.A)].join('|'); if (seen.has(key)) return; seen.add(key); GYC.R[r.f].push({ ...r, fi }); }));
+  ['elr', 'ecl', 'ecr'].forEach(k => GYC.R[k].sort((a, b) => a.date.localeCompare(b.date) || a.fi - b.fi || a.k - b.k));
+  // a payment line in the liability register names no period: it takes it from the same reference in the cash / credit ledger
+  const P = {}; [...GYC.R.ecl, ...GYC.R.ecr].forEach(r => { if (r.ref && r.per) P[r.ref] = r.per; });
+  let last = ''; GYC.R.elr.forEach(r => { if (r.dr && r.per) last = r.per; else if (!r.per) r.per = P[r.ref] || last; });
+  GYC.res = null; try { GYC.res = gycPortal(); } catch (e) { GYC.msg = e.message; }
+}
+const gycElrPers = () => new Set(GYC.R.elr.filter(r => r.dr && r.per).map(r => r.per));
+const gycOpenOf = kind => { const F = GYC.files.filter(f => f.kind === kind && f.open).sort((a, b) => (a.from || '').localeCompare(b.from || ''))[0]; return F ? { ...F.open, from: F.from } : null; };
+// ---------- the portal side ----------
+function gycPortal() {
+  const R = GYC.R, per = {}, P = p => per[p] || (per[p] = { p, out: gycZero(), rcm: gycZero(), intf: gycZero(), itc: gycZero(), use: gycZero(), byCr: gycZero(), cash: gycZero(), cashR: gycZero(), cashIF: gycZero(), filed: '', arn: '' });
+  R.elr.forEach(r => { if (!r.per) return; const o = P(r.per);
+    if (r.dr) { GYC_H.forEach(h => { (gycRcm(r.desc) ? o.rcm : o.out)[h] += r.A[h].t; o.intf[h] += r.A[h].in + r.A[h].p + r.A[h].f + r.A[h].o; }); if (/^A[A-Z]\d/.test(r.ref)) { o.arn = r.ref; o.filed = o.filed || r.date; } }
+    else if (/credit/i.test(r.used) && !gycRcm(r.desc)) GYC_H.forEach(h => { o.byCr[h] += r.A[h].t; }); });
+  R.ecr.forEach(r => { if (!r.per) return; const o = P(r.per); if (!r.dr && /itc accrued/i.test(r.desc)) GYC_H.forEach(h => { o.itc[h] += r.A[h].t; }); else if (r.dr && gycRet(r.desc)) GYC_H.forEach(h => { o.use[h] += r.A[h].t; }); if (!o.filed) o.filed = r.date; });
+  const inE = gycElrPers(); R.elr.forEach(r => { if (r.dr || !r.per || !/cash/i.test(r.used) || !inE.has(r.per)) return; const o = P(r.per); GYC_H.forEach(h => { (gycRcm(r.desc) ? o.cashR : o.cash)[h] += r.A[h].t; o.cashIF[h] += r.A[h].in + r.A[h].p + r.A[h].f + r.A[h].o; }); });
+  R.ecl.forEach(r => { if (!r.dr || !r.per || !gycRet(r.desc) || inE.has(r.per)) return; const o = P(r.per); GYC_H.forEach(h => { (gycRcm(r.desc) ? o.cashR : o.cash)[h] += r.A[h].t; o.cashIF[h] += r.A[h].in + r.A[h].p + r.A[h].f + r.A[h].o; }); if (!o.filed) o.filed = r.date; });
+  // who paid whom (rule 88A: IGST credit first, then each head's own credit; CGST credit never pays SGST, nor SGST CGST)
+  Object.values(per).forEach(o => { const pay = { i: o.out.i - o.cash.i, c: o.out.c - o.cash.c, s: o.out.s - o.cash.s };
+    const cc = Math.min(o.use.c, Math.max(0, pay.c)), ss = Math.min(o.use.s, Math.max(0, pay.s));
+    o.set = { cToC: cc, cToI: o.use.c - cc, sToS: ss, sToI: o.use.s - ss, iToC: gycR(pay.c - cc), iToS: gycR(pay.s - ss) }; o.set.iToI = gycR(o.use.i - o.set.iToC - o.set.iToS);
+    o.setOk = Math.abs(o.set.iToI - (pay.i - o.set.cToI - o.set.sToI)) < 1 && o.set.iToC >= -0.5 && o.set.iToS >= -0.5; });
+  return { per, periods: Object.keys(per).sort() };
+}
+// what the portal says the books must show at the end of the period (Dr +, Cr −), and at the end of the period before
+function gycTarget(P, E) {
+  const R = GYC.R, o = gycOpenOf('ecr'), cO = gycOpenOf('ecl'), credit = o ? { i: o.i, c: o.c, s: o.s, z: o.z } : gycZero(), unusual = [];
+  // credit after the return for P: opening + every return line of periods up to P (+ other lines dated up to E)
+  let lastDate = ''; R.ecr.forEach(r => { if (r.per && r.per <= P) lastDate = r.date > lastDate ? r.date : lastDate; });
+  R.ecr.forEach(r => { const inP = r.per ? r.per <= P : r.date <= (lastDate || E); if (!inP) return; if (o && r.date < o.from) return;
+    GYC_H.forEach(h => { credit[h] += (r.dr ? -1 : 1) * r.A[h].t; }); if (!gycRet(r.desc) && !/opening/i.test(r.desc)) unusual.push(r); });
+  // cash ledger by date (a challan paid after E is not in it); payables: cash paid after E for return periods up to P
+  const inE = gycElrPers(), cash = cO ? { i: cO.i, c: cO.c, s: cO.s, z: cO.z } : gycZero(), payN = gycZero(), payR = gycZero(), payIF = gycZero();
+  R.ecl.forEach(r => { if (cO && r.date < cO.from) return;
+    if (r.date <= E) GYC_H.forEach(h => { const a = r.A[h]; cash[h] += (r.dr ? -1 : 1) * (a.t + a.in + a.p + a.f + a.o); });
+    if (r.dr && r.date > E && r.per && r.per <= P && gycRet(r.desc) && !inE.has(r.per)) GYC_H.forEach(h => { (gycRcm(r.desc) ? payR : payN)[h] += r.A[h].t; payIF[h] += r.A[h].in + r.A[h].p + r.A[h].f + r.A[h].o; }); });
+  R.elr.forEach(r => { if (r.dr || !/cash/i.test(r.used) || r.date <= E || !r.per || r.per > P || !inE.has(r.per)) return; GYC_H.forEach(h => { (gycRcm(r.desc) ? payR : payN)[h] += r.A[h].t; payIF[h] += r.A[h].in + r.A[h].p + r.A[h].f + r.A[h].o; }); });
+  // a liability still unpaid at the end of the liability register (file) for a period up to P is payable too
+  const unpaid = gycZero(); const lastElr = [...R.elr].reverse().find(r => r.per && r.per <= P);
+  if (lastElr) GYC_H.forEach(h => { unpaid[h] = Math.max(0, lastElr.B[h]); });
+  return { credit, cash, payN, payR, payIF, unpaid, unusual };
+}
+function gycScope() {
+  const res = GYC.res; if (!res || !res.periods.length) return null;
+  if (GYC.mode === 'month') { const p = GYC.ym && res.per[GYC.ym] ? GYC.ym : res.periods.filter(p => res.per[p].arn || res.per[p].itc.i + res.per[p].itc.c).slice(-1)[0]; GYC.ym = p; return { P: p, S: p + '-01', E: gycEnd(p), list: [p], lab: gycPerLab(p) }; }
+  let fy = +tdFy().start.slice(0, 4); const cnt = {}; res.periods.forEach(p => { const y = +p.slice(0, 4) - (+p.slice(5) < 4 ? 1 : 0); cnt[y] = (cnt[y] || 0) + 1; });
+  const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]; if (best && !cnt[fy]) fy = +best[0];
+  const list = []; for (let m = 0; m < 12; m++) { const d = new Date(Date.UTC(fy, 3 + m, 1)); list.push(d.toISOString().slice(0, 7)); }
+  return { P: list[11], S: `${fy}-04-01`, E: `${fy + 1}-03-31`, list, lab: `FY ${fy}-${String(fy + 1).slice(2)}`, fy };
+}
+// checks on the files alone
+function gycFileChecks(sc) {
+  const C = [], res = GYC.res, add = (ok, t, block) => C.push({ ok, t, block: !ok && block !== false });
+  const g = [...new Set(GYC.files.map(f => f.gstin).filter(Boolean))];
+  add(g.length === 1, g.length === 1 ? `All ${GYC.files.length} file(s) are of GSTIN ${g[0]}${GYC.files[0].legal ? ' (' + GYC.files[0].legal + ')' : ''}.` : `The files are of ${g.length} different GSTINs (${g.join(', ')}): load one client's files only.`);
+  ['elr', 'ecl', 'ecr'].forEach(k => add(GYC.files.some(f => f.kind === k), `${{ elr: 'Liability Register', ecl: 'Cash Ledger', ecr: 'Credit Ledger' }[k]} ${GYC.files.some(f => f.kind === k) ? 'loaded' : 'missing: download it from the portal (Services → Ledgers)'}.`));
+  if (!sc) return C;
+  const P = sc.P, o = res.per[P], need = gycPrev(sc.list[0]);
+  add(!!(o && (o.arn || o.filed)), o && (o.arn || o.filed) ? `The ${gycPerLab(P)} return is in the files (filed ${tdD(o.filed)}).` : `The ${gycPerLab(P)} return is not in the files: download the ledgers up to the month it was filed (for March, up to 30 April).`);
+  const ecrHasP = GYC.R.ecr.some(r => r.per === P) || !(o && (o.out.i + o.out.c + o.out.s)) ;
+  add(ecrHasP, ecrHasP ? `Credit Ledger has the ${gycPerLab(P)} set-off.` : `Credit Ledger has no ${gycPerLab(P)} lines: add the Credit Ledger download that covers ${tdD(o && o.filed || gycEnd(P))} (the set-off of ${gycPerLab(P)} is in it).`);
+  const ob = gycOpenOf('ecr'), oc = gycOpenOf('ecl');
+  add(!!ob && ob.from <= sc.S, ob && ob.from <= sc.S ? `Credit Ledger starts ${tdD(ob.from)}: the opening position is known.` : `Credit Ledger must start on or before ${tdD(sc.S)} (it starts ${ob ? tdD(ob.from) : 'with no opening balance'}).`);
+  add(!!oc && oc.from <= sc.S, oc && oc.from <= sc.S ? `Cash Ledger starts ${tdD(oc.from)}.` : `Cash Ledger must start on or before ${tdD(sc.S)} (it starts ${oc ? tdD(oc.from) : 'with no opening balance'}).`);
+  const miss = sc.list.filter(p => p <= P && !res.per[p]); add(!miss.length, miss.length ? `No return found for ${miss.map(gycPerLab).join(', ')}: download the ledgers for the whole period.` : `Every month of ${sc.lab} has its return in the files.`, true);
+  // the running balance agrees with the balance column (no gap between two downloads)
+  ['ecr', 'ecl'].forEach(k => { const o0 = gycOpenOf(k); if (!o0) return; const run = { i: o0.i, c: o0.c, s: o0.s, z: o0.z }; let bad = null;
+    GYC.R[k].forEach(r => { if (bad || r.date < o0.from) return; GYC_H.forEach(h => { const a = r.A[h]; run[h] += (r.dr ? -1 : 1) * (a.t + a.in + a.p + a.f + a.o); });
+      if (GYC_H.some(h => Math.abs(gycR(run[h]) - r.B[h]) > 1)) bad = r; });
+    add(!bad, bad ? `${k === 'ecr' ? 'Credit' : 'Cash'} Ledger does not add up at ${tdD(bad.date)} (${bad.ref}): a download is missing between two files.` : `${k === 'ecr' ? 'Credit' : 'Cash'} Ledger adds up line by line.`); });
+  const lastCash = GYC.R.elr.filter(r => !r.dr && /cash/i.test(r.used) && r.per && r.per <= P).map(r => r.date).sort().pop(), eclTo = GYC.files.filter(f => f.kind === 'ecl').map(f => f.to).sort().pop();
+  if (lastCash && eclTo && eclTo < lastCash) add(false, `Cash Ledger ends ${tdD(eclTo)}; the ${gycPerLab(P)} tax was paid in cash on ${tdD(lastCash)}: taken from the Liability Register (add the Cash Ledger up to ${tdD(lastCash)} to cross-check).`, false);
+  const T = gycTarget(P, sc.E), up = GYC_H.reduce((t, h) => t + T.unpaid[h], 0);
+  add(up < 1, up < 1 ? `Liability Register: every return up to ${gycPerLab(P)} is fully paid.` : `Liability Register shows ${gycM(up)} still unpaid (interest runs, s.50): it is shown as payable.`, false);
+  const bad88 = sc.list.filter(p => res.per[p] && !res.per[p].setOk); add(!bad88.length, bad88.length ? `Set-off of ${bad88.map(gycPerLab).join(', ')} could not be split by rule 88A: check those months on the portal.` : 'Set-off split by head (s.49(5), rule 88A) agrees every month.', false);
+  if (T.unusual.length) add(false, `Credit Ledger has ${T.unusual.length} line(s) that are not a return (${[...new Set(T.unusual.map(r => r.desc))].slice(0, 3).join('; ')}): they are counted, and shown below.`, false);
+  return C;
+}
+// ---------- Tally side ----------
+const gycCo = () => String(state.company || '').trim();
+const gycMapKey = () => 'od_gyc_map_' + gycCo().toLowerCase();
+const gycMapGet = () => { try { return JSON.parse(localStorage.getItem(gycMapKey()) || '{}'); } catch (e) { return {}; } };
+const gycMapSet = m => { try { localStorage.setItem(gycMapKey(), JSON.stringify(m)); } catch (e) {} };
+async function gycXml(type, fetch, from, to, filter) {
+  const ymd = d => d.replace(/-/g, ''), L = iso => { const [y, m, d] = iso.split('-'); return `${+d}-${GYC_MON[+m - 1]}-${y}`; };
+  const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>OdGyc</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${from ? `<SVFROMDATE>${ymd(from)}</SVFROMDATE>` : ''}${to ? `<SVTODATE>${ymd(to)}</SVTODATE>` : ''}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="OdGyc" ISMODIFY="No"><TYPE>${type}</TYPE><FETCH>${fetch}</FETCH>${filter && from ? '<FILTER>OdGycIn</FILTER>' : ''}</COLLECTION>${filter && from ? `<SYSTEM TYPE="Formulae" NAME="OdGycIn">$Date &gt;= $$Date:"${L(from)}" AND $Date &lt;= $$Date:"${L(to)}"</SYSTEM>` : ''}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+  const text = String(await sendTallyXml(xml) || ''); return { text, doc: new DOMParser().parseFromString(text.replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''), 'text/xml') };
+}
+async function gycCurCo() { try { const t = String(await sendTallyXml(TD_CUR_XML)); return ((t.match(/<RESULT[^>]*>([^<]*)<\/RESULT>/) || [])[1] || '').replace(/&amp;/g, '&').trim(); } catch (e) { return ''; } }
+const GYC_GSTIN_RE = /\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/g;
+async function gycTallyGstins() { // the company's own GSTIN: company master, tax units (TallyPrime 3+), or a sales voucher's company GSTIN
+  const out = new Set(); for (const [t, f] of [['Company', 'Name,GSTRegistrationNumber,GSTIN,CmpGSTIN,BooksFrom,StartingFrom'], ['TaxUnit', 'Name,GSTRegNumber,GSTRegistrationNumber,GSTIN']]) {
+    try { const { text } = await gycXml(t, f); (text.match(GYC_GSTIN_RE) || []).forEach(g => out.add(g)); const b = text.match(/<(?:BOOKSFROM|STARTINGFROM)[^>]*>\s*(\d{8})/i); if (b && GYC.T && !GYC.T.booksFrom) GYC.T.booksFrom = `${b[1].slice(0, 4)}-${b[1].slice(4, 6)}-${b[1].slice(6)}`; } catch (e) {} await tdSleep(150); }
+  return out; }
+const gycLed = l => ({ name: (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(), parent: (l.querySelector('PARENT')?.textContent || '').trim(), tt: (l.querySelector('TAXTYPE')?.textContent || '').trim().toLowerCase(), duty: (l.querySelector('GSTDUTYHEAD')?.textContent || '').trim().toLowerCase(), bal: -(parseFloat(l.querySelector('CLOSINGBALANCE')?.textContent || '0') || 0) });
+function gycChain(name, parent) { // every group above the ledger, lower case: ["duties & taxes", "current liabilities"]
+  const l = (state.ledgers || []).find(x => x.name.toLowerCase() === String(name).toLowerCase()); let g = String(parent != null ? parent : l ? l.parent || '' : '').toLowerCase(); const out = [];
+  for (let i = 0; g && i < 12 && !out.includes(g); i++) { out.push(g); g = String((state.groupParent || {})[g] || '').toLowerCase(); } return out; }
+function gycAuto(l) { // Tally's own settings decide the head; the name only suggests, and a suggestion must be confirmed
+  const ch = gycChain(l.name, l.parent), inDT = ch.some(g => /duties/.test(g)), n = l.name;
+  if (ch.some(g => /^(purchase accounts|sales accounts|direct expenses|indirect expenses|direct incomes|indirect incomes|stock-in-hand|sundry debtors|sundry creditors|bank accounts|bank od a\/c|bank occ a\/c|cash-in-hand|capital account|reserves & surplus|fixed assets|investments|suspense a\/c|secured loans|unsecured loans|misc\. expenses \(asset\))$/.test(g))) return null;
+  if (inDT && (l.tt === 'gst' || l.duty)) { const d = l.duty; const h = /integrated|igst/.test(d) ? 'i' : /central|cgst/.test(d) ? 'c' : /state|ut tax|sgst|utgst/.test(d) ? 's' : /cess/.test(d) ? 'z' : '';
+    if (h) return { cat: h, src: 'tally' }; }
+  if (inDT && /tds|tcs/.test(l.tt)) return { cat: 'x', src: 'tally' };
+  if (inDT && !(state.ledHead || {})[n.toLowerCase()] && /\b(tds|tcs)\b|professional tax|income tax|\bp\.?\s?tax\b/i.test(n)) return { cat: 'x', src: 'name' };
+  const h = (state.ledHead || {})[n.toLowerCase()]; if (inDT && h) return { cat: h, src: 'tally' };
+  if (!inDT && !/\bgst\b|g\.\s*s\.\s*t|igst|cgst|sgst|utgst|\bcess\b|\bdrc\b|electronic (cash|credit)|input tax|output tax|\bitc\b/i.test(n)) return null; // not a GST ledger at all
+  const s = /electronic\s*cash|cash\s*ledger/i.test(n) ? 'cash' : /electronic\s*credit|credit\s*ledger|\bitc\b|input/i.test(n) ? 'credit' : /\bdrc\b/i.test(n) ? 'drcled' : /paid/i.test(n) ? 'paid' : /payable|liabilit|\brcm\b|reverse/i.test(n) ? 'pay' : '';
+  return { cat: s, src: s ? 'name' : '' };
+}
+async function gycReadTally() {
+  if (!state.live) return toast('Connect to Tally first.', 'warn'); const sc = gycScope(); if (!sc) return toast('Load the portal ledgers first.', 'warn'); if (GYC.busy) return;
+  GYC.busy = true; GYC.T = { at: new Date().toLocaleTimeString(), co: gycCo(), sc, err: '' }; const st = m => { GYC.T.step = m; gycRender(); };
+  try {
+    st('Checking which company Tally has open…'); const cur = await gycCurCo(); if (cur && cur !== gycCo()) { state.company = cur; } GYC.T.co = cur || gycCo();
+    st('Reading the company GSTIN…'); GYC.T.gstins = await gycTallyGstins();
+    try { const P = await tdTallyPeriod(); GYC.T.period = P; } catch (e) {}
+    if (!state.groupParent || !Object.keys(state.groupParent).length) { st('Reading groups…'); await tdLoadGroups(); }
+    if (!Object.keys(state.ledHead || {}).length) { try { await tdLoadDutyHeads(); } catch (e) {} }
+    st(`Reading ledger balances at ${tdD(sc.E)}…`); const L = [...(await gycXml('Ledger', 'Name,Parent,TaxType,GSTDutyHead,ClosingBalance', null, sc.E)).doc.querySelectorAll('LEDGER')].map(gycLed).filter(l => l.name);
+    L.forEach(l => { if (!(state.ledgers || []).some(x => x.name === l.name)) (state.ledgers = state.ledgers || []).push({ name: l.name, parent: l.parent }); });
+    await tdSleep(200); st(`Reading opening balances at ${tdD(ixAddDays(sc.S, -1))}…`);
+    const L0 = {}; [...(await gycXml('Ledger', 'Name,ClosingBalance', null, ixAddDays(sc.S, -1))).doc.querySelectorAll('LEDGER')].map(gycLed).forEach(l => { L0[l.name] = l.bal; });
+    GYC.T.led = L.map(l => ({ ...l, open: L0[l.name] || 0 })); GYC.T.byName = Object.fromEntries(GYC.T.led.map(l => [l.name, l]));
+    // challans: the bank books around each deposit date (a week at a time, never the whole year)
+    const deps = GYC.R.ecl.filter(r => !r.dr && /deposit/i.test(r.desc) && r.date >= sc.S && r.date <= sc.E && r.tot > 0); GYC.T.deps = deps.map(r => ({ r, v: null }));
+    const wins = []; deps.forEach(r => { const a = ixAddDays(r.date, -3), b = ixAddDays(r.date, 5); const w = wins.find(x => a <= x.b && b >= x.a); if (w) { w.a = a < w.a ? a : w.a; w.b = b > w.b ? b : w.b; } else wins.push({ a, b }); });
+    const V = [], cg = new Set(); for (const [i, w] of wins.entries()) { st(`Reading bank vouchers ${tdD(w.a)} to ${tdD(w.b)} (${i + 1} of ${wins.length})…`);
+      const { doc } = await gycXml('Voucher', 'Date,VoucherNumber,VoucherTypeName,Narration,RemoteID,CMPGSTIN,IsCancelled,IsOptional,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount', w.a, w.b, true);
+      doc.querySelectorAll('VOUCHER').forEach(v => { const g = t => (v.querySelector(t)?.textContent || '').trim(); if (/^yes$/i.test(g('ISCANCELLED')) || /^yes$/i.test(g('ISOPTIONAL'))) return;
+        const c = g('CMPGSTIN'); if (c) cg.add(c.toUpperCase()); V.push({ date: tdIso(g('DATE')), vno: g('VOUCHERNUMBER'), type: g('VOUCHERTYPENAME'), narr: g('NARRATION'), rid: v.getAttribute('REMOTEID') || g('REMOTEID'), ents: tdEntries(v) }); });
+      await tdSleep(200); }
+    if (!GYC.T.gstins.size) cg.forEach(g => GYC.T.gstins.add(g)); GYC.T.vch = V;
+  } catch (e) { GYC.T.err = e.message; toast('Could not read Tally: ' + e.message, 'bad'); }
+  finally { GYC.busy = false; GYC.T.step = ''; gycRender(); }
+}
+const gycMoney = n => gycChain(n).some(g => /bank|cash-in-hand/.test(g)) || /^cash$/i.test(n);
+// ---------- the working: categories, challans, targets, entries ----------
+function gycWork() {
+  const T = GYC.T, sc = T && T.sc; if (!T || !T.led || !T.vch || !sc) return null;
+  const map = gycMapGet(), W = { cats: {}, rows: [], block: [], notes: [], lines: [], corr: [] };
+  // every GST-ish ledger with its class: Tally's GST head, or the mapping saved for this company
+  T.led.forEach(l => { const a = gycAuto(l); if (!a) return; const saved = map[l.name]; const cat = l && a.src === 'tally' ? a.cat : saved != null ? saved : '';
+    W.rows.push({ l, cat, sug: a.src === 'name' ? a.cat : '', src: a.src === 'tally' ? 'Tally GST settings' : saved != null ? 'confirmed' : a.cat ? 'suggested' : '' }); if (cat) W.cats[l.name] = cat; });
+  W.rows.sort((a, b) => (a.cat ? 1 : 0) - (b.cat ? 1 : 0) || Math.abs(b.l.bal) - Math.abs(a.l.bal));
+  const unm = W.rows.filter(r => !r.cat && (Math.abs(r.l.bal) >= 1 || Math.abs(r.l.open) >= 1)); if (unm.length) W.block.push(`${unm.length} GST ledger(s) not classed yet (red in the table): pick a class or "Not GST" for each.`);
+  const C = n => W.cats[n] || '', inC = n => ['i', 'c', 's', 'z', 'paid', 'pay', 'cash', 'credit'].includes(C(n));
+  const pick = id => { const v = (map['@' + id] || '').trim(); return v && T.byName[v] ? v : ''; };
+  W.intL = pick('int'); W.drcL = pick('drc'); W.rndL = pick('rnd');
+  // challans: a bank payment of the same amount within −3 / +5 days; narration with gst / cbic / billdesk wins a tie
+  const used = new Set(); T.deps.forEach(d => { const r = d.r; let best = null, bs = -1;
+    T.vch.forEach((v, vi) => { if (used.has(vi)) return; const bank = v.ents.filter(e => gycMoney(e.l) && e.a > 0); if (!bank.some(e => Math.abs(e.a - r.tot) < 1) && !(bank.length && Math.abs(bank.reduce((t, e) => t + e.a, 0) - r.tot) < 1)) return;
+      const dd = Math.abs((new Date(v.date) - new Date(r.date)) / 864e5); if (dd > 5) return; const s = 10 - dd + (/gst|cbic|billdesk|cpin|challan|gstpay/i.test(v.narr) ? 5 : 0) + (v.ents.some(e => inC(e.l)) ? 3 : 0); if (s > bs) { bs = s; best = vi; } });
+    if (best != null) { used.add(best); const v = T.vch[best]; d.v = v; d.other = v.ents.filter(e => e.a < 0 && !gycMoney(e.l)); d.ok = d.other.length && d.other.every(e => inC(e.l) || [W.intL, W.drcL].includes(e.l) || C(e.l) === 'drcled'); } });
+  // a deposit used the same day for a non-return item (voluntary payment / DRC-03) is not in the year's liabilities
+  const other = r => GYC.R.ecl.filter(x => x.dr && x.date === r.date && gycOth(x.desc)).reduce((t, x) => t + x.tot, 0);
+  T.deps.forEach(d => { d.oth = other(d.r); });
+  // targets at the end of the period
+  const X = gycTarget(sc.P, sc.E), X0 = gycTarget(gycPrev(sc.list[0]), ixAddDays(sc.S, -1));
+  const heads = GYC_H.filter(h => true), hasH = h => W.rows.some(r => r.cat === h);
+  const tgt = {}, stale = [];
+  heads.forEach(h => { let t = X.credit[h] - X.payN[h] - X.unpaid[h];
+    const act = sc.list.some(p => { const o = GYC.res.per[p]; return o && (o.itc[h] || o.use[h] || o.out[h] || o.cash[h]); });
+    const bal = W.rows.filter(r => r.cat === h).reduce((s, r) => s + r.l.bal, 0), bal0 = W.rows.filter(r => r.cat === h).reduce((s, r) => s + r.l.open, 0);
+    if (!act && Math.abs(bal) < 1 && Math.abs(bal0) < 1 && Math.abs(t) >= 1) { stale.push([h, t]); t = 0; }
+    if (Math.abs(t) >= 1 && !hasH(h)) W.block.push(`The portal shows ${GYC_HN[h]} ${gycM(t)} at ${tdD(sc.E)}, but no ${GYC_HN[h]} ledger is set up in Tally (Duties & Taxes, type of duty GST, tax head ${GYC_HN[h]}).`);
+    tgt[h] = t; });
+  stale.forEach(([h, t]) => W.notes.push(`${GYC_HN[h]} credit ${gycM(t)} on the portal did not move in ${sc.lab} and is not in the books: left out.${h === 'z' ? ' Cess credit pays only cess (s.11(2), Compensation Cess Act): keep it as a note or write it off, as the proprietor decides.' : ''}`));
+  const payOther = GYC_H.reduce((t, h) => t + X.payR[h] + X.payIF[h], 0);
+  // deposits not in the books: their effect is left out of the cash ledger target and listed
+  const unfound = T.deps.filter(d => !d.v), unEff = unfound.reduce((t, d) => t + Math.max(0, d.r.tot - d.oth), 0);
+  let cashT = GYC_H.reduce((t, h) => t + X.cash[h], 0) - unEff; if (cashT < 0) cashT = 0;
+  const hasCash = W.rows.some(r => r.cat === 'cash'); if (cashT >= 10 && !hasCash) W.block.push(`The portal cash ledger has ${gycM(cashT)} unused at ${tdD(sc.E)}: class a ledger as "Electronic cash ledger (asset)" (create one under Current Assets if there is none).`);
+  if (!hasCash) cashT = 0;
+  if (payOther >= 1 && !W.rows.some(r => r.cat === 'pay')) W.block.push(`RCM / interest / fee of ${gycM(payOther)} is payable at ${tdD(sc.E)}: class a ledger as "GST payable".`);
+  // interest and late fee of the period (return periods inside it): expense, less what is already in the interest ledger
+  const intF = sc.list.reduce((t, p) => { const o = GYC.res.per[p]; return t + (o ? GYC_H.reduce((s, h) => s + Math.max(o.intf[h], o.cashIF[h]), 0) : 0); }, 0);
+  const intDone = W.intL ? (T.byName[W.intL].bal - T.byName[W.intL].open) : 0, intTo = gycR(intF - intDone);
+  if (Math.abs(intTo) >= 1 && !W.intL) W.block.push(`Interest / late fee of ${gycM(intF)} for ${sc.lab} (s.50, s.47): pick the expense ledger for it (create "Interest on GST" under Indirect Expenses in Tally if there is none).`);
+  // misposted challans: a correcting Journal on the payment date (Dr GST paid, Cr the ledger used)
+  const paidL = (W.rows.find(r => r.cat === 'paid') || W.rows.find(r => r.cat === 'pay') || {}).l;
+  T.deps.filter(d => d.v && !d.ok).forEach(d => { const cr = d.other; const amt = cr.reduce((t, e) => t - e.a, 0);
+    if (!paidL) { W.block.push('Challans were booked outside GST ledgers: class a ledger as "GST paid" or "GST payable" to correct them.'); return; }
+    if (cr.length !== 1) { W.notes.push(`Challan ${d.r.ref} (${tdD(d.r.date)}, ${gycM(d.r.tot)}) is split over ${cr.length} ledgers in voucher ${d.v.vno}: correct it in Tally by hand.`); return; }
+    W.corr.push({ d, date: d.v.date, dr: paidL.name, cr: cr[0].l, amt: gycR(amt) }); });
+  const corrBy = {}; W.corr.forEach(c => { corrBy[c.dr] = (corrBy[c.dr] || 0) + c.amt; });
+  // DRC-03 / voluntary payments that sit in GST ledgers move to the DRC ledger
+  const drcIn = T.deps.filter(d => d.v && d.oth > 0 && (d.ok || W.corr.some(c => c.d === d)) && d.other.some(e => inC(e.l))).reduce((t, d) => t + d.oth, 0)
+    + GYC.R.ecr.filter(r => r.dr && gycOth(r.desc) && r.date >= sc.S && r.date <= sc.E).reduce((t, r) => t + r.tot, 0);
+  if (drcIn >= 1 && !W.drcL) W.block.push(`${gycM(drcIn)} paid for earlier years (DRC-03 / voluntary) sits in GST ledgers: pick the ledger for tax of earlier years.`);
+  // the closing Journal: each GST ledger to its target; heads: one ledger per head keeps the balance, the others go to nil
+  const lines = [], put = (l, a, why) => { a = gycR(a); if (Math.abs(a) >= 0.01) lines.push({ l, a, why }); };
+  let TT = 0, BB = 0;
+  heads.forEach(h => { const R = W.rows.filter(r => r.cat === h); if (!R.length) return; const keep = R.slice().sort((a, b) => Math.abs(b.l.bal) - Math.abs(a.l.bal))[0];
+    R.forEach(r => { const b = r.l.bal + (corrBy[r.l.name] || 0); BB += b; if (r !== keep) put(r.l.name, -b, 'to nil (set off)'); });
+    const kb = keep.l.bal + (corrBy[keep.l.name] || 0); TT += tgt[h]; put(keep.l.name, tgt[h] - kb, tgt[h] > 0 ? `${GYC_HN[h]} credit left on the portal ${gycM(tgt[h])}` : tgt[h] < 0 ? `${GYC_HN[h]} payable ${gycM(-tgt[h])} (paid in cash after ${tdD(sc.E)})` : 'nil'); });
+  ['paid', 'credit'].forEach(k => W.rows.filter(r => r.cat === k).forEach(r => { const b = r.l.bal + (corrBy[r.l.name] || 0); BB += b; put(r.l.name, -b, 'to nil'); }));
+  const PR = W.rows.filter(r => r.cat === 'pay'); PR.forEach((r, i) => { const b = r.l.bal + (corrBy[r.l.name] || 0); BB += b; const t = i ? 0 : -payOther; TT += t; put(r.l.name, t - b, i ? 'to nil' : payOther ? `RCM ${gycM(GYC_H.reduce((t, h) => t + X.payR[h], 0))} + interest / fee ${gycM(GYC_H.reduce((t, h) => t + X.payIF[h], 0))} paid after ${tdD(sc.E)}` : 'nil'); });
+  const CR = W.rows.filter(r => r.cat === 'cash'); CR.forEach((r, i) => { const b = r.l.bal; BB += b; const t = i ? 0 : cashT; TT += t; put(r.l.name, t - b, 'portal cash ledger balance'); });
+  if (W.intL && Math.abs(intTo) >= 0.01) put(W.intL, intTo, 'interest / late fee of the period (s.50)');
+  if (W.drcL && drcIn >= 0.01) put(W.drcL, drcIn, 'tax of earlier years paid (DRC-03 / voluntary)');
+  const rnd = -gycR(lines.reduce((t, x) => t + x.a, 0));
+  W.tie = { T: TT, B: BB, intTo, drcIn, unEff, rnd, unfound, X, X0 };
+  // opening check: last year's closing in Tally against the portal (only shown; the closing tie-out decides)
+  const B0 = W.rows.filter(r => inC(r.l.name)).reduce((t, r) => t + r.l.open, 0), T0 = GYC_H.reduce((t, h) => t + (stale.some(s => s[0] === h) ? 0 : X0.credit[h] - X0.payN[h]) - X0.payR[h] - X0.payIF[h], 0);
+  W.tie.B0 = B0; W.tie.T0 = T0;
+  if (Math.abs(rnd) > 10) W.block.push(`Books and portal do not agree: ${gycM(Math.abs(rnd))} ${rnd > 0 ? 'more GST payable / less credit in the books' : 'less GST payable / more credit in the books'} than the portal explains.${Math.abs(B0 - T0) > 10 ? ` At the start (${tdD(ixAddDays(sc.S, -1))}) the books already differ by ${gycM(B0 - T0)}: last period's GST closing in Tally does not match the portal; fix that first.` : ' Check the month-wise GSTR-3B vs books (Returns vs books screen) for the month that differs.'}`);
+  else if (Math.abs(rnd) >= 0.01) { if (W.rndL) put(W.rndL, rnd, 'paise / whole-rupee rounding on the portal'); else if (lines.some(x => Math.abs(x.a) >= 1)) W.block.push(`Pick the Round Off ledger (${gycM(rnd)} of rounding).`); }
+  W.lines = lines; W.nothing = !W.corr.length && lines.every(x => Math.abs(x.a) < 1 || x.l === W.rndL);
+  // the right client, the right year
+  const fg = (GYC.files[0] || {}).gstin;
+  if (!T.gstins || !T.gstins.size) { W.gst = 'unknown'; if (!GYC.coOk) W.block.push(`Tally did not give the company GSTIN. Confirm below that ${T.co} is ${(GYC.files[0] || {}).legal || fg}.`); }
+  else if (!T.gstins.has(fg)) { W.gst = 'bad'; W.block.unshift(`Wrong client: the files are of GSTIN ${fg}, but ${T.co} in Tally has ${[...T.gstins].join(', ')}. Open the right company in Tally, then Read Tally again.`); }
+  else W.gst = 'ok';
+  // the right year: a company named for another year, books that start after the period, or no vouchers at all around the challans
+  const fyOfS = +sc.S.slice(0, 4) - (+sc.S.slice(5, 7) < 4 ? 1 : 0), ym = String(T.co).match(/(20\d{2})\s*-\s*(\d{2,4})/);
+  if (ym && +ym[1] !== fyOfS) W.block.unshift(`Wrong year: Tally has ${T.co} open, but the period is ${sc.lab}. Open the FY ${fyOfS}-${String(fyOfS + 1).slice(2)} company, then Read Tally again.`);
+  if (T.booksFrom && T.booksFrom > sc.S) W.block.unshift(`Wrong year: ${T.co} starts on ${tdD(T.booksFrom)}, after ${tdD(sc.S)}.`);
+  if (T.deps.length && !T.vch.length) W.block.unshift(`Tally has no vouchers at all around the challan dates: is ${T.co} the company for ${sc.lab}?`);
+  return W;
+}
+// ---------- posting ----------
+const gycJv = (rid, date, narr, L) => `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="${rid}" VCHTYPE="Journal" ACTION="Create"><DATE>${parseDateToTally(date)}</DATE><VOUCHERTYPENAME>Journal</VOUCHERTYPENAME><NARRATION>${escXml(narr)}</NARRATION>`
+  + L.map(x => `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(x.l)}</LEDGERNAME><ISDEEMEDPOSITIVE>${x.a > 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE><AMOUNT>${(-x.a).toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>`).join('') + `</VOUCHER></TALLYMESSAGE>`;
+async function gycPost() {
+  const W = gycWork(), sc = GYC.T && GYC.T.sc; if (!W || !sc) return; if (W.block.length) return toast('Not posted: ' + W.block[0], 'bad'); if (W.nothing) return toast('Nothing to post: the books already agree with the portal.', 'ok');
+  const cur = await gycCurCo(); if (cur && cur !== GYC.T.co) return toast(`Tally now has ${cur} open, not ${GYC.T.co}: Read Tally again.`, 'bad');
+  const g = (GYC.files[0] || {}).gstin, blocks = [], ids = [], lines = W.lines.filter(x => Math.abs(x.a) >= 0.01);
+  W.corr.forEach(c => { const rid = 'TD-GYC-C-' + spHash(`${g}|${c.d.r.ref}`).toString(36).toUpperCase(); ids.push(rid);
+    blocks.push(gycJv(rid, c.date, `Being GST challan ${c.d.r.ref} of ${tdD(c.d.r.date)} (${gycM(c.d.r.tot)}) booked to ${c.cr} by mistake: moved to ${c.dr}. Bank voucher ${c.d.v.vno}.`, [{ l: c.dr, a: c.amt }, { l: c.cr, a: -c.amt }])); });
+  const rid = 'TD-GYC-E-' + spHash(`${g}|${sc.E}|${JSON.stringify(lines.map(x => [x.l, x.a]))}`).toString(36).toUpperCase();
+  if (lines.length) { ids.push(rid); blocks.push(gycJv(rid, sc.E, `Being GST ${GYC.mode === 'month' ? 'month' : 'year'}-end closing for ${sc.lab} as per the GST portal ledgers (GSTIN ${g}): set-off under s.49(5) / rule 88A, tax paid in cash after ${tdD(sc.E)} shown as payable${W.tie.intTo ? ', interest u/s 50 provided' : ''}.`, lines)); }
+  // already there? (same entries pushed before)
+  try { const have = new Set(); for (const d of [...new Set([sc.E, ...W.corr.map(c => c.date)])]) (await tdVouchers(d, d)).forEach(v => have.add(v.rid)); const k = ids.filter(i => have.has(i)); if (k.length === ids.length) return toast('These entries are already in Tally.', 'ok'); } catch (e) {}
+  if (!confirm(`Post to ${GYC.T.co}:\n${W.corr.length ? W.corr.length + ' challan correction Journal(s)\n' : ''}${lines.length ? '1 closing Journal dated ' + tdD(sc.E) + ' (' + lines.length + ' lines)\n' : ''}\nIt is checked in Tally right after.`)) return;
+  try { await tdPushChunks(`GST close ${sc.lab}`, blocks, ids, lines.reduce((t, x) => t + Math.max(0, x.a), 0), 10); } catch (e) { return toast(e.message, 'bad'); }
+  await tdSleep(800); toast('Posted. Reading Tally again to check…', 'info'); await gycReadTally(); const W2 = gycWork();
+  toast(W2 && W2.nothing ? 'Checked in Tally: the GST ledgers now agree with the portal.' : 'Checked in Tally: something still differs, see the screen.', W2 && W2.nothing ? 'ok' : 'bad');
+}
+// ---------- screen ----------
+function gycSetCat(name, v) { const m = gycMapGet(); if (v) m[name] = v; else delete m[name]; gycMapSet(m); gycRender(); }
+function gycSetPick(id, v) { const m = gycMapGet(); v = String(v || '').trim(); if (v && !(GYC.T && GYC.T.byName && GYC.T.byName[v])) { toast(`"${v}" is not a ledger in Tally: pick one from the list.`, 'warn'); gycRender(); return; } if (v) m['@' + id] = v; else delete m['@' + id]; gycMapSet(m); gycRender(); }
+function gycConfirmAll() { const W = gycWork(); if (!W) return; const m = gycMapGet(); W.rows.forEach(r => { if (!r.cat && r.sug) m[r.l.name] = r.sug; }); gycMapSet(m); gycRender(); }
+function gycClear() { GYC.files = []; GYC.T = null; GYC.coOk = false; gycMerge(); gycRender(); }
+function gycRender() {
+  const host = ix$('gycMain'); if (!host) return; const res = GYC.res, sc = gycScope(), tb = (h, b) => `<div class="table-wrap"><table class="gyc-t"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div>`;
+  const N = v => Math.abs(v) < 0.5 ? '<span class="muted">–</span>' : fmt(Math.round(v));
+  let h = `<div class="card"><div class="card-header"><div><h2 class="card-title">1 · Portal ledgers</h2><p class="card-desc">Download from the GST portal (Services → Ledgers): Electronic Liability Register, Electronic Cash Ledger and Electronic Credit Ledger, CSV. Best: 1 April to 30 April of the next year, so the March return is in. More files are fine: the same line in two files is kept once.</p></div>
+    <div class="toolbar"><label class="btn primary sm" style="cursor:pointer">Load files<input type="file" multiple accept=".csv,.xlsx,.xls" style="display:none" onchange="gycLoad(this.files);this.value=''"></label>${GYC.files.length ? '<button class="btn ghost sm" onclick="gycClear()">Clear</button>' : ''}</div></div><div class="card-content">`;
+  h += GYC.files.length ? tb(['File', 'Ledger', 'GSTIN', 'Name', 'Period', 'Lines'], GYC.files.map(f => `<tr><td>${tdH(f.name)}</td><td>${{ elr: 'Liability Register', ecl: 'Cash Ledger', ecr: 'Credit Ledger' }[f.kind]}</td><td>${tdH(f.gstin)}</td><td>${tdH(f.legal)}</td><td>${f.from ? tdD(f.from) + ' to ' + tdD(f.to) : tdH(f.taxPer)}</td><td>${f.rows.length}</td></tr>`).join('')) : '<p class="muted">No files yet.</p>';
+  if (res && res.periods.length) { const yrs = [...new Set(res.periods)];
+    h += `<div class="row" style="gap:14px;align-items:center;margin-top:10px"><b>Close for</b><label><input type="radio" name="gycMode" ${GYC.mode === 'year' ? 'checked' : ''} onchange="GYC.mode='year';GYC.T=null;gycRender()"> the year (default)</label><label><input type="radio" name="gycMode" ${GYC.mode === 'month' ? 'checked' : ''} onchange="GYC.mode='month';GYC.T=null;gycRender()"> one month</label>
+      ${GYC.mode === 'month' ? `<select onchange="GYC.ym=this.value;GYC.T=null;gycRender()">${yrs.map(p => `<option value="${p}" ${p === GYC.ym ? 'selected' : ''}>${gycPerLab(p)}</option>`).join('')}</select>` : ''}${sc ? `<span class="muted">${sc.lab}: ${tdD(sc.S)} to ${tdD(sc.E)}</span>` : ''}</div>`; }
+  h += `</div></div>`;
+  if (sc) { const C = gycFileChecks(sc);
+    h += `<div class="card"><div class="card-header"><div><h2 class="card-title">2 · Checks</h2><p class="card-desc">Run by themselves. A red line stops posting.</p></div></div><div class="card-content gyc-chk">${C.map(c => `<div class="${c.ok ? 'ok' : c.block ? 'bad' : 'warn'}">${c.ok ? '✓' : c.block ? '✗' : '!'} ${tdH(c.t)}</div>`).join('')}<div id="gycTallyChk"></div></div></div>`;
+    const X = gycTarget(sc.P, sc.E), rows = sc.list.filter(p => res.per[p]).map(p => { const o = res.per[p], s = o.set; return `<tr><td>${gycPerLab(p)}</td><td>${o.filed ? tdD(o.filed) : ''}</td><td>${N(o.out.i)}</td><td>${N(o.out.c)}</td><td>${N(o.out.s)}</td><td>${N(o.rcm.c + o.rcm.s + o.rcm.i)}</td><td>${N(o.itc.i)}</td><td>${N(o.itc.c)}</td><td>${N(o.itc.s)}</td><td>${N(s.iToI)}</td><td>${N(s.iToC)}</td><td>${N(s.iToS)}</td><td>${N(s.cToC)}</td><td>${N(s.sToS)}</td><td>${N(o.cash.i + o.cash.c + o.cash.s)}</td><td>${N(GYC_H.reduce((t, h) => t + Math.max(o.intf[h], o.cashIF[h]), 0))}</td></tr>`; }).join('');
+    h += `<div class="card"><div class="card-header"><div><h2 class="card-title">3 · What the portal says (${sc.lab})</h2><p class="card-desc">By tax period, not date: a March return paid in April is March's. Set-off split by rule 88A (IGST credit first; CGST credit never pays SGST, nor SGST CGST: s.49(5)). RCM is always paid in cash (s.2(82), s.49(4)).</p></div></div><div class="card-content">`
+      + tb(['Period', 'Filed', 'Output IGST', 'Output CGST', 'Output SGST', 'RCM (cash)', 'ITC IGST', 'ITC CGST', 'ITC SGST', 'IGST→IGST', 'IGST→CGST', 'IGST→SGST', 'CGST→CGST', 'SGST→SGST', 'Tax in cash', 'Interest / fee'], rows)
+      + `<div class="gyc-pos"><div><b>Credit left</b> after the ${gycPerLab(sc.P)} return: ${GYC_H.map(h => `${GYC_HN[h]} ${fmt(Math.round(X.credit[h]))}`).join(' · ')}</div><div><b>Cash ledger</b> at ${tdD(sc.E)}: ${fmt(Math.round(GYC_H.reduce((t, h) => t + X.cash[h], 0)))}</div><div><b>Payable at ${tdD(sc.E)}</b> (paid after it): tax ${fmt(Math.round(GYC_H.reduce((t, h) => t + X.payN[h] + X.unpaid[h], 0)))} · RCM ${fmt(Math.round(GYC_H.reduce((t, h) => t + X.payR[h], 0)))} · interest / fee ${fmt(Math.round(GYC_H.reduce((t, h) => t + X.payIF[h], 0)))}</div></div>`
+      + (X.unusual.length ? `<div class="muted" style="margin-top:6px">Other Credit Ledger lines: ${X.unusual.map(r => `${tdD(r.date)} ${tdH(r.desc)} ${r.dr ? 'Dr' : 'Cr'} ${fmt(r.tot)}`).join(' · ')}</div>` : '') + `</div></div>`;
+    // Tally
+    const T = GYC.T, W = T && T.vch && !GYC.busy ? gycWork() : null;
+    h += `<div class="card"><div class="card-header"><div><h2 class="card-title">4 · Tally: ${tdH(T && T.co || state.company || 'not connected')}</h2><p class="card-desc">Light reads only: balances at ${tdD(sc.E)} and the day before ${tdD(sc.S)}, and the bank vouchers a week around each challan. Nothing in Tally changes until you post.</p></div>
+      <div class="toolbar"><button class="btn primary sm" onclick="gycReadTally()" ${GYC.busy || !state.live ? 'disabled' : ''}>${GYC.busy ? 'Reading…' : T ? 'Read Tally again' : 'Read Tally'}</button></div></div><div class="card-content">`;
+    if (T && T.step) h += `<p class="muted">${tdH(T.step)}</p>`; if (T && T.err) h += `<p class="gyc-bad">Not read: ${tdH(T.err)}</p>`;
+    if (W) { const opt = (cur, auto, nm) => auto ? `<span title="From Tally's GST settings for this ledger">${GYC_CAT[cur]}</span>` : `<select onchange="gycSetCat(this.dataset.n,this.value)" data-n="${tdH(nm)}"><option value="">— pick —</option>${['paid', 'pay', 'cash', 'credit', 'i', 'c', 's', 'z', 'x'].map(k => `<option value="${k}" ${k === cur ? 'selected' : ''}>${GYC_CAT[k]}</option>`).join('')}<option value="drcled" ${cur === 'drcled' ? 'selected' : ''}>Tax of earlier years / DRC-03 (leave out)</option></select>`;
+      h += `<h3 class="gyc-h">GST ledgers in Tally</h3>` + tb(['Ledger', 'Group', `Opening`, `Balance ${tdD(sc.E)}`, 'Class', ''], W.rows.map(r => `<tr class="${!r.cat ? 'gyc-red' : r.src === 'suggested' ? 'gyc-amb' : ''}"><td>${tdH(r.l.name)}</td><td>${tdH(r.l.parent)}</td><td>${r.l.open ? (r.l.open > 0 ? fmt(r.l.open) + ' Dr' : fmt(-r.l.open) + ' Cr') : '–'}</td><td>${r.l.bal ? (r.l.bal > 0 ? fmt(r.l.bal) + ' Dr' : fmt(-r.l.bal) + ' Cr') : '–'}</td><td>${opt(r.cat || '', r.src === 'Tally GST settings', r.l.name)}</td><td class="muted">${r.src === 'Tally GST settings' ? 'Tally' : r.cat ? 'confirmed' : r.sug ? `suggested: ${GYC_CAT[r.sug] || 'tax of earlier years'}` : 'pick a class'}</td></tr>`).join(''))
+        + (W.rows.some(r => !r.cat && r.sug) ? `<button class="btn sm" onclick="gycConfirmAll()">Confirm the suggested classes</button>` : '');
+      const P2 = (id, lab, v) => `<div class="field"><label>${lab}</label><input list="dlLedgers" class="od-led" value="${tdH(v)}" onchange="gycSetPick('${id}',this.value)" placeholder="pick from Tally"></div>`;
+      h += `<div class="form-grid" style="margin-top:10px">${P2('int', 'Interest / late fee on GST (expense)', W.intL)}${P2('drc', 'Tax of earlier years / DRC-03', W.drcL)}${P2('rnd', 'Round off', W.rndL)}</div>`;
+      // challans
+      h += `<h3 class="gyc-h">Challans (cash deposited on the portal) in the bank books</h3>` + (T.deps.length ? tb(['Deposited', 'CPIN / CIN', 'Amount', 'Tally voucher', 'Booked to', ''], T.deps.map(d => `<tr class="${!d.v ? 'gyc-amb' : d.ok ? '' : 'gyc-red'}"><td>${tdD(d.r.date)}</td><td>${tdH(d.r.ref)}</td><td>${fmt(d.r.tot)}</td><td>${d.v ? `${tdD(d.v.date)} ${tdH(d.v.type)} ${tdH(d.v.vno)}` : '<i>not found</i>'}</td><td>${d.v ? tdH(d.other.map(e => e.l).join(', ')) : ''}</td><td>${!d.v ? (d.oth ? `used ${gycM(d.oth)} for earlier years` : 'find who paid it') : d.ok ? '✓ GST ledger' : '✗ corrected by Journal'}</td></tr>`).join('')) : '<p class="muted">No deposit in the period.</p>');
+      // tie-out and entries
+      const t = W.tie, sum = (lab, v, b) => `<tr${b ? ' class="tot"' : ''}><td>${lab}</td><td>${gycM(v)}</td></tr>`;
+      h += `<h3 class="gyc-h">Tie-out: books against the portal</h3>` + tb(['', '₹'], sum('Portal: GST ledgers should show (Dr + / Cr −)', t.T) + sum(`Tally: GST ledgers show now${W.corr.length ? ' (after the challan corrections)' : ''}`, t.B) + sum('Interest / late fee to provide', -t.intTo) + sum('Earlier-year tax sitting in GST ledgers', -t.drcIn) + sum('Left (rounding)', t.rnd, 1))
+        + `<p class="muted">Opening check (${tdD(ixAddDays(sc.S, -1))}): books ${gycM(t.B0)}, portal ${gycM(t.T0)}${Math.abs(t.B0 - t.T0) <= 10 ? ' ✓' : ' ✗ differ'}.${t.unfound.length ? ` Challans not found in the books: ${t.unfound.map(d => `${d.r.ref} ${tdD(d.r.date)} ${gycM(d.r.tot)}`).join(', ')} (left out of the cash ledger: ${gycM(t.unEff)}).` : ''}</p>`
+        + W.notes.map(n => `<p class="gyc-warn">! ${tdH(n)}</p>`).join('');
+      if (W.gst === 'unknown') h += `<label class="gyc-warn" style="display:block"><input type="checkbox" ${GYC.coOk ? 'checked' : ''} onchange="GYC.coOk=this.checked;gycRender()"> ${tdH(T.co)} in Tally is the books of ${tdH((GYC.files[0] || {}).legal || '')} (${tdH((GYC.files[0] || {}).gstin || '')})</label>`;
+      h += `<h3 class="gyc-h">Entries</h3>`;
+      if (W.block.length) h += W.block.map(b => `<p class="gyc-bad">✗ ${tdH(b)}</p>`).join('');
+      if (W.nothing && !W.block.length) h += `<p class="gyc-ok">✓ Nothing to post: the GST ledgers in Tally already agree with the portal at ${tdD(sc.E)}${Math.abs(t.rnd) >= 0.01 ? ` (${gycM(t.rnd)} rounding left, not worth an entry)` : ''}.</p>`;
+      else { W.corr.forEach(c => { h += `<div class="gyc-jv"><b>Journal ${tdD(c.date)}</b> · challan ${tdH(c.d.r.ref)} booked to ${tdH(c.cr)}<br>Dr ${tdH(c.dr)} ${fmt(c.amt)} · Cr ${tdH(c.cr)} ${fmt(c.amt)}</div>`; });
+        if (W.lines.length) h += `<div class="gyc-jv"><b>Journal ${tdD(sc.E)}</b> · GST closing ${sc.lab}` + tb(['Ledger', 'Dr', 'Cr', 'Why'], W.lines.map(x => `<tr><td>${tdH(x.l)}</td><td>${x.a > 0 ? fmt(x.a) : ''}</td><td>${x.a < 0 ? fmt(-x.a) : ''}</td><td class="muted">${tdH(x.why)}</td></tr>`).join('')) + `</div>`;
+        h += `<div class="toolbar" style="margin-top:10px"><button class="btn primary" onclick="gycPost()" ${W.block.length ? 'disabled title="Clear the red lines first"' : ''}>Post to Tally</button><span class="muted">Checked in Tally right after. Posting the same entries twice is refused.</span></div>`; }
+    } else if (!T) h += `<p class="muted">Open ${tdH((GYC.files[0] || {}).legal || 'the client')}'s company for ${sc.lab} in Tally, then Read Tally.</p>`;
+    h += `</div></div>`; }
+  host.innerHTML = h;
+}
+(() => {
+  const css = `.gyc-t{font-size:12.5px}.gyc-t td,.gyc-t th{white-space:nowrap;padding:5px 8px}.gyc-t td:not(:first-child){text-align:right}.gyc-t tr.gyc-red td{background:#fff1f1}.gyc-t tr.gyc-amb td{background:#fffbeb}.gyc-t tr.tot td{font-weight:700;border-top:2px solid var(--border,#cbd5e1)}
+    .gyc-chk div{font-size:13px;padding:3px 0}.gyc-chk .ok{color:#047857}.gyc-chk .bad,.gyc-bad{color:#b91c1c}.gyc-chk .warn,.gyc-warn{color:#b45309}.gyc-ok{color:#047857;font-weight:600}
+    .gyc-h{font-size:14px;margin:16px 0 6px}.gyc-pos{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin-top:10px}.gyc-jv{border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}`;
+  const add = () => { if (typeof tdAddScreen !== 'function') return; if (!ix$('gycCss')) document.head.insertAdjacentHTML('beforeend', `<style id="gycCss">${css}</style>`);
+    tdAddScreen('gyc', ['GST close', 'GST close: portal ledgers → Tally', 'Year-end (or month-end) GST closing from the portal ledgers.'], `<div id="gycMain"></div>`); try { TD_PURPOSE.gyc = 'Load the GST portal ledgers (Liability, Cash, Credit). It checks the client and year, finds the challans in the bank books, ties the books to the portal and posts the closing entries.'; } catch (e) {} gycRender(); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', add) : add();
+  const _s = showTab; showTab = function (id) { const r = _s.apply(this, arguments); if (id === 'gyc') gycRender(); return r; };
 })();
 
 // ===== Ledger fields: only ledgers synced from Tally (Dec 2026) =====
