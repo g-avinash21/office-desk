@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 14:13 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 14:16 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -15105,7 +15105,7 @@ function gaSort(got, bad) {
   // missing months (only those already due)
   const y0 = +fyWant.slice(0, 4), today = spIso(new Date());
   const dueDay = 20; // GSTR-3B monthly, due on the 20th
-  GA_MON.forEach((m, i) => { const mm = i < 9 ? i + 4 : i - 8, yy = i < 9 ? y0 : y0 + 1, due = spIso(new Date(yy, mm, dueDay)); if (!R[i] && due < today) add('review', m, 'Return missing', `No GSTR-3B for ${m} ${yy} in the folder (due ${tdD(due)}). Download it from the portal, or it may not have been filed.`); });
+  GA_MON.forEach((m, i) => { const mm = i < 9 ? i + 4 : i - 8, yy = i < 9 ? y0 : y0 + 1, due = spIso(new Date(yy, mm, dueDay)); if (!R[i] && due < today) { const ot = ga.othMon && ga.othMon[i]; add('review', m, 'Return missing', ot ? `The PDF for ${m} in the folder is of FY ${ot.fy} (${ot.file}), not ${m} ${yy}. Download the GSTR-3B of ${m} ${yy} from the portal.` : `No GSTR-3B for ${m} ${yy} in the folder (due ${tdD(due)}). Download it from the portal, or it may not have been filed.`); } });
   // per-return sanity
   Object.values(R).forEach(o => { const m = GA_MON[o.m], tax = o.ig + o.cg + o.sg;
     if (o.arnDate) { const [d, mo, y] = o.arnDate.split('/'), mm = o.m < 9 ? o.m + 4 : o.m - 8, yy = o.m < 9 ? y0 : y0 + 1, due = spIso(new Date(yy, mm, dueDay)), filed = `${y}-${mo}-${d}`;
@@ -15285,7 +15285,8 @@ const tdFyR = () => { const f = tdFy(); return { s: f.start, e: f.end, label: `F
   // only the year selected at the top: returns of another year are never used (the user changes the year if needed)
   const mine = got.filter(o => !o.fy || o.fy === sel);
   if (!mine.length && got.some(o => o.fy)) { const ys = [...new Set(got.map(o => o.fy).filter(Boolean))].join(', '); _g([], bad); ga.fy = sel; ga.checks.push({ sev: 'high', m: '—', what: 'Returns of another year', detail: `This folder has GSTR-3B of FY ${ys}; the year selected at the top is ${sel}. Select FY ${ys} at the top, or open the ${sel} folder.` }); setTimeout(() => ga.status(`No GSTR-3B of FY ${sel} in this folder: it has FY ${ys}. Select that year at the top (the folder re-reads by itself).`), 0); toast(`These returns are FY ${ys}: select FY ${ys} at the top.`, 'warn'); return; }
-  const oth = got.filter(o => o.fy && o.fy !== sel); _g(mine, bad);
+  const oth = got.filter(o => o.fy && o.fy !== sel); ga.othMon = {}; oth.forEach(o => { ga.othMon[o.m] = o; }); _g(mine, bad);
+  if (oth.length) setTimeout(() => { try { toast(`${oth.length} GSTR-3B PDF(s) are of another year (FY ${[...new Set(oth.map(o => o.fy))].join(', ')}): left out of the ${sel} abstract.`, 'warn'); ga.status(`${oth.length} GSTR-3B PDF(s) are of FY ${[...new Set(oth.map(o => o.fy))].join(', ')}, not ${sel}: left out. ${[...new Set(oth.map(o => GA_MON[o.m]))].join(', ')} of FY ${sel} still need their own returns.`, 'warn'); } catch (e) {} }, 300);
   oth.forEach(o => ga.checks.push({ sev: 'high', m: GA_MON[o.m], what: 'Return of another year', detail: `${o.file}: year ${o.fy}, the year selected at the top is ${sel}. Left out.` })); ga.fy = sel; }; })();
 // changing the year at the top re-applies the year to what is already loaded
 (() => { if (typeof tdPickYear !== 'function') return; const _y = tdPickYear; tdPickYear = function () { const r = _y.apply(this, arguments); try { if (ga.lastGot) { gaSort(ga.lastGot, ga.lastBad || []); gaRender(); } const b = pdLast && mbBanks[pdLast]; if (b) { const F = tdFyR(); ix$('pdFrom').value = tdD(F.s); ix$('pdTo').value = tdD(F.e); b.from = F.s; b.to = F.e; pdRenderRows(); } } catch (e) {} return r; }; })();
@@ -16114,7 +16115,7 @@ function gaHeadSplit(k) {
   const key = Object.fromEntries(GA_CMP.map(([k, t]) => [t, k])), y0 = (() => { const m = String(ga.fy || '').match(/(\d{2,4})/); return m ? (+m[1] < 100 ? 2000 + +m[1] : +m[1]) : +tdFy().start.slice(0, 4); })();
   return _d.apply(this, arguments).map(r => { const k = key[r[1]]; if (k) r = [r[0], gaHeadLabel(k, r[1]), ...r.slice(2)];
     if (r[1] === 'GSTR-3B' && /no GSTR-3B PDF/.test(r[5] || '')) { const i = GA_MON.indexOf(r[0]), dm = new Date(y0 + Math.floor((i + 4) / 12), (i + 4) % 12, 20), dmS = `20-${String((i + 4) % 12 + 1).padStart(2, '0')}-${y0 + Math.floor((i + 4) / 12)}`;
-      r = [...r]; r[5] = dm > new Date() ? `Return not due yet (due ${dmS}): nothing to compare` : `No GSTR-3B PDF in the folder for this month (was due ${dmS}): filed? download it from the portal`; }
+      r = [...r]; r[5] = dm > new Date() ? `Return not due yet (due ${dmS}): nothing to compare` : (ga.othMon && ga.othMon[i] ? `The PDF for this month is of FY ${ga.othMon[i].fy}, not this year: download the GSTR-3B due ${dmS} from the portal` : `No GSTR-3B PDF in the folder for this month (was due ${dmS}): filed? download it from the portal`); }
     return r; });
 }; })();
 

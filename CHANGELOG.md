@@ -4,6 +4,8 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-20
 
+- GST Abstract: when the folder holds GSTR-3B PDFs of another year (e.g. Apr-Oct 2026 in a 2025-26 abstract), the screen now says so at once (how many, which year, which months still need their own returns), and each empty month names the wrong-year file instead of only "no GSTR-3B in the folder".
+
 - Office Desk Auto (.bat) opened an old copy: it took the first file named like Office_Desk*.html in the folder, so "Office_Desk (1).html" or a test copy in Downloads won over the new download. It now opens the newest copy, and test / mock / backup copies come last. Running it also stops a bridge left running by an older install before starting the new one (before, the old bridge kept running until the next restart).
 
 - ITC flag check on GSTR-2B → Tally: reads one month of purchase / debit note vouchers from Tally (read-only) and lists bills whose purchase line is marked "ineligible for ITC" while the ledger says eligible (GSTR-3B shows them as conflicts with masters and reverses their ITC in Table 4B). Shows the fix in Tally (Update as per Masters, leaving out bills blocked u/s 17(5) CGST Act or under rules 42 / 43). Runs by itself after every push from the page; bills marked Blocked / No ITC on the page are shown apart as correctly flagged.
