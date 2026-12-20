@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 18:21 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 18:26 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -24666,12 +24666,14 @@ function ldType(t, kind) {
   if (/personal\s*loan|instant\s*loan|\bPL\b|consumer\s*durable|moneyview|app\s*loan/i.test(s)) return 'Personal loan';
   return '';
 }
-function ldTaxNote(type) { // FY up to 2025-26 (Income-tax Act, 1961); from tax year 2026-27 the Income-tax Act, 2025 applies
-  const tail = ' From tax year 2026-27 the Income-tax Act, 2025 applies.';
-  if (type === 'Home loan') return "For the borrower's return (house property, FY up to 2025-26): interest u/s 24(b) of the Income-tax Act, 1961 (self-occupied: up to ₹2,00,000, old regime only); principal u/s 80C (within ₹1,50,000, old regime only)." + tail;
-  if (type === 'Education loan') return "For the borrower's return (FY up to 2025-26): the interest is deductible u/s 80E of the Income-tax Act, 1961, with no upper limit, for the year interest payment starts and the next 7 years; the loan must be from a bank, financial institution or approved charitable institution, for higher education of the borrower, spouse, children or a student he is the legal guardian of; old regime only. Principal: no deduction." + tail;
-  if (type === 'Loan against property' || type === 'Personal loan' || type === 'Gold loan' || type === 'Vehicle loan') return `For the borrower's return: no deduction for a ${type.toLowerCase()} as such. If the money went into the business, the interest is a business expense (s.36(1)(iii), Income-tax Act, 1961); if it bought, built or repaired a house, interest u/s 24(b), with proof of the use.` + tail;
-  if (type === 'Business loan') return 'Interest on a loan for the business is a business expense (s.36(1)(iii), Income-tax Act, 1961).' + tail;
+function ldTaxNote(type, fy) { // the Act follows the year of the figures: Income-tax Act, 2025 from tax year 2026-27 (1 April 2026); the Income-tax Act, 1961 before it
+  const neu = fy != null && fy >= 2026, yr = fy != null ? (neu ? `Tax year ${fy}-${String(fy + 1).slice(2)}, Income-tax Act, 2025` : `FY ${fy}-${String(fy + 1).slice(2)}, Income-tax Act, 1961`) : 'Income-tax Act, 2025 from tax year 2026-27';
+  const S = (a25, a61) => neu || fy == null ? `s.${a25} (s.${a61} of the 1961 Act)` : `s.${a61} (s.${a25} of the 2025 Act from tax year 2026-27)`;
+  const old = neu || fy == null ? 'old regime only (not under the new regime, s.202)' : 'old regime only';
+  if (type === 'Home loan') return `${yr}: interest under ${S('22(1)(b)', '24(b)')}, self-occupied house up to ₹2,00,000; principal under ${S('123 read with Schedule XV', '80C')}, within ₹1,50,000; ${old}.`;
+  if (type === 'Education loan') return `${yr}: interest under ${S('129', '80E')}, no upper limit, for the year interest repayment starts and the next 7 years; loan from a bank, financial institution or approved charitable institution, for higher education of the borrower, spouse, children or a student he is the legal guardian of; ${old}. Principal: no deduction.`;
+  if (type === 'Loan against property' || type === 'Personal loan' || type === 'Gold loan' || type === 'Vehicle loan') return `${yr}: no deduction for a ${type.toLowerCase()} as such. If the money went into the business, the interest is a business expense under ${S('32(b)', '36(1)(iii)')}; if it bought, built or repaired a house, interest under ${S('22(1)(b)', '24(b)')}, with proof of the use.`;
+  if (type === 'Business loan') return `${yr}: interest on a loan for the business is a business expense under ${S('32(b)', '36(1)(iii)')}.`;
   return '';
 }
 function ldFyOf(d) { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 4 ? y : y - 1; }
@@ -24741,7 +24743,7 @@ function ldPaint() {
       </div>
       ${sp.part ? `<div style="font-size:12px;margin-top:6px;color:#b45309">! ${escXml(sp.part)}</div>` : ''}
       <div class="muted" style="font-size:12px;margin-top:6px">From ${escXml(sp.src)}.${LD.kind === 'cert' || LD.kind === 'receipts' ? '' : ' A schedule is the plan; if the lender\'s interest certificate differs, post from the certificate.'} Dated the last day of the year. Posting the same year again replaces the earlier Journal, never adds a second.</div>
-      ${tax ? `<div class="muted" style="font-size:12px;margin-top:6px">${ldTaxNote(tax)}</div>` : ''}
+      ${tax ? `<div class="muted" style="font-size:12px;margin-top:6px">${ldTaxNote(tax, LD.kind === 'cert' && LD.cert && LD.cert.to ? ldFyOf(LD.cert.to) : fy)}</div>` : ''}
     </div>` : ''}
   </div>`;
 }
