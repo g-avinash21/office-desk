@@ -4,6 +4,8 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-20
 
+- Bank statements: an ATM line that is a charge ("GST @18% on ATM withdrawal Chr", ATM fee, decline charge) goes to Bank Charges / GST on bank charges as a Payment, never to Cash as a Contra. Real ATM withdrawals still go to Cash.
+
 - Loan papers: "Correct this" on the loan card (closed unless opened): set what the paper is, the loan type, the facts (lender, account, amount, rate, tenure, EMI, dates) and the interest and principal for a year from the lender's certificate. A correction is kept for that paper and wins over what is read; changing what the paper is reads it again. The card shows "Corrected by hand" and the Journal says the figures were entered by hand.
 
 - Loan papers: a repayment schedule whose amounts are in lakh format ("1,01,410.00 1,00,262.00") lost rows: part of two amounts was taken for a date. Fixed for every schedule. A schedule's column heading is the row with the dates and amounts, not a title like "Details of Interest and Principal Breakup" (interest and principal were swapped). A schedule with a "Loan O/S" column is a schedule, not a running loan account. Hire purchase statements (Sundaram Finance: debited with the whole amount repayable including future interest, credited with instalments) are read as dues and receipts, never posted as a loan ledger. More facts: "Contract No", "First Instalment Due on", EMI from "148740 * 34". Checked: Sundaram interest and principal breakup ties to ₹25,00,000 principal and ₹4,41,006 interest.

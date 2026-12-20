@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 18:56 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 18:58 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -11319,9 +11319,10 @@ const TD_MERCHANTS = [
   [/CLOSURE CHARGES|DR CARD CHARGES|CARD CHARGES|AVG BAL CHRG|MIN BAL/, 'Bank charges', 'Bank Charges', 'DR'],
   [/CHARGES?|\bCHG|\bCHRG|SMS ALERT|AMC|MIN BAL|DEBIT CARD FEE|PENAL/, 'Bank charges', 'Bank Charges'],
   [/\bEMI\b|LOAN|NACH.*(BAJAJ|HDFC|TATA CAP|IDFC|HOME CR)/, 'Loan', 'Loan EMI'],
+  [/\bCHR\b|\bCHRS\b|\bCHGS?\b|\bFEES?\b|\bGST\s*@|\b(C|S|I)?GST\b.*\b(ATM|CHARGE|CHR|CHG|FEE|DECLINE)|\bATM\b.*\b(CHR|CHG|CHARGE|FEE|GST|DECLINE|TAX)\b|DECLINE\s*(FEE|CHG)/, 'Bank charges', 'Bank Charges'],
   [/ATM|CASH WDL|CASH WITHDRAWAL|SELF/, 'Cash', 'Cash'],
 ];
-function tdMerchant(narr, dir) { const up = String(narr || '').toUpperCase(); for (const [re, cat, led, only] of TD_MERCHANTS) if (re.test(up) && (!only || !dir || only === dir)) return { cat, led }; return null; }
+function tdMerchant(narr, dir) { const up = String(narr || '').toUpperCase(); for (const [re, cat, led, only] of TD_MERCHANTS) { if (cat === 'Cash' && /\bCHR|\bCHG|CHARGE|\bFEE|\bGST|\bTAX\b|DECLINE/.test(up)) continue; if (re.test(up) && (!only || !dir || only === dir)) return { cat, led }; } return null; }
 (function () { // wrap mbResolve: dictionary fills the gap before Suspense
   const base = mbResolve;
   mbResolve = function (narr, wd, dep) {
