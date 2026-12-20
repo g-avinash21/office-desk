@@ -1,0 +1,44 @@
+# Office Desk: working notes for Claude
+
+Offline single-file TallyPrime workbench for a CA office. Live at https://g-avinash21.github.io/office-desk/.
+
+## Owner's standing rules (Avinash G, CA Final student, family tax office in Bengaluru)
+
+These apply to every change, whichever Claude model or plan is used.
+
+1. **Accuracy first.** "Accuracy and Automation" is the motto. Never guess a figure; if data is missing, say what is missing.
+2. **Cite the law.** Every legal point names its section, rule or notification (e.g. Rule 42 of the CGST Rules, 2017; s.17(5) CGST Act; Notification 17/2025-CT). Income-tax: from tax year 2026-27 cite the Income-tax Act, 2025, with the 1961 section alongside.
+3. **Tally is fragile.** Read TallyPrime only in small steps with time limits; never switch the loaded company; nothing may hang or freeze Tally. Safety checks on any push run in the background without asking the user.
+4. **Ledgers come from Tally.** Every ledger field is a drop-down of ledgers synced from Tally, never typed by hand.
+5. **Bank reconciliation:** the passbook is final. Post what is missing in Tally, never the reverse.
+6. **No client data in the repo.** Never commit statements, loan papers, Tally exports or client names. Test files stay outside the repo.
+7. **Test before calling it done.** Check the change on real data (the owner tests against his Tally) and run the repo's tests.
+8. **Publishing:** tell the owner what changed and wait for a "yes" before pushing. Fix everything found in one go, then publish once; don't ask "should I fix this?" for each item.
+9. **Writing style:** plain, simple English. No em dashes in on-screen text. Desktop first (17-24 inch monitors).
+10. **Credit line:** keep "Concept by Avinash G" in the app.
+
+## How this repo is laid out
+
+- `index.html` and `Office_Desk.html` are the **same file** (about 14 MB). Edit one, then copy it over the other so they stay identical.
+- The page is built from many small modules, but the build folder is **not** in this repo. Edit the HTML directly: find a function by name, change it, keep the rest untouched. Search before adding; most helpers already exist.
+- `Tally_Desk.html` is the older Tally Desk tool kept for reference.
+- `Office Desk Auto.bat` (CRLF line endings): starts the local helper and, when online, fetches the latest `Office_Desk.html` from the website (old copy kept as `Office_Desk_old.html`).
+- `Office_Desk_Auto.zip` holds the .bat and a copy of `Office_Desk.html`; rebuild it whenever the HTML changes.
+- `DESIGN.md` is the design system; `CREDITS.md` lists third-party code (e.g. the Uiverse download switch, MIT).
+- `tests/` are Node tests with no dependencies: run `node --test` from the repo folder. They pull functions out of `Office_Desk.html` by name.
+
+## Rules learned the hard way
+
+- Bank statements: an entry is "proven" only when previous balance plus or minus its amount equals the printed balance. Never show an unproven row as proven; flag rows where the bank's own figures don't add up.
+- ATM *charges* (GST on ATM withdrawal, ATM fee) go to Bank charges / GST on bank charges as a Payment; only real withdrawals go to Cash.
+- Loan papers: the lender is never the borrower's repayment bank. Hire-purchase statements are dues and receipts, not a loan ledger. "Correct this" (manual override) stays closed by default.
+- GST close: ledgers are classed from Tally's GST settings, with a one-time mapping the user confirms; nothing posts until the mapping is confirmed.
+- The footer Download switch shows only on the website; saved copies carry `<meta name="od-copy">` and must not show it.
+
+## After every change
+
+1. Copy the edited file so `index.html` and `Office_Desk.html` match.
+2. `node --test` must pass.
+3. Add a dated entry at the top of `CHANGELOG.md` in plain words.
+4. Rebuild `Office_Desk_Auto.zip` with the new `Office_Desk.html`.
+5. Tell the owner, wait for "yes", then commit and push.
