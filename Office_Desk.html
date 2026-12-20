@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 09:44 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 10:01 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -24367,7 +24367,7 @@ function ccParse(lines) {
       const pv = rows[rows.length - 1]; l = `${+pv.date.slice(8)}/${+pv.date.slice(5, 7)}/${pv.date.slice(0, 4)} ${l}`; dm = l.match(CC_DATE); } // an undated tax or charge line inside the list (SBI's IGST line): the date of the row above
     if (!dm) return;
     const pre = l.slice(0, dm.index), after = l.slice(dm.index + dm[0].length);
-    if (/%/.test(l) && !/@\s*\d+%/.test(l) && !/^\S+(\s\S+){0,3}\s\d{1,2}%\s+[A-Z]{3,}/.test(l)) return; // EMI / rate tables (a "1% CONVENIENCE FEE" row is kept)
+    if (/%/.test(l) && !/@\s*\d+(\.\d+)?\s*%/.test(l) && !/^\S+(\s\S+){0,3}\s\d{1,2}%\s+[A-Z]{3,}/.test(l)) return; // EMI / rate tables (a "1% CONVENIENCE FEE" row is kept)
     if (/^\s*\S*\s*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\s+\d+\s+[\d,]+\.\d{2}/.test(after)) return; // EMI table: start date, finish date, instalments
     if (pre.length > 25 && !/\d\.\d{2}\s*(Cr|Dr)?\s*$/i.test(pre) && !/^card\s*(no\.?|number)\s*[X*\d -]{8,}$/i.test(pre.trim())) return; // a date deep in a line is a summary figure, unless a two-column page puts the summary first
     if (CC_LABEL.test(pre) && !/\d\.\d{2}\s*(Cr|Dr)?\s*$/i.test(pre)) return;
@@ -24400,6 +24400,11 @@ function ccParse(lines) {
   let open = null, close = null; const has = v => Math.abs(v) < 0.01 || N.some(n => Math.abs(n - v) < 0.02);
   // "a - b + c = d" summary rows: first figure is the previous balance, last the total due (when printed in whole rupees, the paise figure is opening + debits - credits)
   L.forEach((l, i) => { if (txl.has(i) || !/=/.test(l)) return; const xs = [...l.matchAll(CC_AMT)]; if (xs.length >= 3) { const a = num(xs[0]), d = num(xs[xs.length - 1]); if (Math.abs(a + S - d) < 0.02) { dueVals.unshift(d); N.push(a); } else if (Math.abs(a + S - d) <= 1 && Math.abs(d - Math.round(d)) < 0.005) { dueVals.unshift(tdR2(a + S)); N.push(a); } } });
+  // SBI-style summary row under its labels: previous balance first, total outstanding last ("2,10,079.20 CR 2,50,000.00 4,50,000.00 0.00 10,079.00 CR")
+  LS.forEach((l, i) => { const xs = [...l.matchAll(CC_AMT)]; if (xs.length < 3) return; const above = LS.slice(Math.max(0, i - 8), i + 1).join(' ');
+    if (!/(previous|opening)\s*balance|last\s*bill/i.test(above) || !/total\s*outstanding|total\s*amount\s*due|closing\s*balance/i.test(above)) return;
+    const a = num(xs[0]), d = num(xs[xs.length - 1]);
+    if (Math.abs(a + S - d) < 0.02) { dueVals.unshift(d); N.push(a); } else if (Math.abs(a + S - d) <= 1 && Math.abs(d - Math.round(d)) < 0.005) { dueVals.unshift(tdR2(a + S)); N.push(a); } });
   // the closing must be a labelled total (total due / outstanding / formula), never any stray number, so a chance match cannot pass as proof
   LS.forEach((l, i) => { if (!/total\s*outstanding|closing\s*balance|new\s*balance|current\s*outstanding/i.test(l)) return; ccLabelVals(LS, i, /total\s*outstanding|closing\s*balance|new\s*balance|current\s*outstanding/i).forEach(v => dueVals.push(v)); });
   for (const c of dueVals) {  if (has(tdR2(c - S))) { open = tdR2(c - S); close = c; break; } }
@@ -24407,7 +24412,7 @@ function ccParse(lines) {
   if (open == null) for (const c of dueVals) { if (has(tdR2(c - S))) continue; const o2 = N.find(n => Math.abs(tdR2(c - S) - n) <= 1 && Math.abs(c - Math.round(c)) < 0.005); if (o2 != null && open == null) { open = o2; close = tdR2(o2 + S); } }
   const tied = close != null;
   if (!tied && dueVals.length) close = dueVals[0];
-  const tail = ((text.match(/(?:card\s*(?:no|number)?|ending\s*(?:with)?)[^0-9X*]{0,15}[0-9X* -]{0,22}?(\d{4})\b/i) || text.match(/[X*]{4,}[\s-]*(\d{4})\b/) || [])[1]) || '';
+  const tail = ((text.match(/\b\d{4,6}[X*]{2,}[\sX*-]*?(\d{4})\b/) || text.match(/(?:[X*]{2,}[\s-]*){2,}(\d{4})\b/) || text.match(/(?:card\s*(?:no\.?|number)|ending\s*(?:with)?)\s*[:.]?\s*[0-9X* -]{0,22}?(\d{4})\b/i) || [])[1]) || ''; // the masked card number first (an SMS short-code is not a card); only 4 digits count, so SBI's "XX81" never matches a ledger by chance
   rows.sort((a, b) => a.date.localeCompare(b.date) || a.i - b.i);
   // as an overdraft: owed = negative; the last line carries the statement's closing so the running-balance check proves the total
   const R = rows.map(({ i, ...r }) => r); if (R.length && close != null) R[R.length - 1].bal = tdR2(-close);
@@ -24449,6 +24454,41 @@ function pdCardTyped(v) { const c = TD_CARDS.find(x => x.toLowerCase() === Strin
   };
   const _rb = pdRenderBanks;
   pdRenderBanks = function () { if (ccIssuer(pdBank)) { const el = ix$('pdBankIn'); if (el) el.value = TD_CARD_PICK; const w = ix$('pdCardWrap'); if (w) { w.style.display = ''; ix$('pdCardIn').value = pdBank; } return; } return _rb.apply(this, arguments); };
+})();
+
+// ===== PDF pages the built-in reader cannot see (Dec 2026) =====
+// Some statements (SBI Card) draw page 1 in a way the built-in reader skips, so the summary and all transactions were
+// missing. When one page gives almost no text while the others are full, that page is read again with PDF.js and its
+// text put in place. Nothing else changes, and a page is only replaced when PDF.js finds clearly more on it.
+(() => {
+  if (typeof tdPdfText !== 'function' || typeof tdPjDoc !== 'function') return;
+  const _t = tdPdfText;
+  tdPdfText = async function (buf, pw, onP) {
+    const res = await _t.apply(this, arguments);
+    try {
+      if (res.grid || !res.items || !res.items.length || !res.pages) return res;
+      const cnt = {}; res.items.forEach(it => { cnt[it.p] = (cnt[it.p] || 0) + 1; });
+      const all = Array.from({ length: res.pages }, (_, k) => cnt[k + 1] || 0), med = [...all].sort((a, b) => a - b)[Math.floor(all.length / 2)];
+      const ROW = /\b\d{1,2}[ \/-](?:[A-Za-z]{3}|\d{1,2})[ \/-]\d{2,4}\b[^\n]*\d\.\d{2}/, txt = it => { const by = {}; it.forEach(x => { const k = x.p + '|' + Math.round(x.y); by[k] = (by[k] || '') + ' ' + x.s; }); return Object.values(by).join('\n'); };
+      if (!ROW.test(txt(res.items))) { // no transaction line at all: a whole page may have been skipped; read every page with PDF.js
+        const doc = await tdPjDoc(buf.slice ? buf.slice(0) : buf, pw), out = [];
+        for (let p = 1; p <= doc.numPages; p++) { const pg = await doc.getPage(p), tc = await pg.getTextContent(), H = pg.view[3] - pg.view[1];
+          tc.items.forEach(it => { if (!it.str || !it.str.trim()) return; const [a, b, , , e, f] = it.transform, fs = Math.hypot(a, b) || it.height || 8;
+            out.push({ p, x: e, x2: e + (it.width || fs * it.str.length * 0.5), y: tdR2(f), fs, s: it.str }); }); pg.cleanup(); }
+        const n = doc.numPages; await doc.__close();
+        return ROW.test(txt(out)) ? { ...res, items: out, pages: n, repaired: 'all' } : res; }
+      const weak = all.map((c, k) => c < 40 && c < med * 0.25 ? k + 1 : 0).filter(Boolean); if (!weak.length || med < 40) return res;
+      const doc = await tdPjDoc(buf.slice ? buf.slice(0) : buf, pw), add = {};
+      for (const p of weak) { const pg = await doc.getPage(p), tc = await pg.getTextContent(), H = pg.view[3] - pg.view[1], out = [];
+        tc.items.forEach(it => { if (!it.str || !it.str.trim()) return; const [a, b, , , e, f] = it.transform, fs = Math.hypot(a, b) || it.height || 8;
+          out.push({ p, x: e, x2: e + (it.width || fs * it.str.length * 0.5), y: tdR2(f), fs, s: it.str }); });
+        pg.cleanup(); if (out.length > (cnt[p] || 0) * 3 && out.length >= 40) add[p] = out; }
+      await doc.__close();
+      if (!Object.keys(add).length) return res;
+      const items = res.items.filter(it => !add[it.p]); Object.values(add).forEach(a => items.push(...a)); items.sort((a, b) => a.p - b.p);
+      return { ...res, items, repaired: Object.keys(add).map(Number) };
+    } catch (e) { return res; }
+  };
 })();
 
 // ===== Ledger fields: only ledgers synced from Tally (Dec 2026) =====

@@ -4,6 +4,9 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-20
 
+- PDF reading: when a page comes out blank (SBI Card draws page 1 in a way the built-in reader skipped), that page, or the whole file if no transaction line was found, is read again with PDF.js. SBI Card statements of 2021 and 2025 now read and tie.
+- Credit cards: SBI summary row (previous balance ... total outstanding, CR balances), the card's masked last 4 digits (an SMS short-code is no longer taken for the card), GST lines with a decimal rate ("@ 18.00%").
+
 - Credit cards: more layouts read and proved: American Express (month-first dates, CR on the next line), AU (three-line rows), RBL 2025 (payments beside the summary), SBI's undated GST line, "1% convenience fee" rows, points credits. Total due printed in whole rupees is matched to the paise figure. Worked examples printed on the back of a statement are left out.
 
 - Credit card statements: "Credit Card…" in the Bank selector (like NBFC) opens an issuer box. The card ledger is found from the card's last 4 digits, never typed, and never the issuer's savings account. Each statement is proved against its own summary (previous balance + debits - credits = total due, paise exact; whole-rupee totals handled). Anything that does not tie shows "Check: not fully tied". Kept in Tally as Bank OD: spends are Payments, refunds Receipts, card payment from a bank is a Contra.
