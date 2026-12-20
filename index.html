@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 16:10 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 17:48 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -24369,7 +24369,11 @@ function ccParse(lines) {
   for (let k = 0; k < L0.length; k++) { const a = L0[k].match(/^(\d{1,2})\s+(?=.*[A-Za-z])(.*)$/), x = L0[k + 1] || '', y = L0[k + 2] || '';
     if (a && !/\d\.\d{2}/.test(a[2])) { const am = AMT1.test(x) ? x : AMT1.test(y) ? y : '', mm = (MON1.test(x) ? x : MON1.test(y) ? y : '').match(MON1);
       if (am && mm) { L.push(`${a[1]} ${mm[1]} 20${mm[2]} ${a[2]} ${am.replace(/^\+/, '').trim()} ${mm[3]}`); k += 2; continue; } }
-    L.push(L0[k].replace(/^[A-Za-z-]*\d{1,3}%\s+(?=\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/, '')); } // a chart label ("Others-100%") printed in front of a row
+    let lx = L0[k].replace(/^[A-Za-z-]*\d{1,3}%\s+(?=\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/, '');
+    // a promo / help column printed to the left of the row ("Flat 10% discount upto INR1000 3 Apr 2025 RD RESORT ... 2,793.00"): keep from the date on
+    const pm = lx.match(/^(\S.{2,90}?)\s(?=\d{1,2}(?:\s+[A-Z][a-z]{2,8}\s+|[\/.-]\d{1,2}[\/.-]|-[A-Za-z]{3}-)\d{2,4}\s+[A-Za-z])/);
+    if (pm && !/^\d{1,2}(?:\s+[A-Z][a-z]{2}|[\/.-]\d|-[A-Za-z]{3}-)/.test(lx) && !/\d\.\d{2}|card|[X*]{3,}|\bdate\b|period|due|balance|limit|total/i.test(pm[1]) && /[\d,]+\.\d{2}\s*(?:Dr|Cr|DR|CR)?\s*$/.test(lx)) lx = lx.slice(pm[1].length + 1);
+    L.push(lx); } // a chart label ("Others-100%") printed in front of a row
   const text = L.join('\n'), sy = ccYear(text);
   const rows = [], used = new Set();
   const minDue = new Set(); L.forEach((l, i) => { if (/min(imum)?\.?\s*(amount|amt|payment)\s*due/i.test(l)) [l, L[i + 1] || '', L[i + 2] || ''].forEach(x => { for (const m of x.matchAll(CC_AMT)) minDue.add(tdR2(Math.abs(+((m[2] || '').replace(/,/g, '') + '.' + m[3])))); }); }); CC_AMT.lastIndex = 0;
@@ -24404,6 +24408,8 @@ function ccParse(lines) {
   });
   if (sy && sy.d) { const sd = `${sy.y}-${String(sy.m).padStart(2, '0')}-${String(sy.d).padStart(2, '0')}`, lo = ixAddDays(sd, -62), hi = ixAddDays(sd, 5), far = rows.filter(r => r.date < ixAddDays(sd, -180) || r.date > ixAddDays(sd, 31)); if (far.length <= rows.length / 2) far.forEach(r => rows.splice(rows.indexOf(r), 1)); const out = rows.filter(r => r.date < lo || r.date > hi);
     if (out.length && rows.length >= 8 && out.length <= rows.length * 0.2) out.forEach(r => rows.splice(rows.indexOf(r), 1)); } // a few far-off dates are tables or worked examples; many mean the statement date was misread, so keep them all
+  // "PREVIOUS STATEMENT OUTSTANDING" printed as the first row is the opening balance, not a purchase
+  for (let j = rows.length - 1; j >= 0; j--) if (/^(previous\s*(statement\s*)?(outstanding|balance|dues?)|opening\s*balance|balance\s*(b\/?f|brought\s*forward))\b/i.test(String(rows[j].narr || '').trim())) rows.splice(j, 1);
   // summary: total amount due (closing) and a figure that equals it less debits plus credits (opening)
   const S = tdR2(rows.reduce((t, r) => t + r.wd - r.dep, 0)), num = x => { const v = +((x[2] || '').replace(/,/g, '') + '.' + x[3]); const neg = !!x[1] || /^C(R)?$/i.test(x[4] || '') && /CR/i.test(x[4] || ''); return neg ? -v : v; };
   const txl = new Set(rows.map(r => r.i)), N = [];
@@ -24565,8 +24571,8 @@ function tdSplitAccounts(L) {
 //     bank statement. Read the schedule or interest certificate for the interest.
 //   Loan ledger with a running balance (gold loan ledger, customer ledger): posted like any loan account.
 //   PPF / SSY passbook: an investment, not a loan. Deposits come from the bank side; the interest credited is the entry here.
-const LD_NAME = { sanction: 'Sanction letter', welcome: 'Welcome letter', kfs: 'Key Facts Statement', schedule: 'Repayment schedule', cert: 'Interest certificate', dues: 'Loan statement (dues and receipts)', loan: 'Loan account statement', gold: 'Gold loan ledger', ppf: 'PPF / SSY passbook', other: 'Loan paper' };
-const LD_STOP = ['sanction', 'welcome', 'kfs', 'schedule', 'cert', 'dues', 'other'];
+const LD_NAME = { receipts: 'Loan statement (EMIs paid, split into principal and interest)', sanction: 'Sanction letter', welcome: 'Welcome letter', kfs: 'Key Facts Statement', schedule: 'Repayment schedule', cert: 'Interest certificate', dues: 'Loan statement (dues and receipts)', loan: 'Loan account statement', gold: 'Gold loan ledger', ppf: 'PPF / SSY passbook', other: 'Loan paper' };
+const LD_STOP = ['receipts', 'sanction', 'welcome', 'kfs', 'schedule', 'cert', 'dues', 'other'];
 const LD_MON = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
 const LD_DATE = /\b(\d{1,2})[\/.\- ]+(\d{1,2}|[A-Za-z]{3,9})[\/.\-, ]+(\d{4}|\d{2})\b/;
 function ldIso(s) { const m = String(s || '').match(LD_DATE); if (!m) return ''; let d = +m[1], mo = /\d/.test(m[2]) ? +m[2] : LD_MON[m[2].slice(0, 3).toUpperCase()] || 0, y = +m[3]; if (y < 100) y += 2000;
@@ -24577,8 +24583,8 @@ const ldMoney = v => v == null || v === '' ? 'Not shown' : '₹' + Number(v).toL
 
 // the schedule rows: a date and three figures where principal + interest = instalment (to the rupee)
 function ldSchedule(L) {
-  const hi = L.findIndex(l => /principal/i.test(l) && /interest/i.test(l) && l.length < 220); if (hi < 0) return []; // a schedule has a heading with both columns
-  const head = L[hi], pFirst = head.search(/principal/i) < head.search(/interest/i);
+  const hi = L.findIndex(l => /principal/i.test(l) && /interest/i.test(l) && l.length < 220); if (hi < 0) return ldReceipts(L); // a schedule has a heading with both columns
+  const head = L[hi], pFirst = head.search(/principal/i) < head.search(/interest/i), paidHead = /paid/i.test(L.slice(Math.max(0, hi - 3), hi + 1).join(' '));
   const rows = [];
   L.slice(hi + 1).forEach(l => { const dm = l.match(LD_DATE); if (!dm) return; const date = ldIso(dm[0]); if (!date) return;
     const rest = l.slice(dm.index + dm[0].length).replace(/\d+(\.\d+)?\s*\/\s*\d+/g, ' ').replace(/\d+(\.\d+)?\s*%/g, ' ').replace(LD_DATE, ' ');
@@ -24587,25 +24593,38 @@ function ldSchedule(L) {
       if (e < 0) continue; const [p, i] = pFirst ? [n[a], n[b]] : [n[b], n[a]]; if (p <= 0 && i <= 0) continue;
       rows.push({ date, emi: n[e], prin: p, int: i }); return; } });
   // a schedule is a run of instalments; a lone match is chance
-  return rows.length >= 3 ? rows : [];
+  return rows.length >= 3 ? Object.assign(rows, { paid: paidHead }) : [];
 }
+const LD_MORE = ['Hero FinCorp', 'LIC Housing Finance', 'Vivriti Capital', 'Axis Bank', 'Canara Bank', 'PNB Housing Finance', 'Muthoot Finance', 'Manappuram Finance', 'IIFL Finance', 'Tata Capital', 'Cholamandalam', 'Shriram Finance', 'Mahindra Finance', 'Sundaram Finance', 'Poonawalla Fincorp', 'L&T Finance', 'Aditya Birla Finance', 'Kotak Mahindra Prime'];
+function ldDueEmi(L) { // the EMI most often demanded: "Due For Instalment 30 6,555.00"
+  const c = {}; L.forEach(l => { const m = l.match(/due\s*for\s*instal+ment\s*\d+\s+(\d[\d,]*(?:\.\d{1,2})?)/i); if (m) { const v = ldNum(m[1]); if (v >= 100) c[v] = (c[v] || 0) + 1; } });
+  const best = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return best && best[1] >= 2 ? +best[0] : null; }
+function ldReceipts(L) { // receipt letters (LIC HFL): a dated receipt, then "Principal 18122.50" and "EMI-Int 24077.50"
+  const rows = []; let date = '', p = null;
+  L.forEach(l => { const s = l.trim(), d = s.match(/^(\d{2}\/\d{2}\/\d{4})(?:\s|$)/); if (d) { date = ldIso(d[1]); p = null; return; }
+    const pm = s.match(/\bprincipal\s+(\d[\d,]*(?:\.\d{1,2})?)\s*$/i); if (pm && date) { p = ldNum(pm[1]); return; }
+    const im = s.match(/\b(?:emi[-\s]*int(?:erest)?|interest)\s+(\d[\d,]*(?:\.\d{1,2})?)\s*$/i); if (im && date && p != null) { const i = ldNum(im[1]); rows.push({ date, emi: tdR2(p + i), prin: p, int: i }); p = null; } });
+  return rows.length >= 3 ? Object.assign(rows, { paid: true }) : []; }
 function ldFacts(t) {
   const L = t.split('\n');
-  const val = (rest, kind) => { rest = rest.replace(/\(\s*(%|rs\.?|inr|₹|in\s*rs\.?|in\s*₹|in\s*months)\s*\)/gi, ' '); const v = kind === 'amt' ? rest.match(/^[^0-9\n]{0,24}?(\d[\d,]*(?:\.\d{1,2})?)/) : kind === 'pct' ? rest.match(/^[^%\n]{0,40}?(\d{1,2}(?:\.\d{1,4})?)\s*%/) : kind === 'int' ? rest.match(/^[^0-9\n]{0,6}(\d{1,3})\b/)
+  const val = (rest, kind) => { rest = rest.replace(/\(\s*(%|rs\.?|inr|₹|in\s*rs\.?|in\s*₹|in\s*months)\s*\)/gi, ' '); const v = kind === 'amt' ? rest.match(/^[^0-9\n]{0,24}?(\d[\d,]*(?:\.\d{1,2})?)/) : kind === 'pct' ? (rest.match(/^[^%\n]{0,40}?(\d{1,2}(?:\.\d{1,4})?)\s*%/) || rest.match(/^\s*(?:%|\(%\)|p\.?a\.?)?\s*[:\-]?\s*(\d{1,2}(?:\.\d{1,4})?)(?![\d,\/%]|\s*(?:months|days|years))/i)) : kind === 'int' ? rest.match(/^[^0-9\n]{0,6}(\d{1,3})\b/)
       : kind === 'date' ? rest.match(/^[^0-9\n]{0,6}(\d{1,2}[\/.\- ]+(?:\d{1,2}|[A-Za-z]{3,9})[\/.\-, ]+\d{2,4})/) : rest.match(/^\s*[:.\-]?\s*((?=[A-Z0-9\/\-]*\d)[A-Z0-9][A-Z0-9\/\-]{4,})/i);
     if (!v) return null; return kind === 'amt' ? ldNum(v[1]) : kind === 'pct' || kind === 'int' ? +v[1] : kind === 'date' ? ldIso(v[1]) || null : v[1]; };
   // labels in order of preference; a value must also make sense (an EMI of ₹0 or a 2% rate is a different line)
   const get = (res, kind, ok = () => true) => { for (const re of res) for (let i = 0; i < L.length; i++) { const m = L[i].match(re); if (!m) continue; const v = val(L[i].slice(m.index + m[0].length) + ' ' + (L[i + 1] || ''), kind); if (v != null && v !== '' && ok(v)) return v; } return kind === 'txt' ? '' : null; };
   const lenders = [...(typeof TD_NBFC !== 'undefined' ? TD_NBFC : []), ...(typeof PD_BANKS !== 'undefined' ? PD_BANKS.filter(b => !/…|^Other/.test(b)) : [])].filter(n => n.length > 5), head = L.slice(0, 60).join(' ').toLowerCase();
-  const lender = lenders.filter(n => head.includes(n.toLowerCase())).sort((a, b) => b.length - a.length)[0] || '';
-  const emi0 = get([/emi\s*amount/i, /instal+ment\s*amount/i, /inst\s*amt/i, /\bemi\s*[:(]/i, /\bemi\b(?!\s*(date|cycle|start|due|collection|\d))/i], 'amt', v => v >= 500 && v < 1e7);
+  LD_MORE.forEach(n => { if (!lenders.includes(n)) lenders.push(n); });
+  const lp = head.match(/lending\s*partner[\s\S]{0,300}/); // an app loan names its lender as the "lending partner"
+  const lender = (lp && lenders.filter(n => lp[0].includes(n.toLowerCase())).sort((a, b) => lp[0].indexOf(a.toLowerCase()) - lp[0].indexOf(b.toLowerCase()) || b.length - a.length)[0])
+    || lenders.filter(n => head.includes(n.toLowerCase())).sort((a, b) => head.indexOf(a.toLowerCase()) - head.indexOf(b.toLowerCase()) || b.length - a.length)[0] || '';
+  const emi0 = get([/emi\s*amount/i, /instal+ment\s*amount/i, /inst\s*amt/i, /\bemi\s*[:(]/i, /\bemi\b(?![-\s]*(int|prin|date|cycle|start|due|collection|\d))/i], 'amt', v => v >= 500 && v < 1e7);
   // a loan is more than three EMIs: a smaller "loan amount" is a charge or insurance line
-  const amount = get([/total\s*loan\s*amount/i, /sanctioned\s*loan\s*amount/i, /\bloan\s*amount/i, /\bloan\s*amt/i, /amount\s*financed/i, /total\s*amount\s*disbursed[^:\d]*/i, /limit\s*in\s*\(rs\)/i], 'amt', v => v >= 1000 && (!emi0 || v >= emi0 * 3));
+  const amount = get([/total\s*loan\s*amount/i, /sanctioned\s*loan\s*amount/i, /\bloan\s*amount/i, /\bloan\s*amt/i, /amount\s*financed/i, /amt\.?\s*financed/i, /total\s*amount\s*disbursed[^:\d]*/i, /limit\s*in\s*\(rs\)/i], 'amt', v => v >= 1000 && (!emi0 || v >= emi0 * 3));
   return { lender, amount,
-    acct: get([/home\s*loan\s*account\s*no/i, /\bloan\s*(account|a\/c|agreement)\s*(no\.?|number)?/i, /agreement\s*no\.?/i, /customer\s*a\/c\s*no\.?/i, /\bloan\s*no\.?/i, /\blan\b/i], 'txt'),
+    acct: get([/home\s*loan\s*account\s*no/i, /\bloan\s*(account|a\/c|agreement)\s*(no\.?|number)?/i, /agreement\s*(no\.?|number)/i, /customer\s*a\/c\s*no\.?/i, /\bloan\s*no\.?/i, /\blan\b/i, /^\s*account\s*number\b/i], 'txt') || (t.match(/agreement\s*(?:no\.?|number)\s*:?[\s\S]{0,120}?\b([A-Z]{2,}\d{8,})\b/i) || [])[1] || '',
     rate: get([/rate\s*of\s*interest/i, /interest\s*rate/i, /customer\s*irr/i, /annuali[sz]ed\s*rate/i, /\broi\b/i], 'pct', v => v >= 5 && v <= 40),
-    tenure: get([/tenure(\s*in\s*months)?/i, /term\s*of\s*(the\s*)?loan/i, /no\.?\s*of\s*instal+ments/i], 'int', v => v >= 3 && v <= 360),
-    emi: get([/emi\s*amount/i, /instal+ment\s*amount/i, /inst\s*amt/i, /\bemi\s*[:(]/i, /\bemi\b(?!\s*(date|cycle|start|due|collection|\d))/i], 'amt', v => v >= 500 && v < 1e7 && (!amount || v < amount)),
+    tenure: get([/tenure(\s*in\s*months)?/i, /term\s*of\s*(the\s*)?loan/i, /no\.?\s*of\s*instal+ments/i], 'int', v => v >= 3 && v <= 360) || (() => { const m = t.match(/\bloan\s*tenure\b[\s\S]{0,400}?\b(\d{1,3})\s*months\b/i); return m && +m[1] >= 3 && +m[1] <= 360 ? +m[1] : null; })(),
+    emi: get([/emi\s*amount/i, /instal+ment\s*amount/i, /inst\s*amt/i, /\bemi\s*[:(]/i, /\bemi\b(?![-\s]*(int|prin|date|cycle|start|due|collection|\d))/i], 'amt', v => v >= 500 && v < 1e7 && (!amount || v < amount)) || ldDueEmi(L),
     firstEmi: get([/first\s*emi\s*date/i, /emi\s*start\s*date/i, /instal+ment\s*start/i, /1st\s*inst\s*date/i, /\bfi\s*date/i], 'date'),
     disbursed: get([/current\s*disbursement\s*date/i, /disburs(e?ment|al)\s*date/i, /date\s*of\s*disburse?ment/i, /loan\s*start\s*date/i, /\bloan\s*date/i, /date\s*of\s*sanction/i], 'date') };
 }
@@ -24616,11 +24635,12 @@ function ldKind(t, sched, P) {
   if (/sanction\s*letter|letter\s*of\s*sanction|pleased\s*to\s*sanction|in[-\s]?principle\s*sanction/i.test(t)) return 'sanction';
   if (/welcome\s*letter|welcome\s*to\s*the\b[^\n]{0,40}family/i.test(t)) return 'welcome';
   if (/key\s*facts?\s*statement/i.test(t)) return 'kfs';
-  if (/gold\s*loan\s*ledger/i.test(t) || /gold\s*loan/i.test(t) && P && P.rows && P.rows.length) return 'gold';
+  if (/gold\s*loan\s*ledger/i.test(t) || /gold\s*loan|swarna\s*loan|jewel\s*loan|loan\s*against\s*gold/i.test(t) && P && P.rows && P.rows.length) return 'gold';
   const top = t.split('\n').slice(0, 40).join('\n'), loanish = /\b(loan|borrower|emi|instal+ments?|finance)\b/i.test(top); // the title area says loan; a bank statement only mentions EMIs in narrations
   if (!loanish) return '';
   const dueLines = t.split('\n').filter(l => LD_DATE.test(l) && /\b(due|demand)\b|\bist\s*\(\d+\/\d+\)|\binstal+ment\s*(amount\s*)?due|\bemi\s*\d+\s*(st|nd|rd|th)\b/i.test(l)).length;
   if (dueLines >= 3) return 'dues';
+  if (sched.paid && sched.length >= 3) return 'receipts';
   if (sched.length >= 3 && (!P || !P.rows || P.rows.length < 3 || P.verified < P.rows.length / 2)) return 'schedule';
   return P && P.rows && P.rows.length >= 3 && P.verified >= P.rows.length * 0.8 ? 'loan' : sched.length ? 'schedule' : 'other';
 }
@@ -24655,12 +24675,14 @@ function ldHook(LN, P, f) {
 function ldFyList() { const s = new Set(); (LD.sched || []).forEach(r => s.add(ldFyOf(r.date))); if (LD.cert && LD.cert.to) s.add(ldFyOf(LD.cert.to)); return [...s].sort(); }
 function ldSplit(fy) {
   if (LD.kind === 'cert' && LD.cert && LD.cert.int != null) return { prin: LD.cert.prin, int: LD.cert.int, n: 0, src: 'the interest certificate' };
+  if (LD.kind === 'receipts') { const r = LD.sched.filter(x => ldFyOf(x.date) === fy); return { prin: tdR2(r.reduce((s, x) => s + x.prin, 0)), int: tdR2(r.reduce((s, x) => s + x.int, 0)), n: r.length, src: `the lender's statement of EMIs paid (${r.length} EMI${r.length === 1 ? '' : 's'})`, part: r.length < 12 ? `Only ${r.length} EMI${r.length === 1 ? '' : 's'} of FY ${fy}-${String(fy + 1).slice(2)} are in this paper (${ldD(r[0].date)} to ${ldD(r[r.length - 1].date)}): the interest of the other months is not included. Use the interest certificate for the full year.` : '' }; }
   const r = LD.sched.filter(x => ldFyOf(x.date) === fy); return { prin: tdR2(r.reduce((s, x) => s + x.prin, 0)), int: tdR2(r.reduce((s, x) => s + x.int, 0)), n: r.length, src: `the repayment schedule (${r.length} EMI${r.length === 1 ? '' : 's'})` };
 }
 function ldPaint() {
   const box = ix$('ldCard'); if (!box || !LD) return; const F = LD.facts, k = LD.kind;
   const use = { sanction: 'Terms of the loan only: nothing to post. Keep it for the loan ledger set-up (amount, rate, EMI).', welcome: 'Confirms the disbursement and EMI: nothing to post from it. The disbursement entry comes from the bank or the lender\'s statement.',
     kfs: 'Terms and all-in cost of the loan: nothing to post.', schedule: 'Planned EMIs split into principal and interest. Use it for the year\'s interest Journal; EMIs themselves come from the bank statement.',
+    receipts: 'EMIs actually paid, each split by the lender into principal and interest. Not posted as entries (the EMIs come from the bank statement); it gives the year\'s interest for one Journal.',
     cert: 'The lender\'s final figures for the year. Use it for the interest Journal, and for the borrower\'s return.', dues: 'Shows EMI demands and receipts, not money moved. Not posted: EMIs come from the bank statement. For the interest, read the repayment schedule or the interest certificate.',
     loan: 'A running loan account: entries can be posted to the loan ledger below.', gold: 'A running gold loan account: entries can be posted to the loan ledger below.',
     other: 'A loan paper with no running account in it: nothing to post. The terms found are below.',
@@ -24676,7 +24698,7 @@ function ldPaint() {
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="badge b-info">${LD_NAME[k]}</span><span class="muted" style="font-size:12px">${escXml(LD.file || '')}</span></div>
     <div style="font-size:13px;margin-bottom:10px">${escXml(use)}</div>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px;font-size:12.5px">${kv.map(([a, b]) => `<div><div class="muted" style="font-size:11px">${a}</div><div>${escXml(String(b))}</div></div>`).join('')}</div>
-    ${LD.sched.length ? `<div class="muted" style="font-size:12px;margin-top:8px">Schedule read: ${LD.sched.length} EMIs, ${ldD(LD.sched[0].date)} to ${ldD(LD.sched[LD.sched.length - 1].date)}. Each checked: principal + interest = EMI.</div>` : ''}
+    ${LD.sched.length ? `<div class="muted" style="font-size:12px;margin-top:8px">${LD.kind === 'receipts' ? 'EMIs paid read' : 'Schedule read'}: ${LD.sched.length} EMIs, ${ldD(LD.sched[0].date)} to ${ldD(LD.sched[LD.sched.length - 1].date)}. Each checked: principal + interest = EMI.</div>` : ''}
     ${canJv ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border,#e2e8f0)">
       <div style="font-weight:600;font-size:13px;margin-bottom:6px">Interest for the year → Journal</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
@@ -24687,7 +24709,8 @@ function ldPaint() {
         <div class="field" style="min-width:220px"><label>Loan ledger (Cr)</label><input id="ldLoanLed" list="dlLedgers" value="${escXml(loanLed)}" placeholder="the loan ledger in Tally" onchange="LD.loanLed=this.value"></div>
         <button class="btn" onclick="ldPush()" ${sp.int > 0 ? '' : 'disabled'}>Post Journal to Tally</button>
       </div>
-      <div class="muted" style="font-size:12px;margin-top:6px">From ${escXml(sp.src)}.${LD.kind === 'cert' ? '' : ' A schedule is the plan; if the lender\'s interest certificate differs, post from the certificate.'} Dated the last day of the year. Posting the same year again replaces the earlier Journal, never adds a second.</div>
+      ${sp.part ? `<div style="font-size:12px;margin-top:6px;color:#b45309">! ${escXml(sp.part)}</div>` : ''}
+      <div class="muted" style="font-size:12px;margin-top:6px">From ${escXml(sp.src)}.${LD.kind === 'cert' || LD.kind === 'receipts' ? '' : ' A schedule is the plan; if the lender\'s interest certificate differs, post from the certificate.'} Dated the last day of the year. Posting the same year again replaces the earlier Journal, never adds a second.</div>
       ${tax ? `<div class="muted" style="font-size:12px;margin-top:6px">For the borrower's return (house property, FY up to 2025-26): interest u/s 24(b) of the Income-tax Act, 1961 (self-occupied: up to ₹2,00,000, old regime only); principal u/s 80C (within ₹1,50,000, old regime only). From tax year 2026-27 the Income-tax Act, 2025 applies.</div>` : ''}
     </div>` : ''}
   </div>`;
