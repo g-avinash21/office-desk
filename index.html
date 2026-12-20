@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 15:38 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 16:10 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -15108,8 +15108,8 @@ function gaSort(got, bad) {
   GA_MON.forEach((m, i) => { const mm = i < 9 ? i + 4 : i - 8, yy = i < 9 ? y0 : y0 + 1, due = spIso(new Date(yy, mm, dueDay)); if (!R[i] && due < today) { const ot = ga.othMon && ga.othMon[i]; add('review', m, 'Return missing', ot ? `The PDF for ${m} in the folder is of FY ${ot.fy} (${ot.file}), not ${m} ${yy}. Download the GSTR-3B of ${m} ${yy} from the portal.` : `No GSTR-3B for ${m} ${yy} in the folder (due ${tdD(due)}). Download it from the portal, or it may not have been filed.`); } });
   // per-return sanity
   Object.values(R).forEach(o => { const m = GA_MON[o.m], tax = o.ig + o.cg + o.sg;
-    if (o.arnDate) { const [d, mo, y] = o.arnDate.split('/'), mm = o.m < 9 ? o.m + 4 : o.m - 8, yy = o.m < 9 ? y0 : y0 + 1, due = spIso(new Date(yy, mm, dueDay)), filed = `${y}-${mo}-${d}`;
-      if (filed > due) gaLateCheck(o, R, due, filed, add); }
+    if (o.arnDate) { const [d, mo, y] = o.arnDate.split('/'), mm = o.m < 9 ? o.m + 4 : o.m - 8, yy = o.m < 9 ? y0 : y0 + 1, due0 = spIso(new Date(yy, mm, dueDay)), ext = GA_DUE_EXT[due0.slice(0, 7)], due = ext ? ext[0] : due0, filed = `${y}-${mo}-${d}`;
+      if (filed > due) gaLateCheck(o, R, due, filed, add); else if (ext && filed > due0) add('info', m, 'Filed in the extended time', `Filed on ${o.arnDate}: after the 20th, but the due date was extended to ${tdD(ext[0])} (${ext[1]}). On time: no late fee, no interest.`); }
     if (o.tx > 0 && tax > o.tx * 0.4) add('high', m, 'Tax looks too high for the taxable value', `Tax ₹${fmt(tax)} on taxable ₹${fmt(o.tx)} is above 40%: figures look swapped.`);
     if (Math.abs(o.cg - o.sg) > 1) add('high', m, 'CGST and SGST differ', `CGST ₹${fmt(o.cg)} vs SGST ₹${fmt(o.sg)}: they must be equal.`);
     if (Math.abs(o.itCg - o.itSg) > 1) add('review', m, 'ITC CGST and SGST differ', `ITC CGST ₹${fmt(o.itCg)} vs SGST ₹${fmt(o.itSg)}.`);
@@ -15163,6 +15163,8 @@ TD_GUIDE.forEach(g => { if (g[0] === 'gabs') { g[2] = 'The yearly GST abstract, 
 
 // Late filing: late fee (s.47) and interest (s.50) worked out and tied to what was paid. The portal levies both in the NEXT month's GSTR-3B.
 // Late fee ₹50/day (₹25 CGST + ₹25 SGST), ₹20/day for a nil-tax return; capped by turnover (Notfn 19/2021). Interest 18% p.a. on tax paid in cash, for the days of delay.
+// key: the month the return is due in (yyyy-mm)
+const GA_DUE_EXT = { '2025-10': ['2025-10-25', 'Notification 17/2025-Central Tax dated 18-10-2025, GSTR-3B for September 2025'] };
 function gaLateCheck(o, R, due, filed, add) {
   const m = GA_MON[o.m], d = ixDays(due, filed), nil = !(o.ig + o.cg + o.sg + (o.rcIg || 0) + (o.rcCg || 0) + (o.rcSg || 0));
   const sales = Object.values(R).reduce((s, x) => s + (+x.tx || 0) + (+x.ex || 0), 0), cap = nil ? 500 : sales <= 15000000 ? 2000 : sales <= 50000000 ? 5000 : 10000;
