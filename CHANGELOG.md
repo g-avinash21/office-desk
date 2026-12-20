@@ -4,6 +4,8 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-20
 
+- Loan papers: Statement → Tally now says which paper it was given and acts on it. Sanction letter, Welcome letter, Key Facts Statement: terms shown (lender, loan account, amount, rate, tenure, EMI, dates), nothing posted. Repayment schedule (also inside loan papers): each EMI checked (principal + interest = EMI) and the year's interest offered as one Journal (Interest on loan Dr, Loan Cr; Tally ledgers only; fixed ID per loan and year, read back after the push). Interest certificate: the same Journal from the lender's figures, with the 24(b) / 80C note. Loan statements of dues and receipts (EMI due / receipt / arrears): not posted, since EMIs come from the bank statement. Gold loan ledgers in whole rupees are read from their running balance. Bank reconciliation refuses papers that hold no running account.
+
 - Credit cards, more layouts (read by layout, not by bank, since one bank prints several): new IndusInd, new HDFC "Billed statements", timed-row cards ("14 Aug 2025 · 21:31"), ICICI rows with a chart label in front ("Others-100%"). The card's own number is used for its last 4 digits (not HDFC's "Alternate Account Number"). The payment slip (due date + minimum due) is no longer taken as a spend. The opening balance must now match the paisa.
 
 - One PDF with two accounts (HDFC current + savings): cut where a new account number starts in a page header, each account read on its own. Bank reconciliation lists each account as its own statement; Statement → Tally uses the account matching the chosen ledger and names the others.
