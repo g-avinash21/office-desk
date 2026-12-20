@@ -25,6 +25,8 @@ if errorlevel 1 (
 ) else (
   echo  TallyPrime is running.
 )
+rem ---- 1b. Latest version: when online, fetch Office_Desk.html from the website into this folder (the copy in use is kept as Office_Desk_old.html) ----
+powershell -NoProfile -Command "try{ $u='https://g-avinash21.github.io/office-desk/Office_Desk.html'; $d='%~dp0Office_Desk.html'; $t=Join-Path $env:TEMP 'od_latest.html'; [Net.ServicePointManager]::SecurityProtocol='Tls12'; Invoke-WebRequest -UseBasicParsing -TimeoutSec 25 -Uri $u -OutFile $t; if((Get-Item $t).Length -gt 1000000 -and (Select-String -Path $t -Pattern 'Concept by Avinash G' -SimpleMatch -Quiet)){ if(!(Test-Path $d) -or (Get-FileHash $t).Hash -ne (Get-FileHash $d).Hash){ if(Test-Path $d){ Copy-Item $d '%~dp0Office_Desk_old.html' -Force }; Move-Item $t $d -Force; Write-Host '  Office Desk updated to the latest version.' } else { Remove-Item $t -Force; Write-Host '  Office Desk is up to date.' } } else { Remove-Item $t -Force -ErrorAction SilentlyContinue; Write-Host '  Download looked wrong: opening the copy in this folder.' } } catch { Write-Host '  Offline or website not reachable: opening the copy in this folder.' }"
 rem ---- 2. Open Office Desk if the HTML sits next to this file or one folder up ----
 rem    the newest copy, so an older download (Office_Desk (1).html, a test copy) never opens instead
 for /f "usebackq delims=" %%F in (`powershell -NoProfile -Command "Get-ChildItem -Path '%~dp0*Office_Desk*.html','%~dp0..\*Office_Desk*.html' -File -ErrorAction SilentlyContinue | Sort-Object {$_.Name -match 'test|mock|review|backup|old'}, {-$_.LastWriteTime.Ticks} | Select-Object -First 1 -ExpandProperty FullName"`) do ( start "" "%%F" & goto bridge )
