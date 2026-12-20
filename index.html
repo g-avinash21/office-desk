@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 17:48 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 18:21 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -10970,7 +10970,7 @@ function pdDate(s) {
   return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 function pdAmt(s) {
-  const m = /^(-)?\(?(?:₹|INR|Rs\.?)?\s*((?:\d{1,3}(?:,\d{2,3})+|\d+)\.\d{1,2})\)?\s*(Cr|Dr|CR|DR|C|D)?\.?$/.exec(String(s).replace(/\s+/g, ' ').trim());
+  const m = /^(-)?\(?(?:₹|INR|Rs\.?)?\s*((?:\d{1,3}(?:,\d{2,3})+|\d+)\.\d{1,2})\)?\s*\(?(Cr|Dr|CR|DR|C|D)?\)?\.?$/.exec(String(s).replace(/\s+/g, ' ').trim());
   if (!m) return null; const v = parseFloat(m[2].replace(/,/g, '')), br = /^\s*-?\(.*\)/.test(String(s)); return { v, neg: !!m[1] || br || /^d/i.test(m[3] || ''), sfx: (m[3] || '').toUpperCase()[0] || '' };
 }
 const PD_SKIP = /page\s*\d+|statement of (account|transactions)|^date\b|generated on|this is a (computer|system)|\bcontinued\b|carried forward|brought forward|^total|registered office|customer care|www\.|\bgstin\b|^\*+|end of statement|abbreviations/i;
@@ -24607,26 +24607,29 @@ function ldReceipts(L) { // receipt letters (LIC HFL): a dated receipt, then "Pr
   return rows.length >= 3 ? Object.assign(rows, { paid: true }) : []; }
 function ldFacts(t) {
   const L = t.split('\n');
-  const val = (rest, kind) => { rest = rest.replace(/\(\s*(%|rs\.?|inr|₹|in\s*rs\.?|in\s*₹|in\s*months)\s*\)/gi, ' '); const v = kind === 'amt' ? rest.match(/^[^0-9\n]{0,24}?(\d[\d,]*(?:\.\d{1,2})?)/) : kind === 'pct' ? (rest.match(/^[^%\n]{0,40}?(\d{1,2}(?:\.\d{1,4})?)\s*%/) || rest.match(/^\s*(?:%|\(%\)|p\.?a\.?)?\s*[:\-]?\s*(\d{1,2}(?:\.\d{1,4})?)(?![\d,\/%]|\s*(?:months|days|years))/i)) : kind === 'int' ? rest.match(/^[^0-9\n]{0,6}(\d{1,3})\b/)
+  const val = (rest, kind) => { rest = rest.replace(/\(\s*(%|rs\.?|inr|₹|in\s*rs\.?|in\s*₹|in\s*months)\s*\)/gi, ' '); const v = kind === 'amt' ? rest.match(/^[^0-9\n]{0,24}?(\d[\d,]*(?:\.\d{1,2})?)/) : kind === 'pct' ? (rest.match(/^[^%\n]{0,40}?(\d{1,2}(?:\.\d{1,4})?)\s*%/) || rest.match(/^\s*(?:%|\(%\)|p\.?a\.?)?\s*[:\-]?\s*(\d{1,2}(?:\.\d{1,4})?)(?![\d,\/%]|\s*(?:months|days|years))/i)) : kind === 'int' ? (rest.match(/^[^0-9\n]{0,6}(\d{1,3})\b/) || rest.match(/^[^0-9\n]{0,45}?(\d{1,3})\s*months\b/i))
       : kind === 'date' ? rest.match(/^[^0-9\n]{0,6}(\d{1,2}[\/.\- ]+(?:\d{1,2}|[A-Za-z]{3,9})[\/.\-, ]+\d{2,4})/) : rest.match(/^\s*[:.\-]?\s*((?=[A-Z0-9\/\-]*\d)[A-Z0-9][A-Z0-9\/\-]{4,})/i);
     if (!v) return null; return kind === 'amt' ? ldNum(v[1]) : kind === 'pct' || kind === 'int' ? +v[1] : kind === 'date' ? ldIso(v[1]) || null : v[1]; };
   // labels in order of preference; a value must also make sense (an EMI of ₹0 or a 2% rate is a different line)
   const get = (res, kind, ok = () => true) => { for (const re of res) for (let i = 0; i < L.length; i++) { const m = L[i].match(re); if (!m) continue; const v = val(L[i].slice(m.index + m[0].length) + ' ' + (L[i + 1] || ''), kind); if (v != null && v !== '' && ok(v)) return v; } return kind === 'txt' ? '' : null; };
-  const lenders = [...(typeof TD_NBFC !== 'undefined' ? TD_NBFC : []), ...(typeof PD_BANKS !== 'undefined' ? PD_BANKS.filter(b => !/…|^Other/.test(b)) : [])].filter(n => n.length > 5), head = L.slice(0, 60).join(' ').toLowerCase();
+  const lenders = [...(typeof TD_NBFC !== 'undefined' ? TD_NBFC : []), ...(typeof PD_BANKS !== 'undefined' ? PD_BANKS.filter(b => !/…|^Other/.test(b)) : [])].filter(n => n.length > 5), head = L.slice(0, 60).filter(l => !/repayment|operative\s*bank|mandate|\bnach\b|\becs\b|debit\s*(from|account)|drawn\s*on|pay(ing)?\s*bank|bank\s*a\/c\s*details|received\s*from|^\s*(pmnt|payment)\s*rcvd/i.test(l) && !/^\s*[A-Z ]{3,40}\s+EMI-Int/.test(l)).join(' ').toLowerCase();
   LD_MORE.forEach(n => { if (!lenders.includes(n)) lenders.push(n); });
   const lp = head.match(/lending\s*partner[\s\S]{0,300}/); // an app loan names its lender as the "lending partner"
   const lender = (lp && lenders.filter(n => lp[0].includes(n.toLowerCase())).sort((a, b) => lp[0].indexOf(a.toLowerCase()) - lp[0].indexOf(b.toLowerCase()) || b.length - a.length)[0])
-    || lenders.filter(n => head.includes(n.toLowerCase())).sort((a, b) => head.indexOf(a.toLowerCase()) - head.indexOf(b.toLowerCase()) || b.length - a.length)[0] || '';
+    || lenders.filter(n => head.includes(n.toLowerCase())).sort((a, b) => head.indexOf(a.toLowerCase()) - head.indexOf(b.toLowerCase()) || b.length - a.length)[0]
+    || (() => { const off = new Set(); L.forEach((l, i) => { if (/corporate\s*office|regd?\.?\s*office|registered\s*office|\bCIN\b/i.test(l)) for (let k = Math.max(0, i - 4); k <= i; k++) off.add(k); });
+      const all = L.filter((l, i) => (off.has(i) || l.trim().split(/\s+/).length >= 6 && !/\d[\d,]*\.\d{2}/.test(l)) && !/repayment|operative\s*bank|mandate|\bnach\b|\becs\b|debit\s*(from|account)|drawn\s*on|pay(ing)?\s*bank|bank\s*a\/c\s*details|received\s*from|pmnt\s*rcvd/i.test(l)).join(' ').toLowerCase(); // the lender named only in the footer ("Axis Bank will never ask…")
+      return lenders.filter(n => all.includes(n.toLowerCase())).sort((a, b) => all.indexOf(a.toLowerCase()) - all.indexOf(b.toLowerCase()) || b.length - a.length)[0]; })() || '';
   const emi0 = get([/emi\s*amount/i, /instal+ment\s*amount/i, /inst\s*amt/i, /\bemi\s*[:(]/i, /\bemi\b(?![-\s]*(int|prin|date|cycle|start|due|collection|\d))/i], 'amt', v => v >= 500 && v < 1e7);
   // a loan is more than three EMIs: a smaller "loan amount" is a charge or insurance line
   const amount = get([/total\s*loan\s*amount/i, /sanctioned\s*loan\s*amount/i, /\bloan\s*amount/i, /\bloan\s*amt/i, /amount\s*financed/i, /amt\.?\s*financed/i, /total\s*amount\s*disbursed[^:\d]*/i, /limit\s*in\s*\(rs\)/i], 'amt', v => v >= 1000 && (!emi0 || v >= emi0 * 3));
   return { lender, amount,
-    acct: get([/home\s*loan\s*account\s*no/i, /\bloan\s*(account|a\/c|agreement)\s*(no\.?|number)?/i, /agreement\s*(no\.?|number)/i, /customer\s*a\/c\s*no\.?/i, /\bloan\s*no\.?/i, /\blan\b/i, /^\s*account\s*number\b/i], 'txt') || (t.match(/agreement\s*(?:no\.?|number)\s*:?[\s\S]{0,120}?\b([A-Z]{2,}\d{8,})\b/i) || [])[1] || '',
+    acct: get([/home\s*loan\s*account\s*no/i, /\bloan\s*(account|a\/c|agreement)\s*(no\.?|number)?/i, /agreement\s*(no\.?|number)/i, /customer\s*a\/c\s*no\.?/i, /\bloan\s*no\.?/i, /\blan\b/i, /^\s*account\s*number\b/i, /statement\s*of\s*account\s*for/i, /loan\s*account\s*statement\s*for/i, /^\s*a\/c\s*no\.?/i], 'txt') || (t.match(/agreement\s*(?:no\.?|number)\s*:?[\s\S]{0,120}?\b([A-Z]{2,}\d{8,})\b/i) || [])[1] || '',
     rate: get([/rate\s*of\s*interest/i, /interest\s*rate/i, /customer\s*irr/i, /annuali[sz]ed\s*rate/i, /\broi\b/i], 'pct', v => v >= 5 && v <= 40),
     tenure: get([/tenure(\s*in\s*months)?/i, /term\s*of\s*(the\s*)?loan/i, /no\.?\s*of\s*instal+ments/i], 'int', v => v >= 3 && v <= 360) || (() => { const m = t.match(/\bloan\s*tenure\b[\s\S]{0,400}?\b(\d{1,3})\s*months\b/i); return m && +m[1] >= 3 && +m[1] <= 360 ? +m[1] : null; })(),
     emi: get([/emi\s*amount/i, /instal+ment\s*amount/i, /inst\s*amt/i, /\bemi\s*[:(]/i, /\bemi\b(?![-\s]*(int|prin|date|cycle|start|due|collection|\d))/i], 'amt', v => v >= 500 && v < 1e7 && (!amount || v < amount)) || ldDueEmi(L),
-    firstEmi: get([/first\s*emi\s*date/i, /emi\s*start\s*date/i, /instal+ment\s*start/i, /1st\s*inst\s*date/i, /\bfi\s*date/i], 'date'),
-    disbursed: get([/current\s*disbursement\s*date/i, /disburs(e?ment|al)\s*date/i, /date\s*of\s*disburse?ment/i, /loan\s*start\s*date/i, /\bloan\s*date/i, /date\s*of\s*sanction/i], 'date') };
+    firstEmi: get([/first\s*emi\s*date/i, /first\s*instal+ment\s*(due\s*)?date/i, /emi\s*commencement\s*date/i, /emi\s*start\s*date/i, /instal+ment\s*start/i, /1st\s*inst\s*date/i, /\bfi\s*date/i], 'date'),
+    disbursed: get([/current\s*disbursement\s*date/i, /loan\s*creation\s*date/i, /disburs(e?ment|al)\s*date/i, /date\s*of\s*disburse?ment/i, /loan\s*start\s*date/i, /\bloan\s*date/i, /date\s*of\s*sanction/i], 'date') };
 }
 function ldKind(t, sched, P) {
   if (typeof ccIs === 'function' && ccIs(t)) return '';
@@ -24636,6 +24639,12 @@ function ldKind(t, sched, P) {
   if (/welcome\s*letter|welcome\s*to\s*the\b[^\n]{0,40}family/i.test(t)) return 'welcome';
   if (/key\s*facts?\s*statement/i.test(t)) return 'kfs';
   if (/gold\s*loan\s*ledger/i.test(t) || /gold\s*loan|swarna\s*loan|jewel\s*loan|loan\s*against\s*gold/i.test(t) && P && P.rows && P.rows.length) return 'gold';
+  // a bank statement (savings / current) is never a loan paper, even when an EMI or a finance company shows in its first rows:
+  // its title block names no loan, and its columns are withdrawals / deposits (or debit / credit) with a balance
+  if (/operative\s*accounts|account\s*nickname|detailed\s*statement/i.test(t.split('\n').slice(0, 20).join(' '))) return ''; // a net-banking page (its menu lists "Loan Accounts")
+  const title = t.split('\n').slice(0, 15).join('\n');
+  if (!/\bloan|borrower|\bemi\b|instal+ment|lending\s*partner|housing\s*finance|fincorp|\bnbfc\b|gold\s*loan|swarna|jewel/i.test(title)
+    && /withdraw|deposit|\bdebit|\bdr\b/i.test(t) && /balance/i.test(t) && /(savings|current|\bsb\b|\bsa\b|\bca\b|account\s*statement|statement\s*of\s*accounts?|transaction\s*details|ifsc|customer\s*id|cust\.?\s*(id|reln))/i.test(t)) return '';
   const top = t.split('\n').slice(0, 40).join('\n'), loanish = /\b(loan|borrower|emi|instal+ments?|finance)\b/i.test(top); // the title area says loan; a bank statement only mentions EMIs in narrations
   if (!loanish) return '';
   const dueLines = t.split('\n').filter(l => LD_DATE.test(l) && /\b(due|demand)\b|\bist\s*\(\d+\/\d+\)|\binstal+ment\s*(amount\s*)?due|\bemi\s*\d+\s*(st|nd|rd|th)\b/i.test(l)).length;
@@ -24643,6 +24652,27 @@ function ldKind(t, sched, P) {
   if (sched.paid && sched.length >= 3) return 'receipts';
   if (sched.length >= 3 && (!P || !P.rows || P.rows.length < 3 || P.verified < P.rows.length / 2)) return 'schedule';
   return P && P.rows && P.rows.length >= 3 && P.verified >= P.rows.length * 0.8 ? 'loan' : sched.length ? 'schedule' : 'other';
+}
+// what the loan is for: decides the tax note (the lender's paper rarely says it in one place)
+function ldType(t, kind) {
+  const s = String(t || '').split('\n').filter(l => !/\boffers?\b|\bsms\b|to\s*know\s*more|t\s*&\s*c|apply\s*now|cash\s*credit\s*\(current\s*account\)/i.test(l)).join('\n'); // promotions and the lender's own bank account say nothing about this loan
+  if (/education\s*loan|study\s*loan|vidya\s*lakshmi|student\s*loan|higher\s*education|credila|avanse|auxilo|\bcourse\s*fee/i.test(s)) return 'Education loan';
+  if (kind === 'gold' || /gold\s*loan|swarna|jewel\s*loan|loan\s*against\s*gold|pledged\s*gold/i.test(s)) return 'Gold loan';
+  if (/loan\s*against\s*property|\bLAP\b/i.test(s)) return 'Loan against property';
+  if (/home\s*loan|housing\s*(loan|finance)|house\s*loan|\bhfl\b|purchase\s*of\s*(flat|house)|construction\s*of\s*house/i.test(s)) return 'Home loan';
+  if (/car\s*loan|auto\s*loan|vehicle\s*loan|two[\s-]?wheeler|power\s*drive|\bvehicle\s*(loan|finance|no)|product\s*:?\s*vf\b|asset\s*cost\s*\(rs|chassis\s*no\.?\s*[:\-]?\s*[A-Z0-9]{6,}/i.test(s)) return 'Vehicle loan';
+  if (/personal\s*loan/i.test(s) && !/business\s*loan|msme/i.test(s)) return 'Personal loan';
+  if (/business\s*loan|msme|working\s*capital|term\s*loan\s*for\s*business|business\s*loan\s*flexi/i.test(s)) return 'Business loan';
+  if (/personal\s*loan|instant\s*loan|\bPL\b|consumer\s*durable|moneyview|app\s*loan/i.test(s)) return 'Personal loan';
+  return '';
+}
+function ldTaxNote(type) { // FY up to 2025-26 (Income-tax Act, 1961); from tax year 2026-27 the Income-tax Act, 2025 applies
+  const tail = ' From tax year 2026-27 the Income-tax Act, 2025 applies.';
+  if (type === 'Home loan') return "For the borrower's return (house property, FY up to 2025-26): interest u/s 24(b) of the Income-tax Act, 1961 (self-occupied: up to ₹2,00,000, old regime only); principal u/s 80C (within ₹1,50,000, old regime only)." + tail;
+  if (type === 'Education loan') return "For the borrower's return (FY up to 2025-26): the interest is deductible u/s 80E of the Income-tax Act, 1961, with no upper limit, for the year interest payment starts and the next 7 years; the loan must be from a bank, financial institution or approved charitable institution, for higher education of the borrower, spouse, children or a student he is the legal guardian of; old regime only. Principal: no deduction." + tail;
+  if (type === 'Loan against property' || type === 'Personal loan' || type === 'Gold loan' || type === 'Vehicle loan') return `For the borrower's return: no deduction for a ${type.toLowerCase()} as such. If the money went into the business, the interest is a business expense (s.36(1)(iii), Income-tax Act, 1961); if it bought, built or repaired a house, interest u/s 24(b), with proof of the use.` + tail;
+  if (type === 'Business loan') return 'Interest on a loan for the business is a business expense (s.36(1)(iii), Income-tax Act, 1961).' + tail;
+  return '';
 }
 function ldFyOf(d) { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 4 ? y : y - 1; }
 function ldCert(t) {
@@ -24667,7 +24697,7 @@ function ldHook(LN, P, f) {
   let box = ix$('ldCard'); if (!box) { ix$('pdStatus').insertAdjacentHTML('afterend', '<div id="ldCard" style="margin-top:10px"></div>'); box = ix$('ldCard'); }
   if (!kind) { box.innerHTML = ''; LD = null; return null; }
   const facts = ldFacts(t), cert = kind === 'cert' ? ldCert(t) : null;
-  LD = { kind, facts, sched, cert, file: f && f.name };
+  LD = { kind, facts, sched, cert, file: f && f.name, type: ldType(t, kind) };
   ldPaint();
   if (!LD_STOP.includes(kind)) return null;
   return { stop: true, status: `Read as loan papers: nothing from this file is posted as entries.` };
@@ -24687,13 +24717,13 @@ function ldPaint() {
     loan: 'A running loan account: entries can be posted to the loan ledger below.', gold: 'A running gold loan account: entries can be posted to the loan ledger below.',
     other: 'A loan paper with no running account in it: nothing to post. The terms found are below.',
     ppf: 'An investment, not a loan or bank: deposits are already in the bank statement; the entry here is the interest credited (Dr PPF A/c, Cr Interest on PPF).' }[k];
-  const kv = [['Lender', F.lender || 'Not shown'], ['Loan account', F.acct || 'Not shown'], ['Loan amount', ldMoney(F.amount)], ['Rate', F.rate != null ? F.rate + '% p.a.' : 'Not shown'], ['Tenure', F.tenure ? F.tenure + ' months' : 'Not shown'], ['EMI', ldMoney(F.emi)], ['First EMI', ldD(F.firstEmi)], ['Disbursed / loan date', ldD(F.disbursed)]];
+  const kv = [['Loan type', LD.type || 'Not shown'], ['Lender', F.lender || 'Not shown'], ['Loan account', F.acct || 'Not shown'], ['Loan amount', ldMoney(F.amount)], ['Rate', F.rate != null ? F.rate + '% p.a.' : 'Not shown'], ['Tenure', F.tenure ? F.tenure + ' months' : 'Not shown'], ['EMI', ldMoney(F.emi)], ['First EMI', ldD(F.firstEmi)], ['Disbursed / loan date', ldD(F.disbursed)]];
   const fys = ldFyList(), canJv = (LD.sched.length >= 3 || (LD.cert && LD.cert.int != null)) && fys.length;
   const fyNow = ldFyOf(new Date().toISOString().slice(0, 10)), fy = LD.fy != null && fys.includes(LD.fy) ? LD.fy : fys.includes(fyNow - 1) ? fyNow - 1 : fys.includes(fyNow) ? fyNow : fys[fys.length - 1];
   const sp = canJv ? ldSplit(fy) : null; LD.fy = fy;
   const intLed = LD.intLed || ((state.ledgers || []).find(l => /interest/i.test(l.name) && /loan/i.test(l.name)) || {}).name || '';
   const loanLed = LD.loanLed || (ix$('pdLedger') && ix$('pdLedger').value) || '';
-  const tax = k === 'cert';
+  const tax = ['cert', 'receipts', 'schedule'].includes(k) ? (LD.type || (k === 'cert' ? 'Home loan' : '')) : '';
   box.innerHTML = `<div class="card" style="padding:14px;border:1px solid var(--border,#e2e8f0)">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="badge b-info">${LD_NAME[k]}</span><span class="muted" style="font-size:12px">${escXml(LD.file || '')}</span></div>
     <div style="font-size:13px;margin-bottom:10px">${escXml(use)}</div>
@@ -24711,7 +24741,7 @@ function ldPaint() {
       </div>
       ${sp.part ? `<div style="font-size:12px;margin-top:6px;color:#b45309">! ${escXml(sp.part)}</div>` : ''}
       <div class="muted" style="font-size:12px;margin-top:6px">From ${escXml(sp.src)}.${LD.kind === 'cert' || LD.kind === 'receipts' ? '' : ' A schedule is the plan; if the lender\'s interest certificate differs, post from the certificate.'} Dated the last day of the year. Posting the same year again replaces the earlier Journal, never adds a second.</div>
-      ${tax ? `<div class="muted" style="font-size:12px;margin-top:6px">For the borrower's return (house property, FY up to 2025-26): interest u/s 24(b) of the Income-tax Act, 1961 (self-occupied: up to ₹2,00,000, old regime only); principal u/s 80C (within ₹1,50,000, old regime only). From tax year 2026-27 the Income-tax Act, 2025 applies.</div>` : ''}
+      ${tax ? `<div class="muted" style="font-size:12px;margin-top:6px">${ldTaxNote(tax)}</div>` : ''}
     </div>` : ''}
   </div>`;
 }
@@ -25201,6 +25231,151 @@ function gycRender() {
     tdAddScreen('gyc', ['GST close', 'GST close: portal ledgers → Tally', 'Year-end (or month-end) GST closing from the portal ledgers.'], `<div id="gycMain"></div>`); try { TD_PURPOSE.gyc = 'Load the GST portal ledgers (Liability, Cash, Credit). It checks the client and year, finds the challans in the bank books, ties the books to the portal and posts the closing entries.'; } catch (e) {} gycRender(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', add) : add();
   const _s = showTab; showTab = function (id) { const r = _s.apply(this, arguments); if (id === 'gyc') gycRender(); return r; };
+})();
+
+// ===== Universal statement reader: the running balance is the proof (Dec 2026) =====
+// Every bank prints its statement differently (column order, date style, "Cr" / "(Cr)" / "CR." / brackets / minus, one line
+// or five per entry), and new layouts keep coming. This reader does not need to know the bank: a line that starts with a date
+// begins an entry, the lines below it belong to it, and an entry is proven when the previous balance plus or minus one of its
+// amounts gives the balance printed on it. The bank-specific readers stay; for each file the tool keeps whichever reader proves
+// more entries, so a new layout is read without a code change, and an entry that cannot be proven is never shown as proven.
+const UV_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+const UV_DATE = /^(?:\d{1,4}\s+)?(?:(\d{4})-(\d{2})-(\d{2})|(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})|(\d{1,2})[\s\/.\-]?([A-Za-z]{3,9})[\s\/.,\-]*(\d{2,4})|([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4}))(?![\d\/])/;
+function uvIso(m) {
+  let y, mo, d;
+  if (m[1]) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if (m[4]) { d = +m[4]; mo = +m[5]; y = +m[6]; }
+  else if (m[7]) { d = +m[7]; mo = UV_MON[m[8].toLowerCase().slice(0, m[8].toLowerCase().startsWith('sept') ? 4 : 3)] || 0; y = +m[9]; }
+  else { mo = UV_MON[m[10].toLowerCase().slice(0, 3)] || 0; d = +m[11]; y = +m[12]; }
+  if (y < 100) y += 2000; if (!mo || mo > 12 || !d || d > 31 || y < 1990 || y > 2100) return '';
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+// an amount: 1,23,456.78 with an optional sign, brackets, ₹ / Rs / INR, and Cr / Dr after it (with or without brackets or a dot)
+const UV_AMT = /(?<![\w\/.:@-])(-)?\(?(?:₹|Rs\.?|INR)?\s?((?:\d{1,3}(?:,\d{2,3})+|\d+)\.\d{2})\)?(?:\s?\(?(Cr|Dr|CR|DR|cr|dr)\)?\.?)?(?![\w\/@]|\.\d)/g;
+const UV_SKIP = /page\s*\d+\s*(of\s*\d+)?|^(txn|tran|trans|value|posting)?\s*date\b.*\b(balance|narration|description|particulars)|statement\s*(of|for)\s*(account|transactions)|^\s*(opening|closing)\s*balance|generated\s*on|computer\s*generated|end\s*of\s*statement|^total\b|^grand\s*total/i;
+const UV_OPEN = /^(b\/f|bf|balance\s*b\/?f|opening\s*balance|brought\s*forward|balance\s*brought\s*forward|balance\s*forward)\b/i;
+function uvClean(s) { // narration without times, dates, value dates, branch codes, serials and stray Cr / Dr
+  return String(s || '').replace(/\b\d{1,2}:\d{2}(:\d{2})?(\s*(AM|PM))?\b/gi, ' ').replace(new RegExp(UV_DATE.source.replace('^(?:\\d{1,4}\\s+)?', '\\b'), 'g'), ' ')
+    .replace(/(^|\s)(Cr|Dr|CR|DR)\.?(?=\s|$)/g, ' ').replace(/(^|\s)\d{1,5}(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(\d{6,9}\s+)+(?=\D)/, '');
+}
+function uvParse(L) {
+  const T = (L || []).map(l => String(typeof l === 'string' ? l : l.text || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const blocks = []; let cur = null, pre = [];
+  T.forEach(t => { const m = t.match(UV_DATE), iso = m && uvIso(m);
+    if (iso) { cur = { date: iso, lines: [t.slice(m[0].length)] }; blocks.push(cur); return; }
+    if (UV_SKIP.test(t)) { cur = null; if (!blocks.length) pre.push(t); return; }
+    if (cur && cur.lines.length < 8) cur.lines.push(t); else if (!blocks.length) pre.push(t); });
+  if (blocks.length < 3) return null;
+  const amts = s => { const out = []; for (const x of s.matchAll(UV_AMT)) { let v = +x[2].replace(/,/g, ''); const dr = /^dr$/i.test(x[3] || ''), neg = !!x[1] || /^\s*\(/.test(x[0]) && !x[3];
+    out.push({ v, side: x[3] ? (dr ? 'D' : 'C') : '', neg, i: x.index, s: x[0] }); } UV_AMT.lastIndex = 0; return out; };
+  blocks.forEach(b => { b.text = b.lines.join(' '); b.A = amts(b.text); });
+  const B = blocks.filter(b => b.A.length >= 1);
+  if (B.length < 3) return null;
+  // newest first (PNB, some net-banking pages): read it oldest first
+  const rev = B[0].date > B[B.length - 1].date; if (rev) B.reverse();
+  // opening: "Balance B/F 84.20" above the entries, or an entry that is only the brought-forward line
+  let open = null; const preT = pre.join('\n'), om = preT.match(/(?:balance\s*b\/?f|opening\s*balance|brought\s*forward)[^\d\n-]{0,20}(-?[\d,]+\.\d{2})\s*(Cr|Dr)?/i);
+  if (om) open = (+om[1].replace(/,/g, '')) * (/dr/i.test(om[2] || '') ? -1 : 1);
+  const rows = []; let prev = open, verified = 0, lastBal = null, guessed = 0;
+  const balOf = a => a.side === 'D' ? -a.v : a.neg ? -a.v : a.v;
+  for (const b of B) {
+    const narr0 = uvClean(b.text.replace(UV_AMT, ' ')); UV_AMT.lastIndex = 0;
+    if (UV_OPEN.test(narr0) && b.A.length) { const bv = balOf(b.A[b.A.length - 1]); if (prev == null || !rows.length) { open = bv; prev = bv; } continue; }
+    let hit = null;
+    if (prev != null) for (let bi = b.A.length - 1; bi >= 0 && !hit; bi--) { const bal = balOf(b.A[bi]), bal2 = b.A[bi].side ? null : -b.A[bi].v; // an unsigned balance may be an overdraft
+      for (const bv of [bal, bal2]) { if (bv == null || hit) continue;
+        for (let ai = 0; ai < b.A.length && !hit; ai++) { if (ai === bi || !b.A[ai].v) continue; const a = b.A[ai].v;
+          if (Math.abs(tdR2(prev - a) - bv) < 0.005) hit = { wd: a, dep: 0, bal: bv, ai };
+          else if (Math.abs(tdR2(prev + a) - bv) < 0.005) hit = { wd: 0, dep: a, bal: bv, ai }; } } }
+    if (hit) { verified++; prev = hit.bal; lastBal = hit.bal; rows.push({ date: b.date, narr: narr0 || 'Bank entry', ref: '', wd: hit.wd, dep: hit.dep, bal: hit.bal, failed: 0 }); continue; }
+    // not proven: the first entry when the opening is not printed, or a break in the chain
+    if (b.A.length >= 2) { const bal = balOf(b.A[b.A.length - 1]), a = b.A.find((x, k) => k < b.A.length - 1 && x.v) || null;
+      if (a) { const dep = Math.abs(bal - a.v) < 0.005 && !rows.length || a.side === 'C' || /^(by|cr\b|credit|deposit|neft\s*cr|imps\s*cr|upi\s*cr|received)/i.test(narr0) && a.side !== 'D';
+        if (prev == null && !rows.length) { prev = tdR2(bal + (dep ? -a.v : a.v)); open = prev; verified++; rows.push({ date: b.date, narr: narr0 || 'Bank entry', ref: '', wd: dep ? 0 : a.v, dep: dep ? a.v : 0, bal, failed: 0, uvFirst: true }); prev = bal; lastBal = bal; guessed++; continue; }
+        const dep2 = prev != null && Math.abs(bal - prev) >= 0.005 ? bal > prev : dep; // the balance went up or down, even when the step does not add up
+        rows.push({ date: b.date, narr: narr0 || 'Bank entry', ref: '', wd: dep2 ? 0 : a.v, dep: dep2 ? a.v : 0, bal, failed: 0, uvUnproven: true }); prev = bal; lastBal = bal; continue; } }
+  }
+  if (!rows.length) return null;
+  // the first entry's side was inferred: keep it as proven only if the next entry chains from it
+  if (guessed && rows[1] && rows[1].uvUnproven) { verified--; rows[0].uvUnproven = true; }
+  return { rows, open, close: lastBal, verified, cols: true, uv: true, uvRev: rev };
+}
+// a narration that is mostly time stamps, dates and codes
+const uvJunk = rows => rows.length ? rows.filter(r => { const n = String(r.narr || ''); return !n || /^\W*(\d{1,2}:\d{2}|t\s+\d|\d{1,5}\s|cr\.?\s|dr\.?\s)/i.test(n) || /\d{1,2}:\d{2}:\d{2}/.test(n) || n.replace(/[^A-Za-z]/g, '').length < 3; }).length / rows.length : 0;
+if (typeof pdParse === 'function') { const _uvP = pdParse; pdParse = function (L) {
+  const L0 = (L || []).map(l => typeof l === 'string' ? l : String(l.text || '')); // the readers below rewrite the lines in place
+  const P = _uvP.apply(this, arguments);
+  try { if (!P || P.card || P.segments || (typeof ccIs === 'function' && ccIs((L || []).map(l => l.text || l).join('\n')))) return P;
+    const U = uvParse(L0); if (!U) return P;
+    const pv = P.verified || 0, pn = (P.rows || []).length;
+    const better = U.verified > pv && U.verified >= U.rows.length * 0.8 // proves more entries
+      || U.verified >= pv && U.rows.length >= pn && pn && uvJunk(P.rows) > 0.3 && uvJunk(U.rows) < uvJunk(P.rows) / 2; // same proof, readable narrations
+    const full = U.verified === U.rows.length && U.verified >= pv && pn > pv; // every entry proven, and the other reader kept lines it could not prove
+    if (better || full) { // an entry this reader could not prove takes its side from the other reader's columns, when it has the same entry
+      const side = {}; (P.rows || []).forEach(r => { const k = r.date + '|' + tdR2(+r.wd || +r.dep || 0); if (!(k in side)) side[k] = (+r.dep || 0) > 0; });
+      U.rows.forEach(r => { if (!r.uvUnproven) return; const a = +r.wd || +r.dep, k = r.date + '|' + tdR2(a); if (k in side) { r.dep = side[k] ? a : 0; r.wd = side[k] ? 0 : a; } }); }
+    if (better || full) return { ...P, rows: U.rows, open: U.open != null ? U.open : P.open, close: U.close != null ? U.close : P.close, verified: U.verified, uv: true };
+  } catch (e) {}
+  // whichever reader won: a narration never starts with a stray "Cr." / "Dr.", a time stamp or a branch code
+  try { if (P && P.rows && !P.card) P.rows.forEach(r => { if (r.narr) r.narr = String(r.narr).replace(/^\s*((Cr|Dr|CR|DR)\.?|\d{1,2}:\d{2}(:\d{2})?|\d{1,5})\s+(?=\S)/, '').replace(/^\s*((Cr|Dr|CR|DR)\.?|\d{1,2}:\d{2}(:\d{2})?)\s+(?=\S)/, ''); }); } catch (e) {}
+  return P; }; }
+
+/* From Uiverse.io by nazar-gavrylyk - https://uiverse.io/nazar-gavrylyk/evil-dragon-24
+   MIT License, Copyright (c) nazar-gavrylyk (Nazar) */
+// Footer switch: download Office Desk as one HTML file (the same file that is open, or the latest from the site)
+const OD_DL_URL = 'https://g-avinash21.github.io/office-desk/Office_Desk.html';
+async function odDlSelf() {
+  const get = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const t = await r.text(); if (!/<html/i.test(t) || t.length < 100000) throw new Error('not the page'); return new Blob([t.replace(/<head([^>]*)>/i, '<head$1><meta name="od-copy" content="1">')], { type: 'text/html' }); };
+  let blob = null;
+  if (/^https?:$/.test(location.protocol)) { try { blob = await get(location.href.split('#')[0]); } catch (e) {} }
+  if (!blob) { try { blob = await get(OD_DL_URL); } catch (e) {} }
+  if (!blob) { toast('Could not download now (offline?). The file you have open is already the whole of Office Desk: copy it to share.', 'warn'); return false; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Office_Desk.html'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+}
+(() => {
+  const css = `.oddl{display:inline-flex;align-items:center;margin:-14px 0 -14px 8px;vertical-align:middle;transform:scale(.5);transform-origin:left center;font-family:inherit;opacity:.75;transition:opacity .3s ease}.oddl:hover{opacity:1}
+.oddl-label{background-color:transparent;border:2px solid #cbd5e1;display:flex;align-items:center;border-radius:50px;width:160px;cursor:pointer;transition:all .4s ease;padding:5px;position:relative;box-sizing:border-box}
+.oddl-label::before{content:"";position:absolute;top:0;bottom:0;left:0;right:0;background-color:#64748b;width:8px;height:8px;transition:all .4s ease;border-radius:100%;margin:auto;opacity:0;visibility:hidden}
+.oddl-label .oddl-input{display:none!important}
+.oddl-label .oddl-title{font-size:18px;color:#64748b;font-weight:600;transition:all .4s ease;position:absolute;right:16px;top:50%;transform:translateY(-50%);margin:0;text-align:center;line-height:1;white-space:nowrap}
+.oddl-label .oddl-title:last-child{opacity:0;visibility:hidden;color:#15803d}
+.oddl-label .oddl-circle{height:45px;width:45px;border-radius:50%;background-color:#94a3b8;display:flex;justify-content:center;align-items:center;transition:all .4s ease;position:relative;box-shadow:0 0 0 0 rgb(255,255,255);overflow:hidden}
+.oddl-label .oddl-circle .oddl-icon{color:#fff;width:30px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:all .4s ease}
+.oddl-label .oddl-circle .oddl-square{aspect-ratio:1;width:15px;border-radius:2px;background-color:#fff;opacity:0;visibility:hidden;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:all .4s ease}
+.oddl:hover .oddl-label{border-color:rgb(91,91,240)}.oddl:hover .oddl-circle{background-color:rgb(91,91,240)}.oddl:hover .oddl-title{color:rgb(91,91,240)}
+.oddl-label .oddl-circle::before{content:"";position:absolute;left:0;top:0;background-color:#3333a8;width:100%;height:0;transition:all .4s ease}
+.oddl-label:has(.oddl-input:checked){width:57px;animation:oddl-installed .4s ease 3.5s forwards}
+.oddl-label:has(.oddl-input:checked)::before{animation:oddl-rotate 3s ease-in-out .4s forwards}
+.oddl-label .oddl-input:checked+.oddl-circle{animation:oddl-pulse 1s forwards,oddl-circleDelete .2s ease 3.5s forwards;rotate:180deg}
+.oddl-label .oddl-input:checked+.oddl-circle::before{animation:oddl-installing 3s ease-in-out forwards}
+.oddl-label .oddl-input:checked+.oddl-circle .oddl-icon{opacity:0;visibility:hidden}
+.oddl-label .oddl-input:checked~.oddl-circle .oddl-square{opacity:1;visibility:visible}
+.oddl-label .oddl-input:checked~.oddl-title{opacity:0;visibility:hidden}
+.oddl-label .oddl-input:checked~.oddl-title:last-child{animation:oddl-showInstalledMessage .4s ease 3.5s forwards}
+@keyframes oddl-pulse{0%{scale:.95;box-shadow:0 0 0 0 rgba(100,116,139,.4)}70%{scale:1;box-shadow:0 0 0 14px rgba(100,116,139,0)}100%{scale:.95;box-shadow:0 0 0 0 rgba(100,116,139,0)}}
+@keyframes oddl-installing{from{height:0}to{height:100%}}
+@keyframes oddl-rotate{0%{transform:rotate(-90deg) translate(27px) rotate(0);opacity:1;visibility:visible}99%{transform:rotate(270deg) translate(27px) rotate(270deg);opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes oddl-installed{100%{width:150px;border-color:#86efac}}
+@keyframes oddl-circleDelete{100%{opacity:0;visibility:hidden}}
+@keyframes oddl-showInstalledMessage{100%{opacity:1;visibility:visible;right:56px}}
+.oddl-glit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:99999;background:radial-gradient(ellipse 46% 22% at 50% 50%,rgba(255,255,255,.92),rgba(255,255,255,.55) 55%,transparent 75%);animation:oddl-glitIn 2.2s ease forwards}
+.oddl-glit b{position:relative;font-size:clamp(30px,4.2vw,58px);font-weight:800;letter-spacing:.5px;background:linear-gradient(110deg,#b8860b 0%,#ffd700 18%,#fff8dc 30%,#ffd700 42%,#c9a227 55%,#fff 62%,#ffd700 75%,#b8860b 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(255,200,40,.45));animation:oddl-shine 1.4s linear infinite;padding:14px 26px}
+.oddl-glit i{position:absolute;width:14px;height:14px;background:radial-gradient(circle,#fff 0 18%,#ffe680 30%,transparent 62%);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:oddl-twinkle 1.1s ease-in-out infinite;opacity:0}
+@keyframes oddl-shine{0%{background-position:150% 0}100%{background-position:-100% 0}}
+@keyframes oddl-twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(45deg)}}
+@keyframes oddl-glitIn{0%{opacity:0;transform:scale(.92)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.03)}}`;
+  const html = `<span class="oddl" title="Download Office Desk as one HTML file (works offline, nothing to install)"><label class="oddl-label"><input type="checkbox" class="oddl-input" id="odDlChk"><span class="oddl-circle"><svg class="oddl-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 19V5m0 14-4-4m4 4 4-4"></path></svg><span class="oddl-square"></span></span><p class="oddl-title">Download</p><p class="oddl-title">Saved</p></label></span>`;
+  const site = /^https?:$/.test(location.protocol) && !/^(localhost|127\.|0\.0\.0\.0|\[::1\]|192\.168\.|10\.)/.test(location.hostname) && !document.querySelector('meta[name="od-copy"]');
+  const add = () => { if (!site) return; const f = document.querySelector('footer.app-footer > span'); if (!f || document.getElementById('odDlChk')) return;
+    document.head.insertAdjacentHTML('beforeend', `<style id="oddlCss">${css}</style>`); f.insertAdjacentHTML('beforeend', html);
+    const chk = document.getElementById('odDlChk'); let busy = false;
+    const glitter = () => { const d = document.createElement('div'); d.className = 'oddl-glit'; d.setAttribute('aria-hidden', 'true');
+      const stars = [[-4, 8, 0], [12, -6, .25], [30, 92, .5], [55, -10, .15], [74, 96, .65], [92, 6, .35], [104, 70, .8], [-8, 78, .55]].map(([x, y, dl]) => `<i style="left:${x}%;top:${y}%;animation-delay:${dl}s"></i>`).join('');
+      d.innerHTML = `<b>Concept by Avinash G${stars}</b>`; document.body.appendChild(d); setTimeout(() => d.remove(), 2300); };
+    chk.addEventListener('change', async () => { if (!chk.checked || busy) return; busy = true; glitter(); const ok = await odDlSelf();
+      if (!ok) { chk.checked = false; busy = false; return; } setTimeout(() => { chk.checked = false; busy = false; }, 6500); }); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', add) : add();
 })();
 
 // ===== Ledger fields: only ledgers synced from Tally (Dec 2026) =====
