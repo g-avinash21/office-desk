@@ -2,6 +2,10 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-20
+- **Undo last push on the 2A / 2B page.** Takes back the last push from this page: asks first (bills, amount, time, company), deletes in Tally only those vouchers by their ID, in the company that is open (never switches company), then reads Tally back and names any bill still there. Bills go back to "to push". Remembers the last 5 pushes per company in this browser.
+- **This month's work now keeps a checklist per client and month (XState, MIT, embedded; works offline).** Steps tick themselves and go in order: 2B, Tally checked, bills checked, pushed, JVs or vouchers moved (only when the office reverses by JV or moves to next month), letters sent this month, ITC for 3B. "Mark 3B filed" stays locked till every step is done. Undoing a push reopens the step. A change after the 3B is marked filed is flagged, to be shown in a later 3B (s.39(9) CGST Act). "Keep the N as is" signs off bills with a difference, with the date; the step opens again if that list changes. "All clients" lists every company and month worked on this PC with its step and what is left.
+
 ## 2026-12-19
 - **Letters to suppliers: the name, not the GSTIN.** The name is taken from the Tally ledger with that GSTIN, the 2B / 2A trade name of the supplier's other bills, its bills already in Tally, or a name typed here; with no name anywhere the letter is addressed to "The Proprietor / Authorised Signatory" (GSTIN line kept). Same name in the reconciliation Excel.
 - **"Not pushed (N) Excel" on the 2A / 2B page:** every bill not going to Tally now (held to check, refused by Tally, duplicate, not ticked, 2A not in 2B), with the reason.
