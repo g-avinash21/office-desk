@@ -4,6 +4,8 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-20
 
+- GST Abstract, lighter on Tally: each book read now asks Tally for its 8 days only (before, every one of about 96 requests made Tally walk through every voucher of the company and then filter), with a short pause between requests. The abstract no longer reads the books at all when Tally has another company open than the returns' (it says which company to open).
+
 - GST Abstract: when the folder holds GSTR-3B PDFs of another year (e.g. Apr-Oct 2026 in a 2025-26 abstract), the screen now says so at once (how many, which year, which months still need their own returns), and each empty month names the wrong-year file instead of only "no GSTR-3B in the folder".
 
 - Office Desk Auto (.bat) opened an old copy: it took the first file named like Office_Desk*.html in the folder, so "Office_Desk (1).html" or a test copy in Downloads won over the new download. It now opens the newest copy, and test / mock / backup copies come last. Running it also stops a bridge left running by an older install before starting the new one (before, the old bridge kept running until the next restart).
