@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 07:06 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 07:27 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -24162,6 +24162,49 @@ function brfPaint() { const sec = ix$('tab-brs'); if (!sec) return; let h = ix$(
 // Passbook card: password, From and To on one even row (they wrapped unevenly)
 (() => { const st = document.createElement('style'); st.textContent = `#tab-brs .brs-pw-row{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;align-items:end;margin-top:16px!important}#tab-brs .brs-pw-row .td-date{width:100%!important}#tab-brs .brs-pw-row>.field{grid-column:auto!important;flex:none!important;min-width:0;margin:0}#tab-brs .brs-pw-row input{width:100%!important}`; document.head.appendChild(st);
   const fix = () => { const p = ix$('brsPass'); const r = p && p.closest('.row'); if (r) r.classList.add('brs-pw-row'); }; document.addEventListener('DOMContentLoaded', fix); setTimeout(fix, 800); })();
+
+// ===== Statement → Tally: several files of one account (Dec 2026) =====
+// Banks with heavy volume give a month in pieces (SBI: 1-7 Nov, 7-14 Nov, ...). Pick them all at once, or one after another:
+// files of the same account are joined in date order and the lines present in both files are kept once. Before, a second
+// file replaced the first. Matching is counted: a line is dropped only as many times as it appears in the earlier file, so two
+// genuine equal entries on one day stay. A file that covers the whole earlier period (a re-read) replaces it instead.
+// The running-balance check then shows any page or day still missing.
+const pdKey = r => `${r.date}|${tdR2(+r.wd || 0)}|${tdR2(+r.dep || 0)}|${r.bal == null || r.bal === '' ? '' : tdR2(+r.bal)}|${String(r.narr || '').replace(/\s+/g, ' ').trim().slice(0, 24).toUpperCase()}`;
+function pdJoin(old, nw) {
+  const span = x => { const d = x.rows.map(r => r.date).filter(Boolean).sort(); return { f: d[0] || '', t: d[d.length - 1] || '' }; };
+  const so = span(old), sn = span(nw);
+  if (!so.f || (sn.f <= so.f && sn.t >= so.t)) return { e: nw, replaced: true };
+  const [A, B] = so.f <= sn.f ? [old, nw] : [nw, old], seen = new Map();
+  A.rows.forEach(r => { const k = pdKey(r); seen.set(k, (seen.get(k) || 0) + 1); });
+  let dropped = 0; const extra = B.rows.filter(r => { const k = pdKey(r), n = seen.get(k) || 0; if (n > 0) { seen.set(k, n - 1); dropped++; return false; } return true; });
+  const rows = [...A.rows, ...extra].map((r, i) => ({ r, i })).sort((x, y) => x.r.date.localeCompare(y.r.date) || x.i - y.i).map(x => x.r); // stable: earlier file first within a day
+  const files = [...new Set([...(A.file || '').split(' + '), ...(B.file || '').split(' + ')].filter(Boolean))].join(' + ');
+  return { e: { ...old, ...A, rows, open: A.open, file: files, loan: old.loan || nw.loan, od: old.od || nw.od, from: '', to: '' }, dropped, added: extra.length };
+}
+(() => {
+  if (typeof pdConvert === 'function') { const _c = pdConvert; pdConvert = async function () {
+    const before = { ...mbBanks }; const out = await _c.apply(this, arguments);
+    try { const led = pdLast, nw = mbBanks[led], old = before[led];
+      if (nw && nw !== old) { nw.tail = ((ix$('pdAcct') || {}).textContent || '').match(/A\/c ending (\d{3,})/)?.[1] || ''; // the file's own account number
+        const ld = String(led).replace(/\D/g, '');
+        if (nw.tail && ld.length >= 4 && !ld.endsWith(nw.tail) && !nw.tail.endsWith(ld.slice(-4))) toast(`${nw.file}: the statement is A/c …${nw.tail} but it was read into "${led}". Check the bank ledger before pushing.`, 'bad'); }
+      if (old && nw && nw !== old && old.tail && nw.tail && old.tail !== nw.tail) { mbBanks[led] = old; mbCheck(); pdRenderRows(); // a different account's file never joins
+        toast(`${nw.file} is A/c …${nw.tail}; the file already read into "${led}" is A/c …${old.tail}. Not joined: pick that bank's ledger and read the file again.`, 'bad'); }
+      else if (old && nw && nw !== old) { const j = pdJoin(old, nw); j.e.tail = old.tail || nw.tail; mbBanks[led] = j.e; mbCheck(); pdRenderRows();
+        if (!j.replaced) { const b = mbBanks[led], br = b.rows.find(r => r.gap);
+          toast(!j.added ? `${nw.file}: nothing new, every line is already in the earlier file.` : `${led}: joined with the earlier file. ${j.added} new line(s) added, ${j.dropped} line(s) in both files kept once.${b.gaps ? ` The running balance breaks ${b.gaps} time(s), first on ${tdD(br.date)}: a page or day may be missing, or the files are not of the same account or period.` : ' Running balance ties across the files.'}`, b.gaps ? 'bad' : 'ok');
+          const st = ix$('pdStatus'); if (st) st.insertAdjacentHTML('beforeend', `<br><small>Joined: ${escXml(b.file)} · ${b.rows.length} lines in all</small>`); } } } catch (e) {}
+    return out; }; }
+  if (typeof pdFileChosen === 'function') { const _f = pdFileChosen; pdFileChosen = async function (inp) {
+    const F = [...(inp.files || [])]; if (F.length < 2) return _f.apply(this, arguments);
+    F.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const L = ix$('pdLedger'), typed = L ? L.value : '', man = L ? L.dataset.manual : '';
+    for (const f of F) { try { if (L) { L.value = typed; delete L.dataset.manual; } // each file finds its own ledger from its account number
+        const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; await _f.call(this, inp); } catch (e) { toast(`${f.name}: ${e.message}`, 'bad'); } }
+    if (L && man) L.dataset.manual = man; inp.value = ''; // the same files can be picked again
+    return; }; }
+  const set = () => { const i = ix$('pdFile'); if (i) i.multiple = true; }; document.addEventListener('DOMContentLoaded', set); setTimeout(set, 500);
+})();
 
 // ===== Ledger fields: only ledgers synced from Tally (Dec 2026) =====
 // Every field that takes a ledger is a drop-down of the ledgers read from Tally. Typing only searches the list; a name that is
