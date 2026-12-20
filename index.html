@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 10:01 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 10:12 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -11130,11 +11130,12 @@ async function pdConvert() {
     const t0 = performance.now(), res = await tdPdfText(await f.arrayBuffer(), ix$('pdPass').value, m => { ix$('pdStatus').innerHTML = `<span class="badge b-info">OCR</span> ${escXml(m)} <small class="muted">(scanned statement: read on this computer, nothing is uploaded)</small>`; });
     if (!res.items.length) throw new Error('No text found: this looks like a scanned copy. Only bank-generated PDFs can be read.');
     const LN = res.grid ? pdGridToLines(res.grid) : PX.lines(res.items), P = res.grid ? tdSheetParse(res.grid) : pdParse(LN);
+    if (P.segments) toast(`This PDF holds ${P.segments.length} accounts: ${P.segments.map(x => `…${x.tail} (${x.rows} entries)`).join(', ')}. Using …${P.segUsed} only. For another, pick its ledger and drop the file again.`, 'warn');
     const ifsc = (LN.map(l => l.text).join(' ').match(/\b([A-Z]{4})0[A-Z0-9]{6}\b/) || [])[1];
     if (ifsc && TD_IFSC[ifsc] && (pdBank === 'Other Bank' || !ix$('pdLedger').value)) { pdPick(TD_IFSC[ifsc]); toast(`IFSC ${ifsc}… → ${TD_IFSC[ifsc]}`, 'ok'); }
     // detect the bank ledger already in Tally: account-number tail first, then bank name
     if (!state.live) { try { await connectTally(true); } catch (e) {} }
-    const acm = LN.map(l => l.text).join(' ').match(/a\/?c(?:count)?\.?\s*(?:no|number|num)?\.?\s*[:\-]?\s*([X*\d][X*\d \-]{5,24}\d)/i), tail = acm ? acm[1].replace(/\D/g, '').slice(-4) : (P.card && P.tail) || '';
+    const acm = LN.map(l => l.text).join(' ').match(/a\/?c(?:count)?\.?\s*(?:no|number|num)?\.?\s*[:\-]?\s*([X*\d][X*\d \-]{5,24}\d)/i), tail = P.acctTail || (acm ? acm[1].replace(/\D/g, '').slice(-4) : (P.card && P.tail) || '');
     const banksInTally = state.ledgers.filter(l => /bank accounts|bank od/i.test(l.parent || ''));
     let hit = tail && banksInTally.find(l => l.name.replace(/\D/g, '').endsWith(tail));
     if (!hit && pdBank !== 'Other Bank' && pdBank !== 'Other card issuer') { let bs = 0; banksInTally.filter(l => !(typeof ccIssuer === 'function' && ccIssuer(pdBank)) || /card/i.test(l.name)).forEach(l => { const sc = smartLedgerScore(pdBank, l.name); if (sc > bs) { bs = sc; hit = sc >= 0.6 ? l : hit; } }); }
@@ -12852,15 +12853,18 @@ brsLoadStatement = async function () {
   Object.assign(brs, { rows: [], books: [], booksRead: false, items: [], matches: [], from: '', to: '', sOpen: null, sClose: null, bOpen: null, bClose: null, tail: '', acct: null, _ok: '' }); brsAccts = []; brsInfo = [];
   ['brsAccts', 'brsGuardMsg', 'brsBookInfo'].forEach(i => { const el = ix$(i); if (el) el.innerHTML = ''; }); ix$('brsFrom').value = ''; ix$('brsTo').value = ''; brsKpis();
   const groups = {}, info = [];
-  for (const f of files) {
+  for (const f0 of files) {
+    let PS; try { const P0 = await brsReadOne(f0, ix$('brsPass').value); PS = [P0, ...(P0.more || [])]; } catch (e) { info.push(`${f0.name}: ${e.message}`); continue; }
+    if (PS.length > 1) info.push(`${f0.name}: ${PS.length} accounts in one PDF (${PS.map(x => '…' + x.tail).join(', ')}), each read on its own`);
+    for (const P of PS) { const f = { name: P.name && P !== PS[0] ? P.name : f0.name };
     try {
-      const P = await brsReadOne(f, ix$('brsPass').value), rows = P.rows.filter(r => !r.failed && (r.wd || r.dep)).sort((a, b) => a.date.localeCompare(b.date));
+      const rows = P.rows.filter(r => !r.failed && (r.wd || r.dep)).sort((a, b) => a.date.localeCompare(b.date));
       if (!rows.length) throw new Error('no transactions recognised');
       const key = P.tail ? `${P.tail}|${(P.bank || '').toLowerCase()}` : `?|${f.name}`;
       const g = groups[key] = groups[key] || { key, tail: P.tail, digits: P.digits, bank: P.bank || '', holder: P.holder, files: [] };
       g.holder = g.holder || P.holder; g.files.push({ name: f.name, rows, from: rows[0].date, to: rows[rows.length - 1].date, tie: P.verified, n: P.rows.length });
     } catch (e) { info.push(`${f.name}: ${e.message}`); }
-  }
+  } }
   Object.values(groups).filter(g => g.tail && !g.bank).forEach(g => { const twin = Object.values(groups).filter(k => k !== g && k.tail === g.tail && k.bank); if (twin.length === 1) { twin[0].files.push(...g.files); twin[0].holder = twin[0].holder || g.holder; delete groups[g.key]; } });
   // a row is the same row in a PDF and in a CSV of the same month: date + amounts + balance (narration text differs between formats)
   const rk = r => r.bal != null ? `${r.date}|${tdR2(r.wd)}|${tdR2(r.dep)}|${tdR2(r.bal)}` : `${r.date}|${tdR2(r.wd)}|${tdR2(r.dep)}|${String(r.narr || '').replace(/\W+/g, '').slice(0, 16).toUpperCase()}`;
@@ -24489,6 +24493,55 @@ function pdCardTyped(v) { const c = TD_CARDS.find(x => x.toLowerCase() === Strin
       return { ...res, items, repaired: Object.keys(add).map(Number) };
     } catch (e) { return res; }
   };
+})();
+
+// ===== One PDF holding two or more accounts (Dec 2026) =====
+// Some banks (HDFC) put a current and a savings account in one PDF. Read as one, the second account's entries would land in
+// the first account's ledger. The statement is cut where a different account number starts in a page header, and each
+// account is read on its own. Statement → Tally takes the account whose number matches the chosen ledger (else the first)
+// and says which accounts were left out; Bank reconciliation lists every account as if it were a separate file.
+const OD_ACCT_HEAD = /\b(?:account|a\/c)\b[^0-9\n]{0,20}?(?:no\.?|number|num\.?)?\s*[-:]?\s*(\d{9,18})\b/i;
+function tdSplitAccounts(L) {
+  const seg = []; let cur = null; const top = {}; // a page header: the first lines of its page (narrations also carry other people's account numbers)
+  L.forEach((l, i) => { if (l.p == null) return; top[l.p] = top[l.p] || []; if (top[l.p].length < 8) top[l.p].push(i); });
+  const COLS = /\bdate\b.*\b(narration|particulars|description|details|remarks)\b|opening\s*balance/i;
+  const topOf = (l, i) => l.p == null ? i < 8 : top[l.p].includes(i);
+  const isHead = (l, i) => topOf(l, i) || L.slice(i + 1, i + 4).some(x => COLS.test(String(x.text || x))); // page top, or right above the column headings
+  L.forEach((l, i) => { const t = String(l.text || l); const m = t.match(OD_ACCT_HEAD);
+    if (m && /account/i.test(t) && isHead(l, i) && (!cur || cur.acct !== m[1])) { if (cur && seg.some(s => s.acct === m[1])) return; // the same account again (page headers repeat)
+      let at = i; if (cur && l.p != null && topOf(l, i)) { while (at > cur.from && L[at - 1].p === l.p) at--; }
+      else if (cur) { let k = 0; while (k < 3 && at > cur.from && !/\d\.\d{2}/.test(String(L[at - 1].text || L[at - 1]))) { at--; k++; } } // mid-page: the title lines just above go with the new account
+      if (cur) cur.to = at; cur = { acct: m[1], from: cur ? at : 0, to: L.length }; seg.push(cur); } });
+  return seg.length > 1 ? seg.map(s => ({ acct: s.acct, tail: s.acct.slice(-4), L: L.slice(s.from, s.to) })) : null;
+}
+(() => {
+  if (typeof pdParse !== 'function') return;
+  // a misprinted amount ("150000" where the balances say ₹2,000.00): the reader then takes the balance beside it as the amount.
+  // When a row has no balance of its own and its amount equals the balance the next row starts from, the amount is set from the
+  // two printed balances (the bank's own figures) and the row says so. Only that exact pattern is touched.
+  const fixBal = P => { if (!P || !P.rows || P.card) return P; let prev = P.open, fixed = 0;
+    P.rows.forEach((r, i) => { const nx = P.rows[i + 1];
+      if (r.bal == null && prev != null && nx && nx.bal != null) { const imp = tdR2(nx.bal + (+nx.wd || 0) - (+nx.dep || 0)), d = tdR2(imp - prev), amt = +r.wd || +r.dep || 0;
+        if (d && Math.abs(amt - Math.abs(imp)) < 0.01 && Math.abs(amt - Math.abs(d)) >= 0.01) { r.wd = d < 0 ? -d : 0; r.dep = d > 0 ? d : 0; r.bal = imp; r.narr = `${r.narr} [amount from the balance column]`; r.fromBal = true; fixed++; } }
+      prev = r.bal != null ? r.bal : prev != null ? tdR2(prev - (+r.wd || 0) + (+r.dep || 0)) : null; });
+    if (fixed) P.verified = Math.min(P.rows.length, (P.verified || 0) + fixed * 2);
+    return P; };
+  const _p0 = pdParse, _p = function () { return fixBal(_p0.apply(this, arguments)); };
+  pdParse = function (L) {
+    let seg = null; try { if (!(typeof ccIs === 'function' && ccIs((L || []).map(l => l.text || l).join('\n')))) seg = tdSplitAccounts(L || []); } catch (e) {} // card statements are one card
+    if (!seg) return _p.apply(this, arguments);
+    const parsed = seg.map(s => ({ ...s, P: _p.call(this, s.L) })).filter(s => s.P && s.P.rows && s.P.rows.length);
+    if (parsed.length < 2) return _p.apply(this, arguments);
+    const want = (typeof ix$ === 'function' && ix$('pdLedger') && ix$('pdLedger').value || '').replace(/\D/g, '');
+    const pick = parsed.find(s => want && want.endsWith(s.tail)) || parsed[0];
+    return { ...pick.P, acctTail: pick.tail, segments: parsed.map(s => ({ acct: s.acct, tail: s.tail, rows: s.P.rows.length, P: s.P })), segUsed: pick.tail };
+  };
+  // Bank reconciliation: each account in the PDF is read as its own statement
+  if (typeof brsReadOne === 'function') { const _r = brsReadOne; brsReadOne = async function (file) {
+    const P = await _r.apply(this, arguments); if (!P.segments) return P;
+    const own = { ...P, tail: P.acctTail, digits: P.acctTail };
+    own.more = P.segments.filter(s => s.tail !== P.acctTail).map(s => ({ ...s.P, tail: s.tail, digits: s.acct.slice(-6), name: `${file.name} (A/c …${s.tail})`, ifsc: P.ifsc, bank: P.bank, holder: P.holder }));
+    return own; }; }
 })();
 
 // ===== Ledger fields: only ledgers synced from Tally (Dec 2026) =====

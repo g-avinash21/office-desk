@@ -4,6 +4,9 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-20
 
+- One PDF with two accounts (HDFC current + savings): cut where a new account number starts in a page header, each account read on its own. Bank reconciliation lists each account as its own statement; Statement → Tally uses the account matching the chosen ledger and names the others.
+- A misprinted amount ("150000" where the bank's own balances show ₹2,000.00) no longer becomes a ₹13,818.40 receipt: the amount is taken from the two printed balances and the row is marked "[amount from the balance column]".
+
 - PDF reading: when a page comes out blank (SBI Card draws page 1 in a way the built-in reader skipped), that page, or the whole file if no transaction line was found, is read again with PDF.js. SBI Card statements of 2021 and 2025 now read and tie.
 - Credit cards: SBI summary row (previous balance ... total outstanding, CR balances), the card's masked last 4 digits (an SMS short-code is no longer taken for the card), GST lines with a decimal rate ("@ 18.00%").
 
