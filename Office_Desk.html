@@ -20592,6 +20592,10 @@ function p2WfHtml() {
 function p2LetterRows() { const mon = p2Period(), rows = [];
   P2W.extra.forEach(x => rows.push({ bucket: 'BOOKS_ONLY', ctin: x.g, tradeName: x.party, rawDocNo: x.no || x.vno, docDate: x.d || x.vd, booksTax: +x.tax || 0, portalTax: 0, diffTax: +x.tax || 0 }));
   P2.inv.filter(o => o.follow).forEach(o => { const tax = tdR2(o.parts.reduce((s, p) => s + p.ig + p.cg + p.sg, 0)); rows.push({ bucket: 'BOOKS_ONLY', ctin: o.g, tradeName: o.nm || p2Party(o).n, rawDocNo: o.no, docDate: o.d, booksTax: tax, portalTax: 0, diffTax: tax }); });
+  // bills in Tally that are in neither the 2A nor the 2B, as listed on the 2B screen (Dec 2026): every one gets a letter
+  const seen = new Set(rows.map(r => (r.ctin || r.tradeName) + '|' + grCore(String(r.rawDocNo || '')))), in2A = new Set(P2.inv.filter(o => o.src === '2A').map(o => o.g + '|' + grCore(String(o.no || ''))));
+  ((P2R.out && P2R.out.rows) || []).filter(r => r.bucket === 'BOOKS_ONLY' && r.docType !== 'CN').forEach(r => { const k = (r.ctin || r.tradeName) + '|' + grCore(String(r.rawDocNo || '').split(' / ')[0]);
+    if (seen.has(k) || in2A.has(k)) return; seen.add(k); rows.push({ ...r, rawDocNo: String(r.rawDocNo || '').split(' / ')[0], booksTax: +r.booksTax || 0, portalTax: 0, diffTax: Math.abs(+r.booksTax || +r.diffTax || 0) }); });
   return rows; }
 document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try {
   if (typeof LK_G2B === 'undefined' || typeof lkMount !== 'function') return;
@@ -20930,7 +20934,7 @@ function p2uHtml() {
     ${V.map(r => `<tr><td>${r.st === 'enter' ? `<input type="checkbox" ${r.o.tick ? 'checked' : ''} onchange="P2.inv[${r.i}].tick=this.checked;p2Render()">` : ''}</td><td><b>${tdH(r.nm || '')}</b><small>${r.g || ''}</small></td><td>${tdH(String(r.no || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / '))}</td><td>${tdD(r.d)}</td><td class="n">${r.p ? fmt(r.p) : '–'}</td><td class="n">${r.b ? fmt(r.b) : '–'}</td><td>${pill(r.st)}${r.cg ? '<div style="margin-top:4px"><span class="p2u-pill mute"><i></i>Capital goods</span></div>' : ''}</td><td class="p2u-todo">${typeof rxTodoCell === 'function' ? rxTodoCell(r) : tdH(r.todo)}</td><td class="p2u-act">${act(r)}</td></tr>`).join('') || `<tr><td colspan="9" class="p2u-none">Nothing here.</td></tr>`}</tbody></table></div>
     <div class="p2u-foot"><span>Show <select onchange="P2U.per=+this.value;P2U.pg=1;p2uPaint()">${[10, 25, 50, 100].map(n => `<option${n === P2U.per ? ' selected' : ''}>${n}</option>`).join('')}</select> bills per page · ${L.length} bill(s)</span>
       <span class="p2u-pages">${pages > 1 ? Array.from({ length: pages }, (_, k) => `<button type="button" class="${k + 1 === P2U.pg ? 'on' : ''}" onclick="P2U.pg=${k + 1};p2uPaint()">${k + 1}</button>`).join('') : ''}</span></div>`; }
-function p2uLetReady() { return !!P2.checked && window.__gsLetReady !== false; }
+function p2uLetReady() { return true; } // letters always open (lock removed at the owner's request, 21 Dec 2026)
 function p2uTickAll(on) { p2uRows().filter(r => r.st === 'enter').forEach(r => { P2.inv[r.i].tick = on; }); p2Render(); }
 function p2uOpen(id) { if (id === 'p2uLet' && !p2uLetReady()) return toast('Letters to suppliers open after the steps above: check with Tally, clear the held bills and push the bills.', 'warn'); const d = ix$(id); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
 function p2uPaint(keepFocus) { const h = ix$('p2uMain'); if (!h) return; if (P2.inv.length && state.live && !P2.busy && !P2.checked && !P2.err && typeof p2Auto === 'function') setTimeout(p2Auto, 0); const a = document.activeElement, was = a && a.classList && a.classList.contains('p2u-q'), pos = was ? a.selectionStart : 0;
@@ -23086,7 +23090,7 @@ function uxStepsHtml() { if (!P2.inv || !P2.inv.some(o => o.src === '2B')) retur
       : cur === 'ready' ? ['Mark 3B filed', 'every step above is done', 'todo', 'odfFile()'] : ['Mark 3B filed', 'after the steps above', 'lock', '']];
   // letters to suppliers wait until every step before them is done (Tally checked, held bills cleared, bills pushed)
   { const li = st.findIndex(s => /^(Write to|Letters sent|No letters needed)/.test(s[0])), ok = li < 0 || st.slice(0, li).every(s => s[2] === 'done' || s[2] === 'skip'); window.__gsLetReady = ok;
-    if (!ok && li >= 0) st[li] = ['Write to suppliers', 'after the steps above', 'lock', '']; }
+    }
   // "Next": the first step not done (a needed 2A comes first; Tally before checking and pushing)
   const nx = st.findIndex(s => s[2] === 'need' || s[2] === 'todo'), done = st.filter(s => s[2] === 'done' || s[2] === 'skip').length;
   const ico = { done: '✓', skip: '–' };
