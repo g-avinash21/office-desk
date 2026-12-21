@@ -33,12 +33,14 @@ These apply to every change, whichever Claude model or plan is used.
 - ATM *charges* (GST on ATM withdrawal, ATM fee) go to Bank charges / GST on bank charges as a Payment; only real withdrawals go to Cash.
 - Loan papers: the lender is never the borrower's repayment bank. Hire-purchase statements are dues and receipts, not a loan ledger. "Correct this" (manual override) stays closed by default.
 - GST close: ledgers are classed from Tally's GST settings, with a one-time mapping the user confirms; nothing posts until the mapping is confirmed.
+- Tax-ledger test: a line is GST only if its ledger is under Duties & Taxes; purchase ledgers named "IGST PURCHASE @ 18%" are not tax.
+- Never write a `//` comment inside a one-line statement: it swallows the rest of the line. Use `/* */`.
 - The footer Download switch shows only on the website; saved copies carry `<meta name="od-copy">` and must not show it.
 
 ## After every change
 
-1. Copy the edited file so `index.html` and `Office_Desk.html` match.
+1. Set the footer stamp ("Office Desk vYYYY.MM.DD · Updated on DD-MM-YYYY HH:MM IST") to the time of this release, then copy the edited file so `index.html` and `Office_Desk.html` match.
 2. `node --test` must pass.
 3. Add a dated entry at the top of `CHANGELOG.md` in plain words.
 4. Rebuild `Office_Desk_Auto.zip` with the new `Office_Desk.html`.
-5. Tell the owner, wait for "yes", then commit and push.
+5. Tell the owner, wait for "yes", then commit and push. (The owner has said to publish without asking for fixes he requested; still fix everything found, then publish once.)

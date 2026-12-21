@@ -4,6 +4,14 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-21
 
+- Finished the rest of the review:
+  - One Push button on the 2B page (the bar that stays in view); the list bar keeps Download Excel; the header button reads "Review N bills".
+  - Cash rules cite the Income-tax Act, 2025 with the 1961 section alongside: s.185 (269SS), s.186 (269ST), s.188 (269T); penalties s.450 (271D), s.451 (271DA), s.453 (271E). The cash-deposit flag now says "check the source of the cash and the SFT reporting".
+  - TCS on liquor, scrap, minerals, forest produce and toll stays at 2%: that is the rate for tax year 2026-27 after the Finance Act, 2026 (s.394 of the Income-tax Act, 2025); the label says so.
+  - Depreciation: a 7th column "Block ceased (Y)". A block whose every asset was sold gets no depreciation and its balance shows as a short-term capital loss in brackets (s.74(3) of the Income-tax Act, 2025; s.50(2) of 1961).
+  - Lighter Tally reads: depreciation reads only the fixed-asset ledgers, 26AS only the TDS receivable ledgers (one ledger at a time), and the purchase check one month at a time, instead of the whole company for the year in one go.
+  - Statement → Tally: "Suspense only" filter removed (it repeated "Every line to Suspense"); rows going to Suspense now show under "Needs attention".
+  - Footer "Updated on" shows the real time of the release.
 - Review by three checkers (GST law, bugs, screens), all fixed in one go:
   - GST law: "Wrong tax type" now compares Tally with the 2B's own tax heads (a hotel in another state billing CGST + SGST is not flagged) and is skipped when the company GSTIN is not known; GST booked on bills the 2B marks "ITC not available" or blocked under s.17(5) is now flagged; "Claim now" and reclaim JVs skip bills with ITC not available; the s.16(4) date includes "or the annual return date, if earlier"; Rule 37 citations corrected to Rule 37(1) and 37(3) (Notification 19/2022-CT); reverse-charge bills are held for hand entry so the RCM tax is booked (s.9(3)/(4), Table 3.1(d) and 4(A)(3)); a bill from a bank with GST over ₹500 is asked about, not dropped (loan fees, locker rent); a voucher is never moved without its ledger lines.
   - Bank: reconciliation never pre-ticks "Duplicate in Tally" for deletion and needs the same voucher type and ledger (cheques excluded); two identical rows in one passbook file are kept (the passbook is final); the push to Tally reads only the bank ledgers' vouchers and pushes nothing if that read fails.

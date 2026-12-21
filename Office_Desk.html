@@ -3487,7 +3487,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
             <div><h2 class="card-title">2 · Review &amp; Download</h2><p class="card-desc">Ledgers are matched to your existing Tally ledgers using learned rules, the learning engine and the matching engine. Correct a ledger once and it is learned for every bank.</p></div>
             <div class="toolbar">
               <div class="field" style="margin:0"><label>Period from</label><input id="pdFrom" placeholder="DD-MM-YYYY" style="width:120px" onchange="pdPeriod()"></div><div class="field" style="margin:0"><label>to</label><input id="pdTo" placeholder="DD-MM-YYYY" style="width:120px" onchange="pdPeriod()"></div>
-              <select id="pdOnly" onchange="pdRenderRows()" style="display:none"><option value="">All rows</option><option value="flag">Needs attention</option><option value="sus">Suspense only</option></select><!-- From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/rude-mouse-79 · MIT License, Copyright (c) Yaya12085 (Yaya Mohamed) --><div class="td-seg" role="radiogroup" aria-label="Rows to show"><label class="td-seg-radio"><input type="radio" name="pdOnlyR" id="pdOnlyAll" value="" checked onchange="ix$('pdOnly').value=this.value;pdRenderRows()"><span class="td-seg-name">All rows</span></label><label class="td-seg-radio"><input type="radio" name="pdOnlyR" id="pdOnlyFlag" value="flag" onchange="ix$('pdOnly').value=this.value;pdRenderRows()"><span class="td-seg-name">Needs attention</span></label><label class="td-seg-radio"><input type="radio" name="pdOnlyR" id="pdOnlySus" value="sus" onchange="ix$('pdOnly').value=this.value;pdRenderRows()"><span class="td-seg-name">Suspense only</span></label></div>
+              <select id="pdOnly" onchange="pdRenderRows()" style="display:none"><option value="">All rows</option><option value="flag">Needs attention</option></select><!-- From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/rude-mouse-79 · MIT License, Copyright (c) Yaya12085 (Yaya Mohamed) --><div class="td-seg" role="radiogroup" aria-label="Rows to show"><label class="td-seg-radio"><input type="radio" name="pdOnlyR" id="pdOnlyAll" value="" checked onchange="ix$('pdOnly').value=this.value;pdRenderRows()"><span class="td-seg-name">All rows</span></label><label class="td-seg-radio"><input type="radio" name="pdOnlyR" id="pdOnlyFlag" value="flag" onchange="ix$('pdOnly').value=this.value;pdRenderRows()"><span class="td-seg-name">Needs attention</span></label></div>
               <label class="switch-wrap" title="Fills the bank date so the entries show as reconciled in Tally's Bank Reconciliation"><input type="checkbox" id="pdReconcile" checked><span class="switch"></span><span>Mark reconciled</span></label>
               <label class="switch-wrap"><input type="checkbox" id="pdAutoNarr" checked onchange="pdRenderRows()"><span class="switch"></span><span>Auto narration</span></label>
               <label class="switch-wrap" title="Every row goes to the Suspense ledger instead of the suggested ledger: clear them later in Tally"><input type="checkbox" id="pdSusOnly"><span class="switch"></span><span>Suspense ledger only</span></label><button class="btn sm" title="Alt+D" onclick="pdExport('xls')">Download Excel</button><button class="btn sm" title="Alt+C" onclick="pdExport('csv')">CSV</button><button class="btn sm" title="Alt+X" onclick="pdExport('xml')">Download Tally XML</button><button class="btn success sm" onclick="pdExport('push')">Push to Tally</button>
@@ -3857,8 +3857,8 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field"><label>Year-end date</label><input id="dpDate" style="width:112px" /></div>
               <div class="field"><label>Depreciation ledger</label><input id="dpLedger" value="Depreciation" style="width:170px" /></div>
             </div>
-            <textarea id="dpInput" rows="5" placeholder="Block, Rate %, Opening WDV, Additions used 180 days or more, Additions used less than 180 days, Sale proceeds"></textarea>
-            <div class="table-wrap" style="margin-top:14px"><table id="dpTable"><thead><tr><th>Block</th><th class="num">Rate</th><th class="num">Opening WDV</th><th class="num" title="Put to use for 180 days or more: full rate">Add · 180+ days</th><th class="num" title="Put to use for less than 180 days: half rate, Sec 33(4)">Add · under 180 days</th><th class="num">Sales</th><th class="num">WDV before dep.</th><th class="num">Depreciation</th><th class="num">Closing WDV</th><th class="num">STCG</th></tr></thead><tbody><tr><td colspan="10" class="empty">Load Sample or paste blocks.</td></tr></tbody></table></div>
+            <textarea id="dpInput" rows="5" placeholder="Block, Rate %, Opening WDV, Additions used 180 days or more, Additions used less than 180 days, Sale proceeds, Block ceased (Y if every asset in it was sold)"></textarea>
+            <div class="table-wrap" style="margin-top:14px"><table id="dpTable"><thead><tr><th>Block</th><th class="num">Rate</th><th class="num">Opening WDV</th><th class="num" title="Put to use for 180 days or more: full rate">Add · 180+ days</th><th class="num" title="Put to use for less than 180 days: half rate, Sec 33(4)">Add · under 180 days</th><th class="num">Sales</th><th class="num">WDV before dep.</th><th class="num">Depreciation</th><th class="num">Closing WDV</th><th class="num" title="Short-term capital gain, or (loss) when a block ceased: s.74 of the Income-tax Act, 2025 (s.50 of 1961)">Short-term gain / (loss)</th></tr></thead><tbody><tr><td colspan="10" class="empty">Load Sample or paste blocks.</td></tr></tbody></table></div>
             <pre id="dpXmlOut" class="xml" style="display:none"></pre>
           </div>
         </div>
@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.20 · Updated on 20-12-2026 18:58 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.21 · Updated on 21-12-2026 18:28 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -6712,7 +6712,7 @@ const IT25_MAP = {
   '393(1) Sl. 5(iii)':   { name: 'Other Interest', rate: 10.0, noPan: 20.0, single: 0, agg: 10000, excessOnly: false, form: 'Form 140', cert: 'Form 131' },
   '393(1) Sl. 8(iv)':    { name: 'Business Benefit/Perq', rate: 10.0, noPan: 20.0, single: 0, agg: 20000, excessOnly: false, form: 'Form 140', cert: 'Form 131' },
   '393(1) Sl. 3(i)':     { name: 'Immovable Property', rate: 1.0, noPan: 20.0, single: 4999999.99, agg: 4999999.99, excessOnly: false, form: 'Form 141', cert: 'Form 132' },
-  '394(1) Sl. 1-5/9':    { name: 'TCS Scrap/Liquor/Toll', rate: 2.0, noPan: 5.0, single: 0, agg: 0, excessOnly: false, form: 'Form 143', cert: 'Form 133' }
+  '394(1) Sl. 1-5/9':    { name: 'TCS Liquor/Scrap/Minerals/Forest produce/Toll (2% from 1 Apr 2026, Finance Act 2026)', rate: 2.0, noPan: 5.0, single: 0, agg: 0, excessOnly: false, form: 'Form 143', cert: 'Form 133' }
 };
 
 const IT25_OLD = [[/^393\(1\) Sl\. 6\(i\)/, '194C', 'Form 26Q', 'Form 16A'], [/^393\(3\) Sl\. 7/, '194T', 'Form 26Q', 'Form 16A'], [/^393\(1\) Sl\. 8\(ii\)/, '194Q', 'Form 26Q', 'Form 16A'],
@@ -8941,7 +8941,7 @@ function spRunChecks(rows) {
   const bigRcpt = Object.entries(byDayRcpt).filter(([, v]) => v >= 200000);
   add(cashPay.length || bigRcpt.length ? 'warning' : 'success', 'Cash limits (Income-tax)', [
     cashPay.length ? `${cashPay.length} day/party cash payment total(s) above ₹10,000 (s.36(4) [40A(3)] disallowance)` : '',
-    bigRcpt.length ? `${bigRcpt.length} day/party cash receipt total(s) ≥ ₹2,00,000 (old s.269ST)` : ''
+    bigRcpt.length ? `${bigRcpt.length} day/party cash receipt total(s) ≥ ₹2,00,000 (s.186 of the Income-tax Act, 2025; s.269ST of 1961)` : ''
   ].filter(Boolean).join(' · ') || 'No cash payment above ₹10,000 and no cash receipt ≥ ₹2 lakh per day per party.');
   const keys = Object.keys(spSourceTotals);
   if (keys.length) {
@@ -9456,6 +9456,9 @@ function dbSetEffDate() {
 }
 
 // ---- Shared: fetch vouchers with ledger lines ----
+// lighter reads for big companies (21 Dec 2026): only the given ledgers' vouchers, one ledger at a time, or one month at a time
+async function tdVouchersOf(leds, from, to) { const out = [], seen = new Set(); for (const l of leds) { const vs = tdVchOf(await tdLedgerColl(l, TD_VCH_FETCH, from, to)); vs.forEach(v => { const k = v.rid || v.type + '|' + v.vno + '|' + v.date; if (!seen.has(k)) { seen.add(k); out.push(v); } }); await tdSleep(300); } return out; }
+async function tdVouchersByMonth(from, to) { const out = []; let s = from; while (s <= to) { const y = +s.slice(0, 4), m = +s.slice(5, 7), e0 = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10), e = e0 < to ? e0 : to; out.push(...await tdVouchers(s, e)); s = ixAddDays(e, 1); await tdSleep(300); } return out; }
 async function tdVouchers(from, to) {
   const doc = await tdCollection('Voucher', 'Date,VoucherNumber,VoucherTypeName,PartyLedgerName,Narration,RemoteID,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount', from, to);
   return [...doc.querySelectorAll('VOUCHER')].map(v => {
@@ -9750,17 +9753,19 @@ function dpRun() {
     const c = ixRows(l)[0] || [];
     if ((k === 0 && /block/i.test(c[0])) || c.length < 3) return null;
     const n = x => tdR2(parseFloat(String(x || '0').replace(/[₹,\s]/g, '')) || 0);
-    const rate = n(c[1]), open = n(c[2]), full = n(c[3]), half = n(c[4]), sale = n(c[5]);
+    const rate = n(c[1]), open = n(c[2]), full = n(c[3]), half = n(c[4]), sale = n(c[5]), ceased = /^y/i.test(String(c[6] || '').trim());
     const base = tdR2(open + full + half - sale);
+    // every asset of the block sold: the block ceases, no depreciation; what is left is a short-term capital loss (s.74(3) of the Income-tax Act, 2025; s.50(2) of 1961)
+    if (ceased && base > 0) return { block: c[0], rate, open, full, half, sale, base, dep: 0, close: 0, stcg: tdR2(-base), ceased: 1 };
     if (base <= 0) return { block: c[0], rate, open, full, half, sale, base, dep: 0, close: 0, stcg: tdR2(-base) };
     const halfBase = Math.min(half, base), fullBase = tdR2(base - halfBase); // sale proceeds reduce the full-rate part first
     const dep = Math.round(fullBase * rate / 100 + halfBase * rate / 200);
     return { block: c[0], rate, open, full, half, sale, base, dep, close: tdR2(base - dep), stcg: 0 };
   }).filter(Boolean);
   const T = f => tdR2(dpRows.reduce((s, r) => s + r[f], 0));
-  document.querySelector('#dpTable tbody').innerHTML = dpRows.map(r => `<tr><td><b>${escXml(r.block)}</b></td><td class="num">${r.rate}%</td><td class="num">${fmt(r.open)}</td><td class="num">${fmt(r.full)}</td><td class="num">${fmt(r.half)}</td><td class="num">${fmt(r.sale)}</td><td class="num">${fmt(Math.max(0, r.base))}</td><td class="num amt-dr">${fmt(r.dep)}</td><td class="num">${fmt(r.close)}</td><td class="num ${r.stcg ? 'amt-cr' : ''}">${r.stcg ? fmt(r.stcg) : '–'}</td></tr>`).join('')
+  document.querySelector('#dpTable tbody').innerHTML = dpRows.map(r => `<tr><td><b>${escXml(r.block)}</b></td><td class="num">${r.rate}%</td><td class="num">${fmt(r.open)}</td><td class="num">${fmt(r.full)}</td><td class="num">${fmt(r.half)}</td><td class="num">${fmt(r.sale)}</td><td class="num">${fmt(Math.max(0, r.base))}</td><td class="num amt-dr">${fmt(r.dep)}</td><td class="num">${fmt(r.close)}</td><td class="num ${r.stcg ? 'amt-cr' : ''}">${r.stcg ? (r.stcg < 0 ? '(' + fmt(-r.stcg) + ')' : fmt(r.stcg)) + (r.ceased ? ' <small class="muted">block ceased</small>' : '') : '–'}</td></tr>`).join('')
     + `<tr><td><b>Total</b></td><td></td><td class="num"><b>${fmt(T('open'))}</b></td><td class="num"><b>${fmt(T('full'))}</b></td><td class="num"><b>${fmt(T('half'))}</b></td><td class="num"><b>${fmt(T('sale'))}</b></td><td></td><td class="num"><b>${fmt(T('dep'))}</b></td><td class="num"><b>${fmt(T('close'))}</b></td><td class="num"><b>${fmt(T('stcg'))}</b></td></tr>`;
-  toast(`Depreciation ₹${fmt(T('dep'))} across ${dpRows.length} block(s)${T('stcg') ? ` · STCG ₹${fmt(T('stcg'))}` : ''}.`, 'ok');
+  toast(`Depreciation ₹${fmt(T('dep'))} across ${dpRows.length} block(s)${T('stcg') ? ` · short-term ${T('stcg') < 0 ? 'loss' : 'gain'} ₹${fmt(Math.abs(T('stcg')))}` : ''}.`, 'ok');
 }
 function dpCsv() {
   if (!dpRows.length) dpRun();
@@ -10499,7 +10504,7 @@ async function stCheckBooks() {
   if (!stRows.length) return toast('Stage invoices first.', 'warn');
   const ds = stRows.map(r => r.date).filter(Boolean).sort();
   try {
-    const v = await tdVouchers(tdFyStart(ds[0]), ds[ds.length - 1]);
+    const v = await tdVouchersByMonth(tdFyStart(ds[0]), ds[ds.length - 1]);
     stBooks = v.filter(x => /purchase|journal/i.test(x.type)).map(x => {
       const pe = x.ents.find(e => e.l === x.party) || x.ents.find(e => e.a > 0) || { a: 0 };
       const ref = (x.narr.match(/inv(?:oice)?\s*(?:no\.?)?\s*[:#]?\s*([\w/-]+)/i) || [])[1] || x.vno;
@@ -11165,7 +11170,7 @@ function pdRenderRows() {
   const b = pdLast && mbBanks[pdLast]; if (!b) return;
   const q = (ix$('pdOnly').value || '');
   pdSummaryHtml();
-  const rows = b.rows.map((r, i) => ({ r, i })).filter(({ r }) => (!b.from || r.date >= b.from) && (!b.to || r.date <= b.to)).filter(({ r }) => !q || (q === 'flag' ? (r.gap || (r.flags || []).length || r.score < 0.75) : q === 'sus' ? /suspen[cs]/i.test(r.ledger) : true));
+  const rows = b.rows.map((r, i) => ({ r, i })).filter(({ r }) => (!b.from || r.date >= b.from) && (!b.to || r.date <= b.to)).filter(({ r }) => !q || (q === 'flag' ? (r.gap || (r.flags || []).length || r.score < 0.75 || /suspen[cs]/i.test(r.ledger || '')) : q === 'sus' ? /suspen[cs]/i.test(r.ledger) : true));
   const esc = s => escXml(s).replace(/'/g, "\\'");
   ix$('pdTable').querySelector('tbody').innerHTML = odPaged('pd', rows).map(({ r, i }) => `<tr><td>${tdD(r.date)}</td><td><span class="badge b-info" style="white-space:nowrap">${pdMode(r)}</span></td><td style="max-width:360px"><small>${escXml(r.narr)}</small>${r.ref ? ` <small class="mono">· ${escXml(r.ref)}</small>` : ''}<br><small style="color:var(--mint-accent-ink)">${escXml(mbNarr(pdLast, r).replace(/ \[Bank:.*$/, ''))}</small></td><td class="num">${r.wd ? fmt(r.wd) : ''}</td><td class="num">${r.dep ? fmt(r.dep) : ''}</td><td class="num">${r.bal === null ? '' : fmt(r.bal)}</td><td><input list="dlLedgers" value="${escXml(r.ledger)}" style="width:190px" onchange="mbSetLedger('${esc(pdLast)}',${i},this.value);pdRenderRows()"></td><td>${tlFlagsHtml(pdLast, i, r, 'pdRenderRows()')}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">Nothing flagged.</td></tr>'; odPager('pd', ix$('pdTable'), pdRenderRows);
 }
@@ -11243,7 +11248,7 @@ const TL = (() => {
     load(); const out = [], amt = r.wd || r.dep, kw = mbKeyword(r.narr);
     const p = B.prof[r.ledger];
     if (p && p.n >= 5) { const sd = Math.sqrt(p.s / (p.n - 1)) || 0.0001, z = (Math.log(Math.max(1, amt)) - p.m) / sd; if (Math.abs(z) > 3) out.push(['AMT', `Unusual amount for ${r.ledger} (${z > 0 ? 'high' : 'low'})`]); }
-    if (/\bCASH\b|CSH DEP|BY CASH/i.test(r.narr) && r.dep >= 200000) out.push(['CASH', 'Cash deposit ≥ ₹2 lakh: check s.269ST / SFT']);
+    if (/\bCASH\b|CSH DEP|BY CASH/i.test(r.narr) && r.dep >= 200000) out.push(['CASH', 'Cash deposit ≥ ₹2 lakh: check the source of the cash and the SFT reporting']);
     if (/\b(CASH|ATM|SELF)\b/i.test(r.narr) && r.wd >= 1000000) out.push(['CASHW', 'Cash withdrawal ≥ ₹10 lakh: check s.194N']);
     const dup = all.find(x => x.r !== r && x.r.date === r.date && (x.r.wd || x.r.dep) === amt);
     if (dup) out.push(dup.b === bankName ? ['DUP', 'Same date & amount appears twice: duplicate?'] : ['CONTRA', `Same amount in ${dup.b}: inter-bank transfer (Contra)?`]);
@@ -13021,7 +13026,7 @@ async function dpFromTally() {
     const ob = await tdCollection('Ledger', 'Name,ClosingBalance', null, ixAddDays(fy.start, -1)), open = {};
     ob.querySelectorAll('LEDGER').forEach(n => { const nm = (n.getAttribute('NAME') || '').toLowerCase(); if (set.has(nm)) open[nm] = tdR2(-(parseFloat(n.querySelector('CLOSINGBALANCE')?.textContent || '0') || 0)); });
     const R = {}; assets.forEach(l => { R[l.name.toLowerCase()] = { name: l.name, open: Math.max(0, open[l.name.toLowerCase()] || 0), full: 0, half: 0, sale: 0 }; });
-    (await tdVouchers(fy.start, fy.end)).forEach(v => {
+    (await tdVouchersOf(assets.map(l => l.name), fy.start, fy.end)).forEach(v => {
       const depn = v.ents.some(e => /depreciation/i.test(e.l));
       v.ents.forEach(e => { const r = R[e.l.toLowerCase()]; if (!r || depn) return;
         if (e.a < 0) { const used = ixDays(v.date, fy.end) + 1; if (used >= 180) r.full = tdR2(r.full - e.a); else r.half = tdR2(r.half - e.a); }
@@ -13229,7 +13234,7 @@ async function tdsBooksFromTally() {
   if (!recv.length) return toast('No TDS Receivable ledger found in this company.', 'warn');
   try {
     const portal = ixRows(ix$('tdsPortalInput').value).slice(1).filter(c => TAN_RE.test(String(c[0]).toUpperCase())), M = {};
-    (await tdVouchers(fy.start, fy.end)).forEach(v => {
+    (await tdVouchersOf(state.ledgers.filter(l => recv.includes(l.name.toLowerCase())).map(l => l.name), fy.start, fy.end)).forEach(v => {
       const t = v.ents.filter(e => recv.includes(e.l.toLowerCase()) && e.a < 0); if (!t.length) return;
       const tds = tdR2(-t.reduce((s, e) => s + e.a, 0)), party = (v.ents.filter(e => e.a > 0 && !recv.includes(e.l.toLowerCase())).sort((a, b) => b.a - a.a)[0] || {}).l || v.party || '';
       if (!party) return;
@@ -13783,9 +13788,9 @@ function cpAnalyse({ L, L0, V, VT = [], bills, from, to, turn, gstin = {} }) {
   const p36 = Object.values(pay).filter(x => x.amt > 10000).sort((a, b) => b.amt - a.amt);
   add({ area: 'Income tax', title: 'Cash payments above ₹10,000 to one person in a day', law: 's.36(4) [40A(3)]: expense disallowed', cols: ['Date', 'Paid to (or expense head)', 'Cash paid', 'Vouchers'], rows: p36.map(x => [tdD(x.date), x.p, x.amt, x.vno.slice(0, 4).join(', ')]), amt: tdR2(p36.reduce((s, x) => s + x.amt, 0)), risk: tdR2(p36.reduce((s, x) => s + x.amt, 0)), fix: 'Pay by account-payee cheque, NEFT/RTGS/UPI. Exceptions (Rule) cover payments to banks/govt, agriculturists for produce, in villages without banks etc.: note the reason in narration. Limit is ₹35,000 for hire of goods carriages.' });
   const s269 = Object.values(rcpt).filter(x => x.amt >= 200000).sort((a, b) => b.amt - a.amt);
-  add({ area: 'Income tax', title: 'Cash received ₹2,00,000 or more from one person in a day', law: 'Cash receipt limit [269ST]: penalty equal to the amount [271DA]', cols: ['Date', 'Received from', 'Cash received', 'Entries'], rows: s269.map(x => [tdD(x.date), x.p, x.amt, x.n]), amt: tdR2(s269.reduce((s, x) => s + x.amt, 0)), risk: tdR2(s269.reduce((s, x) => s + x.amt, 0)), fix: 'The limit applies per person per day, per transaction and per event (one bill split over days still counts). Take such amounts through the bank only.' });
+  add({ area: 'Income tax', title: 'Cash received ₹2,00,000 or more from one person in a day', law: 'Cash receipt limit [s.186 of the Income-tax Act, 2025; s.269ST of 1961]: penalty equal to the amount [s.451; s.271DA of 1961]', cols: ['Date', 'Received from', 'Cash received', 'Entries'], rows: s269.map(x => [tdD(x.date), x.p, x.amt, x.n]), amt: tdR2(s269.reduce((s, x) => s + x.amt, 0)), risk: tdR2(s269.reduce((s, x) => s + x.amt, 0)), fix: 'The limit applies per person per day, per transaction and per event (one bill split over days still counts). Take such amounts through the bank only.' });
   const l20 = [...Object.values(loanIn).map(x => ({ ...x, d: 'Accepted' })), ...Object.values(loanOut).map(x => ({ ...x, d: 'Repaid / given' }))].filter(x => x.amt >= 20000).sort((a, b) => b.amt - a.amt);
-  add({ area: 'Income tax', title: 'Loans or deposits taken / repaid in cash (₹20,000 or more)', law: 'Cash loan limits [269SS / 269T]: penalty equal to the amount [271D / 271E]', cols: ['Party', 'Direction', 'Cash total', 'Entries'], rows: l20.map(x => [x.p, x.d, tdR2(x.amt), x.n]), amt: tdR2(l20.reduce((s, x) => s + x.amt, 0)), risk: tdR2(l20.reduce((s, x) => s + x.amt, 0)), fix: 'Loans and deposits must move by account-payee cheque/draft or bank transfer. Check whether these are really loans (and not trade advances).' });
+  add({ area: 'Income tax', title: 'Loans or deposits taken / repaid in cash (₹20,000 or more)', law: 'Cash loan limits [s.185 / s.188 of the Income-tax Act, 2025; s.269SS / 269T of 1961]: penalty equal to the amount [s.450 / s.453; s.271D / 271E of 1961]', cols: ['Party', 'Direction', 'Cash total', 'Entries'], rows: l20.map(x => [x.p, x.d, tdR2(x.amt), x.n]), amt: tdR2(l20.reduce((s, x) => s + x.amt, 0)), risk: tdR2(l20.reduce((s, x) => s + x.amt, 0)), fix: 'Loans and deposits must move by account-payee cheque/draft or bank transfer. Check whether these are really loans (and not trade advances).' });
 
   // ---------- TDS: payees over the threshold with no TDS in their vouchers ----------
   const tds = {}, isTds = e => cpCat(e.l) === 'duty' && /\btds\b|tax deducted/i.test(e.l);
@@ -13917,7 +13922,7 @@ function cpAnalyse({ L, L0, V, VT = [], bills, from, to, turn, gstin = {} }) {
     if (dr > 0) { const p = other(v, 'cr'); if (p && !/^(capital|cash|sales|inc)$/.test(cpCat(p))) { (yr[p] = yr[p] || { p, in: 0, out: 0 }).in += dr; } }
     if (cr > 0) { const p = other(v, 'dr'); if (p && !/^(capital|cash|purchase|dexp|iexp|duty)$/.test(cpCat(p))) { (yr[p] = yr[p] || { p, in: 0, out: 0 }).out += cr; } } });
   const big = Object.values(yr).filter(x => x.in >= 200000 || x.out >= 200000).sort((a, b) => Math.max(b.in, b.out) - Math.max(a.in, a.out));
-  add({ area: 'Income tax', title: 'Cash with one party ₹2,00,000 or more in the year', law: 'Check each receipt is not part of one transaction or event [269ST]; loans / deposits in cash [269SS / 269T]', cols: ['Party', 'Cash received', 'Cash paid'], rows: big.map(x => [x.p, tdR2(x.in), tdR2(x.out)]), amt: tdR2(big.reduce((s, x) => s + x.in + x.out, 0)), sev: big.length ? 'review' : 'ok', fix: 'Several receipts for one bill or one event are counted together under s.269ST even when each day is below ₹2 lakh. Pay and collect such amounts through the bank.' });
+  add({ area: 'Income tax', title: 'Cash with one party ₹2,00,000 or more in the year', law: 'Check each receipt is not part of one transaction or event [s.186 of the Income-tax Act, 2025; s.269ST of 1961]; loans / deposits in cash [s.185 / s.188; s.269SS / 269T of 1961]', cols: ['Party', 'Cash received', 'Cash paid'], rows: big.map(x => [x.p, tdR2(x.in), tdR2(x.out)]), amt: tdR2(big.reduce((s, x) => s + x.in + x.out, 0)), sev: big.length ? 'review' : 'ok', fix: 'Several receipts for one bill or one event are counted together under s.186 (s.269ST of 1961) even when each day is below ₹2 lakh. Pay and collect such amounts through the bank.' });
   return C;
 }
 
@@ -20971,8 +20976,7 @@ function p2uHtml() {
     ${extra.length ? `<div class="p2u-note">${extra.join(' · ')}</div>` : ''}
     <div class="p2u-bar"><div class="p2u-seg">${[['all', 'All'], ['enter', 'To enter'], ['todo', 'Problems'], ['ok', 'Matched']].map(([k, t]) => `<button type="button" class="${P2U.f === k ? 'on' : ''}" onclick="P2U.f='${k}';P2U.pg=1;p2uPaint()">${t}</button>`).join('')}</div>
       <input class="p2u-q" placeholder="Search supplier, bill no., GSTIN" value="${tdH(P2U.q)}" oninput="P2U.q=this.value;P2U.pg=1;p2uPaint(true)">
-      <span class="p2u-sp"></span><button type="button" class="p2u-b" onclick="p2uXlsx()">Download Excel</button><button type="button" class="p2u-b" ${S.enter ? '' : 'disabled'} onclick="p2Push(true)" title="Import by hand: Gateway of Tally → Import → Vouchers">XML</button>
-      <button type="button" class="btn primary p2u-push" ${S.enter && P2.checked && state.live && !P2.busy ? '' : 'disabled'} onclick="p2Push()" title="${S.enter ? `${S.enter} bill(s), ₹${fmt(S.enterAmt)}: ${tdWords(S.enterAmt)}` : ''}">Push ${S.enter || ''} to Tally</button></div>
+      <span class="p2u-sp"></span><button type="button" class="p2u-b" onclick="p2uXlsx()">Download Excel</button><span class="p2u-sp" style="flex:0"></span></div>
     <div class="p2u-tw"><table class="p2u-t"><thead><tr><th style="width:34px"><input type="checkbox" ${V.some(r => r.st === 'enter') && V.filter(r => r.st === 'enter').every(r => r.o.tick) ? 'checked' : ''} onchange="p2uTickAll(this.checked)"></th><th>Supplier</th><th>Bill no.</th><th>Date</th><th class="n">GST in 2B</th><th class="n">GST in Tally</th><th>Status</th><th>What to do</th><th></th></tr></thead><tbody>
     ${V.map(r => `<tr><td>${r.st === 'enter' ? `<input type="checkbox" ${r.o.tick ? 'checked' : ''} onchange="P2.inv[${r.i}].tick=this.checked;p2Render()">` : ''}</td><td><b>${tdH(r.nm || '')}</b><small>${tdH(r.g || '')}</small></td><td>${tdH(String(r.no || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / '))}</td><td>${tdD(r.d)}</td><td class="n">${r.p ? fmt(r.p) : '–'}</td><td class="n">${r.b ? fmt(r.b) : '–'}</td><td>${pill(r.st)}${r.cg ? '<div style="margin-top:4px"><span class="p2u-pill mute"><i></i>Capital goods</span></div>' : ''}</td><td class="p2u-todo">${typeof rxTodoCell === 'function' ? rxTodoCell(r) : tdH(r.todo)}</td><td class="p2u-act">${act(r)}</td></tr>`).join('') || `<tr><td colspan="9" class="p2u-none">Nothing here.</td></tr>`}</tbody></table></div>
     <div class="p2u-foot"><span>Show <select onchange="P2U.per=+this.value;P2U.pg=1;p2uPaint()">${[10, 25, 50, 100].map(n => `<option${n === P2U.per ? ' selected' : ''}>${n}</option>`).join('')}</select> bills per page · ${L.length} bill(s)</span>
@@ -21840,7 +21844,7 @@ function odHdrPaint() { try {
   if (tab === 'tab-gstr2b' && typeof P2 !== 'undefined' && P2.inv && P2.inv.length) {
     const I = P2.inv.filter(o => o.st !== 'dup'), n = I.length, t = I.filter(o => o.st === 'tally').length, sel = I.filter(o => o.tick).length, chk = I.filter(o => o.st === 'check').length;
     h = odHdrBar({ label: 'Bills in Tally', val: t, max: n, left: sel ? `${sel} to push` : (chk ? `${chk} to check` : 'nothing to push'), tip: 'Bills of this 2B / 2A already entered in Tally' })
-      + (sel ? `<button class="btn primary od-hb-go" onclick="(document.getElementById('p2Wf')||document.getElementById('tab-gstr2b')).scrollIntoView({behavior:'smooth',block:'start'})">Review &amp; push ${sel} bill${sel === 1 ? '' : 's'} <span aria-hidden="true">›</span></button>` : '');
+      + (sel ? `<button class="btn od-hb-go" onclick="(document.getElementById('p2Wf')||document.getElementById('tab-gstr2b')).scrollIntoView({behavior:'smooth',block:'start'})">Review ${sel} bill${sel === 1 ? '' : 's'} <span aria-hidden="true">›</span></button>` : '');
   } else if (tab === 'tab-bank' && typeof state !== 'undefined' && state.bankRows && state.bankRows.length) {
     const R = state.bankRows, m = R.filter(r => r.ledger !== 'Suspense A/c').length, s = R.length - m;
     h = odHdrBar({ label: 'Rows with a ledger', val: m, max: R.length, left: s ? `${s} still in Suspense` : 'none in Suspense', tip: 'Bank rows matched to a ledger; the rest go to Suspense A/c' })
@@ -22427,7 +22431,7 @@ try { if (typeof P2I_BLOCK !== 'undefined') {
 // ---- UX: GST 2B page · today's steps, clearer short reasons, header button target, default section order ----
 // Presentation only: reads p2uRows / p2uStats / P2W; never pushes, never reads Tally.
 function uxGoBar() { const b = document.querySelector('#p2uMain .p2u-bar') || ix$('p2u'); if (!b) return; b.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const p = [...b.querySelectorAll('button')].find(x => /^Push\b/.test(x.textContent.trim())); if (p) { p.classList.remove('ux-flash'); void p.offsetWidth; p.classList.add('ux-flash'); } }
+  const p = [...document.querySelectorAll('button')].find(x => /^Push \d/.test(x.textContent.trim()) && x.offsetParent); /* the one Push button, in the bar that stays in view */ if (p) { p.classList.remove('ux-flash'); void p.offsetWidth; p.classList.add('ux-flash'); } }
 function uxFilter(f) { P2U.f = f; P2U.pg = 1; p2uPaint(); setTimeout(() => { const t = document.querySelector('#p2uMain .p2u-bar'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }
 function uxStepsHtml() { if (!P2.inv || !P2.inv.some(o => o.src === '2B')) return '';
   const R = p2uRows(), S = p2uStats(R), nfS = new Set(S.nf.map(r => r.g)).size, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
@@ -22448,7 +22452,7 @@ function uxStepsHtml() { if (!P2.inv || !P2.inv.some(o => o.src === '2B')) retur
     while (i < s.length) { re.lastIndex = i; const m = re.exec(s); if (m) { let d = 0, j = i + m[0].indexOf('('); for (; j < s.length; j++) { if (s[j] === '(') d++; else if (s[j] === ')' && --d === 0) break; } if (d === 0) { i = j + 1; continue; } } out += s[i++]; } return out; };
   rxShort = function (text) { return _r.call(this, strip(text)); }; })();
 // header "Review & push N bills": the old target (#p2Wf) is hidden, so the click did nothing; go to the bills list's push bar
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.od-hb-go'); if (!b || !/push/i.test(b.textContent)) return; e.preventDefault(); e.stopPropagation(); uxGoBar(); }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.od-hb-go'); if (!b || !/push|review/i.test(b.textContent)) return; e.preventDefault(); e.stopPropagation(); uxGoBar(); }, true);
 // default order of the 2B page sections (only when the user has not arranged them by dragging)
 const UX_ORD2B = ['rxCard', 'p2uItcF', 'p2uLet', '180-day-follow-up-supplier-payments', 'p2uSup', 'p2uReg', 'p2uSet', 'p2uAdv'];
 (() => { if (typeof odOrdApply !== 'function') return; const _a = odOrdApply; odOrdApply = function (tab) { const r = _a.apply(this, arguments);
@@ -24092,7 +24096,7 @@ async function pdPushAll() { const g = Object.values(mbBanks).reduce((t, x) => t
   // the transfer note and the voucher type in the statement table (they were only on the old analyser screen)
   const _r = pdRenderRows; pdRenderRows = function () { const out = _r.apply(this, arguments);
     try { const b = pdLast && mbBanks[pdLast], tb = ix$('pdTable'); if (b && tb) { const hr = tb.querySelector('thead tr'); if (hr && !hr.querySelector('.pd-type')) { const th = document.createElement('th'); th.className = 'pd-type'; th.textContent = 'Type'; hr.children[6].after(th); }
-        const vis = b.rows.map((r, i) => ({ r, i })).filter(({ r }) => (!b.from || r.date >= b.from) && (!b.to || r.date <= b.to)), q = (ix$('pdOnly').value || ''), V = vis.filter(({ r }) => !q || (q === 'flag' ? (r.gap || (r.flags || []).length || r.score < 0.75) : q === 'sus' ? /suspen[cs]/i.test(r.ledger) : true)), pg = odPaged('pd', V);
+        const vis = b.rows.map((r, i) => ({ r, i })).filter(({ r }) => (!b.from || r.date >= b.from) && (!b.to || r.date <= b.to)), q = (ix$('pdOnly').value || ''), V = vis.filter(({ r }) => !q || (q === 'flag' ? (r.gap || (r.flags || []).length || r.score < 0.75 || /suspen[cs]/i.test(r.ledger || '')) : q === 'sus' ? /suspen[cs]/i.test(r.ledger) : true)), pg = odPaged('pd', V);
         [...tb.querySelectorAll('tbody tr')].forEach((tr, k) => { const it = pg[k]; if (!it || tr.querySelector('td.pd-type')) return; const { r, i } = it, td = document.createElement('td'); td.className = 'pd-type';
           td.innerHTML = `<select aria-label="Voucher type" onchange="mbBanks['${escXml(pdLast).replace(/'/g, "\\'")}'].rows[${i}].type=this.value">${['Receipt', 'Payment', 'Contra', 'Journal'].map(t => `<option${t === (r.type || (r.dep ? 'Receipt' : 'Payment')) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
           const c = tr.children[6]; if (c) c.after(td);
