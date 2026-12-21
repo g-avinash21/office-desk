@@ -22492,6 +22492,9 @@ function tmFind() { const out = [], B = ((P2.hist && P2.hist.bills) || []).filte
   const ord = { bad: 0, warn: 1 }; return out.sort((a, b) => ord[TM_TYPE[a.t][1]] - ord[TM_TYPE[b.t][1]] || String(a.party).localeCompare(String(b.party))); }
 function tmKey(v) { return (v.vt || '') + '|' + (v.vno || '') + '|' + (v.vd || ''); }
 function tmHead(l) { const L = ((P2.led && P2.led.byName) || {})[String(l).toLowerCase()] || {}, h = (L.h || '') + ' ' + l;
+  // a line is tax only if its ledger is under Duties & Taxes (21 Dec 2026: "IGST PUR @18%" is a purchase ledger, not tax);
+  // a ledger Tally did not list is judged by name, and a name with purchase / sales / expense words is never tax
+  if (L.n ? !L.duty : /\b(pur|purc?h?|purchases?|sales?|exp|expenses?|inward|local|inter ?state|taxable|exempt|nil)\b/i.test(String(l))) return '';
   return /integrated|\bigst\b/i.test(h) ? 'ig' : /central|\bcgst\b/i.test(h) ? 'cg' : /state tax|\bsgst\b|\butgst\b/i.test(h) ? 'sg' : /\bcess\b/i.test(h) ? 'ce' : ''; }
 function tmLineCheck(o, v, E) { const out = [], inter = o.g.slice(0, 2) !== tmCo(), T = { ig: 0, cg: 0, sg: 0, ce: 0 }; E.forEach(e => { const h = tmHead(e.l); if (h) T[h] += Math.abs(+e.a || 0); });
   const tax = tdR2(T.ig + T.cg + T.sg + T.ce), two = tdR2((o.parts || []).reduce((s, p) => s + p.ig + p.cg + p.sg + p.ce, 0)), vt = `${v.vt} ${v.vno}`;

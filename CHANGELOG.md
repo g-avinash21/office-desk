@@ -4,6 +4,7 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-21
 
+- Mistakes in Tally / "GST differs from 2B": only ledgers under Duties & Taxes count as GST. A purchase ledger whose name has IGST / CGST / SGST in it (e.g. "IGST PUR @18%") was counted as tax, so a correct bill showed "GST in Tally ₹3,063.52, in the 2B ₹467.32" (Value Mart, Pluxee 2159). The same fix applies to the "Wrong tax type" check.
 - Letters: the invoice value of bills dated into a later month is read from Tally in the same small read as their GST (the supplier's line in the voucher), so it no longer shows "Not known" (Megha Enterprises 3171: ₹1,575). If a value is still not known, the total says "+ not known" instead of looking complete.
 - Letter subject shortened to "Invoices not reflected in our GSTR-2B".
 - Letters to suppliers (2B page and 2A follow-up): the main button now saves a Zip with one PDF per supplier (001_Supplier.pdf, 002_…), so each letter can be e-mailed on its own. "All in one Word file" and "All in one PDF" stay as the other choices.
