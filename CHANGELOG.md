@@ -4,6 +4,7 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-21
 
+- "How it helps": every screen (except Home) shows one plain line under its purpose on how it helps. The first time an option or button is clicked, a small note beside it says how it helps, then fades after 5 seconds; the same note stays as its tooltip. Nothing blocks the click; Esc hides it. The screen-count numbers beside the menu are hidden.
 - Finished the rest of the review:
   - One Push button on the 2B page (the bar that stays in view); the list bar keeps Download Excel; the header button reads "Review N bills".
   - Cash rules cite the Income-tax Act, 2025 with the 1961 section alongside: s.185 (269SS), s.186 (269ST), s.188 (269T); penalties s.450 (271D), s.451 (271DA), s.453 (271E). The cash-deposit flag now says "check the source of the cash and the SFT reporting".

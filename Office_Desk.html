@@ -5083,7 +5083,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.21 · Updated on 21-12-2026 18:28 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.21 · Updated on 21-12-2026 20:14 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -26356,5 +26356,132 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
 html body .td-seg .td-seg-radio input:checked+.td-seg-name,html body .seg-tabs button.active,html body .uv-mode-btn.active{color:var(--mint-surface,#fff)!important}
 html body .td-seg:not(.od-slide-on) .td-seg-radio input:checked+.td-seg-name,html body .seg-tabs:not(.od-slide-on) button.active{background:var(--mint-ink,var(--foreground))!important}
 </style>
+<style>.td-count{display:none!important}.od-why{display:block;margin-top:2px;font-size:12px;color:var(--muted-foreground)}.od-why-tip{position:absolute;z-index:9999;max-width:330px;padding:7px 10px;border-radius:8px;background:var(--popover,var(--card));color:var(--popover-foreground,var(--foreground));border:1px solid var(--border);box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:12.5px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s}.od-why-tip.on{opacity:1}@media (prefers-reduced-motion:reduce){.od-why-tip{transition:none}}</style>
+<script>
+// ---- Why use this (21 Dec 2026): one plain line on how a screen or an option helps; shown quietly, never blocks a click ----
+const OD_WHY = {
+  pdf: 'Saves typing every bank line by hand: each line gets its ledger, and transfers between own accounts become one Contra.',
+  mb: 'A quick look at many statements before posting: big credits and repeat parties stand out.',
+  brs: 'Shows exactly which entries are missing or extra in Tally, so the bank balance in the books matches the passbook.',
+  suspense: 'Clears Suspense by finding the real party and bill, so the year can close without parked amounts.',
+  bank: 'Matches each bank line to a ledger by its words, so the same narration always goes to the same ledger.',
+  splitter: 'Makes and pushes many vouchers in one go, after checking each one, instead of entering them one by one.',
+  bulk: 'Books a month of UPI or counter sales with the GST split correctly, without typing each day.',
+  mexp: 'Rent, salary and other fixed costs are entered for every month at once, so no month is missed.',
+  daybook: 'Fixes many wrong vouchers at once (ledger, date, type) instead of opening each one in Tally.',
+  gabs: 'Shows month by month where the filed GSTR-3B and the books differ, before the department asks.',
+  gstr2b: 'Saves typing every purchase bill, never enters one twice, and writes to the suppliers who missed a bill, so ITC is not lost.',
+  n2a: 'Watches bills not yet uploaded by suppliers, so ITC is not lost after 180 days or the s.16(4) date.',
+  a2x: 'Gives the 2A as one line per invoice in Excel with working formulas, ready to check or import.',
+  stage: 'Checks each purchase bill (GSTIN, tax, duplicate) before it reaches Tally, so mistakes never get in.',
+  gstrrecon: 'Tells which purchase bills are safe for ITC and which are not yet on the portal.',
+  gstr1: 'Catches sales reported in GSTR-1 but not booked, or booked but not reported.',
+  gret: 'One view of outward supplies: what was reported, what was paid, what is in the books.',
+  gyc: 'Matches the portal\'s cash, credit and liability ledgers with Tally for a clean GST year-end.',
+  it2025tds: 'Works out TDS on every payment with the right section and rate, and catches up missed deductions with interest.',
+  tds26as: 'No TDS credit is lost: you see which customer\'s TDS is missing in the books or in 26AS, and whom to ask.',
+  advtax: 'Tells what tax to pay by each instalment date and the interest if one is missed.',
+  dues: 'Who owes how much and since when, with reminders ready to send.',
+  fifo: 'Settles on-account payments against the oldest bills, so outstandings in Tally become bill-wise and correct.',
+  msme: 'Shows which MSME bills to pay before the year end, so the expense is not disallowed (s.43B(h) of 1961).',
+  vfs: 'Prepares the Balance Sheet, P&L and notes from Tally in the ICAI format, ready to print.',
+  depr: 'No working by hand: the WDV of each block and the depreciation journal for Tally come out together, so books and the tax working agree.',
+  comp: 'Finds what usually draws a notice or an audit remark, with the section and the fix, before the auditor does.',
+  pdft: 'Client PDFs never leave this computer: no website upload is needed for merging, unlocking or compressing.',
+  history: 'A wrong push is never a disaster: find it here and undo it in one click.',
+  mcp: 'Nothing an AI prepares reaches Tally until a person approves it here.'
+};
+const OD_WHY_OPT = {
+  // Bank
+  'bank ledger in tally': 'Pick the bank ledger from Tally, so every entry posts to the right account.',
+  'is the pdf password protected?': 'Most bank PDFs open with a password (often PAN or date of birth). Give it once here.',
+  'read again': 'Reads the statement afresh after a change, for example a new password or bank.',
+  'learn from tally books': 'Looks at how past entries were posted in Tally, so the same narration gets the same ledger.',
+  'confirm current rows & learn': 'Saves your corrections, so next month these lines are posted right by themselves.',
+  'mark reconciled': 'Fills the bank date, so these entries show as reconciled in Tally\'s Bank Reconciliation.',
+  'auto narration': 'Writes a clear narration from the bank line, so anyone can trace the entry later.',
+  'every line to suspense': 'Posts every line to Suspense first, for when the parties are not known yet. Clear it later in Suspense clearing.',
+  'needs attention': 'Shows only lines that need a look: unclear ledger, Suspense, or a balance that does not add up.',
+  'fetch from tally': 'Reads the latest figures from Tally, so the working is never on old data.',
+  'reconcile': 'Matches both sides and lists only what differs.',
+  'match window (days)': 'How many days apart a bank line and a Tally entry may be and still match.',
+  'push missing to tally': 'Posts the passbook entries that are not in Tally. The passbook is final.',
+  'delete duplicates in tally': 'Removes entries that are in Tally twice. Only the ones you tick are removed.',
+  'make one contra': 'Turns a transfer between own accounts, booked twice, into one Contra.',
+  'scan tally': 'Looks for transfers between own accounts that are not booked as Contra.',
+  'find matches in tally': 'Finds the party and bill each Suspense receipt belongs to.',
+  'approve clear winners': 'Approves only the matches where there is one clear answer. Doubtful ones stay for you.',
+  'post approved to tally': 'Moves the approved receipts out of Suspense to the right party.',
+  'match bank lines to ledgers': 'Gives each bank line a ledger by its words, and remembers it for next time.',
+  'gst on bank charges': 'Office rule: no ITC on bank charges, so keep this on No GST unless told otherwise.',
+  // Vouchers
+  'generate batch': 'Builds all the vouchers on screen first, so you can check them before anything goes to Tally.',
+  'push selected to tally': 'Sends only the ticked vouchers to Tally.',
+  'undo last push': 'Takes back the last lot sent to Tally, if something was wrong.',
+  'locked before (books closed)': 'No voucher is made before this date, so closed periods stay untouched.',
+  'create missing ledgers': 'Makes any ledger that is not in Tally yet, so the push does not fail.',
+  'compute gst': 'Splits each day\'s total into taxable value and GST at the chosen rate.',
+  'push sales to tally': 'Sends the day-wise sales with their GST to Tally in one go.',
+  'generate vouchers': 'Makes the month-wise expense entries on screen to check first.',
+  'load day book from tally': 'Brings the vouchers of the period here, so many can be fixed at once.',
+  'replace ledger': 'Moves the ticked vouchers from one ledger to another in one go.',
+  'set date': 'Gives all ticked vouchers the same new date.',
+  'change type': 'Changes the voucher type of the ticked vouchers, for example Journal to Payment.',
+  'run negative cash check': 'Finds days when cash in hand went below zero, which an auditor will question.',
+  'preview merge': 'Shows what will move before two duplicate ledgers are merged.',
+  // GST
+  'check in tally': 'Finds which 2B bills are already in Tally, so nothing is entered twice.',
+  'check unpaid bills': 'Lists bills unpaid for 180 days, whose ITC must be reversed (Rule 37).',
+  'gst difference allowed ₹': 'A bill with GST within this many rupees of the 2B still counts as a match.',
+  'date difference allowed days': 'A bill dated within this many days of the 2B still counts as a match.',
+  'fixed asset ledger for capital goods': 'Capital goods go to this asset ledger, not to purchases.',
+  'voucher date in tally': 'Choose whether the voucher date is the invoice date or the month end.',
+  'fetch books from tally': 'Reads the sales, purchases and tax ledgers of the year from Tally to set against the 3B.',
+  'stop reading': 'Stops the Tally read at once if it is taking too long.',
+  'download excel': 'Saves the working as Excel with formulas, so the figures can be checked.',
+  'names from tally': 'Fills party names from Tally ledgers by GSTIN.',
+  'stage & validate': 'Checks every bill before it can be approved.',
+  'approve all ready': 'Approves only the bills that passed every check.',
+  'push approved': 'Sends only approved bills to Tally.',
+  'read purchases from tally': 'Reads the purchase bills so the ones not in 2A or 2B can be followed up.',
+  // TDS and income tax
+  'auto-compute & catch-up': 'Works out TDS on each payment, including ones where TDS was missed earlier in the year.',
+  'reconcile 26as': 'Sets 26AS against the TDS receivable in the books, party by party.',
+  'post missing / diff tds journals': 'Books the TDS that is in 26AS but missing in the books.',
+  'work out fee': 'Late fee for a late TDS statement, worked out from the filing date.',
+  // Parties
+  'find unpaid bills': 'Lists sales bills with no receipt against them.',
+  'run fifo allocation': 'Knocks off payments against the oldest bills first.',
+  'compute ageing': 'Shows each MSME bill\'s age and which ones cross 45 days.',
+  // Reports
+  'scan books in tally': 'Runs all the audit checks on the year\'s books.',
+  'find unused ledgers': 'Lists ledgers with no entries and no balance, which can be removed.',
+  'compute': 'Works out depreciation for every block from the figures above.',
+  'tally journal xml': 'Makes the depreciation journal for Tally.',
+  'block ceased': 'Y when every asset of the block was sold: no depreciation, the balance is a short-term capital loss (s.74(3) of the Income-tax Act, 2025; s.50(2) of 1961).',
+  'balance sheet': 'Shows the Balance Sheet in the ICAI format.',
+  'profit & loss': 'Shows the Profit and Loss account in the ICAI format.',
+  'notes': 'Shows the notes to accounts behind each figure.',
+  // Tools
+  'refresh history': 'Reloads the list of everything sent to Tally.',
+  'save as pdf': 'Saves the screen as a PDF to file or send.',
+  'excel (=sum)': 'Saves as Excel with SUM formulas, so totals can be checked.'
+};
+function odWhyKey(t) { return String(t || '').replace(/^\d+\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function odWhyOf(el) { const lab = el.closest('label'), f = el.closest('.field'), t = odWhyKey((lab && lab.textContent) || (f && f.querySelector('label') && f.querySelector('label').textContent) || el.textContent || el.value || '');
+  if (OD_WHY_OPT[t]) return OD_WHY_OPT[t]; const k = Object.keys(OD_WHY_OPT).find(k => k.length > 5 && t.startsWith(k)); return k ? OD_WHY_OPT[k] : ''; }
+// the screen line: under the purpose, small and muted
+function odWhyScreen(id) { const sec = ix$('tab-' + id); if (!sec) return; const p = sec.querySelector('.td-purpose p'); if (!p) return; let w = p.parentNode.querySelector('.od-why');
+  const t = OD_WHY[id]; if (!t) { if (w) w.remove(); return; } if (!w || w.parentNode !== p) { if (w) w.remove(); w = document.createElement('small'); w.className = 'od-why'; p.appendChild(w); } w.textContent = 'How it helps: ' + t; }
+// an option: the line shows once, beside it, the first time it is clicked; the same line stays as its tooltip
+(() => { let tip = null, tm = 0; const seen = (() => { try { return JSON.parse(localStorage.getItem('odWhySeen') || '{}'); } catch (e) { return {}; } })();
+  const show = (el, txt) => { if (!tip) { tip = document.createElement('div'); tip.className = 'od-why-tip'; tip.setAttribute('role', 'status'); document.body.appendChild(tip); }
+    tip.textContent = txt; const r = el.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(innerWidth - 340, r.left)) + 'px'; tip.style.top = (r.bottom + 6 + scrollY) + 'px'; tip.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => tip.classList.remove('on'), 5000); };
+  document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('button, label, input[type=checkbox], input[type=radio], select'); if (!el || el.closest('#tab-overview, #tab-deadlines, #tab-guide, .od-why-tip')) return;
+    const txt = odWhyOf(el); if (!txt) return; if (!el.title) el.title = txt; const k = odWhyKey(el.textContent || el.value || '').slice(0, 60) || txt.slice(0, 40); if (seen[k]) return; seen[k] = 1; try { localStorage.setItem('odWhySeen', JSON.stringify(seen)); } catch (er) {} show(el, txt); }, true);
+  document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('button, label, select'); if (!el || el.title || el.dataset.whyDone) return; el.dataset.whyDone = 1; const t = odWhyOf(el); if (t) el.title = t; }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tip) tip.classList.remove('on'); }); })();
+(() => { if (typeof showTab !== 'function') return; const _s = showTab; showTab = function (id) { const r = _s.apply(this, arguments); try { setTimeout(() => odWhyScreen(id), 0); } catch (e) {} return r; }; })();
+</script>
 </body>
 </html>
