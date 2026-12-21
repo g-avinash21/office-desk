@@ -20625,7 +20625,9 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try {
   const kit = { ...LK_G2B, key: 'p2', tab: 'tab-gstr2b', file: 'GSTR2B_vendor_follow_up',
     desc: 'Made from the 2B check above: bills in Tally that are not in GSTR-2B, and GSTR-2A bills the 2B left out. One letter per supplier: copy it as e-mail or WhatsApp message, or save as PDF. For older bills still not uploaded (180 days, s.16(4) last date), use <a href="#" onclick="showTab(\'n2a\');return false">Not in 2A · 180 days</a>.',
     empty: () => P2.inv.some(o => o.src === '2B') && P2.checked ? 'No supplier needs a letter: every bill is in GSTR-2B.' : 'Load the GSTR-2B and let Tally be checked: letters are made from the result.',
-    groups: () => { const keep = GrAppState.results; GrAppState.results = p2LetterRows(); try { const per = p2Period(); return LK_G2B.groups().map(g => ({ ...g, per })); } finally { GrAppState.results = keep; } } };
+    groups: () => { const keep = GrAppState.results, S0 = typeof p2Stage === 'function' ? p2Stage() : null, M0 = S0 && S0.M, a0 = M0 ? spIso(new Date(M0.getFullYear(), M0.getMonth(), 1)) : '', z0 = M0 ? spIso(new Date(M0.getFullYear(), M0.getMonth() + 1, 0)) : '';
+      // follow-up letters only for bills dated in the 2B month (21 Dec 2026); a bill whose date is not known is kept so it is not missed
+      GrAppState.results = p2LetterRows().filter(r => !M0 || !r.docDate || (r.docDate >= a0 && r.docDate <= z0)); try { const per = p2Period(); return LK_G2B.groups().map(g => ({ ...g, per })); } finally { GrAppState.results = keep; } } };
   lkMount(kit);
   const st = document.createElement('style'); st.textContent = '.n2fu-act{white-space:normal!important;min-width:120px}.n2fu-act .btn{display:block;width:100%;margin:2px 0;white-space:nowrap}'; document.head.appendChild(st);
   const _r = p2Render; p2Render = function () { const r = _r.apply(this, arguments); try { lkRender('p2'); } catch (e) {} return r; };
