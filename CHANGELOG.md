@@ -4,6 +4,7 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-21
 
+- Letter subject shortened to "Invoices not reflected in our GSTR-2B".
 - Letters to suppliers (2B page and 2A follow-up): the main button now saves a Zip with one PDF per supplier (001_Supplier.pdf, 002_…), so each letter can be e-mailed on its own. "All in one Word file" and "All in one PDF" stay as the other choices.
 - Rephrase button removed: wording now changes by itself. Each supplier gets one of the three wordings, and a reminder moves to the next one. Figures, dates and sections never change.
 - Letters to suppliers on the 2B page: only bills dated in the 2B month are written about (for the Nov 2026 2B, bills of 1 to 30 Nov). Older bills are left to their own month's letters; a bill whose date is not known is kept so it is not missed.
