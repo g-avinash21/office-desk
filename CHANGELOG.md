@@ -2,6 +2,12 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-21
+
+- GSTR-2B → Tally: the line under the figures said "Checking Tally for bills already entered…" even when no check was running. It now shows the check's progress while it runs (the dates being read), the reason in red with "Check again" if it failed, or "Check Tally now" if it has not run. The check also starts by itself as soon as Tally is connected with the 2B loaded, not only at the moment the file is loaded.
+- GSTR-2B → Tally: the check for bills already entered is faster. Tally now leaves out sales, receipts, payments, contras and credit notes before sending, so a whole month is read at once instead of a week at a time. Journals and other types are still read (a bill may be booked as a Journal). If a month is slow it is read a week at a time; if Tally does not take the filter, or a month comes back empty, that month is read the old way, so no bill already in Tally is missed.
+- This month's work: "Write to suppliers" stays locked until every step before it is done (Tally checked, held bills cleared, bills pushed). The Letters fold and the Letter buttons on each bill open only then, so no supplier is written to about a bill that is already in Tally or not yet checked.
+
 ## 2026-12-20
 
 - Bank statements: an ATM line that is a charge ("GST @18% on ATM withdrawal Chr", ATM fee, decline charge) goes to Bank Charges / GST on bank charges as a Payment, never to Cash as a Contra. Real ATM withdrawals still go to Cash.
