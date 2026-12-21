@@ -20594,6 +20594,14 @@ function p2LetterRows() { const mon = p2Period(), rows = [];
   P2.inv.filter(o => o.follow).forEach(o => { const tax = tdR2(o.parts.reduce((s, p) => s + p.ig + p.cg + p.sg, 0)); rows.push({ bucket: 'BOOKS_ONLY', ctin: o.g, tradeName: o.nm || p2Party(o).n, rawDocNo: o.no, docDate: o.d, booksTax: tax, portalTax: 0, diffTax: tax }); });
   // bills in Tally that are in neither the 2A nor the 2B, as listed on the 2B screen (Dec 2026): every one gets a letter
   const seen = new Set(rows.map(r => (r.ctin || r.tradeName) + '|' + grCore(String(r.rawDocNo || '')))), in2A = new Set(P2.inv.filter(o => o.src === '2A').map(o => o.g + '|' + grCore(String(o.no || ''))));
+  // bills the office has already entered but dated into a later month because they were not in the 2B (e.g. a 5-Nov bill
+  // posted on 1-Dec): still in Tally, still in neither the 2A nor the 2B, so they get a letter too (Dec 2026)
+  try { const S = typeof p2Stage === 'function' ? p2Stage() : null, M = S && S.M; if (M) { const mEnd = spIso(new Date(M.getFullYear(), M.getMonth() + 1, 0)), lo = x => p2Loose(String(x || ''));
+      const two = P2.inv.filter(o => o.src === '2B' || o.src === '2A'), inv = new Set(two.map(o => o.g + '|' + lo(o.no))), invF = new Set(two.map(o => o.g + '|' + p2Fy(o.no)));
+      ((P2.hist && P2.hist.bills) || []).forEach(v => { if (!/purchase/i.test(v.vt || '') || !v.gst || !v.vd || v.vd <= mEnd || !v.d || v.d > mEnd) return;
+        const no = v.no || v.vno; if (!no || inv.has(v.gst + '|' + lo(no)) || invF.has(v.gst + '|' + p2Fy(no))) return;
+        const k = v.gst + '|' + grCore(String(no)); if (seen.has(k)) return; seen.add(k);
+        rows.push({ bucket: 'BOOKS_ONLY', ctin: v.gst, tradeName: v.party, rawDocNo: no, docDate: v.d, booksTax: 0, portalTax: 0, diffTax: 0, val: v.amt || null, taxUnk: true, vchDate: v.vd }); }); } } catch (e) { console.warn('letters: later-dated bills', e); }
   ((P2R.out && P2R.out.rows) || []).filter(r => r.bucket === 'BOOKS_ONLY' && r.docType !== 'CN').forEach(r => { const k = (r.ctin || r.tradeName) + '|' + grCore(String(r.rawDocNo || '').split(' / ')[0]);
     if (seen.has(k) || in2A.has(k)) return; seen.add(k); rows.push({ ...r, rawDocNo: String(r.rawDocNo || '').split(' / ')[0], booksTax: +r.booksTax || 0, portalTax: 0, diffTax: Math.abs(+r.booksTax || +r.diffTax || 0) }); });
   return rows; }
