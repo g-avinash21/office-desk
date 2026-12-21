@@ -17262,7 +17262,7 @@ function n2fuGroups() {
 // supplier address / e-mail / mobile and the client's own letterhead, from Tally (once)
 async function n2fuTally() {
   if (n2fuTally.done === (n2.co || state.company) || !state.live || n2fu.busy) return; n2fu.busy = true;
-  try { const txt = (el, sel) => [...el.querySelectorAll(sel)].map(e => e.textContent.trim()).filter(Boolean);
+  try { const txt = (el, sel) => [...el.querySelectorAll(sel)].map(e => e.textContent.replace(/[\s\u00a0]+/g, ' ').trim()).filter(Boolean); // Tally pads names with spaces / tabs: one space each
     const L = await tdCollection('Ledger', 'Name,Email,LedgerMobile,LedgerPhone,LedgerContact,Address,LedMailingDetails.Address,LedMailingDetails.MailingName,LedMailingDetails.State,LedMailingDetails.PinCode,PinCode,LedStateName'); n2fu.addr = {};
     L.querySelectorAll('LEDGER').forEach(l => { const n = l.getAttribute('NAME'); if (!n) return; const ad = [...new Set(txt(l, 'ADDRESS'))], pin = txt(l, 'PINCODE')[0] || '', stn = txt(l, 'STATE')[0] || txt(l, 'LEDSTATENAME')[0] || '';
       n2fu.addr[n] = { mail: txt(l, 'MAILINGNAME')[0] || '', ad: ad.concat([stn, pin].filter(Boolean).join(' - ') || []).filter(Boolean), email: txt(l, 'EMAIL')[0] || '', mob: (txt(l, 'LEDGERMOBILE')[0] || txt(l, 'LEDGERPHONE')[0] || '').replace(/[^\d+]/g, ''), contact: txt(l, 'LEDGERCONTACT')[0] || '' }; });
@@ -17292,11 +17292,11 @@ function n2fuLetter(g, ref) {
   if (S.has('Tax differs')) asks.push(`For the invoices marked <b>“GST differs in 2A”</b>, the tax you have reported differs from the tax charged on the invoice. Please amend them in your GSTR-1 (Table 9A) to match the invoice.`);
   if (S.has('Supplier not filed')) asks.push(`For the invoices marked <b>“Return not filed”</b>, the invoices are saved but your return for that period is not filed. Please file it at the earliest.`);
   if (S.has('No GSTIN')) asks.push(`We do not have your GSTIN on record for the invoices marked <b>“GSTIN not known”</b>. Please send us your GST registration certificate or GSTIN.`);
-  const to = [A.mail || g.party, ...(A.ad || [])].map(H).join('<br>') + (g.ctin ? `<br>GSTIN: ${H(g.ctin)}` : '');
+  const sq = x => H(String(x || '').replace(/[\s\u00a0]+/g, ' ').trim()), to = [`<span style="color:#c00000">${sq(A.mail || g.party)}</span>`, ...(A.ad || []).map(sq)].join('<br>') + (g.ctin ? `<br>GSTIN: ${H(g.ctin)}` : '');
   const head = `<div class="lh"><div class="lh-n">${H(C.from)}</div>${(co.ad || []).length ? `<div>${(co.ad || []).map(H).join(', ')}</div>` : ''}<div>${[co.gstin ? 'GSTIN: ' + H(co.gstin) : '', co.email ? 'E-mail: ' + H(co.email) : '', co.ph ? 'Phone: ' + H(co.ph) : ''].filter(Boolean).join(' · ')}</div></div>`;
-  const html = `${head}<table class="meta"><tr><td>Ref: ${H(ref)}</td><td style="text-align:right">Date: ${today}</td></tr></table>
-  <p>To,<br><b>${to}</b>${A.contact ? `<br>Kind attention: ${H(A.contact)}` : ''}</p>
-  <p class="subj"><b>Subject: ${H(subj)}</b></p>
+  const html = `${head}<hr class="lh-rule"><table class="meta"><tr><td>Ref: ${H(ref)}</td><td style="text-align:right">Date: ${today}</td></tr></table>
+  <p style="text-align:left">To,<br><b>${to}</b>${A.contact ? `<br>Kind attention: ${H(A.contact)}` : ''}</p>
+  <p class="subj" style="text-align:left"><b><u>Subject: ${H(subj)}</u></b></p>
   <p>Dear Sir/Madam,</p>${prev}
   <p>${noG ? 'We have the following purchase invoices from you on which GST has been charged.' : `We have purchased from you against the invoices listed below. On checking our GSTR-2A as on ${asOn}, these invoices are not correctly reflected, and so we cannot take the input tax credit on them (section 16(2)(aa) of the CGST Act, 2017).`}</p>
   <table class="inv"><thead><tr><th>S.No.</th><th>Invoice no.</th><th>Date</th><th>Taxable value</th>${hasI ? '<th>IGST</th>' : ''}${hasL ? '<th>CGST</th><th>SGST</th>' : ''}<th>Total GST</th><th>Remarks</th></tr></thead><tbody>${rows}</tbody>
@@ -17304,12 +17304,12 @@ function n2fuLetter(g, ref) {
   <p><i>GST involved: ₹${money(g.itc)} (${typeof tdWords === 'function' ? tdWords(Math.round(g.itc)) : ''}).</i></p>
   ${asks.map(a => `<p>${a}</p>`).join('')}
   <p>Kindly do the needful and confirm to us by <b>${reply}</b>${final || rem > 1 ? '. Please treat this as urgent' : ''}. If you have already uploaded these invoices, please send us the period and the date of filing so that we can check again.</p>
-  <p>Thank you.</p><p>Yours faithfully,<br>For <b>${H(C.from)}</b></p><p class="sig"><br><br>${H(C.sign || '')}${C.sign ? '<br>' : ''}${H(C.desig || 'Authorised Signatory')}</p>`;
+  <p>Thank you.</p><p style="text-align:left">Yours faithfully,<br>For <b>${H(C.from)}</b></p><p class="sig" style="text-align:left"><br><br>${H(C.sign || '')}${C.sign ? '<br>' : ''}${H(C.desig || 'Authorised Signatory')}</p>`;
   const plain = `Dear Sir/Madam,\n\n${noG ? 'Please share your GSTIN for these invoices:' : `The following invoices are not reflected in our GSTR-2A as on ${asOn}. Please upload them in your GSTR-1 / IFF and file GSTR-3B${final ? ' (s.16(4) date is over for some: please reimburse the GST or issue a commercial credit note)' : ''}:`}\n${g.rows.map((r, i) => `${i + 1}. Inv ${r.no} dt ${tdD(r.date)}: GST ₹${money(r.itc)}`).join('\n')}\nTotal GST: ₹${money(g.itc)}\n\nPlease confirm by ${reply}.\n\nRegards,\n${C.sign ? C.sign + '\n' : ''}${C.from}`;
   return { html, subj, plain, ref, rem, email: A.email, mob: A.mob };
 }
-const N2FU_CSS = `body{font-family:'Times New Roman',serif;font-size:12pt;color:#000}.lh{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;font-size:10.5pt}.lh-n{font-size:16pt;font-weight:bold;letter-spacing:.5px}
-table.meta{width:100%;font-size:11pt}.subj{text-decoration:underline}table.inv{border-collapse:collapse;width:100%;font-size:10pt;margin:6px 0}table.inv th,table.inv td{border:1px solid #000;padding:3px 5px;vertical-align:top}table.inv th{background:#eee}td.n,td.d{text-align:right;white-space:nowrap}td.d{text-align:left}p{margin:7px 0;line-height:1.35;text-align:justify}.sig{margin-top:18px}`;
+const N2FU_CSS = `body{font-family:'Times New Roman',serif;font-size:12pt;color:#000}.lh{text-align:center;padding-bottom:2px;margin-bottom:0;font-size:10.5pt}hr.lh-rule{border:0;border-top:2px solid #000;height:0;margin:4px 0 10px}.lh-n{font-size:16pt;font-weight:bold;letter-spacing:.5px}
+table.meta{width:100%;font-size:11pt}table.meta td{white-space:nowrap}.subj{}table.inv th,table.inv td{text-align:left}table.inv td.n{text-align:right}table.inv{border-collapse:collapse;width:100%;font-size:10pt;margin:6px 0}table.inv th,table.inv td{border:1px solid #000;padding:3px 5px;vertical-align:top}table.inv th{background:#eee}td.n,td.d{text-align:right;white-space:nowrap}td.d{text-align:left}p{margin:7px 0;line-height:1.35;text-align:justify}.sig{margin-top:18px}`;
 
 // ---------- screen ----------
 function n2fuRender() {
@@ -17504,16 +17504,16 @@ function lkLetter(kit, g, ref) {
   const body = g.rows.map((r, i) => `<tr><td>${i + 1}</td>${cols.map(c => `<td class="${c.n ? 'n' : c.d ? 'd' : ''}">${c.n ? (c.v(r) == null ? 'Not known' : money(c.v(r))) : H(c.v(r))}</td>`).join('')}<td>${H(kit.matters[r.m].label(r, ctx))}</td></tr>`).join('');
   const foot = `<tr><td colspan="${1 + cols.findIndex(c => c.n)}"><b>Total</b></td>${cols.slice(cols.findIndex(c => c.n)).map(c => `<td class="n">${c.n && c.sum !== false ? (g.rows.every(r => c.v(r) == null) ? 'Not known' : `<b>${money(g.rows.reduce((t, r) => t + (+c.v(r) || 0), 0))}</b>`) : ''}</td>`).join('')}<td></td></tr>`;
   const prev = sent.length ? `<p>This is further to our ${sent.length === 1 ? 'letter' : 'letters'} ${sent.map(x => `${H(x.ref)} dated ${tdD(x.d)}`).join(', ')}, to which we have not had a response.</p>` : '';
-  const to = [A.mail || A.ledger || g.party, ...(A.ad || [])].map(H).join('<br>') + (g.gstin ? `<br>${kit.idLabel || 'GSTIN'}: ${H(g.gstin)}` : '');
+  const sq = x => H(String(x || '').replace(/[\s\u00a0]+/g, ' ').trim()), to = [`<span style="color:#c00000">${sq(A.mail || A.ledger || g.party)}</span>`, ...(A.ad || []).map(sq)].join('<br>') + (g.gstin ? `<br>${kit.idLabel || 'GSTIN'}: ${H(g.gstin)}` : '');
   const lh = `<div class="lh"><div class="lh-n">${H(C.from)}</div>${(co.ad || []).length ? `<div>${co.ad.map(H).join(', ')}</div>` : ''}<div>${[co.gstin ? 'GSTIN: ' + H(co.gstin) : '', co.email ? 'E-mail: ' + H(co.email) : '', co.ph ? 'Phone: ' + H(co.ph) : ''].filter(Boolean).join(' · ')}</div></div>`;
   const paras = present.map(m => kit.matters[m].para(g.rows.filter(r => r.m === m), ctx)).filter(Boolean);
-  const html = `${lh}<table class="meta"><tr><td>Ref: ${H(ref)}</td><td style="text-align:right">Date: ${tdD(spIso(new Date()))}</td></tr></table>
-  <p>To,<br><b>${to}</b>${A.contact ? `<br>Kind attention: ${H(A.contact)}` : ''}</p><p class="subj"><b>Subject: ${H(subj)}</b></p><p>Dear Sir/Madam,</p>${prev}
+  const html = `${lh}<hr class="lh-rule"><table class="meta"><tr><td>Ref: ${H(ref)}</td><td style="text-align:right">Date: ${tdD(spIso(new Date()))}</td></tr></table>
+  <p style="text-align:left">To,<br><b>${to}</b>${A.contact ? `<br>Kind attention: ${H(A.contact)}` : ''}</p><p class="subj" style="text-align:left"><b><u>Subject: ${H(subj)}</u></b></p><p>Dear Sir/Madam,</p>${prev}
   <p>${kit.intro(g, ctx)}</p><table class="inv"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table>
   ${typeof lkWordsLine === 'function' ? lkWordsLine(cols, g) : ''}
   ${paras.map(p => `<p>${p}</p>`).join('')}
   <p>${kit.close ? kit.close(g, ctx) : `Kindly do the needful and confirm to us by <b>${reply}</b>${firm ? '. Please treat this as urgent' : ''}.`}</p>
-  <p>Thank you.</p><p>Yours faithfully,<br>For <b>${H(C.from)}</b></p><p class="sig"><br><br>${H(C.sign || '')}${C.sign ? '<br>' : ''}${H(C.desig || 'Authorised Signatory')}</p>`;
+  <p>Thank you.</p><p style="text-align:left">Yours faithfully,<br>For <b>${H(C.from)}</b></p><p class="sig" style="text-align:left"><br><br>${H(C.sign || '')}${C.sign ? '<br>' : ''}${H(C.desig || 'Authorised Signatory')}</p>`;
   const plain = `Dear Sir/Madam,\n\n${kit.plain(g, present, ctx)}\n\nPlease confirm by ${reply}.\n\nRegards,\n${C.sign ? C.sign + '\n' : ''}${C.from}`;
   return { html, subj, plain, ref, rem, email: A.email, mob: A.mob };
 }
@@ -21241,7 +21241,7 @@ function tcLine(s) { const t = String(s || ''), L = t.replace(/[^A-Za-z]/g, '');
   return t.split(/(\s+)/).map((w, i) => /^\s+$/.test(w) ? w : tcWord(w, i === 0)).join(''); }
 // the "To," block of a letter (name and address lines; the GSTIN line is left), and the name in the plain/WhatsApp text
 function tcLetter(L) { if (!L || !L.html) return L; try {
-  L.html = L.html.replace(/(<p>To,<br><b>)([\s\S]*?)(<\/b>)/, (m, a, body, c) => a + body.split('<br>').map(x => /^(GSTIN|PAN|TAN)\b/i.test(x) ? x : x.replace(/(^|>)([^<]+)/g, (q, g, t) => g + tcLine(t))).join('<br>') + c); } catch (e) {} return L; }
+  L.html = L.html.replace(/(<p style="text-align:left">To,<br><b>)([\s\S]*?)(<\/b>)/, (m, a, body, c) => a + body.split('<br>').map(x => /^(GSTIN|PAN|TAN)\b/i.test(x) ? x : x.replace(/(^|>)([^<]+)/g, (q, g, t) => g + tcLine(t))).join('<br>') + c); } catch (e) {} return L; }
 (() => { if (typeof lkLetter === 'function') { const _l = lkLetter; lkLetter = function () { return tcLetter(_l.apply(this, arguments)); }; }
   if (typeof n2fuLetter === 'function') { const _n = n2fuLetter; n2fuLetter = function () { return tcLetter(_n.apply(this, arguments)); }; } })();
 
