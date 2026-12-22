@@ -4,6 +4,12 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-22
 
+**New: TDS on purchases [194Q]** (TDS & income tax)
+- s.393(1) Sl. 8(ii) of the Income-tax Act, 2025: reads the year's purchases, the TDS booked and the TDS paid from Tally, and shows for each seller and month what is due, what Tally has and what is left. 0.1% above ₹50 lakh on the value without GST; returns are set off; ledgers with one PAN are one seller.
+- One journal a seller a month in the office's own style, pushed only after a confirmation. Challan table with section code 1031, due dates and late-payment interest (s.398(3)). Years up to 2025-26 show s.194Q, 94Q and Form 26Q.
+- Challans paid but not entered in Tally: add the receipt PDFs (portal or older bank counterfoil) or type them. They count as paid, one already in Tally is not counted twice, and the missing payment can be entered from the same place after the bank ledger is checked. Last year's balance is cleared before this year's months.
+- Auto-TDS no longer reads goods purchases, so the same TDS is never posted twice.
+
 Full review of the tool: calculations, law, bugs and screens.
 
 **Tally safety**

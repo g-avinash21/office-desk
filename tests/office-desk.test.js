@@ -247,3 +247,22 @@ test('JSON totals: a near rate is not enough, the GST must fit the rate (CN 683:
   assert.equal(mixed(843.19, 24.82, 3), true, '683');
   assert.equal(mixed(316.65, 15.84, 5), false, '512 is one rate');
 });
+
+test('TDS on purchase of goods [194Q]: limit, returns, one PAN in two ledgers, no PAN, office rounding, late challan', () => {
+  const from = HTML.indexOf('const Q194_LIMIT = '), to = HTML.indexOf('const q194Key = '), tdR2 = n => Math.round((+n + Number.EPSILON) * 100) / 100, box = { tdR2 };
+  vm.createContext(box); vm.runInContext(HTML.slice(from, to).replace(/^const /gm, 'var '), box);
+  const cat = l => /^Pur/.test(l) ? 'purchase' : /GST|TDS/.test(l) ? 'duty' : /Bank/.test(l) ? 'bank' : 'creditor';
+  const B = (date, p, v) => ({ date, type: 'Purchase', party: p, ents: [{ l: 'Pur', a: -v }, { l: 'CGST', a: -v * 0.05 }, { l: p, a: v * 1.05 }] });
+  const run = (V, o) => box.q194Calc({ V, cat, tdsLed: 'TDS', fyStart: '2026-04-01', asOn: '2026-07-31', ...o });
+  assert.equal(run([B('2026-04-02', 'A', 5000000)]).L[0].due, 0);
+  assert.deepEqual([...run([B('2026-04-02', 'A', 6000000), B('2026-05-02', 'A', -500000), B('2026-06-02', 'A', 800000)]).L[0].M.map(m => m.tds)], [1000, 0, 300, 0]);
+  const two = run([B('2026-04-02', 'A', 3000000), B('2026-04-03', 'B', 3000000)], { info: { A: { pan: 'AAAFS1234A' }, B: { gstin: '29AAAFS1234A1Z5' } } }).L; assert.equal(two.length, 1); assert.equal(two[0].due, 1000);
+  assert.equal(run([B('2026-04-02', 'A', 6000000)], { panSet: { 'L:a': 'no' } }).L[0].due, 50000);
+  const R = run([B('2026-04-02', 'A', 5000000), B('2026-05-02', 'A', 16347516), { date: '2026-05-31', type: 'Journal', party: 'A', ents: [{ l: 'A', a: -16348 }, { l: 'TDS', a: 16348 }] }, { date: '2026-07-09', type: 'Payment', ents: [{ l: 'TDS', a: -16348 }, { l: 'Bank', a: 16348 }] }]);
+  assert.equal(R.L[0].diff, 0); assert.equal(R.ded[0].bal, 0); assert.equal(R.ded[0].int, 736); // May to July: 3 months at 1.5%
+  const J = { date: '2026-04-30', type: 'Journal', party: 'A', ents: [{ l: 'A', a: -800 }, { l: 'TDS', a: 800 }] }, P = (date, v) => ({ date, type: 'Payment', ents: [{ l: 'TDS', a: -v }, { l: 'Bank', a: v }] }), ch = [{ date: '2026-05-05', tax: 800, fy: 'this' }];
+  const a = run([J], { challans: ch }); assert.equal(a.ded[0].bal, 0); assert.equal(a.ded[0].int, 0); assert.ok(!a.CH[0].inTally); // paid at the bank, not in Tally
+  const b = run([J, P('2026-05-07', 800)], { challans: ch }); assert.equal(b.CH[0].inTally, '2026-05-07'); assert.equal(b.unpaidExtra, 0); // already in Tally: once
+  const d = run([J, P('2026-04-29', 5000)], { open: 5000 }).ded; assert.equal(d[0].bal, 0); assert.equal(d[1].bal, 800); // last year's balance is cleared first
+  assert.equal(box.q194Due('2027-03'), '2027-04-30'); assert.equal(box.q194Due('2026-12'), '2027-01-07');
+});
