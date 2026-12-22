@@ -293,3 +293,9 @@ test('Dates go to Tally as typed dates for lists, and reports are left as they a
   const pl = '<ENVELOPE><HEADER><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>Profit and Loss</ID></HEADER><SVFROMDATE>20260501</SVFROMDATE></ENVELOPE>'; assert.equal(f(pl), pl);
   const im = '<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><SVFROMDATE>20260501</SVFROMDATE></ENVELOPE>'; assert.equal(f(im), im);
 });
+
+test('GST and cess rates are read from a ledger name however it is written', () => {
+  const a = HTML.indexOf('function gaNameRate('), box = {}; vm.createContext(box); vm.runInContext(HTML.slice(a, HTML.indexOf('\n// a tax / settlement ledger', a)), box);
+  const c = { 'GST SALES @ 28%+ CESS @ 28.37': [28, 28.37], 'GST Sales @ 28% + Cess @ 168 %': [28, 168], 'Gst Pur 28+Cess 95.6%': [28, 95.6], 'GST PUR @28+CESS(80.40%)': [28, 80.4], 'GST SALES @ 28+Cess': [28, null], 'GST SALES@40%': [40, 0], 'GST  PUR @3%': [3, 0], 'RENT RECEIVED - GST': [null, 0], 'Sales 2025-26': [null, 0], 'APMC Cess 1%': [null, 0] };
+  Object.entries(c).forEach(([n, [r, z]]) => { const o = box.gaNameRate(n); assert.equal(o.r, r, n); assert.equal(o.cess, z, n); });
+});

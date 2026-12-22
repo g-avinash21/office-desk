@@ -12,6 +12,8 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 - Dates: TallyPrime ignores a plain date for lists of vouchers and ledgers and answers for the period on its own screen. Where that was not the full year, voucher reads came back empty (GST shown as 0). Dates are now sent in the form Tally follows, for every screen.
 - RCM and cess are read in full: the 45 and 50 second cut-offs are gone, a read that fails is tried again, and what still could not be read is named on the screen and in the Excel instead of showing nil.
 - An empty answer for a month that has sales is reported as not read, never as nil GST. An answer that arrives broken is refused, not used in part.
+- GSTR-3B vs books (accounting vouchers): output GST, ITC, cess and RCM are now the figures posted on every bill, read in one pass, not value x rate worked out from ledger names. Where the two differ, the month is named. Checked on a year of real purchase bills with 45 cess ledgers: GST and cess exact in every month.
+- Ledgers such as "28+Cess", "CESS @ 28.37" (no % sign) and "Rent received - GST" are no longer left out. A sales or purchase ledger with "cess" in its name is not taken for a cess ledger. A purchase from a supplier called "... Sales Corporation" is not counted as a sale. RCM credit posted to the ordinary input ledger is counted once.
 - RCM value: an expense ledger with "RCM" in its name was taken for a tax ledger, so its value was missed.
 
 **Speed** (GSTR-3B vs books)
