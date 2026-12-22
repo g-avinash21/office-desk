@@ -4,6 +4,20 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-22
 
+**Tally is read by itself; "Fetch from Tally" buttons removed**
+- GSTR-3B vs books, TDS on expenses, TDS on purchases, 26AS, Advance tax, Receivables, MSME, FIFO, Depreciation, Bank reconciliation, Not in 2A and GSTR-1 vs sales read Tally once the screen has what it needs (a ledger picked, a file loaded), and again only when something has changed in Tally. Figures typed by hand are never overwritten. In Manual Mode the buttons are back.
+- Kept as buttons, because they read the whole company or need a period chosen first: Compliance scan, Day Book, Financial statements, group-company scan, voucher batch, and learning from old entries.
+
+**Accuracy**
+- Dates: TallyPrime ignores a plain date for lists of vouchers and ledgers and answers for the period on its own screen. Where that was not the full year, voucher reads came back empty (GST shown as 0). Dates are now sent in the form Tally follows, for every screen.
+- RCM and cess are read in full: the 45 and 50 second cut-offs are gone, a read that fails is tried again, and what still could not be read is named on the screen and in the Excel instead of showing nil.
+- An empty answer for a month that has sales is reported as not read, never as nil GST. An answer that arrives broken is refused, not used in part.
+- RCM value: an expense ledger with "RCM" in its name was taken for a tax ledger, so its value was missed.
+
+**Speed** (GSTR-3B vs books)
+- Tally's own GSTR-3B report, its slowest one, is asked once to confirm, not every month, and not at all where it does not follow the period. Pauses between reads follow how quickly Tally answers.
+- Nothing changed in Tally since the last read: the books open at once.
+
 **TDS & income tax: the other three screens rebuilt**
 - **TDS on expenses** (was Auto-TDS): reads the year's expenses, the TDS already booked and the TDS paid from Tally, and posts only what is short. Limits are tested bill by bill, with the catch-up when the yearly limit is crossed. Challan table with interest, challans paid but not in Tally, and Form 140 [26Q] quarters with the late fee. The office Excel format stays, now fed from the new working. The old CSV box and its separate late-fee card are removed.
 - **26AS against Tally**: file on one side, Tally on the other, matched by themselves. Missing credits are entered straight in Tally against a customer picked from a list (remembered for the company); a name that may be the same party is one click. The import file is gone. Pasted figures without a heading row no longer lose their first line.

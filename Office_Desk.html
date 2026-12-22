@@ -3695,7 +3695,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         <div class="card">
           <div class="card-header">
             <div><h2 class="card-title">MSME Vendor Payment Ageing (MSMED Act s.15 · IT Act 2025 s.37(2)(g) [43B(h)])</h2>
-            <p class="card-desc">Days run from the day the goods or services were accepted; the invoice date is used here as the nearest date. Limit: the date agreed in writing, never over 45 days; 15 days without a written agreement (MSMED Act s.2(b), s.15). In the Agreement column put Y (45 days) or the number of days agreed. Paste <code>Vendor, Invoice No, Invoice Date, Amount, Paid Date, Agreement (Y / days / N), MSME (Y/N)</code> or fetch open creditor bills from Tally.</p></div>
+            <p class="card-desc">Days run from the day the goods or services were accepted; the invoice date is used here as the nearest date. Limit: the date agreed in writing, never over 45 days; 15 days without a written agreement (MSMED Act s.2(b), s.15). In the Agreement column put Y (45 days) or the number of days agreed. Paste <code>Vendor, Invoice No, Invoice Date, Amount, Paid Date, Agreement (Y / days / N), MSME (Y/N)</code> or leave it empty: open creditor bills are read from Tally.</p></div>
             <div class="toolbar"><button class="btn sm" onclick="msSample()">Load sample</button><button class="btn primary sm" onclick="msFetch()">Fetch Creditor Bills from Tally</button></div>
           </div>
           <div class="card-content">
@@ -3740,8 +3740,8 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
 
       <section id="tab-gabs" class="tab">
         <div class="kpi-grid"><div class="stat-card"><div class="stat-top"><span class="stat-label">Output tax (3B)</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg></span></div><div class="stat-val" id="gaK1">–</div><div class="stat-foot"><span>IGST + CGST + SGST</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">ITC taken (3B)</span><span class="stat-ico ico-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg></span></div><div class="stat-val" id="gaK2">–</div><div class="stat-foot"><span>Table 4(C)</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">Paid in cash (3B)</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg></span></div><div class="stat-val" id="gaK3">–</div><div class="stat-foot"><span>Tax + interest + late fee</span></div></div><div class="stat-card"><div class="stat-top"><span class="stat-label">Months with differences</span><span class="stat-ico ico-destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg></span></div><div class="stat-val" id="gaK4">–</div><div class="stat-foot"><span>3B vs books</span></div></div></div>
-        <div class="card"><div class="card-header"><div><h2 class="card-title">1 · GSTR-3B folder &amp; Tally</h2><p class="card-desc">Staff download each month's GSTR-3B PDF from the portal into the client's folder: this page picks them up by itself. The books side comes from the Tally company in the header.</p></div>
-          <div class="toolbar"><button class="btn primary sm" onclick="gaPick()">Open folder</button><button class="btn sm" onclick="gaBooks()">Fetch books from Tally</button><button class="btn success sm" onclick="gaXlsx()">Download Excel</button></div></div>
+        <div class="card"><div class="card-header"><div><h2 class="card-title">1 · GSTR-3B folder &amp; Tally</h2><p class="card-desc">Staff download each month's GSTR-3B PDF from the portal into the client's folder: this page picks them up by itself. The books of the company in the header are then read from Tally by themselves, RCM and cess included.</p></div>
+          <div class="toolbar"><button class="btn primary sm" onclick="gaPick()">Open folder</button><button class="btn success sm" onclick="gaXlsx()">Download Excel</button></div></div>
           <div class="card-content"><div class="form-grid"><div class="field span-2"><label>GSTR-3B folder (all clients)</label><input id="gaPath" onchange="gaPathSave()" placeholder="Folder where the GSTR-3B PDFs are kept"><small class="field-hint">Kept for reference: the browser opens it only through "Open folder" (pick the same folder; on a network PC choose Network first).</small></div><div class="field"><label>Prepared by</label><input id="gaPrep" placeholder="name"></div><div class="field span-2" style="display:none"><label>Client sub-folder</label><select id="gaClient" onchange="gaClientChanged()"></select></div></div>
             <input type="file" id="gaDirInput" webkitdirectory multiple style="display:none" onchange="gaFromInput(this)"><div class="field" style="margin-top:14px"><label>How this client keeps books in Tally</label><!-- From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/silent-liger-85 · MIT License, Copyright (c) Yaya12085 (Yaya Mohamed) --><div class="od-tiles" role="radiogroup" aria-label="How this client keeps books in Tally"><label><input class="od-tile-input" value="acc" name="gaModeR" id="gaModeAcc" type="radio" checked onchange="gaSetMode(this.value)"><span class="od-tile"><span class="od-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg></span><span class="od-tile-label">Accounting vouchers only</span><span class="od-tile-sub">Quick: sales / purchase ledgers by rate</span><span class="od-tile-tag">default</span></span></label><label><input class="od-tile-input" value="inv" name="gaModeR" id="gaModeInv" type="radio" onchange="gaSetMode(this.value)"><span class="od-tile"><span class="od-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span><span class="od-tile-label">With inventory</span><span class="od-tile-sub">Bill by bill: GST rate from each stock item</span></span></label></div></div><div id="gaStatus" class="muted" style="margin-top:10px"></div></div></div>
         <div class="card"><div class="card-header"><div><h2 class="card-title">2 · GSTR-3B as filed</h2></div></div><div class="card-content"><div class="table-wrap"><table id="gaT3"></table></div></div></div>
@@ -4420,7 +4420,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
 <div class="field"><label>Who the client is</label><select id="tdxWho" onchange="tdxWho(this.value)"><option value="">Choose</option><option value="firm">Firm or LLP</option><option value="co">Company or other body</option><option value="prop">Individual / HUF, turnover above the limit</option><option value="small">Individual / HUF, turnover below the limit</option></select></div>
 <div class="field"><label>Up to</label><input id="tdxTo" placeholder="DD-MM-YYYY" style="width:140px"></div>
 <button class="btn primary" id="tdxGo" onclick="tdxFetch()" style="align-self:flex-end">Fetch from Tally</button><button class="btn" onclick="tdxSample()" style="align-self:flex-end">Load sample</button><button class="btn" onclick="tdxXlsx()" style="align-self:flex-end">Download Excel</button></div>
-<p class="muted" id="tdxInfo" style="margin-top:10px">Press Fetch from Tally. Nothing is posted until you press Push. Limit for an individual or HUF: last year's turnover above ₹1 crore (business) or ₹50 lakh (profession).</p></div></div>
+<p class="muted" id="tdxInfo" style="margin-top:10px">Tally is read by itself. Nothing is posted until you press Push. Limit for an individual or HUF: last year's turnover above ₹1 crore (business) or ₹50 lakh (profession).</p></div></div>
 <div id="tdxOut"></div>
       </section>
 
@@ -4969,7 +4969,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.22 · Updated on 22-12-2026 08:43 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.22 · Updated on 22-12-2026 17:30 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -9018,7 +9018,7 @@ async function duesFetchFromTally() {
     state.duesRows = bills.map(b => ({ party: b.party, phone: phone[b.party] || '', bill: b.name, date: b.date, pending: tdR2(Math.abs(b.bal)) }));
     renderDues();
     toast(`Fetched ${state.duesRows.length} open receivable bill(s) from Tally.`, state.duesRows.length ? 'ok' : 'warn');
-  } catch (e) { toast(e instanceof TypeError ? 'Office Desk Auto (bridge) is not running. Start it, then Fetch again.' : `Tally did not answer: ${e.message}`, 'warn'); }
+  } catch (e) { toast(e instanceof TypeError ? 'Office Desk Auto (bridge) is not running. Start it: the page then reads by itself.' : `Tally did not answer: ${e.message}`, 'warn'); }
 }
 
 // FIFO: one party's bills and settlements from Tally
@@ -13047,7 +13047,7 @@ function tdSnapshotTabs() {
 }
 function tdClearTab() {
   const sec = document.querySelector('section.tab.active'); if (!sec) return; const id = sec.id.replace('tab-', ''), P = TD_PRISTINE[sec.id];
-  try { (TD_TAB_STATE[id] || (() => {}))(); } catch (e) {}
+  try { (TD_TAB_STATE[id] || (() => {}))(); if (AR.S[id]) AR.S[id].cleared = 1; } catch (e) {}
   if (P) { P.bodies.forEach(([b, h]) => { if (b.isConnected) b.innerHTML = h; }); P.kpis.forEach(([k, t]) => { if (k.isConnected) k.textContent = t; }); P.areas.forEach(([t, v]) => { if (t.isConnected) t.value = v; }); }
   sec.querySelectorAll('input[type=file]').forEach(f => f.value = '');
   sec.querySelectorAll('pre.xml, #susXmlOut, #tdsXmlOut, #g2bFullXmlBox').forEach(p => { p.textContent = ''; p.style.display = 'none'; });
@@ -13906,7 +13906,7 @@ const TD_GUIDE = [
     'City Mart paid ₹1,00,000 on account; it clears bills of 05-04 (₹60,000) and 20-04 (₹40,000).'],
   ['depr', 'Depreciation (Block of Assets)', 'Income-tax depreciation block-wise, straight from the fixed-asset ledgers in Tally.',
     'Additions used for less than 180 days get half the rate (s.33(4)); sales reduce the block.',
-    ['Click "Fetch from books (Tally)".', 'Check the block rate.', 'Print or post the depreciation journal.'],
+    ['The asset ledgers are read from Tally by themselves.', 'Check the block rate.', 'Print or post the depreciation journal.'],
     'Computer bought 12-11 for ₹90,000: 40% rate, half for under 180 days → ₹18,000.'],
   ['dues', 'Outstandings & Dues', 'Ageing of receivables/payables, interest on overdue bills and reminder notes.',
     'Shows who to chase first and how much interest is due.',
@@ -13938,7 +13938,7 @@ const TD_GUIDE = [
     'Invoice CM/221 of ₹11,800 is in books but not in 2B; supplier has not filed; hold the credit.'],
   ['it2025tds', 'TDS on expenses', 'Reads the expenses, the TDS booked and the TDS paid from Tally, and posts only what is short.',
     'Missing TDS disallows 30% of the expense (s.35(b)(i)) and brings interest.',
-    ['Choose who the client is, then press Fetch from Tally.', 'Set the nature of any expense ledger shown as Not set (once for each client).', 'Check the parties, then push the journals.'],
+    ['Choose who the client is: Tally is read by itself.', 'Set the nature of any expense ledger shown as Not set (once for each client).', 'Check the parties, then push the journals.'],
     'Contractor bills of ₹25,000 × 5 = ₹1,25,000 cross the yearly limit of ₹1,00,000: TDS is due on all five.'],
   ['gstr2b', 'GSTR-2A/2B → Tally', 'Books purchase invoices and supplier credit notes from the portal CSV into Tally: duplicates and bills already entered are left out, ledgers picked by themselves.',
     'Saves typing every purchase bill.',
@@ -14366,7 +14366,7 @@ async function o3Files(inp) {
 }
 function o3Render() { if (!ix$('o3Table')) return;
   const ms = [...new Set([...Object.keys(o3.books), ...Object.keys(o3.r1), ...Object.keys(o3.r3)])].sort(), tb = ix$('o3Table').querySelector('tbody');
-  if (!ms.length) { tb.innerHTML = '<tr><td colspan="10" class="empty">Fetch books from Tally and drop the GSTR-1 / GSTR-3B JSON files.</td></tr>'; return; }
+  if (!ms.length) { tb.innerHTML = '<tr><td colspan="10" class="empty">Drop the GSTR-1 / GSTR-3B JSON files; the books are read from Tally by themselves.</td></tr>'; return; }
   const tax = o => o ? tdR2(o.ig + o.cg + o.sg) : null, d = (a, b) => a == null || b == null ? '' : fmt(tdR2(a - b));
   let flags = 0;
   tb.innerHTML = ms.map(m => { const b = o3.books[m], r1 = o3.r1[m], r3 = o3.r3[m], tB = tax(b), t1 = tax(r1), t3 = tax(r3), notes = [];
@@ -14395,7 +14395,7 @@ function tdCloseRender() {
 (() => { const _s = showTab; showTab = function (id) { const r = _s.apply(this, arguments); if (id === 'overview') tdCloseRender(); if (id === 'gabs') o3Render(); return r; }; })();
 TD_GUIDE.splice(TD_GUIDE.findIndex(g => g[0] === 'gstrrecon') + 1, 0, ['gabs', 'GSTR-1 vs 3B vs Books', 'Month-wise sales and tax: Tally books vs GSTR-1 vs GSTR-3B.',
   'Tax shown in GSTR-1 but not paid in 3B brings DRC-01B notices and interest; sales in books but missing from GSTR-1 are the classic scrutiny point.',
-  ['Click "Fetch books from Tally" (sales ledgers and output IGST/CGST/SGST, credit notes netted).', 'Drop the GSTR-1 and GSTR-3B JSON files downloaded from the portal (any number of months).', 'Look at rows marked Check; export to Excel for the file.'],
+  ['The books are read from Tally by themselves (sales ledgers and output IGST/CGST/SGST, credit notes netted).', 'Drop the GSTR-1 and GSTR-3B JSON files downloaded from the portal (any number of months).', 'Look at rows marked Check; export to Excel for the file.'],
   'October: books ₹1,80,000 tax, GSTR-1 ₹1,80,000, 3B ₹1,62,000 → "GSTR-1 tax more than 3B: short payment; DRC-01B / interest risk".']);
 TD_GUIDE.splice(1, 0, ['close', 'Monthly close (on Overview)', 'The month\'s jobs in order for the selected company, with a tick for each.',
   'Juniors know exactly what is left for which client this month.', ['Open Overview.', 'Click each step to open its module; tick it when done.', 'Ticks are kept per company and month on this computer.'], 'City Mart, November: Bank → Tally ✓, BRS ✓, 2B recon ✓, 1 vs 3B pending; next job is clear.']);
@@ -14564,7 +14564,7 @@ ga.status = m => { const el = ix$('gaStatus'); if (el) el.textContent = m; };
 
 // ---- 5. styled Excel: 3 sheets, Indian number format, banded headers, frozen panes, live formulas ----
 function gaXlsx() {
-  if (!Object.keys(ga.r3).length && !Object.keys(ga.books).length) return toast('Load the GSTR-3B folder or fetch the books first.', 'warn');
+  if (!Object.keys(ga.r3).length && !Object.keys(ga.books).length) return toast('Open the GSTR-3B folder first.', 'warn');
   const X = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; };
   // styles: 0 normal, 1 title, 2 header, 3 money, 4 money-bold total, 5 label bold, 6 diff (red if not 0), 7 sub-title
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="[&gt;=10000000]##\\,##\\,##\\,##0.00;[&gt;=100000]##\\,##\\,##0.00;##,##0.00;&quot;-&quot;"/></numFmts>
@@ -14603,7 +14603,7 @@ function gaXlsx() {
     GA_MON.forEach((m, i) => rows.push({ c: [{ v: m, s: 5 }, ...cols.map(([k]) => ({ v: src[i] ? +src[i][k] || 0 : 0, s: 3 }))] }));
     const tr = rows.length + 1; rows.push({ c: [{ v: 'Total', s: 5 }, ...cols.map((_, j) => ({ f: `SUM(${col(j + 1)}${hr + 1}:${col(j + 1)}${hr + 12})`, s: 4 }))] }); return tr; };
   if (!O) { section('1. GSTR-3B AS FILED (from the portal PDFs)'); const T3 = table(GA_COLS, ga.r3);
-  section(Object.keys(ga.books).length ? `2. BOOKS/TALLY: ${ga.booksAt ? 'from ' + (ga.booksAt.company || 'Tally') + (ga.booksAt.kind ? ' (' + ga.booksAt.kind + ')' : '') : 'from Tally'} (month-wise and rate-wise)` : '2. BOOKS/TALLY: NOT FETCHED: connect Tally (Office Desk Auto) and click "Fetch books from Tally", then download again'); const TB = table(bcols, bsrc);
+  section(Object.keys(ga.books).length ? `2. BOOKS/TALLY: ${ga.booksAt ? 'from ' + (ga.booksAt.company || 'Tally') + (ga.booksAt.kind ? ' (' + ga.booksAt.kind + ')' : '') : 'from Tally'} (month-wise and rate-wise)` : '2. BOOKS/TALLY: NOT FETCHED: open the company in Tally with Office Desk Auto running, then download again'); const TB = table(bcols, bsrc);
   const c3 = Object.fromEntries(GA_COLS.map((c, j) => [c[0], col(j + 1)])), cb = Object.fromEntries(bcols.map((c, j) => [c[0], col(j + 1)]));
   section('3. COMPARISON: difference = GSTR-3B − Books/Tally (red when not nil)'); rows.push({ c: ['Head', 'GSTR-3B', 'Books/Tally', 'Difference'].map(v => ({ v, s: 2 })), h: 22 });
   GA_CMP.forEach(([k, t]) => { const r = rows.length + 1; rows.push({ c: [{ v: typeof gaHeadLabel === 'function' ? gaHeadLabel(k, t) : t, s: 5 }, { f: `${c3[k]}${T3}`, s: 3 }, { f: `${cb[k]}${TB}`, s: 3 }, { f: `B${r}-C${r}`, s: 6 }] });
@@ -14668,7 +14668,7 @@ setInterval(async () => { try { const a = document.querySelector('section.tab.ac
 
 function gaDiffs() {
   const R = ga.r3, B = ga.books, out = [], lab = Object.fromEntries(GA_CMP), has3 = Object.keys(R).length, hasB = Object.keys(B).length;
-  if (has3 && !hasB) out.push(['All months', 'Books/Tally', null, null, null, 'Books not fetched yet: connect Tally and click "Fetch books from Tally". Nothing is compared until then.']);
+  if (has3 && !hasB) out.push(['All months', 'Books/Tally', null, null, null, 'Books not read yet: open the company in Tally with Office Desk Auto running. They are read by themselves; nothing is compared until then.']);
   GA_MON.forEach((m, i) => {
     if (has3 && hasB && R[i] && !B[i]) out.push([m, 'Books/Tally', null, null, null, 'GSTR-3B filed but no entries in Tally for this month']);
     if (has3 && hasB && B[i] && !R[i]) out.push([m, 'GSTR-3B', null, null, null, 'Entries in Tally but no GSTR-3B PDF in the folder']);
@@ -14681,7 +14681,7 @@ const _gaRender0 = gaRender;
 gaRender = function () {
   _gaRender0.apply(this, arguments);
   const B = ga.books, rates = [...new Set(Object.values(B).flatMap(o => [...Object.keys(o.rateS || {}).map(r => 'S|' + r), ...Object.keys(o.rateP || {}).map(r => 'P|' + r)]))].sort();
-  const rt = ix$('gaRate'); if (rt) rt.innerHTML = rates.length ? `<thead><tr><th>Month</th>${rates.map(r => `<th class="num">${r[0] === 'S' ? 'Sales' : 'Purchase'} @ ${escXml(r.slice(2))}<br><small>taxable · tax</small></th>`).join('')}</tr></thead><tbody>${GA_MON.map((m, i) => `<tr><td>${m}</td>${rates.map(r => { const q = B[i] && (B[i][r[0] === 'S' ? 'rateS' : 'rateP'] || {})[r.slice(2)]; return `<td class="num">${q ? fmt(tdR2(q.tx)) + '<br><span class="muted">' + fmt(tdR2(q.tax)) + '</span>' : ''}</td>`; }).join('')}</tr>`).join('')}</tbody>` : '<tbody><tr><td class="empty">Fetch books from Tally to see rate-wise figures.</td></tr></tbody>';
+  const rt = ix$('gaRate'); if (rt) rt.innerHTML = rates.length ? `<thead><tr><th>Month</th>${rates.map(r => `<th class="num">${r[0] === 'S' ? 'Sales' : 'Purchase'} @ ${escXml(r.slice(2))}<br><small>taxable · tax</small></th>`).join('')}</tr></thead><tbody>${GA_MON.map((m, i) => `<tr><td>${m}</td>${rates.map(r => { const q = B[i] && (B[i][r[0] === 'S' ? 'rateS' : 'rateP'] || {})[r.slice(2)]; return `<td class="num">${q ? fmt(tdR2(q.tx)) + '<br><span class="muted">' + fmt(tdR2(q.tax)) + '</span>' : ''}</td>`; }).join('')}</tr>`).join('')}</tbody>` : '<tbody><tr><td class="empty">The rate-wise figures come once the books are read from Tally.</td></tr></tbody>';
   const D0 = gaDiffs(), D = typeof gaIssues === 'function' ? gaIssues(D0) : D0.map(r => [r[0], r[1], r[2], r[3], r[4], '', r[5]]), dl = ix$('gaDiff'); let lastM = '';
   if (dl) dl.innerHTML = `<thead><tr><th>Issue</th><th class="num">GSTR-3B</th><th class="num">Books/Tally</th><th class="num">Difference</th><th>Reason</th></tr></thead><tbody>${D.length ? D.map(r => { const hd = r[0] !== lastM ? `<tr class="ga-mrow"><td colspan="5"><b>${escXml(r[0])}</b> <span class="muted">· ${D.filter(x => x[0] === r[0]).length} issue(s)</span></td></tr>` : ''; lastM = r[0];
     return hd + `<tr><td>${escXml(r[1])}${r[5] ? `<br><small class="muted">${escXml(r[5])}</small>` : ''}</td><td class="num">${r[2] == null ? '–' : fmt(r[2])}</td><td class="num">${r[3] == null ? '–' : fmt(r[3])}</td><td class="num amt-dr">${r[4] == null ? '' : fmt(r[4])}</td><td><small>${escXml(r[6] || '')}</small></td></tr>`; }).join('') : `<tr><td colspan="5" class="empty">${Object.keys(ga.r3 || {}).length && ga.books ? 'No differences.' : 'Load the GSTR-3B PDFs and fetch the books to compare.'}</td></tr>`}</tbody>`;
@@ -14776,7 +14776,7 @@ const _gaPick2 = gaPickClient;
 gaPickClient = async function (all) { return _gaPick2.apply(this, arguments); };
 const _gaWalk = gaWalk;
 gaWalk = async function (h, path = '', out = []) { const r = await _gaWalk(h, path, out); return r; };
-TD_GUIDE.forEach(g => { if (g[0] === 'gabs') { g[2] = 'The yearly GST abstract, filled from the client\'s GSTR-3B PDFs and Tally, with every problem in the returns listed.'; g[4] = g[4].concat(['"Fetch books from Tally" reads the open company a month at a time; the Excel shows "NOT FETCHED" until it has.']); } });
+TD_GUIDE.forEach(g => { if (g[0] === 'gabs') { g[2] = 'The yearly GST abstract, filled from the client\'s GSTR-3B PDFs and Tally, with every problem in the returns listed.'; g[4] = g[4].concat(['The books are read by themselves, a month at a time, and again only when something in Tally has changed.']); } });
 
 // Late filing: late fee (s.47) and interest (s.50) worked out and tied to what was paid. The portal levies both in the NEXT month's GSTR-3B.
 // Late fee ₹50/day (₹25 CGST + ₹25 SGST), ₹20/day for a nil-tax return; capped by turnover (Notfn 19/2021). Interest 18% p.a. on tax paid in cash, for the days of delay.
@@ -15424,8 +15424,8 @@ async function gaBooks() {
   if (!state.live) { ga.status('Not connected: start Office Desk Auto and open the company in Tally.'); return toast('Connect to Tally to fill the books side.', 'warn'); }
   const m3 = String(ga.fy || '').match(/(\d{2,4})\s*-\s*\d{2}/), y3 = m3 ? (+m3[1] < 100 ? 2000 + +m3[1] : +m3[1]) : 0, fy = y3 ? _tdFyBase(new Date(y3, 3, 1)) : tdFy();
   { const nm = x => String(x || '').toUpperCase().replace(/\b(M\/S|THE|AND|PVT|LTD|PRIVATE|LIMITED)\b|\d{4}\s*-\s*\d{2,4}/g, '').replace(/[^A-Z]/g, ''), a = nm(ga.trade), c = nm(state.company);
-    if (a && c && !a.startsWith(c.slice(0, 6)) && !c.startsWith(a.slice(0, 6))) { ga.status(`Books not read: the returns are of ${ga.trade}, but the company open in Tally is ${state.company}. Open ${ga.trade} in Tally, then Fetch books.`); return toast(`The returns are of ${ga.trade}, but Tally has ${state.company} open: books not read (reading another company's year would only load Tally for nothing).`, 'warn'); } }
-  const btn = [...document.querySelectorAll('#tab-gabs button')].find(b => /fetch books/i.test(b.textContent)); if (btn) btn.disabled = true;
+    if (a && c && !a.startsWith(c.slice(0, 6)) && !c.startsWith(a.slice(0, 6))) { ga.status(`Books not read: the returns are of ${ga.trade}, but the company open in Tally is ${state.company}. Open ${ga.trade} in Tally: its books are then read by themselves.`); return toast(`The returns are of ${ga.trade}, but Tally has ${state.company} open: books not read (reading another company's year would only load Tally for nothing).`, 'warn'); } }
+  const btn = null;
   try {
     ga.status('Reading groups and GST ledgers…');
     if (!state.groupParent || !Object.keys(state.groupParent).length) await tdLoadGroups();
@@ -15537,10 +15537,9 @@ function gaFromPL(pl) {
   if (!state.live) { try { await connectTally(true); } catch (e) {} }
   if (!state.live) { ga.status('Not connected: start Office Desk Auto and open the company in Tally.'); return toast('Connect to Tally to fill the books side.', 'warn'); }
   const m3 = String(ga.fy || '').match(/(\d{2,4})\s*-\s*\d{2}/), y3 = m3 ? (+m3[1] < 100 ? 2000 + +m3[1] : +m3[1]) : 0, fy = y3 ? _tdFyBase(new Date(y3, 3, 1)) : tdFy(), y0 = +fy.start.slice(0, 4);
-  if (gaTally3B.id === '') delete gaTally3B.id;
-  const btn = [...document.querySelectorAll('#tab-gabs button')].find(b => /fetch books/i.test(b.textContent)); if (btn) btn.disabled = true;
+  const btn = null;
   try {
-    gaTally3B.bad = false; const B = {}, today = new Date().toISOString().slice(0, 10), ymd = d => d.toISOString().slice(0, 10).replace(/-/g, ''), t3sig = {}; let lines = 0, rc3b = 0;
+    gaTally3B.bad = false; const B = {}, today = new Date().toISOString().slice(0, 10), ymd = d => d.toISOString().slice(0, 10).replace(/-/g, ''), t3x = 0; let lines = 0, rc3b = 0;
     for (let k = 0; k < 12; k++) {
       const s = new Date(Date.UTC(y0, 3 + k, 1)), e = new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 1, 0)); if (s.toISOString().slice(0, 10) > today) break;
       ga.status(`Reading the Profit & Loss for ${GA_MON[k]} from ${state.company || 'Tally'} (${k + 1} of 12)…`);
@@ -15553,77 +15552,68 @@ function gaFromPL(pl) {
         try { const gx = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>Group Summary</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${ymd(s)}</SVFROMDATE><SVTODATE>${ymd(e)}</SVTODATE><GROUPNAME>Purchase Accounts</GROUPNAME><EXPLODEFLAG>Yes</EXPLODEFLAG></STATICVARIABLES></DESC></BODY></ENVELOPE>`;
           gaParseGS(await sendTallyXml(gx)).forEach(l => pl.ledgers.push({ grp: 'Purchase Accounts', name: l.name, v: -l.v })); } catch (er) {} }
       B[k] = gaFromPL(pl);
-      // what the books give without Tally's GSTR-3B report: kept, in case that report turns out not to follow the month
-      B[k]._own = { rcTx: B[k].rcTx, rcIg: B[k].rcIg, rcCg: B[k].rcCg, rcSg: B[k].rcSg, ce: B[k].ce, itCe: B[k].itCe, itIg: B[k].itIg, itCg: B[k].itCg, itSg: B[k].itSg };
-      // RCM (3.1d) from Tally's own GSTR-3B report for the month
-      const t3 = gaTally3B.bad ? null : await gaTally3B(ymd(s), ymd(e)); if (t3) t3sig[k] = JSON.stringify(t3);
-      if (k >= 1 && t3 && t3sig[k] === t3sig[k - 1]) gaTally3B.bad = true; // same answer for two months: the report ignores the month: stop asking (saves seconds a month)
-      if (t3 && t3['3.1d']) { const r = t3['3.1d']; Object.assign(B[k], { rcTx: r.tx, rcIg: r.ig, rcCg: r.cg, rcSg: r.sg, rcSrc: 'Tally GSTR-3B' }); rc3b++; }
-      // cess is not in the ledger rate: take it from Tally's own GSTR-3B report: 3.1(a) for sales, 4(A) for purchases
-      B[k].ce = tdR2(((t3 || {})['3.1a'] || {}).ce || B[k].ce || 0); B[k].itCe = tdR2(((t3 || {})['4A'] || {}).ce || B[k].itCe || 0);
-      B[k].itIg = tdR2(B[k].itIg + B[k].rcIg); B[k].itCg = tdR2(B[k].itCg + B[k].rcCg); B[k].itSg = tdR2(B[k].itSg + B[k].rcSg); // RCM paid is claimed as ITC in 4A(3)
+      ['Ig', 'Cg', 'Sg'].forEach(h => { B[k]['it' + h] = tdR2(B[k]['it' + h] + B[k]['rc' + h]); }); // RCM paid is claimed as ITC in 4A(3)
     }
     if (!lines) { if (btn) btn.disabled = false; return _vch.apply(this, arguments); } // no P&L lines: read the vouchers instead
     let _ll = null; const gaLedList = () => _ll || (_ll = tdCollection('Ledger', 'Name,Parent,GSTDutyHead'));
-    // Some TallyPrime releases answer the GSTR-3B report for one fixed period whatever month is asked: the same answer
-    // for different months. Then nothing from it is used: RCM from the RCM expense ledgers, cess from the ledger names.
-    { const sg = Object.values(t3sig), top = sg.length ? Math.max(...Object.values(sg.reduce((c, x) => (c[x] = (c[x] || 0) + 1, c), {}))) : 0;
-      gaTally3B.bad = gaTally3B.bad || (sg.length >= 2 && top > 1 && top >= sg.length / 2);
-      if (gaTally3B.bad) { rc3b = 0; gaTally3B.cache = {}; Object.values(B).forEach(o => { if (o._own) { Object.assign(o, o._own); delete o.rcSrc;
-          o.itIg = tdR2(o.itIg + (+o.rcIg || 0)); o.itCg = tdR2(o.itCg + (+o.rcCg || 0)); o.itSg = tdR2(o.itSg + (+o.rcSg || 0)); } }); } }
-    Object.values(B).forEach(o => delete o._own);
-    // RCM when Tally's GSTR-3B report is not usable: the RCM tax ledgers themselves (few entries: one light read each).
+    // RCM: the RCM tax ledgers themselves (few entries: one light read each). No time cut-off: a slow answer is waited for.
     // Credit to an RCM tax ledger = RCM tax of that month (the set-off / payment debits are left out); the value is the
     // expense / purchase debited in the same voucher.
-    if (!rc3b) { try {
-      const RL = [...(await gaCap(gaLedList(), 20000)).querySelectorAll('LEDGER')].map(l => ({ n: (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(), p: l.querySelector('PARENT')?.textContent || '' }))
+    { try {
+      const RL = [...(await gaSure('the ledger list', gaLedList)).querySelectorAll('LEDGER')].map(l => ({ n: (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(), p: l.querySelector('PARENT')?.textContent || '' }))
         .filter(x => /\brcm\b|reverse/i.test(x.n) && /duties|tax/i.test(x.p + ' ' + x.n) && /gst|cgst|sgst|igst|utgst|central|state|integrated/i.test(x.n));
-      if (RL.length) { const t0r = Date.now(), R = {}, seen = new Set(), isTax = n => /gst|cess|tds|tcs|rcm|reverse|round/i.test(n);
-        for (const L of RL) { ga.status(`Reading RCM from "${L.n}"…`); if (Date.now() - t0r > 45000) { ga.extraSkipped = true; throw new Error('slow'); } const doc = await gaCap(tdLedgerColl(L.n, TD_VCH_FETCH, fy.start, fy.end, { light: true }), 25000); // never falls back to the whole Day Book
+      if (RL.length) { const PG = {}; (await gaLedList()).querySelectorAll('LEDGER').forEach(l => { PG[(l.getAttribute('NAME') || '').trim().toLowerCase()] = (l.querySelector('PARENT')?.textContent || '').trim().toLowerCase(); });
+        const R = {}, seen = new Set(), isTax = n => { const g = PG[n.toLowerCase()]; return /round/i.test(n) || (g ? /duties|provision|current asset|loans/.test(g) || /^(input |output )?[cs]?i?gst\b|\btds\b|\btcs\b/i.test(n) && !/expense|purchase/.test(g) : /gst|cess|tds|tcs|rcm|reverse/i.test(n)); }; // by the ledger's group in Tally: "Freight RCM" under expenses is the value, not tax
+        for (const L of RL) { ga.status(`Reading RCM from "${L.n}"…`); const doc = await gaSure(`RCM ("${L.n}")`, () => tdLedgerColl(L.n, TD_VCH_FETCH, fy.start, fy.end, { light: true })); // never falls back to the whole Day Book
           tdVchOf(doc).forEach(v => { const a = v.ents.filter(e => e.l === L.n).reduce((t, e) => t + e.a, 0); if (a <= 0) return; const k = gaMi(v.date.slice(5, 7)), r = R[k] = R[k] || { tx: 0, ig: 0, cg: 0, sg: 0 };
             if (/igst|integrated/i.test(L.n)) r.ig += a; else if (/cgst|central/i.test(L.n)) r.cg += a; else r.sg += a;
             const id = v.date + '|' + v.type + '|' + v.vno; if (!seen.has(id)) { seen.add(id); r.tx += v.ents.filter(e => e.a < 0 && !isTax(e.l)).reduce((t, e) => t - e.a, 0); } });
-          await new Promise(r => setTimeout(r, 300)); }
+          }
         Object.entries(R).forEach(([k, r]) => { const o = B[k]; if (!o) return; ['Ig', 'Cg', 'Sg'].forEach(h => { o['it' + h] = tdR2((+o['it' + h] || 0) - (+o['rc' + h] || 0) + r[h.toLowerCase()]); });
           Object.assign(o, { rcTx: tdR2(r.tx), rcIg: tdR2(r.ig), rcCg: tdR2(r.cg), rcSg: tdR2(r.sg), rcSrc: 'RCM tax ledgers' }); });
         Object.values(B).forEach(o => { if (o.rcSrc !== 'RCM tax ledgers' && (o.rcTx || o.rcCg || o.rcIg)) { ['Ig', 'Cg', 'Sg'].forEach(h => { o['it' + h] = tdR2((+o['it' + h] || 0) - (+o['rc' + h] || 0)); }); Object.assign(o, { rcTx: 0, rcIg: 0, rcCg: 0, rcSg: 0 }); } }); // the RCM tax ledgers are the record
-      } } catch (e) {} }
-    // cess when Tally's GSTR-3B report has none (cess posted to a cess ledger, not set in the GST details): the cess ledgers'
+      } } catch (e) { if (ga.abort) throw e; } }
+    // cess (posted to a cess ledger): the cess ledgers'
     // own totals for each month: one small request a month (debit / credit totals only, no bills), so Tally stays free.
     // Output cess = credits to the output cess ledger; input cess = debits to the input cess ledger.
     const needCe = Object.keys(B).filter(k => !B[k].ce && !B[k].itCe);
     if (needCe.length) { try {
-      const LD = [...(await gaCap(gaLedList(), 20000)).querySelectorAll('LEDGER')].map(l => ({ n: (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(), h: l.querySelector('GSTDUTYHEAD')?.textContent || '' }))
+      const LD = [...(await gaSure('the ledger list', gaLedList)).querySelectorAll('LEDGER')].map(l => ({ n: (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(), h: l.querySelector('GSTDUTYHEAD')?.textContent || '' }))
         .filter(x => (/\bcess\b/i.test(x.h) || (/\bcess\b/i.test(x.n) && !/\S/.test(x.h.replace(/cess/ig, '')))) && !/kerala flood|krishi|swachh|education|health|apmc|mandi|rmc|market\s*cess/i.test(x.n)); // GST cess only: APMC / market cess is not GST
       const isIn = n => /input|\bitc\b|purchase|\bin\b/i.test(n), isOutN = n => /output|sales|payable|\bout\b/i.test(n), names = new Set(LD.map(x => x.n.toLowerCase()));
       // 1) the cess ledgers' own bills (one light read per cess ledger, a quarter at a time): works when one "Cess" ledger
       //    is used for both sales and purchases, and on Tally releases that give no period totals.
       //    Sales / purchase bills count; set-off journals and payments (only tax / bank / cash on the other side) do not.
       const C = {}; let readOk = false;
-      if (LD.length) { const t0c = Date.now(), seen = new Set();
+      if (LD.length) { const seen = new Set();
         const isTaxN = n => /gst|cess|tds|tcs|rcm|reverse|round|electronic|cash ledger|credit ledger/i.test(n), isMoney = n => { let u = false; try { u = tdUnder(n, /^(bank accounts|bank od a\/c|cash-in-hand)$/); } catch (e) {} return u || /\bbank\b|\bcash\b|\ba\/c\s*no|\bod\b|\bcc\b/i.test(n); };
-        try { for (const L of LD) { if (Date.now() - t0c > 50000) { ga.extraSkipped = true; break; } ga.status(`Reading cess from "${L.n}"…`);
-            const doc = await gaCap(tdLedgerColl(L.n, TD_VCH_FETCH, fy.start, fy.end, { light: true }), 30000); readOk = true;
+        try { for (const L of LD) { ga.status(`Reading cess from "${L.n}"…`);
+            const doc = await gaSure(`cess ("${L.n}")`, () => tdLedgerColl(L.n, TD_VCH_FETCH, fy.start, fy.end, { light: true })); readOk = true;
             tdVchOf(doc).forEach(v => { const id = (v.rid || v.date + '|' + v.type + '|' + v.vno) + '|' + L.n; if (seen.has(id)) return; seen.add(id);
               const a = v.ents.filter(e => e.l.toLowerCase() === L.n.toLowerCase()).reduce((t, e) => t + e.a, 0); if (!a) return;
               if (!v.ents.some(e => !names.has(e.l.toLowerCase()) && !isTaxN(e.l) && !isMoney(e.l))) return; // set-off / payment of cess: not a bill
               const k = gaMi(v.date.slice(5, 7)), r = C[k] = C[k] || { o: 0, i: 0 }, ret = /credit\s*note|sales?\s*return|debit\s*note|purchase\s*return|rejection/i.test(v.type);
               const side = isIn(L.n) ? 'i' : isOutN(L.n) ? 'o' : (ret ? (/debit\s*note|purchase\s*return|rejections?\s*out/i.test(v.type) ? 'i' : 'o') : (a > 0 ? 'o' : 'i'));
               if (side === 'o') r.o += a; else r.i -= a; }); // credit = output cess (debit on a credit note lowers it); debit = input cess
-            await new Promise(r => setTimeout(r, 300)); } } catch (e) { if (!Object.keys(C).length) readOk = false; } }
+            } } catch (e) { if (ga.abort) throw e; readOk = false; Object.keys(C).forEach(k => delete C[k]); } } // named as not read; no half figure is used
       Object.entries(C).forEach(([k, r]) => { const o = B[k]; if (!o || o.ce || o.itCe) return; if (r.o) o.ce = tdR2(r.o); if (r.i) o.itCe = tdR2(r.i); if (r.o || r.i) o.ceSrc = 'cess ledger bills'; });
-      // 2) older way, if the bills could not be read: the cess ledgers' period totals, one small request a month
-      if (LD.length && !readOk) { const t0c = Date.now(); for (const k of needCe) { const s = new Date(Date.UTC(y0, 3 + +k, 1)), e = new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 1, 0)), iso = d => d.toISOString().slice(0, 10);
-        ga.status(`Reading cess for ${GA_MON[k]} from the cess ledgers…`);
-        if (Date.now() - t0c > 40000) { ga.extraSkipped = true; break; } const doc = await gaCap(tdCollection('Ledger', 'Name,TBalDebits,TBalCredits', iso(s), iso(e)), 15000); let o = 0, inp = 0;
-        doc.querySelectorAll('LEDGER').forEach(l => { const n = (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(); if (!names.has(n.toLowerCase())) return;
-          const dr = Math.abs(parseFloat(l.querySelector('TBALDEBITS')?.textContent || '0') || 0), cr = Math.abs(parseFloat(l.querySelector('TBALCREDITS')?.textContent || '0') || 0);
-          if (isIn(n)) inp += dr; else o += cr; });
-        if (!/<TBALDEBITS>[^<]|<TBALCREDITS>[^<]/i.test(new XMLSerializer().serializeToString(doc))) break; // this Tally gives no period totals: no point asking for every month
-        if (o) B[k].ce = tdR2(o); if (inp) B[k].itCe = tdR2(inp); if (o || inp) B[k].ceSrc = 'cess ledger';
-        await new Promise(r => setTimeout(r, 300)); } }
       if (LD.length) ga.ceLedgers = LD.map(x => x.n);
-    } catch (e) {} }
+    } catch (e) { if (ga.abort) throw e; } }
+    // Tally's own GSTR-3B report is its slowest one, so it is asked once for the year, only to confirm. RCM and cess agree
+    // with the ledgers: done. If not, it is read month by month and fills what the ledgers do not have. A release that
+    // answers one fixed period whatever is asked is remembered for 30 days and not asked again.
+    try { const KEY = 'od_ga_t3b_bad', bad = +(localStorage.getItem(KEY) || 0); if (Date.now() - bad > 30 * 864e5) {
+      ga.status("Confirming RCM and cess with Tally's GSTR-3B report…"); delete gaTally3B.id;
+      const ks = Object.keys(B).map(Number), sum = f => tdR2(ks.reduce((t, k) => t + (+B[k][f] || 0), 0)), S = k => new Date(Date.UTC(y0, 3 + k, 1)), E = k => new Date(Date.UTC(y0, 4 + k, 0)), near = (a, b) => Math.abs((+a || 0) - (+b || 0)) <= 12;
+      const Y = await gaTally3B(ymd(S(0)), ymd(E(ks.length - 1))); gaTally3B.cache = {};
+      const yS = sum('tx') + sum('ex'); if (!Y || !Y['3.1a'] || (yS > 0 && Math.abs(Y['3.1a'].tx - sum('tx')) > yS * 0.1 && Math.abs(Y['3.1a'].tx - yS) > yS * 0.1)) localStorage.setItem(KEY, Date.now()); // not given, or it does not follow the period asked
+      else { const d = Y['3.1d'] || {}, a = Y['3.1a'] || {}, c = Y['4A'] || {};
+        if (near(d.tx, sum('rcTx')) && near((+d.ig || 0) + (+d.cg || 0) + (+d.sg || 0), sum('rcIg') + sum('rcCg') + sum('rcSg')) && near(a.ce, sum('ce')) && near(c.ce, sum('itCe'))) ga.t3bOk = true;
+        else { const M = {}; for (const k of ks) { ga.status(`Reading Tally's GSTR-3B report for ${GA_MON[k]} (RCM and cess differ from the ledgers)…`); const m = await gaTally3B(ymd(S(k)), ymd(E(k))); if (!m) break; M[k] = m; if (k && JSON.stringify(m) === JSON.stringify(M[k - 1])) break; }
+          gaTally3B.cache = {}; const sg = Object.values(M).map(x => JSON.stringify(x)), fixed = new Set(sg).size < sg.length && sg.some((x, i) => i && x === sg[i - 1] && /[1-9]/.test(x.replace(/"[^"]*"/g, ''))), whole = sg.length === ks.length && !fixed;
+          if (fixed) localStorage.setItem(KEY, Date.now());
+          else if (whole) ks.forEach(k => { const o = B[k], q = M[k]['3.1d'], T = q ? q.ig + q.cg + q.sg : 0; if (q && (q.tx || T)) { ['Ig', 'Cg', 'Sg'].forEach(h => { o['it' + h] = tdR2((+o['it' + h] || 0) - (+o['rc' + h] || 0) + q[h.toLowerCase()]); }); Object.assign(o, { rcTx: q.tx, rcIg: q.ig, rcCg: q.cg, rcSg: q.sg, rcSrc: 'Tally GSTR-3B' }); rc3b++; }
+            const s1 = (M[k]['3.1a'] || {}).ce, s4 = (M[k]['4A'] || {}).ce; if (s1) o.ce = tdR2(s1); if (s4) o.itCe = tdR2(s4); }); } } } } catch (e) { if (ga.abort) throw e; }
     ga.books = B; ga.booksAt = { company: state.company || '', fy: fy.label, kind: 'Profit & Loss, tax = value × rate in the ledger name' };
     const sl = Object.values(B).reduce((t, o) => t + o.tx + o.ex, 0);
     ga.status(`Books read from ${state.company || 'Tally'} · FY ${fy.label} · sales ₹${fmt(tdR2(sl))}. GST from the rate in each sales / purchase ledger name; RCM from ${rc3b ? 'Tally\'s GSTR-3B report' : Object.values(B).some(o => o.rcSrc === 'RCM tax ledgers') ? 'the RCM tax ledgers' : 'the RCM expense ledgers'}.`);
@@ -15703,7 +15693,7 @@ function gaRcmFromReturn() {
   const R = ga.r3, B = ga.books; let n = 0;
   Object.keys(B).forEach(k => { const b = B[k], r = R[k]; if (!b || !r || b.rcSrc === 'Tally GSTR-3B' || !(+r.rcTx > 0)) return;
     if (Math.abs((+b.rcTx || 0) - (+r.rcTx || 0)) > 1) return;
-    ['Ig', 'Cg', 'Sg'].forEach(h => { const d = tdR2((+r['rc' + h] || 0) - (+b['rc' + h] || 0)); if (!d) return; b['rc' + h] = tdR2(+r['rc' + h] || 0); b['it' + h] = tdR2((+b['it' + h] || 0) + d); });
+    ['Ig', 'Cg', 'Sg'].forEach(h => { const d = tdR2((+r['rc' + h] || 0) - (+b['rc' + h] || 0)); if (!d) return; ga.rc0 = ga.rc0 || {}; const z = ga.rc0[k] = ga.rc0[k] || { rcSrc: b.rcSrc }; z['rc' + h] = b['rc' + h]; z['it' + h] = b['it' + h]; b['rc' + h] = tdR2(+r['rc' + h] || 0); b['it' + h] = tdR2((+b['it' + h] || 0) + d); });
     b.rcSrc = 'value agrees with 3B; tax as in the return'; n++; });
   return n;
 }
@@ -15801,11 +15791,12 @@ document.addEventListener('DOMContentLoaded', () => { const d = ix$('gaDiff'), c
   if (ko || kc) { o.opStk = tdR2(Math.abs(G[ko] || 0)); o.clStk = tdR2(Math.abs(G[kc] || 0)); }
   return o; }; })();
 
+// a read that matters is tried twice and never cut short; what still fails is named, not shown as nil
+async function gaSure(what, f) { for (let n = 0; ; n++) { try { return await f(); } catch (e) { if (ga.abort) throw e; if (n) { ga.notRead = [...new Set([...(ga.notRead || []), what])]; throw e; } ga.status(`Tally did not answer for ${what}: asking once more…`); await new Promise(r => setTimeout(r, 1500)); } } }
 // Tally's GSTR-3B report: one known name only (trying many names one after another is what made Tally hang); results kept for cess
 (() => { const _t = gaTally3B; gaTally3B = async function (from, to) {
   if (gaTally3B.id === '') return null;
   if (!gaTally3B.id) gaTally3B.id = 'GSTR3B Returns';
-  await new Promise(r => setTimeout(r, 300));
   try { const t = await sendTallyXml(`<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>${gaTally3B.id}</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${from}</SVFROMDATE><SVTODATE>${to}</SVTODATE></STATICVARIABLES></DESC></BODY></ENVELOPE>`);
     const R = gaParseT3B(t); if (Object.keys(R).length) { (gaTally3B.cache || (gaTally3B.cache = {}))[from] = R; return R; } } catch (e) {}
   gaTally3B.id = ''; return null; }; })();
@@ -15814,8 +15805,7 @@ document.addEventListener('DOMContentLoaded', () => { const d = ix$('gaDiff'), c
 (() => { const _b = gaBooks; const fn = async function () {
   if (fn.busy) return toast('Already reading the books from Tally: please wait.', 'warn');
   fn.busy = true; ga.booksBusy = true; gaTally3B.cache = {};
-  const _s = sendTallyXml; let last = 0;
-  sendTallyXml = async function () { const w = 250 - (Date.now() - last); if (w > 0) await new Promise(r => setTimeout(r, w)); try { return await _s.apply(this, arguments); } finally { last = Date.now(); } };
+  const _s = sendTallyXml;
   ga.booksErr = '';
   try {
     // is Tally free? A tiny request first: Tally answers one request at a time, so if an earlier large request is still
@@ -15826,7 +15816,7 @@ document.addEventListener('DOMContentLoaded', () => { const d = ix$('gaDiff'), c
       if (ping === 'slow') ga.status && ga.status(`Waiting for Tally to finish an earlier request (${Math.round((Date.now() - t0) / 1000)} s)… the books are read right after.`); }
     if (ga.abort) return;
     if (ping !== 'ok') { ga.booksErr = ping === 'slow' ? 'Tally has not answered for 3 minutes. Close TallyPrime, open it again with the company: Office Desk reads the books as soon as Tally is back.' : 'Tally is not answering (' + ping.slice(4) + '). Open TallyPrime and Office Desk Auto: the books are read as soon as Tally answers.';
-      ga.status && ga.status(ga.booksErr); toast(ga.booksErr, 'bad'); ga._autoKey = null; gaRender(); return; }
+      ga.status && ga.status(ga.booksErr); toast(ga.booksErr, 'bad'); gaRender(); return; }
     await _b.apply(this, arguments);
     if (!ga.books || !Object.keys(ga.books).length) { ga.booksErr = ga.booksErr || 'Tally answered but no month could be read: run Office_Desk_Client_Scan.bat and send the report.'; toast(ga.booksErr, 'bad'); }
     const m3 = String(ga.fy || '').match(/(\d{2,4})/), y0 = m3 ? (+m3[1] < 100 ? 2000 + +m3[1] : +m3[1]) : +tdFy().start.slice(0, 4);
@@ -16210,7 +16200,7 @@ async function gaRateBooks(y0, onlyMonths, mode) {
   const isIn = n => /input|\bitc\b|purchase/i.test(n), isOut = n => /output|sales|payable/i.test(n), isRcm = n => /\brcm\b|reverse/i.test(n);
   const F = 'Date,VoucherTypeName,VoucherNumber,IsCancelled,IsOptional,IsPostDated,IsInvoice,PartyLedgerName,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount,LedgerEntries.LedgerName,LedgerEntries.Amount' + (mode === 'inv' ? ',AllInventoryEntries.StockItemName,AllInventoryEntries.Amount,AllInventoryEntries.AccountingAllocations.LedgerName,AllInventoryEntries.AccountingAllocations.Amount,AllInventoryEntries.RateDetails.GSTRateDutyHead,AllInventoryEntries.RateDetails.GSTRate,InventoryEntries.StockItemName,InventoryEntries.Amount,InventoryEntries.AccountingAllocations.LedgerName,InventoryEntries.AccountingAllocations.Amount' : ',AllInventoryEntries.Amount,InventoryEntries.Amount');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], kids = (el, tag) => [...el.children].filter(c => c.tagName.toUpperCase() === tag), kid = (el, tag) => (kids(el, tag)[0]?.textContent || '').trim();
-  ga.tallyStuck = false; const today = spIso(new Date()), B = {}; let nSplit = 0, nV = 0, nItemRate = 0, nMixed = 0, nGuess = 0, miss = 0; ga.diag = '';
+  ga.tallyStuck = false; const today = spIso(new Date()), B = {}; let nSplit = 0, nV = 0, nItemRate = 0, nMixed = 0, nGuess = 0, miss = 0, bad = 0; ga.diag = '';
   const nearOn = (x, dt) => { const gst2 = dt >= '20250922', exact = r => Math.abs(r - x) <= 0.02; return GA_STD.find(r => (gst2 && (r === 12 || r === 28)) ? exact(r) : Math.abs(r - x) <= Math.max(0.06, r * 0.02)); }; // GST 2.0 (22-09-2025): 12% / 28% only on an exact match
   for (let k = 0; k < 12; k++) {
     if (ga.abort || ga.tallyStuck) break; if (onlyMonths && !onlyMonths.includes(k)) continue;
@@ -16221,7 +16211,7 @@ async function gaRateBooks(y0, onlyMonths, mode) {
       const d2 = Math.min(d1 + 30, last), ymd = d => `${y}${String(m + 1).padStart(2, '0')}${String(d).padStart(2, '0')}`;
       ga.status(`Reading the bills of ${GA_MON[k]} (${k + 1} of 12) from ${state.company || 'Tally'}: one month at a time so Tally stays free…`);
       const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDGaRate</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${ymd(d1)}</SVFROMDATE><SVTODATE>${ymd(d2)}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDGaRate" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>${F}</FETCH><FILTER>TDGaRDays</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="TDGaRDays">$Date &gt;= $$Date:"${d1}-${MON[m]}-${y}" AND $Date &lt;= $$Date:"${d2}-${MON[m]}-${y}"</SYSTEM></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
-      let txt = '', doc; try { txt = String(await sendTallyXml(xml)); doc = new DOMParser().parseFromString(txt.replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''), 'text/xml'); } catch (e) { if (ga.abort) break; miss++; if (miss >= 2) { ga.tallyStuck = true; break; } await new Promise(r => setTimeout(r, 1500)); continue; }
+      let txt = '', doc; try { txt = String(await sendTallyXml(xml)); doc = new DOMParser().parseFromString(txt.replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''), 'text/xml'); } catch (e) { if (ga.abort) break; if (++bad >= 2) { ga.tallyStuck = true; break; } await new Promise(r => setTimeout(r, 1500)); d1 -= 31; continue; } bad = 0; // the same month is asked again, never left out
       if (!ga.diag && /<VOUCHER/i.test(txt)) ga.diag = txt.slice(0, 400000);
       doc.querySelectorAll('VOUCHER').forEach(v => {
         const dt = kid(v, 'DATE'); if (dt && (dt < ymd(d1) || dt > ymd(d2))) return;
@@ -16277,7 +16267,6 @@ async function gaRateBooks(y0, onlyMonths, mode) {
         { const mixed = parts.some(p => p.mixed || p.r == null), exp = parts.reduce((t, p) => t + (p.r ? p.v * p.r / 100 : 0), 0); // bill list for "Find the bills"
           (ga.capture || ga.billCache[k]).push({ k, dt, no: kid(v, 'VOUCHERNUMBER'), party: kid(v, 'PARTYLEDGERNAME'), vt, sale, val: tdR2(val), tax: tdR2(T), exp: mixed ? null : tdR2(exp), cg: tdR2(tax.c), sg: tdR2(tax.s), ig: tdR2(tax.i) }); }
       });
-      await new Promise(r => setTimeout(r, 700)); // let Tally breathe between months
     }
     Object.keys(o).forEach(x => { if (typeof o[x] === 'number') o[x] = tdR2(o[x]); });
     [o.rateS, o.rateP].forEach(R => Object.values(R).forEach(q => Object.keys(q).forEach(x => q[x] = tdR2(q[x]))));
@@ -16314,25 +16303,25 @@ ga.byMode = ga.byMode || {};
       // the ledger names cannot give correct figures: read every bill (tax actually charged, exempt where no GST was charged)
       ga.status(`Sales / purchase ledgers carry no GST rate in their name: taking the GST from the GST ledgers themselves…`);
       { const m3a = String(ga.fy || '').match(/(\d{2,4})/), y0a = m3a ? (+m3a[1] < 100 ? 2000 + +m3a[1] : +m3a[1]) : +tdFy().start.slice(0, 4);
-        try { await gaGstFromLedgers(B, months, y0a); } catch (e) { ga.status('Could not read the GST ledgers: ' + e.message + '. The tax below is from the ledger names only.'); return; }
+        try { await gaGstFromLedgers(B, months, y0a); } catch (e) { if (ga.abort) return; ga.notRead = [...new Set([...(ga.notRead || []), 'the GST ledgers'])]; return; }
         if (ga.abort) return; ga.noRate = 0; ga.booksAt = { ...(ga.booksAt || {}), mode: 'acc', kind: 'sales from the Profit & Loss; GST from the GST ledgers (credits = output tax, debits = ITC)' };
         ga.byMode.acc = { books: B, at: ga.booksAt, co: state.company }; gaRender();
         ga.status(`Books read from ${state.company || 'Tally'}: sales from the Profit & Loss, GST from the GST ledgers month by month (the sales / purchase ledgers carry no GST rate in their name).`); return; } }
     const auto = mode === 'acc';
     const m3 = String(ga.fy || '').match(/(\d{2,4})/), y0 = m3 ? (+m3[1] < 100 ? 2000 + +m3[1] : +m3[1]) : +tdFy().start.slice(0, 4);
     const R = await gaRateBooks(y0, months, 'inv'); if (ga.abort) return; // item rates when Tally has them; else the rate is worked out from the tax charged
-    if (ga.tallyStuck) { ga.status(`Tally stopped answering while the bills were read (it may be busy or frozen): nothing half-read is kept. Restart Tally if it is frozen, then fetch again.`); toast('Tally is not answering: reading stopped.', 'warn'); return; }
-    if (!R.nV) { if (auto) { ga.status('Could not read the bills one by one: the figures below are from the Profit & Loss and the sales tax is not known.'); return; } ga.status('No sales or purchase bills could be read item by item: the figures below are from the Profit & Loss. If this client does not bill stock items, use "Accounting vouchers only".'); return; }
+    if (ga.tallyStuck) { ga.status(`Tally stopped answering while the bills were read (it may be busy or frozen): nothing half-read is kept. Restart Tally if it is frozen: the books are then read again by themselves.`); toast('Tally is not answering: reading stopped.', 'warn'); return; }
+    if (!R.nV) { if (auto) { ga.status('Could not read the bills one by one: the figures below are from the Profit & Loss and the sales tax is not known.'); ga.notRead = ['the bills']; return; } ga.notRead = ['the bills']; ga.noRetry = true; ga.status('No sales or purchase bills could be read item by item: the figures below are from the Profit & Loss. If this client does not bill stock items, use "Accounting vouchers only".'); return; }
     Object.entries(R.B).forEach(([k, o]) => { const b = B[k] || (B[k] = {});
       // RCM paid is claimed in 3B 4A(3): if Tally has no RCM ITC entry for the month, the RCM tax is added (as the quick mode does)
       const rcT = (+b.rcIg || 0) + (+b.rcCg || 0) + (+b.rcSg || 0), addRc = rcT > 0 && (o.itRcm || 0) < rcT * 0.5;
       Object.assign(b, { tx: o.tx, ex: o.ex, ig: o.ig, cg: o.cg, sg: o.sg, ce: o.ce || b.ce || 0, pur: o.pur, exIn: o.exIn, itIg: tdR2(o.itIg + (addRc ? +b.rcIg || 0 : 0)), itCg: tdR2(o.itCg + (addRc ? +b.rcCg || 0 : 0)), itSg: tdR2(o.itSg + (addRc ? +b.rcSg || 0 : 0)), itCe: o.itCe || b.itCe || 0, itOther: o.itOther, cn: o.cn, dn: o.dn, rateS: o.rateS, rateP: o.rateP, rate: o.rate }); });
     if (auto) { months.forEach(k => { delete B[k].opStk; delete B[k].clStk; }); ga.booksAt = { ...(ga.booksAt || {}), mode: 'acc', kind: 'bill by bill: the sales ledgers carry no GST rate, so the tax actually charged on each bill is used' }; ga.byMode.acc = { books: B, at: ga.booksAt, co: state.company };
-      ga.status(`Accounting vouchers: ${R.nV} bills read one by one from ${state.company || 'Tally'} because the sales / purchase ledgers carry no GST rate: the rate of each bill is worked out from the GST actually charged on it, so taxable, exempt and GST are the amounts on the bills.${R.miss ? ` · ${R.miss} week(s) Tally did not answer: fetch again` : ''}`); ga.noRate = 0; gaRender(); return; }
+      ga.status(`Accounting vouchers: ${R.nV} bills read one by one from ${state.company || 'Tally'} because the sales / purchase ledgers carry no GST rate: the rate of each bill is worked out from the GST actually charged on it, so taxable, exempt and GST are the amounts on the bills.${R.miss ? ` · ${R.miss} month(s) Tally did not answer` : ''}`); ga.noRate = 0; gaRender(); return; }
     ga.noRate = 0;
     ga.booksAt = { ...(ga.booksAt || {}), mode: 'inv', kind: `with inventory, bill by bill: GST rate from ${R.nItemRate ? 'the stock items' : 'the tax charged'}` };
     ga.byMode.inv = { books: B, at: ga.booksAt, co: state.company };
-    ga.status(`With inventory: ${R.nV} sales/purchase bills read item by item from ${state.company || 'Tally'}${R.nGuess ? `, ${R.nGuess} with the rate worked out from the tax charged` : ''}${R.nSplit ? `, ${R.nSplit} bill(s) split between exempt and taxed items from the tax charged` : ''}${R.nMixed ? ` (${R.nMixed} bill(s) with several rates that cannot be told apart: shown as 'mixed rate, review')` : ''}${R.miss ? ` · ${R.miss} week(s) Tally did not answer: fetch again` : ''}. Output tax and ITC are the amounts posted to the GST ledgers, ITC on expenses included.`);
+    ga.status(`With inventory: ${R.nV} sales/purchase bills read item by item from ${state.company || 'Tally'}${R.nGuess ? `, ${R.nGuess} with the rate worked out from the tax charged` : ''}${R.nSplit ? `, ${R.nSplit} bill(s) split between exempt and taxed items from the tax charged` : ''}${R.nMixed ? ` (${R.nMixed} bill(s) with several rates that cannot be told apart: shown as 'mixed rate, review')` : ''}${R.miss ? ` · ${R.miss} month(s) Tally did not answer` : ''}. Output tax and ITC are the amounts posted to the GST ledgers, ITC on expenses included.`);
     gaRender();
   } catch (e) { if (!ga.abort) toast('Reading the books stopped: ' + e.message, 'warn'); }
   finally { fn.busy = false; }
@@ -16340,9 +16329,9 @@ ga.byMode = ga.byMode || {};
 // switching the mode shows that mode's own result (fetched earlier for this company), or asks for a fetch
 (() => { const _m = gaSetMode; gaSetMode = function (m) { try { localStorage.setItem(gaModeKey(), m); } catch (e) {}
   document.querySelectorAll('input[name="gaModeR"]').forEach(x => x.checked = x.value === m);
-  const R = ga.byMode[m]; if (R && R.co === state.company) { ga.books = R.books; ga.booksAt = R.at; gaRender(); ga.status(`Showing the ${m === 'inv' ? 'With inventory' : 'Accounting vouchers only'} result read earlier: "Fetch books from Tally" reads it again.`); }
-  else if (Object.keys(ga.books || {}).length) { ga.books = {}; gaRender(); ga.status(`${m === 'inv' ? 'With inventory' : 'Accounting vouchers only'}: click "Fetch books from Tally".`); } }; })();
-function gaDiagSave() { if (!ga.diag) return toast('Nothing read yet: fetch the books first.', 'warn'); spDownload(ga.diag, 'Tally_sample_week.xml', 'text/xml'); toast('Saved one week of vouchers exactly as Tally sent them: share it only if the abstract looks wrong.', 'ok'); }
+  const R = ga.byMode[m]; if (R && R.co === state.company && (R.at || {}).fyKey === String(ga.fy || '')) { ga.books = R.books; ga.booksAt = R.at; gaRender(); ga.status(`Showing the ${m === 'inv' ? 'With inventory' : 'Accounting vouchers only'} result read earlier.`); }
+  else if (Object.keys(ga.books || {}).length) { ga.books = {}; gaRender(); ga.status(`${m === 'inv' ? 'With inventory' : 'Accounting vouchers only'}: the books are read again in this mode…`); } }; })();
+function gaDiagSave() { if (!ga.diag) return toast('Nothing read from Tally yet.', 'warn'); spDownload(ga.diag, 'Tally_sample_week.xml', 'text/xml'); toast('Saved one week of vouchers exactly as Tally sent them: share it only if the abstract looks wrong.', 'ok'); }
 // Excel sheet "Books" in the office layout: SALES / PURCHASE / RCM, rate columns with CGST-SGST, 28+CESS, 40, exempt,
 // IGST rates, then TOTAL VALUE, IGST, CGST, SGST: and a rate-wise year summary on the right
 function gaBooksRows(who, fy) {
@@ -17085,14 +17074,11 @@ document.addEventListener('DOMContentLoaded', () => { try { tdGroupsInit(); if (
 // =====================================================================
 // TALLY STAYS RESPONSIVE: one request to Tally at a time, with a short gap between requests, whichever module asks
 // (dashboard, abstract, recon …): Tally answers one request at a time and freezes when many arrive together.
-// "Stop reading" ends a long read of the books at once.
 // =====================================================================
-(() => { const _s = sendTallyXml; let chain = Promise.resolve(), last = 0;
+(() => { const _s = sendTallyXml; let chain = Promise.resolve(), last = 0, gap = 250;
   sendTallyXml = function () { const args = arguments, self = this;
-    const run = chain.then(async () => { const w = 250 - (Date.now() - last); if (w > 0) await new Promise(r => setTimeout(r, w)); let t; try { return await Promise.race([_s.apply(self, args), new Promise((_, rej) => t = setTimeout(() => rej(new Error('Tally did not answer in 2 minutes')), 120000))]); } finally { clearTimeout(t); last = Date.now(); } });
+    const run = chain.then(async () => { const w = gap - (Date.now() - last); if (w > 0) await new Promise(r => setTimeout(r, w)); const b0 = Date.now(); let t; try { return await Promise.race([_s.apply(self, args), new Promise((_, rej) => t = setTimeout(() => rej(new Error('Tally did not answer in 2 minutes')), 120000))]); } finally { clearTimeout(t); last = Date.now(); gap = Math.min(250, Math.max(50, (last - b0) / 3)); } }); // a quick answer needs only a short breath
     chain = run.catch(() => {}); return run; }; })();
-function gaStop() { if (!ga.running) return toast('Nothing is being read.', 'info'); ga.abort = true; ga.switchTo = null; ga.status('Stopped: nothing half-read is kept. Click "Fetch books from Tally" to read again.'); toast('Reading stopped.', 'ok'); }
-document.addEventListener('DOMContentLoaded', () => { const b = [...document.querySelectorAll('#tab-gabs button')].find(x => /fetch books/i.test(x.textContent)); if (b && !ix$('gaStopBtn')) { const s = document.createElement('button'); s.id = 'gaStopBtn'; s.className = 'btn ghost sm'; s.textContent = 'Stop reading'; s.onclick = gaStop; b.after(s); } });
 // =====================================================================
 // FOLLOW-UP LETTERS, EVERYWHERE THEY HELP: one letter per party, made from the module's own results.
 // The subject and every paragraph come from the matters found for that party (only those matters, in order of
@@ -18223,7 +18209,7 @@ TDX.books = function (sheets) {
 // Late fee s.427 [234E]: ₹200 a day, not more than the TDS of the quarter.
 // =====================================================================
 function tdxXlsx() {
-  if (!TDXP.R) return toast('Fetch from Tally first.', 'warn'); const secOf = {}, R = TDXP.R.L.filter(o => o.due || o.got).flatMap(o => o.B.map(b => { const own = o.skip ? 0 : tdR2(b.amt * o.rate / 100); secOf[tdxSec(o.N)] = o.N;
+  if (!TDXP.R) return toast('Nothing read from Tally yet.', 'warn'); const secOf = {}, R = TDXP.R.L.filter(o => o.due || o.got).flatMap(o => o.B.map(b => { const own = o.skip ? 0 : tdR2(b.amt * o.rate / 100); secOf[tdxSec(o.N)] = o.N;
     return { date: b.date, party: o.name, head: o.N.n, sec: tdxSec(o.N), billNo: `${b.type} ${b.vno || ''}`.trim(), base: b.amt, rate: o.rate, totalDeduct: b.tds, catchup: b.tds > own + 0.6 ? tdR2(b.tds - own) : 0, status: o.skip ? 'Not covered: left out' : o.sel === 'no' ? 'no-pan' : '' }; }));
   if (!R.length) return toast('No party is above a TDS limit: nothing to export.', 'warn');
   const fy = tdFy(), co = TDXP.sample ? 'Sample' : state.company || 'Client', B = v => ({ v, bold: true }), iso = r => (typeof tdIsoDate === 'function' && tdIsoDate(r.date)) || r.date;
@@ -18368,14 +18354,15 @@ function icrXlsx() {
 // (and again when the company, year or mode changes). "Download Excel" stays grey while anything is being read and
 // turns solid when all is done; if the books could not be read, clicking it tries Tally once more first.
 (() => { const tick = () => { const tab = ix$('tab-gabs'); if (!tab) return; const busy = !!(ga.running || ga.booksBusy || ga.connecting);
-    tab.querySelectorAll('button[onclick="gaBooks()"], #gaStopBtn').forEach(b => { b.style.display = 'none'; });
-    const has3 = Object.keys(ga.r3 || {}).length > 0, hasB = Object.keys(ga.books || {}).length > 0, key = [state.company, ga.fy, typeof gaMode === 'function' ? gaMode() : ''].join('|');
+    const has3 = Object.keys(ga.r3 || {}).length > 0, hasB = Object.keys(ga.books || {}).length > 0, full = hasB && !!(ga.booksAt || {}).full, key = [state.company, ga.trade, ga.fy, typeof gaMode === 'function' ? gaMode() : ''].join('|');
+    if (busy) ga._end = Date.now();
     if (has3 && !state.live && !ga.connecting && ga._connKey !== key && typeof connectTally === 'function') { ga._connKey = key; ga.connecting = true; Promise.resolve().then(() => connectTally(true)).catch(() => {}).finally(() => { ga.connecting = false; }); }
-    if (has3 && state.live && !busy && ga._autoKey !== key) { ga._autoKey = key; gaBooks(); }
+    if (has3 && state.live && !busy && ga._autoKey !== key) { ga._autoKey = key; ga._tries = 0; gaBooks(); }
+    else if (has3 && state.live && !busy && !full && !ga.wrongCo && !ga.noRetry && ga._autoKey === key && (ga._tries || 0) < 3 && Date.now() - (ga._end || 0) > 30000) { ga._tries = (ga._tries || 0) + 1; gaBooks(); } // not complete: tried again by itself
     const dl = tab.querySelector('button[onclick="gaXlsx()"]'); if (!dl) return;
     // the Excel waits until everything is read: faded, with how far the reading has gone
     const done = has3 && !busy && (hasB || !state.live || !!ga.booksErr), wait = has3 && !done;
-    if (busy && !ga._wasBusy) { ga.pct = 0; ga.extraSkipped = false; } if (!busy && ga._wasBusy && ga.extraSkipped) toast('Done. Tally was slow on a few extra checks (RCM / cess ledgers), so they were skipped: the main figures are complete.', 'info'); ga._wasBusy = busy;
+    if (busy && !ga._wasBusy) { ga.pct = 0; ga.extraSkipped = false; } ga._wasBusy = busy;
     dl.disabled = !done; dl.style.opacity = done ? '' : '.45'; dl.style.cursor = done ? '' : 'not-allowed'; dl.className = done ? 'btn primary sm' : 'btn success sm';
     dl.textContent = ga.connecting ? 'Connecting to Tally…' : busy ? `Reading Tally… ${ga.pct || 0}%` : wait ? 'Download Excel (waiting for Tally)' : 'Download Excel';
     dl.title = busy ? 'The Excel is ready once the books are read' : !has3 ? 'Load the GSTR-3B PDFs first' : !state.live && !hasB ? 'Tally not connected: the Excel will have the 3B only' : ''; };
@@ -18385,7 +18372,7 @@ function icrXlsx() {
       ga.pct = Math.min(99, Math.max(ga.pct || 0, p)); } catch (e) {} return _st.apply(this, arguments); };
   setInterval(tick, 400);
   const _x = gaXlsx; gaXlsx = async function () { if (ga.running || ga.booksBusy) return toast('Still reading from Tally: the Excel will be ready in a moment.', 'info');
-    if (Object.keys(ga.r3 || {}).length && !Object.keys(ga.books || {}).length) { await gaBooks(); }
+    if (Object.keys(ga.r3 || {}).length && state.live) await gaBooks(true); // reads again only if something changed in Tally since
     return _x.apply(this, arguments); }; })();
 
 // =====================================================================
@@ -19758,7 +19745,7 @@ async function grFetchOnce() {
       await new Promise(r => setTimeout(r, 250)); } }
   catch (e) {
     const net = e instanceof TypeError; set('nf-chip chip-err', net ? 'BRIDGE OFFLINE' : 'TALLY ERROR');
-    return toast(net ? 'Office Desk Auto (bridge) is not running. Start it, then Fetch again.' : `Tally did not answer: ${e.message}. Check TallyPrime is open with ${co}.`, 'warn');
+    return toast(net ? 'Office Desk Auto (bridge) is not running. Start it: the page then reads by itself.' : `Tally did not answer: ${e.message}. Check TallyPrime is open with ${co}.`, 'warn');
   }
   const all = [...doc.querySelectorAll('VOUCHER')], g = (v, t) => (v.querySelector(t)?.textContent || '').trim();
   const inMonth = all.filter(v => { const d = tdIso(g(v, 'DATE')); return d >= from && d <= to && !/^yes$/i.test(g(v, 'ISCANCELLED')) && !/^yes$/i.test(g(v, 'ISOPTIONAL')); });
@@ -19830,14 +19817,6 @@ function odMonthly(fn) {
   };
 }
 n2Fetch = odMonthly(n2Fetch); g1Books = odMonthly(g1Books);
-// a button on each screen instead of reading Tally by itself
-(() => { const add = (statusId, label, fn, tip) => { const st = ix$(statusId); if (!st || st.previousElementSibling?.classList?.contains('od-tbtn')) return;
-    const b = document.createElement('div'); b.className = 'toolbar od-tbtn'; b.style.margin = '10px 0 4px';
-    b.innerHTML = `<button type="button" class="btn sm" title="${tip}">${label}</button>`; b.firstChild.onclick = fn; st.parentElement.insertBefore(b, st); };
-  setInterval(() => {
-    add('n2Status', 'Read purchases from Tally', () => n2Fetch(), 'Reads purchase vouchers a month at a time. Keep other Tally work light while it runs.');
-    add('g1Status', 'Read sales from Tally', () => g1Books(), 'Reads sales vouchers for the GSTR-1 months loaded, a month at a time.');
-  }, 800); })();
 
 // ===== GST fixes (Dec 2026): reversal XML ledgers, 2B Excel GSTIN/period, a shorter 2B recon screen =====
 // Reversal / reclaim XML: use the company's own input CGST / SGST / IGST / Cess ledgers from Tally
@@ -20003,35 +19982,34 @@ function grT2bBuild() { // books records from the Tally files, tied to the porta
 // entered by Journal that the 3B did not claim (shown as a difference, which it is).
 async function gaGstLedMonth(a, b, k) {
   const out = { i: 0, c: 0, s: 0 }, it = { i: 0, c: 0, s: 0 }, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const d0 = new Date(a + 'T00:00:00Z'), last = new Date(b + 'T00:00:00Z').getUTCDate(), y = d0.getUTCFullYear(), m = d0.getUTCMonth();
+  let nV = 0, t0 = 0; ga.step = ga.step || 8; const d0 = new Date(a + 'T00:00:00Z'), last = new Date(b + 'T00:00:00Z').getUTCDate(), y = d0.getUTCFullYear(), m = d0.getUTCMonth();
   const kids = (el, tag) => [...el.children].filter(c => c.tagName.toUpperCase() === tag), kid = (el, tag) => (kids(el, tag)[0]?.textContent || '').trim();
-  const ymd = d => `${y}${String(m + 1).padStart(2, '0')}${String(d).padStart(2, '0')}`, H = state.ledHead || {};
+  const iso = d => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, ymd = d => `${y}${String(m + 1).padStart(2, '0')}${String(d).padStart(2, '0')}`, H = state.ledHead || {};
   const head = n => { if (/pur|sale|expense|charges|rcm|reverse/i.test(n)) return ''; const h = H[n.toLowerCase()]; if (h && h !== 'z') return h;
     return /igst|integrated/i.test(n) ? 'i' : /cgst|central/i.test(n) ? 'c' : /sgst|utgst|state tax/i.test(n) ? 's' : ''; };
   const taxish = n => !!head(n) || (/\bgst\b|\bitc\b|input tax|output tax|payable|electronic|set\s*-?off|liabilit/i.test(n) && !/pur|sale/i.test(n));
   const money = n => /bank|cash/i.test(tdPrimary(n) || '') || /\bbank\b|^cash$/i.test(n);
-  for (let d1 = 1; d1 <= last; d1 += 8) { const d2 = Math.min(d1 + 7, last);
+  for (let d1 = 1, d2; d1 <= last; d1 = d2 + 1) { d2 = Math.min(d1 + ga.step - 1, last);
     ga.status(`Reading the GST ledgers for ${GA_MON[k]} ${d1}–${d2} from ${state.company || 'Tally'}…`);
-    const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDGaGst</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${ymd(d1)}</SVFROMDATE><SVTODATE>${ymd(d2)}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDGaGst" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>Date,VoucherTypeName,IsCancelled,IsOptional,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount</FETCH><FILTER>TDGaGstDays</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="TDGaGstDays">$Date &gt;= $$Date:"${d1}-${MON[m]}-${y}" AND $Date &lt;= $$Date:"${d2}-${MON[m]}-${y}"</SYSTEM></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
-    if (d1 > 1) await new Promise(r => setTimeout(r, 150)); // a breath between requests: Tally stays responsive
-    const doc = new DOMParser().parseFromString(String(await sendTallyXml(xml)).replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''), 'text/xml');
-    doc.querySelectorAll('VOUCHER').forEach(v => { const dt = kid(v, 'DATE'); if (dt && (dt < ymd(d1) || dt > ymd(d2))) return;
+    const doc = await gaSure(`the GST ledgers of ${GA_MON[k]}`, () => { t0 = Date.now(); return tdCollection('Voucher', 'Date,VoucherTypeName,IsCancelled,IsOptional,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount', iso(d1), iso(d2)); }), ms = Date.now() - t0; ga.step = ms < 1500 ? Math.min(31, ga.step * 2) : ms > 6000 ? Math.max(4, Math.ceil(ga.step / 2)) : ga.step; // bigger steps while Tally answers quickly, smaller when it is slow
+    doc.querySelectorAll('VOUCHER').forEach(v => { if (v.children.length) nV++; const dt = kid(v, 'DATE'); if (dt && (dt < ymd(d1) || dt > ymd(d2))) return;
       if (/^yes$/i.test(kid(v, 'ISCANCELLED')) || /^yes$/i.test(kid(v, 'ISOPTIONAL'))) return;
       const ents = kids(v, 'ALLLEDGERENTRIES.LIST').map(e => ({ n: kid(e, 'LEDGERNAME'), a: parseFloat(kid(e, 'AMOUNT')) || 0 })).filter(e => e.n && e.a);
       if (!ents.some(e => head(e.n)) || ents.every(e => taxish(e.n) || money(e.n))) return;
       const vt = kid(v, 'VOUCHERTYPENAME'), sale = /sale|credit\s*note/i.test(vt) || ents.some(e => /sale/i.test(e.n) || /sales/i.test(tdPrimary(e.n) || ''));
       ents.forEach(e => { const h = head(e.n); if (!h) return; if (sale) out[h] += e.a; else it[h] -= e.a; }); }); // Tally: credit positive, debit negative
-    await new Promise(r => setTimeout(r, 120)); }
-  return { out, it };
+    }
+  return { out, it, nV };
 }
 async function gaGstFromLedgers(B, months, y0) {
   if (!Object.keys(state.ledHead || {}).length) { try { await tdLoadDutyHeads(); } catch (e) {} }
   if (!state.groupParent || !Object.keys(state.groupParent).length) { try { await tdLoadGroups(); } catch (e) {} }
   for (const k of months) { if (ga.abort) return; const s = new Date(Date.UTC(y0, 3 + k, 1)), e = new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 1, 0));
-    const { out, it } = await gaGstLedMonth(s.toISOString().slice(0, 10), e.toISOString().slice(0, 10), k), o = B[k] || (B[k] = {});
+    const { out, it, nV } = await gaGstLedMonth(s.toISOString().slice(0, 10), e.toISOString().slice(0, 10), k), o = B[k] || (B[k] = {});
+    if (!nV) { if ((+o.tx || 0) + (+o.ex || 0) + (+o.pur || 0) > 1) { ga.notRead = [...new Set([...(ga.notRead || []), `GST of ${GA_MON[k]} (Tally sent no vouchers though the Profit & Loss has sales or purchases)`])]; ga.noRetry = true; } continue; } // an empty answer is never shown as nil GST
     Object.assign(o, { ig: tdR2(out.i), cg: tdR2(out.c), sg: tdR2(out.s), itIg: tdR2(it.i + (+o.rcIg || 0)), itCg: tdR2(it.c + (+o.rcCg || 0)), itSg: tdR2(it.s + (+o.rcSg || 0)), taxSrc: 'GST ledgers' });
     o.rateS = {}; o.rateP = {}; // the rate-wise split from ledger names is not reliable for this company
-    await new Promise(r => setTimeout(r, 300)); }
+    }
 }
 
 // ===== 2B → Tally: the office's monthly purchase workflow (Dec 2026) =====
@@ -20480,7 +20458,7 @@ function p2uHtml() {
       <span class="p2u-pages">${pages > 1 ? Array.from({ length: pages }, (_, k) => `<button type="button" class="${k + 1 === P2U.pg ? 'on' : ''}" onclick="P2U.pg=${k + 1};p2uPaint()">${k + 1}</button>`).join('') : ''}</span></div>`; }
 // letters open only after the Tally check has read every month for these exact bills (owner, 21 Dec 2026: no margin for error)
 function p2uLetReady() { return !!(P2.inv && P2.inv.length && P2.checked && !P2.busy && !P2.err && typeof p2Key === 'function' && P2.checked === p2Key()); }
-function p2uLetWhy() { return !P2.inv || !P2.inv.length ? 'Load the GSTR-2A / 2B first.' : !state.live ? 'Connect Tally: letters open after Tally is read completely.' : P2.busy ? (P2.msg || 'Reading Tally…') + ' Letters open when this finishes.' : P2.err ? 'The Tally check stopped: press Check again. Letters open after a complete read.' : 'Letters open after Tally is read completely: press Check in Tally.'; }
+function p2uLetWhy() { return !P2.inv || !P2.inv.length ? 'Load the GSTR-2A / 2B first.' : !state.live ? 'Connect Tally: letters open after Tally is read completely.' : P2.busy ? (P2.msg || 'Reading Tally…') + ' Letters open when this finishes.' : P2.err ? 'The Tally check stopped: press Check again. Letters open after a complete read.' : 'Letters open after Tally is read completely: they open by themselves once that is done.'; }
 function p2uTickAll(on) { p2uRows().filter(r => r.st === 'enter').forEach(r => { P2.inv[r.i].tick = on; }); p2Render(); }
 function p2uOpen(id) { if (id === 'p2uLet' && !p2uLetReady()) return toast(p2uLetWhy(), 'warn'); const d = ix$(id); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
 function p2uPaint(keepFocus) { const h = ix$('p2uMain'); if (!h) return; if (P2.inv.length && state.live && !P2.busy && !P2.checked && !P2.err && typeof p2Auto === 'function') setTimeout(p2Auto, 0); const a = document.activeElement, was = a && a.classList && a.classList.contains('p2u-q'), pos = was ? a.selectionStart : 0;
@@ -22942,7 +22920,7 @@ function a2xWorkbook(o) { const { S, I } = o, c = S.c, rates = [...new Set(I.fla
     ['"Value − taxable − tax": a few paise is round-off. More than ₹1 is marked: the supplier reported an invoice value that does not agree with its own lines (often freight, TCS, or a wrong value). Check the bill before booking.', 19],
     ['"Look at" column: GSTR-1 not filed (the bill is in the 2A but will not be in your GSTR-2B until the supplier files: no ITC until then, Section 16(2)(aa) of the CGST Act), bill of another month (check it is not booked already), reverse charge (tax is paid by you and claimed in Table 4(A)(3) of GSTR-3B, not 4(A)(5)), amended by the supplier.', 19],
     ['A point of law on rounding', 20], ['Section 170 of the CGST Act rounds tax payable to the nearest rupee. It does not ask you to round the taxable value of a purchase bill, so TRUNC or ROUNDUP here is an office convention, not a legal rule: pick one and use it for every client.', 19],
-    ['GSTINs for Tally', 20], ['The tab "GSTINs for Tally" lists, from A1 with no heading, the suppliers that have no ledger in Tally (every supplier when Tally was not read). In TallyPrime: Alt+G > Create Party Using GSTIN/UIN > Alt+F (Alt+L after release 6.2) > choose this Excel, worksheet "GSTINs for Tally", column A > Ctrl+A. Tally fetches each name, address and registration from the GST portal (it may ask for the e-Invoice / e-Way Bill login); check them and the group (Sundry Creditors), Ctrl+A to save. Then in Office Desk click Names from Tally.', 19],
+    ['GSTINs for Tally', 20], ['The tab "GSTINs for Tally" lists, from A1 with no heading, the suppliers that have no ledger in Tally (every supplier when Tally was not read). In TallyPrime: Alt+G > Create Party Using GSTIN/UIN > Alt+F (Alt+L after release 6.2) > choose this Excel, worksheet "GSTINs for Tally", column A > Ctrl+A. Tally fetches each name, address and registration from the GST portal (it may ask for the e-Invoice / e-Way Bill login); check them and the group (Sundry Creditors), Ctrl+A to save. The names then come from Tally by themselves.', 19],
     ['Next month', 20], ['Load the new 2A in Office Desk (GST > GSTR-2A one line per invoice) and download a fresh workbook: it checks the client and the month first. Party names typed in Office Desk are kept for next time.', 19],
     ['By hand, if Office Desk is not at hand: in "2A Data" clear A1:' + L(NH - 1) + ' and paste the new CSV at A1, fill ' + L(KC) + ':' + L(DC) + ' down to the last line, then put the GSTIN and invoice no. of each subtotal line ("-") in the Summary columns ' + A('g') + ' and ' + A('no') + ' and fill the other columns down.', 19],
     ['If Excel opens the file in Protected View, the figures already show; click Enable Editing to let the formulas work on changes.', 21]];
@@ -24491,6 +24469,36 @@ function odItcPaint() {
     setTimeout(async () => { for (const ym of months.slice(-3)) await odItcCheck(ym, true); }, 4000); return r; }; }
 })();
 
+// ===== GST Abstract: a result is reused only while nothing has changed in Tally (Dec 2026) =====
+// Tally counts every change of a voucher or a master (AltVchId, AltMstId). The books read last time are kept on this
+// computer with those two numbers: same numbers, same books, so the page opens at once. Any change, even one voucher,
+// reads them again. Only a complete read is kept.
+(() => { if (typeof gaBooks !== 'function') return; const _b = gaBooks; let on = false;
+  const cnt = async () => { TDF_C.at = 0; try { return await tdfAlt(); } catch (e) { return ''; } };
+  const db = async (m, f) => { const d = await gaIdb(); return new Promise((res, rej) => { const q = f(d.transaction('h', m).objectStore('h')); q.onsuccess = () => { res(q.result); d.close(); }; q.onerror = () => { rej(q.error); d.close(); }; }); };
+  const ver = () => ((document.body.textContent.match(/Updated on ([\d-]+ [\d:]+)/) || [])[1] || '');
+  const fn = async function () { if (on) return; on = true; ga.wrongCo = false;
+    try { const mode = gaMode(), k = () => `books|${TDK.port || ''}|${state.company || ''}|${ga.fy || tdFy().label}|${mode}`, key = k(), alt = state.live && state.company ? await cnt() : '', sig = alt && `${alt}|${ver()}`;
+      if (sig) { if (Object.keys(ga.books || {}).length && (ga.booksAt || {}).full === sig && ga.booksAt.key === key) { ga._chk = Date.now(); return; }
+        let R = null; try { R = await db('readonly', s => s.get(key)); } catch (e) {}
+        if (R && R.sig === sig && key === k()) { const v = JSON.parse(R.v); ga.rc0 = {}; ga.billCache = {}; ga.found = {}; ga.notRead = []; ga.books = v.books; ga.booksAt = { ...v.at, full: sig, key }; ga.noRate = v.noRate; if (v.ce) ga.ceLedgers = v.ce; ga.booksErr = ''; ga.byMode[mode] = { books: ga.books, at: ga.booksAt, co: state.company };
+          try { gaRcmFromReturn(); } catch (e) {} gaRender(); ga._chk = Date.now(); ga.status(`Books of ${state.company}: nothing has changed in Tally since they were read on ${v.when}, so they are shown at once.`); return; } }
+      const old = ga.booksAt, t0 = Date.now(); ga.notRead = []; ga.noRetry = false; ga.rc0 = {}; ga.billCache = {}; ga.found = {}; ga.tallyStuck = false;
+      const r = await _b.apply(this, arguments); if (ga.switchTo || key !== k() || ga.booksAt === old || !Object.keys(ga.books || {}).length) return r;
+      ga.booksAt.fyKey = String(ga.fy || ''); ga.booksAt.key = key; ga._chk = Date.now(); const sec = Math.round((Date.now() - t0) / 1000), st = (ix$('gaStatus') || {}).textContent || '';
+      if (ga.notRead.length || ga.tallyStuck || ga.booksErr) { const w = ga.notRead.length ? ga.notRead.join(', ') : 'the bills'; ga.booksAt.kind = `${ga.booksAt.kind || ''} · NOT READ: ${w}`; ga.status(`${st} NOT READ from Tally: ${w}. These figures are not complete${ga.noRetry ? '' : '; it is tried again by itself'}.`); return r; }
+      const now = await cnt(), whole = sig && now === alt; ga.booksAt.full = whole ? sig : `once|${Date.now()}`; // changed while reading: shown, not kept
+      ga.status(`${st} Read in ${sec} s.`);
+      if (whole) { const B = JSON.parse(JSON.stringify(ga.books)); Object.entries(ga.rc0 || {}).forEach(([i, o]) => { if (B[i]) { Object.assign(B[i], o); if (!o.rcSrc) delete B[i].rcSrc; } });
+        try { await db('readwrite', s => s.put({ sig, v: JSON.stringify({ books: B, at: ga.booksAt, noRate: ga.noRate, ce: ga.ceLedgers, when: `${tdD(spIso(new Date()))} ${new Date().toTimeString().slice(0, 5)}` }) }, key)); } catch (e) {} }
+      return r;
+    } finally { on = false; } };
+  gaBooks = Object.assign(fn, _b);
+  // back on the page after a while: one tiny question to Tally, and a new read only if something changed
+  const again = () => { const t = ix$('tab-gabs'); if (t && t.classList.contains('active') && !document.hidden && state.live && !on && !ga.running && !ga.booksBusy && (ga.booksAt || {}).full && Object.keys(ga.books || {}).length && Date.now() - (ga._chk || 0) > 300000) gaBooks(); };
+  window.addEventListener('focus', () => setTimeout(again, 500)); const _s = showTab; showTab = function (id) { const r = _s.apply(this, arguments); if (id === 'gabs') setTimeout(again, 500); return r; };
+})();
+
 // ===== GST Abstract: never read the books of another company (Dec 2026) =====
 // The abstract reads the books by itself once the returns are loaded. If Tally has a different company open, that was a
 // whole year of reads (profit and loss, group summary and every voucher, month by month) of the wrong books: slow for
@@ -24501,8 +24509,8 @@ function odItcPaint() {
   gaBooks = async function () {
     const a = nm(ga.trade), c = nm(state.company);
     if (state.live && a && c && !a.startsWith(c.slice(0, 6)) && !c.startsWith(a.slice(0, 6))) {
-      ga.status(`Books not read: the returns are of ${ga.trade}, but Tally has ${state.company} open. Open ${ga.trade} in Tally, then Fetch books.`);
-      toast(`Tally has ${state.company} open, not ${ga.trade}: books not read.`, 'warn'); return; }
+      ga.status(`Books not read: the returns are of ${ga.trade}, but Tally has ${state.company} open. Open ${ga.trade} in Tally: its books are then read by themselves.`);
+      toast(`Tally has ${state.company} open, not ${ga.trade}: books not read.`, 'warn'); ga.wrongCo = true; return; }
     return _b.apply(this, arguments);
   };
 })();
@@ -25495,7 +25503,6 @@ setInterval(() => { const a = document.querySelector('.tab.active'); if (!a || !
     dl.disabled = !ok; dl.style.opacity = ok ? '' : '.45'; dl.style.cursor = ok ? '' : 'not-allowed'; dl.className = ok ? 'btn primary sm' : 'btn success sm';
     dl.textContent = n2.busy ? 'Loading Excel… reading Tally' : 'Download Excel'; dl.title = ok ? '' : 'Drop the GSTR-2A files; Tally is then read by itself'; }, 400); })();
 
-// GSTR-1 vs sales: Tally sales are read only when you click Read sales from Tally
 (() => { const _f = g1Files; g1Files = async function () { const r = await _f.apply(this, arguments);
   return r; }; })();
 
@@ -25937,8 +25944,6 @@ const OD_WHY_OPT = {
   'date difference allowed days': 'A bill dated within this many days of the 2B still counts as a match.',
   'fixed asset ledger for capital goods': 'Capital goods go to this asset ledger, not to purchases.',
   'voucher date in tally': 'Choose whether the voucher date is the invoice date or the month end.',
-  'fetch books from tally': 'Reads the sales, purchases and tax ledgers of the year from Tally to set against the 3B.',
-  'stop reading': 'Stops the Tally read at once if it is taking too long.',
   'download excel': 'Saves the working as Excel with formulas, so the figures can be checked.',
   'names from tally': 'Fills party names from Tally ledgers by GSTIN.',
   'stage & validate': 'Checks every bill before it can be approved.',
@@ -26105,7 +26110,7 @@ tdAddScreen('tdsq', ['TDS on purchases', 'TDS on purchase of goods [194Q]', 'Rea
 <div class="field"><label>Turnover last year above ₹10 crore?</label><select id="q194Turn" onchange="q194TurnSet()"><option value="">Not confirmed</option><option value="yes">Yes, above ₹10 crore</option><option value="no">No, ₹10 crore or less</option></select></div>
 <div class="field"><label>Up to</label><input id="q194To" placeholder="DD-MM-YYYY" style="width:140px"></div>
 <button class="btn primary" id="q194Go" onclick="q194Fetch()" style="align-self:flex-end">Fetch from Tally</button><button class="btn" onclick="q194Sample()" style="align-self:flex-end">Load sample</button><button class="btn" onclick="q194Xlsx()" style="align-self:flex-end">Download Excel</button></div>
-<p class="muted" id="q194Info" style="margin-top:10px">Press Fetch from Tally. Nothing is posted until you press Push.</p></div></div>
+<p class="muted" id="q194Info" style="margin-top:10px">Tally is read by itself. Nothing is posted until you press Push.</p></div></div>
 <div id="q194Out"></div>`);
 function q194TurnSet() { q194Set('turn' + tdFy().start, ix$('q194Turn').value); if (Q194.R) q194Paint(); }
 function q194Init() { const fy = tdFy(), t = ix$('q194To'), now = spIso(new Date()); if (!t) return; if (!t.value) t.value = tdD(now < fy.end ? now : fy.end); ix$('q194Turn').value = q194Get('turn' + fy.start, '');
@@ -26194,7 +26199,7 @@ async function q194Push() {
   if (!confirm(`Post ${list.length} TDS journal(s) of ₹${fmt(sum)} in ${TDK.company || state.company}?`)) return;
   await tdPushChunks('TDS on purchases', q194Blocks(list, today), [], sum, 50); await tdSleep(400); await q194Fetch(); // read again, so what Tally took is no longer offered
 }
-function q194Xlsx() { const R = Q194.R; if (!R) return toast('Fetch from Tally first.', 'warn'); const W = q194Law(R.fyStart), B = v => ({ v, bold: true }), rows = [], co = Q194.sample ? 'Sample' : String(TDK.company || state.company || 'Client');
+function q194Xlsx() { const R = Q194.R; if (!R) return toast('Nothing read from Tally yet.', 'warn'); const W = q194Law(R.fyStart), B = v => ({ v, bold: true }), rows = [], co = Q194.sample ? 'Sample' : String(TDK.company || state.company || 'Client');
   rows.push([{ v: `TDS ON PURCHASE OF GOODS: ${W.sec}`, title: true }], [{ v: `${co} · ${tdD(R.fyStart)} to ${tdD(R.asOn)} · code ${W.code} · ${W.ret}` }], [], ['Month', 'Seller', 'PAN', 'Purchases (net of returns)', 'Taxable above 50 lakh', 'Rate %', 'TDS', 'Booked in the month', 'To post', 'Pay by'].map(B)); const a = rows.length + 1;
   q194Rows().forEach(({ o, m }) => { const n = rows.length + 1; rows.push([{ v: q194Mon(m.ym) }, { v: o.name }, { v: o.pan || 'Not in Tally' }, { v: tdR2(m.pur - m.ret) }, { v: m.base }, { v: o.rate }, { f: `ROUND(E${n}*F${n}/100,0)` }, { v: m.booked }, { v: m.post }, { v: tdD(q194Due(m.ym)) }]); }); const z = rows.length;
   if (z >= a) rows.push([B('Total'), null, null, null, ...['E'].map(c => ({ f: `SUM(${c}${a}:${c}${z})`, bold: true })), null, ...['G', 'H', 'I'].map(c => ({ f: `SUM(${c}${a}:${c}${z})`, bold: true }))]);
@@ -26426,6 +26431,77 @@ async function atFromTally() { if (!state.live) { try { await connectTally(true)
 function atShow() { const t = ix$('atType').value, per = t === 'ind' || t === 'huf'; document.querySelectorAll('#tab-advtax [data-for]').forEach(e => { e.hidden = e.dataset.for === 'ind' ? t !== 'ind' : !per; }); const old = ix$('atRegime').value === 'old'; ix$('atAgeBox').hidden = !(t === 'ind'); ix$('atDedBox').hidden = !(per && old); if (!per) { ix$('atSr').checked = false; } }
 (() => { const go = () => { const s = ix$('tab-advtax'); if (!s) return; let k = 0; const run = () => { clearTimeout(k); k = setTimeout(() => { atShow(); advTaxRun(); }, 150); }; s.addEventListener('input', run); s.addEventListener('change', run); const _s = showTab; showTab = function (id) { const r = _s.apply(this, arguments); if (id === 'advtax') { atShow(); advTaxRun(); } return r; }; };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 0)) : setTimeout(go, 0); })();
+
+
+// ===== Dates Tally really follows (22 Dec 2026) =====
+// For lists of vouchers and ledgers TallyPrime follows the period only when it is sent as a typed date
+// (<SVFROMDATE TYPE="Date">1-May-2026</SVFROMDATE>). A plain 20260501 is ignored and Tally answers for whatever period its
+// own screen is on: right when that is the full year, empty when it is not. Seen on real books: same request, plain date
+// no vouchers, typed date all of them. Done once here, where every request leaves. Reports (Profit & Loss, Group Summary)
+// follow the plain date and are sent as before.
+function odTypedDates(b) {
+  if (!/<TALLYREQUEST>\s*Export/i.test(b) || !(/<TYPE>\s*Collection\s*<\/TYPE>/i.test(b) || /<ID>(TDFlatV|GSTR3B Returns)<\/ID>/.test(b))) return b;
+  const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  let x = b.replace(/<(SVFROMDATE|SVTODATE)>\s*(\d{4})(\d\d)(\d\d)\s*<\/\1>/g, (m, t, y, mo, d) => `<${t} TYPE="Date">${+d}-${M[+mo - 1]}-${y}</${t}>`);
+  if (!/<SV(FROM|TO)DATE/.test(x)) { // a voucher list with only a date filter: the same two dates as the period, so Tally does not walk through the whole company
+    const f = x.match(/>\$Date &gt;= \$\$Date:"(\d{1,2}-[A-Z][a-z]{2}-\d{4})" AND \$Date &lt;= \$\$Date:"(\d{1,2}-[A-Z][a-z]{2}-\d{4})"<\/SYSTEM>/);
+    if (f && /<TYPE>\s*Vouchers?\b/.test(x)) x = x.replace('</STATICVARIABLES>', `<SVFROMDATE TYPE="Date">${f[1]}</SVFROMDATE><SVTODATE TYPE="Date">${f[2]}</SVTODATE></STATICVARIABLES>`); }
+  return x;
+}
+odPerYmd = (() => { const _p = odPerYmd, M = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
+  return s => { const m = String(s || '').match(/^\s*(\d{1,2})-([A-Za-z]{3})-(\d{4})/); return m ? m[3] + M[m[2].toLowerCase()] + m[1].padStart(2, '0') : _p(s); }; })();
+(() => { const f = window.fetch; if (typeof f !== 'function') return; window.fetch = function (u, o) { if (o && typeof o.body === 'string' && /<TALLYREQUEST>/i.test(o.body)) { try { const b = odTypedDates(o.body); if (b !== o.body) { o = { ...o, body: b }; } } catch (e) {} return f.call(this, u, o); } return f.apply(this, arguments); }; })();
+// Tally's answer is read whole or not at all. Its user-defined fields (<UDF:...>) carry no name-space, and the browser
+// then stops at the first one and hands over a part of the answer as if it were everything.
+(() => { const P = DOMParser.prototype, _p = P.parseFromString; P.parseFromString = function (s, type) { const r = _p.apply(this, arguments); if (!/xml/i.test(type || '') || typeof s !== 'string' || !/^\s*(<\?xml[^>]*>\s*)?<ENVELOPE/i.test(s) || !r.querySelector('parsererror')) return r;
+  let x = s; if (/<\/?UDF:/.test(x) && !/xmlns:UDF/.test(x)) x = x.replace(/<ENVELOPE/i, m => m + ' xmlns:UDF="TallyUDF"');
+  let q = _p.call(this, x, type); if (q.querySelector('parsererror')) { x = x.replace(/&#x?[0-9a-f]+;/gi, m => { const n = /x/i.test(m) ? parseInt(m.slice(3), 16) : +m.slice(2, -1); return n < 32 && ![9, 10, 13].includes(n) ? '' : m; }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&(?!(#\d+|#x[0-9a-f]+|\w+);)/gi, '&amp;'); q = _p.call(this, x, type); }
+  if (!q.querySelector('parsererror')) return q; if (/<VOUCHER\b/.test(s)) throw new Error("Tally's answer could not be read in full"); return r; }; })();
+
+// ===== Screens read Tally by themselves (22 Dec 2026) =====
+// No "Fetch from Tally" button: once the screen is open and has what it needs (a ledger picked, a file loaded), it reads by
+// itself. It reads again when what was asked changes, or when it is opened again and Tally's change counter has moved.
+// Figures typed or pasted by the user are never overwritten. In Manual Mode the buttons are back.
+const AR = { S: {}, busy: '', off: false }, arV = id => String((ix$(id) || {}).value || '').trim();
+const arOwn = id => { const v = arV(id); return !v || v === (AR.S['v:' + id] || '') ; }; // empty, or exactly what this page put there
+const AR_JOBS = {
+  dues: { btn: 'duesFetchFromTally()', run: () => duesFetchFromTally(), ok: () => !state.duesRows.length || AR.S.dues },
+  msme: { btn: 'msFetch()', run: () => msFetch(), ok: () => arOwn('msPaste'), own: ['msPaste'] },
+  depr: { btn: 'dpFromTally()', run: () => dpFromTally(), ok: () => arOwn('dpInput'), own: ['dpInput'] },
+  fifo: { btn: 'fifoFetchFromTally()', run: () => fifoFetchFromTally(), key: () => ['fifoParty', 'fifoRole', 'fifoFrom', 'fifoTo'].map(arV).join('|'), ok: () => arLed('fifoParty') && arDt('fifoFrom') && arDt('fifoTo') && (arOwn('fifoInput') || arV('fifoParty').toLowerCase() !== String((AR.S.fifo || {}).party || '').toLowerCase()), own: ['fifoInput'], need: 'Pick the party ledger: its bills are then read from Tally by themselves.', after: () => { AR.S.fifo.party = arV('fifoParty'); } },
+  brs: { btn: 'brsFetchBooks()', run: () => brsFetchBooks(), key: () => ['brsLedger', 'brsFrom', 'brsTo'].map(arV).join('|'), ok: () => brs.rows.length > 0 && arLed('brsLedger'), need: 'Load the passbook and pick the bank ledger: the books are then read by themselves.' },
+  it2025tds: { btn: 'tdxFetch()', run: () => tdxFetch(), key: () => arV('tdxTo'), ok: () => !TDXP.sample && arDt('tdxTo'), info: 'tdxInfo' },
+  tdsq: { btn: 'q194Fetch()', run: () => q194Fetch(), key: () => arV('q194To') + '|' + arV('q194Led'), ok: () => !Q194.sample && arDt('q194To') && arLed('q194Led'), info: 'q194Info', need: 'Pick the TDS ledger: the purchases are then read by themselves.' },
+  tds26as: { btn: 'tdsBooksFromTally()', run: () => tdsBooksFromTally(), key: () => arV('tdsLedgerName') + '|' + arV('tdsPortalInput').length, ok: () => !T26.sample && arV('tdsPortalInput') && (t26Leds().length || arLed('tdsLedgerName')), need: 'Load the 26AS file: the TDS in Tally is then read by itself.' },
+  advtax: { btn: 'atFromTally()', run: () => atFromTally(), ok: () => AT_PD.every(arOwn), own: null, info: 'atInfo' },
+  n2a: { status: 'n2Status', run: () => n2Fetch(), key: () => n2.files.length + '|' + Object.keys(n2.a2).length, ok: () => Object.keys(n2.a2).length > 0 && !n2.busy, need: 'Drop the GSTR-2A files: the purchases are then read from Tally by themselves.' },
+  gstr1: { status: 'g1Status', run: () => g1Books(), key: () => [G1.inv.length, Object.keys(G1.b2cs).length, Object.keys(G1.r1).length].join('|'), ok: () => (G1.inv.length || Object.keys(G1.b2cs).length || Object.keys(G1.r1).length) && !G1.busy, need: 'Load the GSTR-1 files: the sales are then read from Tally by themselves.' },
+  gstr2b: { btn: 'odItcCheck()', run: () => odItcCheck(), key: () => arV('odItcYm'), ok: () => /^\d{4}-\d\d$/.test(arV('odItcYm')) && !OD_ITCF.busy && !P2.busy && P2.checked, need: '' } };
+const AT_PD = ['atTds', 'atP1', 'atP2', 'atP3', 'atP4', 'atP5']; AR_JOBS.advtax.own = AT_PD;
+const arLed = id => { const v = arV(id).toLowerCase(); return !!v && !!state.tallyNames && state.tallyNames.has(v); }, arDt = id => /^\d{4}-\d\d-\d\d$/.test(tdIsoDate(arV(id)));
+function arNote(id, txt, again) { const J = AR_JOBS[id], s = ix$('tab-' + id); if (!s) return; let el = s.querySelector('.ar-note'); if (!el) { el = document.createElement('div'); el.className = 'ar-note muted'; el.style.cssText = 'display:flex;gap:10px;align-items:center;font-size:12.5px;margin:0 0 10px'; const c = s.querySelector('.card-content'); if (!c) return; c.prepend(el); }
+  const h = tdH(txt) + (again ? ` <button class="btn sm" onclick="arAgain('${id}')">Try again</button>` : ''); if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } el.hidden = !txt; el.style.display = txt ? 'flex' : 'none'; }
+function arAgain(id) { delete AR.S[id]; }
+const arKey = id => { const J = AR_JOBS[id]; return [String(TDK.company || state.company || ''), tdFy().label, J.key ? J.key() : ''].join('|'); };
+async function arRun(id, key) { const J = AR_JOBS[id], S = AR.S[id] = { key, t: Date.now(), n: ((AR.S[id] || {}).key === key ? (AR.S[id] || {}).n || 0 : 0) + 1 }; AR.busy = id; let bad = ''; const co = String(TDK.company || state.company || ''); arNote(id, 'Reading Tally…');
+  const _t = toast; toast = function (m, k) { if (/^(bad|warn)$/.test(k || '') && /not (connected|reach|answer)|could not|did not answer|bridge|offline|timed? ?out/i.test(String(m))) { bad = String(m); return; } return _t.apply(this, arguments); };
+  try { await J.run(); } catch (e) { bad = e.message || String(e); } finally { toast = _t; AR.busy = ''; }
+  const info = J.info && ix$(J.info); if (!bad && info && /^not read/i.test(info.textContent)) bad = info.textContent;
+  if (co !== String(TDK.company || state.company || '')) return; S.bad = bad; S.end = Date.now(); (J.own || []).forEach(k => { AR.S['v:' + k] = arV(k); }); if (J.after) J.after();
+  if (!bad) { try { S.alt = await tdfAlt(); } catch (e) {} } arNote(id, bad ? `Not read from Tally: ${bad}` : `Read from Tally at ${new Date().toTimeString().slice(0, 5)}. It is read again by itself when something changes.`, !!bad); }
+function arTick() { const auto = !!(ix$('autoModeToggle') || {}).checked, act = document.querySelector('section.tab.active'), id = act ? act.id.slice(4) : '', J = AR_JOBS[id];
+  if (AR.shown !== auto || AR.tab !== id) { document.documentElement.classList.toggle('ar-auto', auto); document.querySelectorAll('.ar-btn').forEach(b => auto ? b.style.setProperty('display', 'none', 'important') : b.style.removeProperty('display')); AR.shown = auto; if (AR.tab !== id) { AR.tab = id; AR.open = 1; if (AR.S[id] && AR.S[id].cleared) delete AR.S[id]; } }
+  if (!J || AR.off || !auto || AR.busy || document.hidden) return; const S = AR.S[id];
+  if (!state.live) { if (!S) arNote(id, 'Waiting for Tally: open the company and start Office Desk Auto.'); return; }
+  let ok = false, key = ''; try { ok = !!J.ok(); key = arKey(id); } catch (e) { return; }
+  if (!ok) { if (!S) arNote(id, J.need || ''); return; }
+  if (AR.pend !== id + key) { AR.pend = id + key; AR.at = Date.now(); if (!S) return; } if (Date.now() - AR.at < 900) return; // typing has to settle
+  if (!S || S.key !== key) { AR.open = 0; return void arRun(id, key); }
+  if (S.bad && S.n < 3 && Date.now() - S.end > 30000) return void arRun(id, key);
+  if (AR.open && !S.bad && S.end && Date.now() - S.end > 60000 && !AR.chk) { AR.open = 0; AR.chk = 1; TDF_C.at = 0; tdfAlt().then(a => { if (a && S.alt && a !== S.alt && AR.S[id] === S && AR.tab === id) delete AR.S[id]; }).catch(() => {}).finally(() => { AR.chk = 0; }); } }
+(() => { const go = () => { Object.values(AR_JOBS).forEach(J => { if (J.btn) document.querySelectorAll(`button[onclick^="${J.btn.slice(0, -1)}"]`).forEach(b => { if (!/again with these/i.test(b.textContent)) b.classList.add('ar-btn'); }); });
+    const st = document.createElement('style'); st.textContent = 'html.ar-auto body .ar-btn,html.ar-auto body button[onclick="odItcCheck()"]{display:none!important}'; document.head.appendChild(st); setInterval(arTick, 500); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 50)) : setTimeout(go, 50); })();
 
 
 /* every field label is tied to its box: clicking the label goes to the box, and screen readers can name it */

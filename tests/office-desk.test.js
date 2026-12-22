@@ -284,3 +284,12 @@ test('Advance tax: an instalment not yet due carries no interest', () => {
   const n = box.atNow(r, '2026-12-22'); assert.equal(n.intSoFar, 12636); assert.equal(n.next.when, 'mar'); assert.equal(n.pay, 312000);
   assert.equal(box.atNow(r, '2026-12-15').intSoFar, 5616); // the due date itself is still in time
 });
+
+test('Dates go to Tally as typed dates for lists, and reports are left as they are', () => {
+  const a = HTML.indexOf('function odTypedDates('), box = {}; vm.createContext(box); vm.runInContext(HTML.slice(a, HTML.indexOf('\n}\n', a) + 3), box); const f = box.odTypedDates;
+  const col = (sv, flt) => `<ENVELOPE><HEADER><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>X</ID></HEADER><STATICVARIABLES>${sv}</STATICVARIABLES><TYPE>Voucher</TYPE>${flt}</ENVELOPE>`;
+  assert.match(f(col('<SVFROMDATE>20260501</SVFROMDATE><SVTODATE>20260531</SVTODATE>', '')), /<SVFROMDATE TYPE="Date">1-May-2026<\/SVFROMDATE><SVTODATE TYPE="Date">31-May-2026<\/SVTODATE>/);
+  assert.match(f(col('', '<SYSTEM TYPE="Formulae" NAME="F">$Date &gt;= $$Date:"1-May-2026" AND $Date &lt;= $$Date:"8-May-2026"</SYSTEM>')), /<SVFROMDATE TYPE="Date">1-May-2026<\/SVFROMDATE><SVTODATE TYPE="Date">8-May-2026/);
+  const pl = '<ENVELOPE><HEADER><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>Profit and Loss</ID></HEADER><SVFROMDATE>20260501</SVFROMDATE></ENVELOPE>'; assert.equal(f(pl), pl);
+  const im = '<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><SVFROMDATE>20260501</SVFROMDATE></ENVELOPE>'; assert.equal(f(im), im);
+});
