@@ -4,6 +4,12 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-22
 
+**TDS & income tax: the other three screens rebuilt**
+- **TDS on expenses** (was Auto-TDS): reads the year's expenses, the TDS already booked and the TDS paid from Tally, and posts only what is short. Limits are tested bill by bill, with the catch-up when the yearly limit is crossed. Challan table with interest, challans paid but not in Tally, and Form 140 [26Q] quarters with the late fee. The office Excel format stays, now fed from the new working. The old CSV box and its separate late-fee card are removed.
+- **26AS against Tally**: file on one side, Tally on the other, matched by themselves. Missing credits are entered straight in Tally against a customer picked from a list (remembered for the company); a name that may be the same party is one click. The import file is gone. Pasted figures without a heading row no longer lose their first line.
+- **Advance tax**: works out as you type, the next payment and date on top. TDS / TCS and advance tax paid are read from Tally. Instalments not yet due no longer show interest. Boxes that do not apply to a firm or company are hidden. The calendar-file button is removed.
+- Monthly expenses: "Roll-forward (Tally)" is now "Same as last month".
+
 **New: TDS on purchases [194Q]** (TDS & income tax)
 - s.393(1) Sl. 8(ii) of the Income-tax Act, 2025: reads the year's purchases, the TDS booked and the TDS paid from Tally, and shows for each seller and month what is due, what Tally has and what is left. 0.1% above ₹50 lakh on the value without GST; returns are set off; ledgers with one PAN are one seller.
 - One journal a seller a month in the office's own style, pushed only after a confirmation. Challan table with section code 1031, due dates and late-payment interest (s.398(3)). Years up to 2025-26 show s.194Q, 94Q and Form 26Q.

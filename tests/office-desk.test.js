@@ -266,3 +266,21 @@ test('TDS on purchase of goods [194Q]: limit, returns, one PAN in two ledgers, n
   const d = run([J, P('2026-04-29', 5000)], { open: 5000 }).ded; assert.equal(d[0].bal, 0); assert.equal(d[1].bal, 800); // last year's balance is cleared first
   assert.equal(box.q194Due('2027-03'), '2027-04-30'); assert.equal(box.q194Due('2026-12'), '2027-01-07');
 });
+
+test('TDS on expenses: limits are tested bill by bill, with the catch-up', () => {
+  const from = HTML.indexOf('const TDX_N = '), a = HTML.indexOf('function tdxBills('), to = HTML.indexOf('\nfunction ', a + 10), box = { tdR2: n => Math.round((+n + Number.EPSILON) * 100) / 100 };
+  vm.createContext(box); vm.runInContext(HTML.slice(from, to).replace(/^const /gm, 'var '), box);
+  const t = (L, k, r) => [...box.tdxBills(L.map(([date, amt]) => ({ date, amt })), box.TDX_N[k], r).map(b => b.tds)];
+  assert.deepEqual(t([['2026-04-01', 40000], ['2026-05-01', 20000], ['2026-06-01', 45000]], 'contract', 1), [400, 0, 650]);
+  assert.deepEqual(t([['2026-04-01', 25000], ['2026-05-01', 25000], ['2026-06-01', 25000], ['2026-07-01', 25000]], 'contract', 2), [0, 0, 0, 0]);
+  assert.deepEqual(t([['2026-04-01', 30000], ['2026-05-01', 30000]], 'prof', 10), [0, 6000]);
+  assert.deepEqual(t([['2026-04-05', 30000], ['2026-04-25', 30000]], 'rent', 10), [0, 6000]);
+});
+
+test('Advance tax: an instalment not yet due carries no interest', () => {
+  const a = HTML.indexOf('const AT_ISO = '), b = HTML.indexOf('function atNow('), box = { atY: () => 2026, atW: k => k };
+  vm.createContext(box); vm.runInContext((HTML.slice(a, HTML.indexOf('\n', a)) + '\n' + HTML.slice(b, HTML.indexOf('\nfunction ', b + 10))).replace(/^const /gm, 'var '), box);
+  const r = { rows: [['jun', 15, 1404], ['sep', 45, 4212], ['dec', 75, 7020], ['mar', 100, 3120]].map(([when, pct, int]) => ({ when, pct, need: 3120 * pct, int })), totPaid: 0, due: 312000, balance: 0 };
+  const n = box.atNow(r, '2026-12-22'); assert.equal(n.intSoFar, 12636); assert.equal(n.next.when, 'mar'); assert.equal(n.pay, 312000);
+  assert.equal(box.atNow(r, '2026-12-15').intSoFar, 5616); // the due date itself is still in time
+});
