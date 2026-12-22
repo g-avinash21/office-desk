@@ -305,3 +305,7 @@ test('Misspelt exempt ledgers are still exempt', () => {
   ['Urd Examted Purchases', 'GST Sales Exemted', 'GST PURCHASE EXEMPTED', 'Exmpt Sales', 'Sales Nil Rated'].forEach(n => assert.ok(re.test(n), n));
   ['GST PURCHASE @ 5%', 'Export Sales', 'Extra Charges'].forEach(n => assert.ok(!re.test(n), n));
 });
+
+test('VERSION.txt carries the same stamp as the page, so an old copy can be told', () => {
+  const v = require('fs').readFileSync(require('path').join(__dirname, '..', 'VERSION.txt'), 'utf8').trim(), m = HTML.match(/Updated on (\d\d-\d\d-\d{4} \d\d:\d\d) IST/); assert.equal(v, m[1]);
+});

@@ -4969,7 +4969,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.22 · Updated on 22-12-2026 18:31 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.22 · Updated on 22-12-2026 18:37 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -16558,7 +16558,7 @@ function gaOfficeRows(who, fy) {
   const rows = [], merges = [], tot = {}, put = (arr, k, cell) => { arr[curC[k]] = cell; };
   const C3 = C, CB = { ...C, exIn: 21 }, CD = Object.fromEntries(Object.entries(CB).filter(([k]) => k !== 'ex').map(([k, v]) => [k, v > 2 && v <= 7 ? v - 1 : v])); let curC = C3; // books / difference: exempt inward total sits right after ITC (no empty inter/intra columns)
   const title = `GST ABSTRACT: ${String(ga.trade || state.company || 'CLIENT').toUpperCase()} ${fy}${mode === 'inv' ? ' (WITH INVENTORY)' : mode === 'acc' ? ' (ACCOUNTING VOUCHERS)' : ''}`;
-  rows.push({ c: [{ v: title, s: 1 }], h: 24 }, { c: [{ v: `${ga.gstin ? 'GSTIN ' + ga.gstin + ' · ' : ''}${mode === 'inv' ? 'Books: with inventory (bill by bill)' : mode === 'acc' ? 'Books: accounting vouchers only' : 'Books: not fetched' + (ga.booksErr ? ': ' + ga.booksErr : '')} · made ${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}`, s: 7 }] });
+  rows.push({ c: [{ v: title, s: 1 }], h: 24 }, { c: [{ v: `${ga.gstin ? 'GSTIN ' + ga.gstin + ' · ' : ''}${mode === 'inv' ? 'Books: with inventory (bill by bill)' : mode === 'acc' ? 'Books: accounting vouchers only' : 'Books: not fetched' + (ga.booksErr ? ': ' + ga.booksErr : '')} · made ${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')} with Office Desk version ${odStamp() || 'not known'}`, s: 7 }] });
   merges.push('A1:L1', 'A2:L2');
   if (mode === 'acc' && ga.noRate) { rows.push({ c: [{ v: `Note: ₹${fmt(ga.noRate)} of sales / purchases is in ledgers with no GST rate in their name and the bills could not be read one by one: the taxable / exempt split is from the ledger names. Fetch again with Tally free.`, s: 6 }] }); merges.push('A3:Z3'); }
   const grid = (label, src, keys, kind) => {
@@ -26539,6 +26539,19 @@ function arTick() { const auto = !!(ix$('autoModeToggle') || {}).checked, act = 
 (() => { const go = () => { Object.values(AR_JOBS).forEach(J => { if (J.btn) document.querySelectorAll(`button[onclick^="${J.btn.slice(0, -1)}"]`).forEach(b => { if (!/again with these/i.test(b.textContent)) b.classList.add('ar-btn'); }); });
     const st = document.createElement('style'); st.textContent = 'html.ar-auto body .ar-btn,html.ar-auto body button[onclick="odItcCheck()"]{display:none!important}'; document.head.appendChild(st); setInterval(arTick, 500); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 50)) : setTimeout(go, 50); })();
+
+
+// ===== An old copy says so (22 Dec 2026) =====
+// An open tab, or a copy in a folder, does not change when a new version is published, and its figures can then be older
+// than the fix. One small text file with the date of the latest version is read from the website; nothing is sent.
+const odStamp = () => (((document.querySelector('footer') || document.body).textContent.match(/Updated on (\d\d-\d\d-\d{4} \d\d:\d\d)/) || document.body.textContent.match(/Updated on (\d\d-\d\d-\d{4} \d\d:\d\d)/)) || [])[1] || '';
+const odStampNo = s => { const m = String(s || '').match(/(\d\d)-(\d\d)-(\d{4}) (\d\d):(\d\d)/); return m ? +(m[3] + m[2] + m[1] + m[4] + m[5]) : 0; };
+async function odVersionCheck() { if (document.hidden || ix$('odNewVer')) return; let t = ''; try { const r = await fetch('https://g-avinash21.github.io/office-desk/VERSION.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; t = (await r.text()).trim(); } catch (e) { return; } // offline: nothing to say
+  if (!(odStampNo(t) > odStampNo(odStamp()))) return; const web = /g-avinash21\.github\.io$/.test(location.hostname), d = document.createElement('div'); d.id = 'odNewVer'; d.setAttribute('role', 'alert');
+  d.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9998;display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:12px;background:#b45309;color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.28);max-width:92vw';
+  d.innerHTML = `<span>This is an old version (${tdH(odStamp())}). The latest is ${tdH(t.slice(0, 16))}.</span><button class="btn sm" type="button">${web ? 'Load the latest' : 'Open the latest'}</button>`;
+  d.querySelector('button').onclick = () => { const u = 'https://g-avinash21.github.io/office-desk/?v=' + odStampNo(t); if (web) location.replace(u); else window.open(u, '_blank', 'noopener'); }; document.body.appendChild(d); }
+setTimeout(odVersionCheck, 6000); setInterval(odVersionCheck, 20 * 60000); window.addEventListener('focus', () => { if (Date.now() - (odVersionCheck.at || 0) > 5 * 60000) { odVersionCheck.at = Date.now(); odVersionCheck(); } });
 
 
 /* every field label is tied to its box: clicking the label goes to the box, and screen readers can name it */

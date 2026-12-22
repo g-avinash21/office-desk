@@ -39,7 +39,7 @@ These apply to every change, whichever Claude model or plan is used.
 
 ## After every change
 
-1. Set the footer stamp ("Office Desk vYYYY.MM.DD · Updated on DD-MM-YYYY HH:MM IST") to the time of this release, then copy the edited file so `index.html` and `Office_Desk.html` match.
+1. Set the footer stamp ("Office Desk vYYYY.MM.DD · Updated on DD-MM-YYYY HH:MM IST") to the time of this release, then copy the edited file so `index.html` and `Office_Desk.html` match. Write the same date and time (DD-MM-YYYY HH:MM) in `VERSION.txt`: open copies compare themselves with it and say when they are old.
 2. `node --test` must pass.
 3. Add a dated entry at the top of `CHANGELOG.md` in plain words.
 4. Rebuild `Office_Desk_Auto.zip` with the new `Office_Desk.html`.
