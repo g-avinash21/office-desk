@@ -44,3 +44,11 @@ These apply to every change, whichever Claude model or plan is used.
 3. Add a dated entry at the top of `CHANGELOG.md` in plain words.
 4. Rebuild `Office_Desk_Auto.zip` with the new `Office_Desk.html`.
 5. Tell the owner, wait for "yes", then commit and push. (The owner has said to publish without asking for fixes he requested; still fix everything found, then publish once.)
+
+## Commit identity (who gets the credit)
+
+- Only two identities may appear on a commit, as author, committer or co-author:
+  - the owner: `g-avinash21 <357662514+g-avinash21@users.noreply.github.com>`
+  - Claude: `Claude <noreply@anthropic.com>`
+- Never make up an email. `noreply@users.noreply.github.com` belongs to a stranger on GitHub, who was then listed as a contributor (Dec 2026).
+- Before the first commit, run `git config user.email` and check it. The "Commit identity" workflow fails if any other email is pushed.
