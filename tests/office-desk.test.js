@@ -295,15 +295,16 @@ test('Dates go to Tally as typed dates for lists, and reports are left as they a
 });
 
 test('GST and cess rates are read from a ledger name however it is written', () => {
-  const a = HTML.indexOf('function gaNameRate('), box = {}; vm.createContext(box); vm.runInContext(HTML.slice(a, HTML.indexOf('\n// a tax / settlement ledger', a)), box);
+  const a = HTML.indexOf('function gaNameRate('), box = {}; vm.createContext(box); vm.runInContext(HTML.slice(HTML.indexOf('const odLev = '), HTML.indexOf('\n// a tax / settlement ledger', a)).replace(/^const /gm, 'var '), box);
   const c = { 'GST SALES @ 28%+ CESS @ 28.37': [28, 28.37], 'GST Sales @ 28% + Cess @ 168 %': [28, 168], 'Gst Pur 28+Cess 95.6%': [28, 95.6], 'GST PUR @28+CESS(80.40%)': [28, 80.4], 'GST SALES @ 28+Cess': [28, null], 'GST SALES@40%': [40, 0], 'GST  PUR @3%': [3, 0], 'RENT RECEIVED - GST': [null, 0], 'Sales 2025-26': [null, 0], 'APMC Cess 1%': [null, 0] };
   Object.entries(c).forEach(([n, [r, z]]) => { const o = box.gaNameRate(n); assert.equal(o.r, r, n); assert.equal(o.cess, z, n); });
 });
 
-test('Misspelt exempt ledgers are still exempt', () => {
-  const m = HTML.match(/ex = n => (\/ext[^\n]*?\/i)\.test\(n\)/); assert.ok(m); const re = vm.runInNewContext(m[1]);
-  ['Urd Examted Purchases', 'GST Sales Exemted', 'GST PURCHASE EXEMPTED', 'Exmpt Sales', 'Sales Nil Rated'].forEach(n => assert.ok(re.test(n), n));
-  ['GST PURCHASE @ 5%', 'Export Sales', 'Extra Charges'].forEach(n => assert.ok(!re.test(n), n));
+test('GST words misspelt by the staff are read right, and genuine words are left alone', () => {
+  const a = HTML.indexOf('const odLev = '), b = HTML.indexOf('// a tax / settlement ledger', a), box = {}; vm.createContext(box); vm.runInContext(HTML.slice(a, b).replace(/^const /gm, 'var '), box);
+  ['Urd Examted Purchases', 'GST Sales Exemted', 'GST PURCHASE EXEMPTED', 'Exmpt Sales', 'Excempted', 'Sales Nill Rated'].forEach(n => assert.ok(box.odExempt(n), n));
+  ['GST PURCHASE @ 5%', 'Export Sales', 'Except Sales', 'Vanilla Sales 18%', 'Nilgiris Purchase', 'Anil Traders', 'Extra Charges'].forEach(n => { assert.ok(!box.odExempt(n), n); assert.equal(box.odFix(n), n); });
+  assert.equal(box.odFix('CGTS @ 9%'), 'CGST @ 9%'); assert.equal(box.odFix('Input SGTS'), 'Input SGST'); assert.equal(box.odFix('Reserve & Surplus'), 'Reserve & Surplus'); assert.equal(box.gaNameRate('GST SALES 18 PERCENT').r, 18);
 });
 
 test('VERSION.txt carries the same stamp as the page, so an old copy can be told', () => {

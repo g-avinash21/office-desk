@@ -15,6 +15,10 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 - GSTR-3B vs books (accounting vouchers): output GST, ITC, cess and RCM are now the figures posted on every bill, read in one pass, not value x rate worked out from ledger names. Where the two differ, the month is named. Checked on a year of real purchase bills with 45 cess ledgers: GST and cess exact in every month.
 - Ledgers such as "28+Cess", "CESS @ 28.37" (no % sign) and "Rent received - GST" are no longer left out. A sales or purchase ledger with "cess" in its name is not taken for a cess ledger. A purchase from a supplier called "... Sales Corporation" is not counted as a sale. RCM credit posted to the ordinary input ledger is counted once.
 - An old copy (an open tab, or a file in a folder) says so and offers the latest version. The GST abstract prints the version it was made with.
+- **Guardrail**: the sales and purchases of every bill read must equal Tally's own Profit & Loss in every month, within ₹1. If they do not, or anything was not read, the screen says NOT TALLIED or NOT READ with the month and amount, it is read again, the result is not kept, and the Excel is saved as DRAFT.
+- GST on cash sales billed with stock items is no longer taken for a tax payment and left out.
+- **Staff mistakes in Tally are caught** (GSTR-3B vs books, on the screen and in the Excel): every bill is compared with its own ledger. Listed with bill no., date and party: GST at another rate than the ledger, GST on an exempt ledger, no GST on a taxable ledger, CGST not equal to SGST, IGST in place of CGST / SGST or the reverse.
+- Misspelt GST words in ledger names (Examted, CGTS, Purchse, "18 percent") are read as meant, with fastest-levenshtein (MIT); each one is listed so the name can be corrected. Words such as export, reserve and vanilla are left alone.
 - Exempt ledgers are recognised however they are spelt (Examted, Exemted, Exmpt). A purchase or sale ledger with no rate in its name, whose bill carries no GST, is taken as exempt, and the screen names it.
 - RCM value: an expense ledger with "RCM" in its name was taken for a tax ledger, so its value was missed.
 
