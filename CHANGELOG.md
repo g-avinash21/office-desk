@@ -2,6 +2,44 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-22
+
+Full review of the tool: calculations, law, bugs and screens.
+
+**Tally safety**
+- Undo deletes only vouchers this tool made, and only in the company they were pushed to. Before, undoing a ledger merge could delete the client's own vouchers.
+- Changing the company clears the work loaded for the old one, and is refused while vouchers are being sent. If the company in use is closed in Tally, the tool no longer slides to another open one.
+- Ledger merge and Day Book changes read each voucher whole from Tally and change only what was asked: bills, bank details, stock and cost centres stay. The backup file now holds the original vouchers.
+- Day Book loads a month at a time for the dates given. The push report reads Tally once per push.
+- FIFO sets bills on the receipts already in Tally; it no longer makes them again. Suspense keeps two identical receipts apart, keeps bank details, and reads Tally's reply.
+- Messages say what Tally really accepted or deleted. The same entry exported twice keeps the same ID in bulk sales, bank, depreciation, cash and 2B reversal files.
+
+**Bank**
+- Identical passbook rows are kept; only the overlap between two files is dropped (the 21 Dec note on this was wrong).
+- A receipt and a payment of the same amount are a reversal only with reversal wording or the same reference.
+- Overdrawn balances ("11,000.00-", a Dr/Cr column after Balance) are read on the right side. A statement without balances shows "not known", never 0.00.
+- Dates such as 05-Nov-2026 are read; a date that cannot be read is refused instead of becoming today.
+
+**GST**
+- Letters on the 2B page open only after Tally has been read completely. The heading that said "none needed" with a letter due is fixed.
+- ITC reversal: no journal for credit notes; a bill blocked under s.17(5) CGST Act is reversed in full. SGST credit is used for IGST only after CGST credit (s.49(5) proviso).
+- A deferred bill is kept in the ITC register even when the supplier has another bill of the same amount.
+- Rule 37A dates run from the year the credit was taken. GSTR-3B extensions for December 2024 (Notification 2/2025-CT) and March 2026 (Notification 1/2026-CT) added.
+
+**Income-tax**
+- Employee PF (s.29(1)(e)), dividend (s.93(2)), cash withdrawal, advance-tax and remission sections corrected to the Income-tax Act, 2025.
+- Depreciation is worked on the block, not each ledger; goodwill has no depreciation; goods vehicles start at 15%.
+- Late TDS interest runs from the month of deduction (s.398(3)). Auto-TDS: bills are taken in date order, no assumed deposit date, lock is per company and year.
+- MSME: agreed days up to 45; bank rate 6.25%. DIR-3 KYC once in three years.
+
+**Vertical financials**: ledgers in sub-groups go to the right heads (press auto-map again for clients already mapped), opening stock from ledgers is used, and Notes 3, 4, 6, 8, 15 and 21 agree with the Balance Sheet.
+
+**Screens**: letter previews readable in dark mode, one name for the same button, empty screens no longer say "No problems", no office path in the file, labels tied to their boxes.
+
+- Letters to suppliers on the 2B page open only after Tally has been read completely for the loaded bills (the owner's rule: no margin for error). Until then the panel, its Download and WhatsApp buttons and the step strip say why ("Reading Tally…", "Connect Tally…", "press Check again").
+- One Download button with a small menu: Zip of PDFs (main), "Send all PDFs on WhatsApp (one chat, not a Zip)", All in one Word file, All in one PDF. On Chrome / Edge for Windows the share box hands the PDFs to WhatsApp, 10 at a time; elsewhere each PDF is saved and WhatsApp Web opens.
+- Letters: "GSTR-1 / IFF" now reads "GSTR-1 (or IFF, if you file quarterly under QRMP)": IFF is only for QRMP taxpayers (proviso to Rule 59(2) CGST Rules).
+
 ## 2026-12-21
 
 - "How it helps": every screen (except Home) shows one plain line under its purpose on how it helps. The first time an option or button is clicked, a small note beside it says how it helps, then fades after 5 seconds; the same note stays as its tooltip. Nothing blocks the click; Esc hides it. The screen-count numbers beside the menu are hidden.
