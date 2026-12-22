@@ -4,6 +4,18 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-22
 
+### Other screens overhauled (all except Bank and the TDS, 26AS, Advance tax and GSTR-3B screens done earlier today)
+- Bulk sales, Bills not in 2A / 2B, Monthly expenses, FIFO, MSME and Depreciation work out by themselves while you type. The Compute, Run and Stage buttons are gone; rows that are not understood are counted and named, not dropped silently.
+- FIFO, Depreciation, cash entries and Day book changes are posted straight to Tally instead of an XML file (the file stays in Manual Mode).
+- Day book: "Re-saved" and "Altered" were shown before anything had reached Tally. Now a voucher is marked saved only after Tally has been read back.
+- Checks before posting: ledger must be in Tally, invoice number not already in Tally, expense not already booked for the month, depreciation not already booked, cash of 2 lakh or more refused (s.186 of the Income-tax Act, 2025; s.269ST of 1961).
+- Bulk sales: one party ledger for all UPI names; a first row with a wrong amount is no longer taken for a heading.
+- Monthly expenses: ledgers are picked from Tally; "Same as last month" now takes the net of reversals.
+- Negative cash runs by itself and covers every Cash-in-Hand ledger.
+- Suspense: every feature kept; reads Tally by itself, plain names, no Approve on a row without a match, look-alike ledgers found by themselves.
+- Removed as duplicates: Copy Reminder and Reminders .txt (the letters do this), second Undo, JSON and CSV buttons, repeated page descriptions, three counters on Home.
+- Financial statements: Note 3 and Note 11 tables no longer cut off. Guide rewritten for these screens.
+
 **Tally is read by itself; "Fetch from Tally" buttons removed**
 - GSTR-3B vs books, TDS on expenses, TDS on purchases, 26AS, Advance tax, Receivables, MSME, FIFO, Depreciation, Bank reconciliation, Not in 2A and GSTR-1 vs sales read Tally once the screen has what it needs (a ledger picked, a file loaded), and again only when something has changed in Tally. Figures typed by hand are never overwritten. In Manual Mode the buttons are back.
 - Kept as buttons, because they read the whole company or need a period chosen first: Compliance scan, Day Book, Financial statements, group-company scan, voucher batch, and learning from old entries.

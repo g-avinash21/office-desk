@@ -3167,12 +3167,12 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
             <span class="nav-label hide-collapsed">MSME 45-Day Ageing</span>
             <span class="nav-pill hide-collapsed" id="badgeMsme">0</span>
           </button>
-          <button class="nav-btn" data-tab="stage" onclick="showTab('stage')" title="Invoice-to-Books Staging Gate">
+          <button class="nav-btn" data-tab="stage" onclick="showTab('stage')" title="Bills not in 2A / 2B">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             <span class="nav-label hide-collapsed">Invoice Staging Gate</span>
             <span class="nav-pill hide-collapsed" id="badgeStage">0</span>
           </button>
-          <button class="nav-btn" data-tab="mexp" onclick="showTab('mexp')" title="Monthly Expense Auto-Generator">
+          <button class="nav-btn" data-tab="mexp" onclick="showTab('mexp')" title="Monthly expenses">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h3M13 15h3"/></svg>
             <span class="nav-label hide-collapsed">Monthly Expenses</span>
             <span class="nav-pill hide-collapsed" id="badgeMexp">0</span>
@@ -3295,7 +3295,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
 
       <!-- ==================== OVERVIEW ==================== -->
       <section id="tab-overview" class="tab active">
-        <div class="kpi-grid">
+        <div class="kpi-grid ov-shut">
           <div class="stat-card"><div class="stat-top"><span class="stat-label">Tally Ledgers Available</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg></span></div><div class="stat-val" id="ovLedgers">0</div><div class="stat-foot"><span>Synced + pre-loaded + quick-added</span></div></div>
           <div class="stat-card"><div class="stat-top"><span class="stat-label">Learned Narration Rules</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span></div><div class="stat-val" id="ovRules">0</div><div class="stat-foot"><span>Applied automatically to bank rows</span></div></div>
           <div class="stat-card"><div class="stat-top"><span class="stat-label">Pushed Batches</span><span class="stat-ico ico-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v5h5"/></svg></span></div><div class="stat-val" id="ovBatches">0</div><div class="stat-foot"><span>REMOTEID-tracked, undoable</span></div></div>
@@ -3325,7 +3325,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
             </div>
             <div class="card-content">
               <div class="row" style="margin-bottom:12px">
-                <div class="field" style="flex:1;min-width:260px"><label>Plain-English command (offline parser)</label><input id="spNL" placeholder="e.g. sales 1.2 lakh nov 2026 skip sundays step 10 ±15% 6 rows per day" onkeydown="if(event.key==='Enter')spParseNL()" /></div>
+                <div class="field" style="flex:1;min-width:260px"><label>Say it in one line</label><input id="spNL" placeholder="e.g. sales 1.2 lakh nov 2026 skip sundays step 10 ±15% 6 rows per day" onkeydown="if(event.key==='Enter')spParseNL()" /></div>
                 <button class="btn sm" onclick="spParseNL()">Parse</button>
               </div>
               <div id="spNLMsg" style="font-size:12px;color:var(--muted-foreground);margin:-6px 0 12px"></div>
@@ -3361,11 +3361,13 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
 
               <div class="row">
                 <div class="field"><label>Rows / Day (N)</label><input id="spRows" type="number" value="8" min="2" max="200" style="width:84px" /></div>
+              </div>
+              <details class="more-opt"><summary>How the amounts are divided</summary><div class="row" style="margin-top:8px">
                 <div class="field"><label>Step (₹)</label><select id="spStep"><option>1</option><option selected>10</option><option>50</option><option>100</option></select></div>
                 <div class="field"><label>Spread ± %</label><input id="spVar" type="number" value="15" min="1" max="90" style="width:76px" /></div>
                 <div class="field"><label>Min Entry (₹)</label><input id="spMin" type="number" value="50" min="1" style="width:86px" /></div>
                 <div class="field"><label title="auto = new random figures every time; type a number to reproduce a batch">Seed</label><input id="spSeed" value="auto" style="width:72px" /></div>
-              </div>
+              </div></details>
               <div class="row">
                 <div class="field"><label>Voucher Type</label><select id="spVchType" onchange="spAutoLedgers()"><option selected>Sales</option><option>Credit Sales</option><option>Receipt</option><option>Payment</option><option>Purchase</option><option>Contra</option><option>Journal</option></select></div>
                 <div class="field"><label>Dr Ledger</label><input id="spDrLedger" value="Cash" style="width:170px" /></div>
@@ -3428,9 +3430,9 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
           </div>
         </div>
       
-        <div class="card">
+        <div class="card" id="ovSplitClean">
           <div class="card-header">
-            <div><h2 class="card-title">4 · Transfer to Tally &amp; Consolidated Clean-up</h2>
+            <div><h2 class="card-title">4 · Replace a month-end lump entry</h2>
             <p class="card-desc">Move consolidated month-end entries into individual vouchers (e.g. under a <b>Credit Sales</b> voucher type). Order: push the split batch in chunks → tie it out against the consolidated entries month by month → only then delete the consolidated entries. Nothing is double-counted or dropped.</p></div>
           </div>
           <div class="card-content">
@@ -3626,14 +3628,14 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
           <div class="card-content"><div class="table-wrap" style="max-height:420px"><table id="vfsMapTable"><thead><tr><th>Ledger</th><th>Tally group</th><th class="num">CY (Dr+)</th><th class="num">PY (Dr+)</th><th>Maps to</th><th>Flows to</th><th>Flag</th></tr></thead><tbody><tr><td colspan="7" class="empty">Load a trial balance.</td></tr></tbody></table></div></div>
         </div>
 
-        <div class="split-grid" style="grid-template-columns:1.7fr 1fr">
+        <div>
           <div class="card"><div class="card-header"><div><h2 class="card-title">3 · Note 3: Owners' Capital</h2><p class="card-desc">Editable movement per partner/owner. Defaults are derived from the books; profit share from the ratio column.</p></div></div>
             <div class="card-content"><div class="table-wrap"><table id="vfsN3Table"><thead><tr><th>Owner</th><th class="num">Ratio %</th><th class="num">Opening</th><th class="num">Introduced</th><th class="num">Remuneration</th><th class="num">Interest</th><th class="num">Withdrawals</th><th class="num">Share of profit</th><th class="num">Closing</th></tr></thead><tbody></tbody></table></div></div></div>
           <div class="card"><div class="card-header"><div><h2 class="card-title">4 · Checks</h2><p class="card-desc">All must be green before filing / printing.</p></div></div>
             <div class="card-content" id="vfsChecks"><p class="empty">Load a trial balance.</p></div></div>
         </div>
 
-        <div class="split-grid">
+        <div>
           <div class="card"><div class="card-header"><div><h2 class="card-title">Note 11: PPE, Intangibles &amp; CWIP</h2><p class="card-desc">Opening = PY balance. Enter additions / deletions; depreciation is derived and tied to Note 24.</p></div></div>
             <div class="card-content"><div class="table-wrap"><table id="vfsN11Table"><thead><tr><th>Asset ledger</th><th>Class</th><th class="num">Opening</th><th class="num">Additions</th><th class="num">Deletions</th><th class="num">Depreciation</th><th class="num">Closing</th></tr></thead><tbody></tbody></table></div></div></div>
           <div class="card"><div class="card-header"><div><h2 class="card-title">Note 6: Deferred Tax</h2><p class="card-desc">Net DTL / (DTA) movement must equal the deferred tax charge in the P&amp;L.</p></div></div>
@@ -3694,7 +3696,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         </div>
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">MSME Vendor Payment Ageing (MSMED Act s.15 · IT Act 2025 s.37(2)(g) [43B(h)])</h2>
+            <div><h2 class="card-title">Bills of micro and small suppliers (MSMED Act s.15; IT Act 2025 s.37(2)(g) [43B(h)])</h2>
             <p class="card-desc">Days run from the day the goods or services were accepted; the invoice date is used here as the nearest date. Limit: the date agreed in writing, never over 45 days; 15 days without a written agreement (MSMED Act s.2(b), s.15). In the Agreement column put Y (45 days) or the number of days agreed. Paste <code>Vendor, Invoice No, Invoice Date, Amount, Paid Date, Agreement (Y / days / N), MSME (Y/N)</code> or leave it empty: open creditor bills are read from Tally.</p></div>
             <div class="toolbar"><button class="btn sm" onclick="msSample()">Load sample</button><button class="btn primary sm" onclick="msFetch()">Fetch Creditor Bills from Tally</button></div>
           </div>
@@ -3705,11 +3707,11 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field"><label title="6.25% from 04-12-2026: check rbi.org.in for a later change">RBI bank rate % (MSMED s.16)</label><input id="msBankRate" type="number" value="6.25" step="0.05" style="width:120px"></div>
               <div class="field" style="flex:1;min-width:240px"><label title="s.37(2)(g) Income-tax Act 2025 [43B(h)] and MSMED s.15 cover micro and small enterprises only">Micro / small vendors (one per line, saved) <span class="muted" style="font-weight:400">· not medium enterprises, not traders</span></label><textarea id="msVendors" rows="2" style="min-height:40px" onchange="msSaveVendors()"></textarea></div>
             </div>
-            <textarea id="msPaste" rows="5" placeholder="Vendor, Invoice No, Invoice Date, Amount, Paid Date, Agreement (Y / days / N), MSME (Y/N)"></textarea>
-            <div class="toolbar" style="margin-top:10px"><button class="btn primary sm" onclick="msRun()">Compute Ageing</button><select id="msOnly" onchange="msRender()"><option value="">All MSME bills</option><option value="flag">Flagged only</option></select><button class="btn sm" onclick="msCsv()">CSV</button><button class="btn sm" onclick="msNote()">Text Note (.txt)</button><button class="btn sm" onclick="msCopyNote()">Copy Note</button></div>
+            <details class="more-opt"><summary>Bills read (or type them; change the agreement column here)</summary><textarea id="msPaste" rows="5" placeholder="Vendor, Invoice No, Invoice Date, Amount, Paid Date, Agreement (Y / days / N), MSME (Y/N)"></textarea></details>
+            <div class="toolbar" style="margin-top:10px"><select id="msOnly" onchange="msRender()"><option value="">All MSME bills</option><option value="flag">Flagged only</option></select><button class="btn sm" onclick="msNote()">Text Note (.txt)</button><button class="btn sm" onclick="msCopyNote()">Copy Note</button></div>
           </div>
         </div>
-        <div class="card"><div class="card-content" style="padding-top:20px"><div class="table-wrap"><table id="msTable"><thead><tr><th>Vendor</th><th>Invoice</th><th>Inv. date</th><th class="num">Amount</th><th>Agreement</th><th class="num">Limit</th><th>Due date</th><th>Paid</th><th class="num">Days</th><th class="num">Delay</th><th class="num">s.16 interest</th><th>Status</th></tr></thead><tbody><tr><td colspan="12" class="empty">Compute to see ageing.</td></tr></tbody></table></div></div></div>
+        <div class="card"><div class="card-content" style="padding-top:20px"><div class="table-wrap"><table id="msTable"><thead><tr><th>Vendor</th><th>Invoice</th><th>Inv. date</th><th class="num">Amount</th><th>Agreement</th><th class="num">Limit</th><th>Due date</th><th>Paid</th><th class="num">Days</th><th class="num">Delay</th><th class="num">s.16 interest</th><th>Status</th></tr></thead><tbody><tr><td colspan="12" class="empty">Name the micro and small suppliers above: their bills appear here.</td></tr></tbody></table></div></div></div>
       </section>
 
       <!-- ==================== GUIDE & HANDBOOK ==================== -->
@@ -3724,8 +3726,8 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         <div class="card"><div class="card-header"><div><h2 class="card-title">1 · GSTR-2A files &amp; Tally purchases</h2><p class="card-desc">Drop the GSTR-2A of every month: JSON, Excel or the portal CSV (zips are fine; months add up). Purchases are read from 1 October of the previous year to the year-end at the top, so last year's bills still not uploaded are caught too.</p></div>
           <div class="toolbar"><button class="btn primary sm" onclick="n2Folder()">Open GSTR-2A folder</button><label class="btn sm" style="cursor:pointer">Load GSTR-2A files<input type="file" multiple accept=".json,.zip,.xlsx,.csv" style="display:none" onchange="n2Files(this)"></label><button class="btn success sm" id="n2Dl" onclick="n2Xlsx()" disabled style="opacity:.45">Download Excel</button><button class="btn ghost sm" onclick="n2Clear()">Clear</button></div></div>
           <div class="card-content"><div class="row"><div class="field"><label>As on</label><input id="n2AsOn" style="width:130px" placeholder="DD-MM-YYYY" onchange="n2Run()"></div><div class="field"><label>Show</label><select id="n2Only" onchange="n2Render()"><option value="open">Needs action</option><option value="">All bills</option><option value="Over 180 days">Bills over 180 days old</option><option>Time limit over</option><option>Not in 2A</option><option>Tax differs</option><option>Uploaded next year</option><option>In 2A</option></select></div></div><div id="n2Status" class="muted" style="margin-top:8px"></div></div></div>
-        <div class="card"><div class="card-header"><div><h2 class="card-title">2 · Tally bills vs GSTR-2A</h2><p class="card-desc">Matched on supplier GSTIN + invoice number; if the number differs, on GSTIN + tax (±₹1) + date (±5 days).</p></div></div><div class="card-content"><div class="table-wrap"><table id="n2Table"><tbody><tr><td class="empty">Load GSTR-2A and read purchases from Tally to see this.</td></tr></tbody></table></div></div></div>
-        <div class="card"><div class="card-header"><div><h2 class="card-title">3 · In GSTR-2A, not in Tally</h2><p class="card-desc">Bills the suppliers uploaded for these months that are not entered in Tally. To book them, load the portal CSV on <a href="#" onclick="showTab('gstr2b');return false">2A / 2B to Tally</a>: it leaves out the ones already entered and pushes the rest.</p></div></div><div class="card-content"><div class="table-wrap"><table id="n2Extra"><tbody><tr><td class="empty">Load GSTR-2A and read purchases from Tally to see this.</td></tr></tbody></table></div></div></div>
+        <div class="card"><div class="card-header"><div><h2 class="card-title">2 · Tally bills vs GSTR-2A</h2><p class="card-desc">Matched on supplier GSTIN + invoice number; if the number differs, on GSTIN + tax (±₹1) + date (±5 days).</p></div></div><div class="card-content"><div class="table-wrap"><table id="n2Table"><tbody><tr><td class="empty">Load the GSTR-2A: the purchases in Tally are then read by themselves.</td></tr></tbody></table></div></div></div>
+        <div class="card"><div class="card-header"><div><h2 class="card-title">3 · In GSTR-2A, not in Tally</h2><p class="card-desc">Bills the suppliers uploaded for these months that are not entered in Tally. To book them, load the portal CSV on <a href="#" onclick="showTab('gstr2b');return false">2A / 2B to Tally</a>: it leaves out the ones already entered and pushes the rest.</p></div></div><div class="card-content"><div class="table-wrap"><table id="n2Extra"><tbody><tr><td class="empty">Load the GSTR-2A: the purchases in Tally are then read by themselves.</td></tr></tbody></table></div></div></div>
       </section>
 
       <section id="tab-a2x" class="tab">
@@ -3783,12 +3785,12 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
 
       <!-- ==================== INVOICE-TO-BOOKS STAGING GATE ==================== -->
       <section id="tab-stage" class="tab">
-        <div class="steps"><span>Stage invoices</span><span>Validate vs books</span><span>Approve</span><span>Export / push</span></div>
+        <div class="steps"><span>Paste or scan the bills</span><span>Checked with Tally by itself</span><span>Approve</span><span>Push</span></div>
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">Invoice-to-Books Staging Gate</h2>
+            <div><h2 class="card-title">Bills to check</h2>
             <p class="card-desc">Purchase invoices wait here. Each row is checked for arithmetic, GSTIN checksum, IGST vs CGST+SGST, duplicates in the batch and duplicates already in Tally. Only approved <b>Ready</b> rows are exported.</p></div>
-            <div class="toolbar"><label class="btn primary sm" style="cursor:pointer" title="PDF bills or photos: reads the signed GST e-invoice QR (GSTIN, bill no., date, total, IRN)">Scan e-invoice QR<input type="file" multiple accept=".pdf,image/*" style="display:none" onchange="stScanQr(this)"></label><button class="btn sm" onclick="stSample()">Load sample</button><button class="btn primary sm" onclick="stCheckBooks()">Check against Tally</button></div>
+            <div class="toolbar"><label class="btn primary sm" style="cursor:pointer" title="PDF bills or photos: reads the signed GST e-invoice QR (GSTIN, bill no., date, total, IRN)">Scan e-invoice QR<input type="file" multiple accept=".pdf,image/*" style="display:none" onchange="stScanQr(this)"></label><button class="btn sm" onclick="stSample()">Load sample</button></div>
           </div>
           <div class="card-content">
             <div class="row">
@@ -3799,13 +3801,13 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field"><label>Round off</label><input id="stRound" list="dlLedgers" value="Round Off" style="width:120px"></div>
             </div>
             <textarea id="stPaste" rows="5" placeholder="Supplier, GSTIN, Invoice No, Date, Taxable, IGST, CGST, SGST, Total"></textarea>
-            <div class="toolbar" style="margin-top:10px"><button class="btn primary sm" onclick="stStage()">Stage &amp; Validate</button><button class="btn sm" onclick="stApproveReady()">Approve all Ready</button><span class="badge b-secondary" id="stInfo">Nothing staged</span></div>
+            <div class="toolbar" style="margin-top:10px"><button class="btn sm" onclick="stApproveReady()">Approve all Ready</button><span class="badge b-secondary" id="stInfo">Nothing staged</span></div>
           </div>
         </div>
         <div class="card">
           <div class="card-header"><div><h2 class="card-title">Review Queue</h2></div>
-            <div class="toolbar"><select id="stOnly" onchange="stRender()"><option value="">All</option><option>Ready</option><option>Duplicate</option><option>Mismatch</option></select><button class="btn sm" onclick="stJson()">JSON</button><button class="btn sm" onclick="stXml(false)">Download XML</button><button class="btn success sm" onclick="stXml(true)">Push Approved</button></div></div>
-          <div class="card-content"><div class="table-wrap"><table id="stTable"><thead><tr><th>OK</th><th>Supplier</th><th>GSTIN</th><th>Invoice</th><th>Date</th><th class="num">Taxable</th><th class="num">Tax</th><th class="num">Total</th><th>Status</th><th>Reason</th></tr></thead><tbody><tr><td colspan="10" class="empty">Stage invoices to review.</td></tr></tbody></table></div></div>
+            <div class="toolbar"><select id="stOnly" onchange="stRender()"><option value="">All</option><option>Ready</option><option>Duplicate</option><option>Mismatch</option></select><button class="btn sm ov-man" onclick="stXml(false)">Download file for Tally</button><button class="btn success sm" onclick="stXml(true)">Push Approved</button></div></div>
+          <div class="card-content"><div class="table-wrap"><table id="stTable"><thead><tr><th>OK</th><th>Supplier</th><th>GSTIN</th><th>Invoice</th><th>Date</th><th class="num">Taxable</th><th class="num">Tax</th><th class="num">Total</th><th>Status</th><th>Reason</th></tr></thead><tbody><tr><td colspan="10" class="empty">The bills appear here once pasted or scanned.</td></tr></tbody></table></div></div>
         </div>
       </section>
 
@@ -3813,9 +3815,9 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
       <section id="tab-mexp" class="tab">
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">Monthly Expense Auto-Generator</h2>
-            <p class="card-desc">Recurring expense vouchers under Direct / Indirect Expenses: fixed amounts, the same as last month (read from Tally), or a random split of a monthly total into distinct ₹10 multiples with an exact balancing row.</p></div>
-            <div class="toolbar"><button class="btn sm" onclick="meLoadLedgers()">Load Expense Ledgers</button><button class="btn sm" onclick="meSample()">Load sample</button></div>
+            <div><h2 class="card-title">Expenses that come every month</h2>
+            <p class="card-desc">A fixed amount, the same as last month (read from Tally), or a monthly total divided over the ledgers. What is already in Tally for the month is left out when posting.</p></div>
+            <div class="toolbar"><button class="btn sm" onclick="meLoadLedgers()">Add all expense ledgers</button><button class="btn sm" onclick="meSample()">Load sample</button></div>
           </div>
           <div class="card-content">
             <!-- From Uiverse.io by Pankaj-Meharchandani - https://uiverse.io/Pankaj-Meharchandani/curly-robin-81 · MIT License, Copyright (c) Pankaj-Meharchandani (Pankaj Meharchandani) --><div class="td-tiles" id="meModes" style="margin-bottom:14px"><label><input class="td-tile-input" type="radio" name="meMode" value="fixed" checked onchange="meMode()"><span class="td-tile"><span class="td-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span class="td-tile-label">Fixed monthly</span></span></label><label><input class="td-tile-input" type="radio" name="meMode" value="roll" onchange="meMode()"><span class="td-tile"><span class="td-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg></span><span class="td-tile-label">Same as last month</span></span></label><label><input class="td-tile-input" type="radio" name="meMode" value="random" onchange="meMode()"><span class="td-tile"><span class="td-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span><span class="td-tile-label">Random split of total</span></span></label></div>
@@ -3830,14 +3832,10 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field" id="meTotWrap" style="display:none"><label>Monthly total (₹)</label><input id="meTotal" type="number" value="25000" style="width:130px"></div>
               <div class="field" id="meSpreadWrap" style="display:none"><label>Spread ±%</label><input id="meSpread" type="number" value="35" style="width:80px"></div>
             </div>
-            <textarea id="meLedgers" rows="5" placeholder="One per line: Ledger, Monthly amount&#10;Rent, 15000&#10;Electricity Charges, 4200&#10;(amounts are ignored in Random split)"></textarea>
-            <div class="toolbar" style="margin-top:10px"><button class="btn primary sm" onclick="meGenerate()">Generate Vouchers</button><button class="btn sm" onclick="meToBatch()">Send to Voucher Batch Desk</button><button class="btn sm" onclick="meXmlDownload()">Download XML</button><button class="btn success sm" onclick="meGate()">Review &amp; Push…</button></div>
+            <div id="ovMeGrid"></div>
+            <details class="more-opt ov-man" style="margin-top:10px"><summary>Type or paste the list</summary><textarea id="meLedgers" rows="5" placeholder="One per line: Ledger, Monthly amount" onchange="ovMeDraw()"></textarea></details>
+            <div class="toolbar" style="margin-top:12px"><button class="btn success sm ov-aut" onclick="ovMePost()">Post to Tally</button><button class="btn sm ov-man" onclick="meXmlDownload()">Download file for Tally</button></div>
           </div>
-        </div>
-        <div class="card" id="meGateCard" style="display:none;border:2px solid var(--warning)">
-          <div class="card-header"><div><h2 class="card-title">Confirm before pushing</h2><p class="card-desc" id="meGateInfo"></p></div></div>
-          <div class="card-content"><label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="meGateOk"> I have checked the count, the Dr = Cr tie-out and the target company.</label>
-            <div class="toolbar" style="margin-top:12px"><button class="btn primary sm" onclick="mePush()">Push now</button><button class="btn ghost sm" onclick="document.getElementById('meGateCard').style.display='none'">Cancel</button></div></div>
         </div>
         <div class="card"><div class="card-content" style="padding-top:20px"><div class="table-wrap"><table id="meTable"><thead><tr><th>Date</th><th>Type</th><th>Dr (expense)</th><th>Cr</th><th class="num">Amount</th><th>Narration</th><th>Basis</th></tr></thead><tbody><tr><td colspan="7" class="empty">Generate to preview.</td></tr></tbody></table></div></div></div>
       </section>
@@ -3846,15 +3844,13 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
       <section id="tab-depr" class="tab">
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">Block-of-Assets Depreciation (Income-tax, WDV)</h2>
+            <div><h2 class="card-title">Working</h2>
             <p class="card-desc">Per block: opening WDV + additions − sale proceeds. Full rate on the block, half rate on additions put to use for less than 180 days. A negative block gives short-term capital gain and no depreciation. Rates are inputs; verify them against Appendix I, Rule 25, Income-tax Rules 2026.</p></div>
             <div class="row" style="margin:0">
               <button class="btn primary sm" onclick="dpFromTally()">Fetch from books (Tally)</button>
-              <button class="btn sm" onclick="dpRun()">Compute</button>
               <button class="btn ghost sm" onclick="dpSample()">Load sample</button>
-              <button class="btn sm" onclick="dpCsv()">Export CSV</button>
               <button class="btn sm" onclick="odPdfCard(this)">Save as PDF</button>
-              <button class="btn success sm" onclick="dpXml()">Tally Journal XML</button>
+              <button class="btn sm ov-man" onclick="dpXml()">Download file for Tally</button><button class="btn success sm ov-aut" onclick="ovDepPost()">Post journal to Tally</button>
             </div>
           </div>
           <div class="card-content">
@@ -3862,7 +3858,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field"><label>Year-end date</label><input id="dpDate" style="width:112px" /></div>
               <div class="field"><label>Depreciation ledger</label><input id="dpLedger" value="Depreciation" style="width:170px" /></div>
             </div>
-            <textarea id="dpInput" rows="5" placeholder="Block, Rate %, Opening WDV, Additions used 180 days or more, Additions used less than 180 days, Sale proceeds, Block ceased (Y if every asset in it was sold)"></textarea>
+            <details class="more-opt"><summary>Assets read from the books (or type them)</summary><textarea id="dpInput" rows="5" placeholder="Block, Rate %, Opening WDV, Additions used 180 days or more, Additions used less than 180 days, Sale proceeds, Block ceased (Y if every asset in it was sold)"></textarea></details>
             <div class="table-wrap" style="margin-top:14px"><table id="dpTable"><thead><tr><th>Block</th><th class="num">Rate</th><th class="num">Opening WDV</th><th class="num" title="Put to use for 180 days or more: full rate">Add · 180+ days</th><th class="num" title="Put to use for less than 180 days: half rate, Sec 33(4)">Add · under 180 days</th><th class="num">Sales</th><th class="num">WDV before dep.</th><th class="num">Depreciation</th><th class="num">Closing WDV</th><th class="num" title="Short-term capital gain, or (loss) when a block ceased: s.74 of the Income-tax Act, 2025 (s.50 of 1961)">Short-term gain / (loss)</th></tr></thead><tbody><tr><td colspan="10" class="empty">Load Sample or paste blocks.</td></tr></tbody></table></div>
             <pre id="dpXmlOut" class="xml" style="display:none"></pre>
           </div>
@@ -4047,13 +4043,12 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Bulk Sales / UPI-to-B2C Invoice Engine</h2>
-              <p class="card-desc">Automated GST back-calculation (0 / 5 / 18 / 40%), CGST+SGST or IGST routing, and Round-Off. Invoices dated before 22-09-2025 can carry 12% or 28% in the rate column; bricks and roofing tiles still carry 12% (Notification 14/2025-CT (Rate)) (Notification 9/2025-CT (Rate) onwards)</p>
+              <h2 class="card-title">Bills to make</h2>
+              <p class="card-desc">Paste date, party or UPI reference, amount and (if it differs) the GST rate. Rates 0, 5, 18 and 40%. Invoices dated before 22-09-2025 can carry 12% or 28% in the rate column; bricks and roofing tiles still carry 12% (Notification 14/2025-CT (Rate)) (Notification 9/2025-CT (Rate) onwards)</p>
             </div>
             <div class="row" style="margin:0">
               <button class="btn sm" onclick="loadSampleBulk()">Load sample</button>
-              <button class="btn primary sm" onclick="buildBulkVouchers()">Compute GST</button>
-              <button class="btn success sm" onclick="pushBulkToTally()">Push Sales to Tally</button>
+              <button class="btn sm ov-man" onclick="ovBulkPost(true)">Download file for Tally</button><button class="btn primary sm ov-aut" onclick="ovBulkPost()">Post to Tally</button>
             </div>
           </div>
           <div class="card-content">
@@ -4062,7 +4057,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field"><label>Start No</label><input id="invStart" type="number" value="101" style="width:88px" oninput="bulkEndSync()" /></div>
               <div class="field"><label>End No</label><input id="invEnd" type="number" placeholder="auto" style="width:88px" oninput="this.dataset.manual=this.value?1:''" title="Filled automatically; type a number to cap the series" /></div>
               <div class="field">
-                <label>Tax Regime</label>
+                <label>Place of supply</label>
                 <select id="bulkTaxMode">
                   <option value="intra">Intra-State (CGST + SGST)</option>
                   <option value="inter">Inter-State (IGST)</option>
@@ -4079,14 +4074,15 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
                 </select>
               </div>
               <div class="field">
-                <label>Pricing Basis</label>
+                <label>Amounts are</label>
                 <select id="bulkInclusive">
-                  <option value="inclusive">GST Inclusive (UPI Total)</option>
-                  <option value="exclusive">GST Exclusive (Taxable)</option>
+                  <option value="inclusive">With GST (amount received)</option>
+                  <option value="exclusive">Before GST (taxable value)</option>
                 </select>
               </div>
             </div>
 
+            <div class="row"><div class="field"><label>Post every bill to one party (optional)</label><input id="ovBulkParty" list="dlLedgers" placeholder="Blank: the party in each row" style="width:240px"></div><div class="field"><label>Sales ledger (optional)</label><input id="ovBulkSales" list="dlLedgers" placeholder="Blank: found by the GST rate" style="width:240px"></div></div>
             <textarea id="bulkRawInput" rows="4" placeholder="Paste CSV: Date, Party/UPI Ref, TotalAmount, GST_Rate(optional)"></textarea>
 
             <div class="table-wrap" style="margin-top:14px">
@@ -4117,15 +4113,14 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Bill-by-Bill Ageing, Overdue Interest &amp; Payment Reminders</h2>
-              <p class="card-desc">Save as PDF gives an A4 copy of this table</p>
+              <h2 class="card-title">Open bills</h2>
+              <p class="card-desc">Reminders are in the letters below: PDF, Word or WhatsApp.</p>
             </div>
             <div class="row no-print" style="margin:0">
               <div class="field"><label>Interest % p.a. (as agreed)</label><input id="interestRate" type="number" value="" placeholder="none" style="width:90px" onchange="renderDues()" /></div>
               <div class="field"><label>Credit Days</label><input id="creditDays" type="number" value="30" style="width:76px" onchange="renderDues()" /></div>
               <button class="btn primary sm" onclick="duesFetchFromTally()">Fetch from Tally</button>
               <button class="btn sm" onclick="loadSampleDues()">Load sample</button>
-              <button class="btn sm" onclick="duesDownloadReminders()">All Reminders (.txt)</button>
               <button class="btn primary sm" onclick="odPdfCard(this)">Save as PDF</button>
             </div>
           </div>
@@ -4136,7 +4131,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
                   <tr>
                     <th>Party Name</th><th>Bill No</th><th>Bill Date</th><th class="num">Age (Days)</th>
                     <th>Bucket</th><th class="num">Pending (₹)</th><th class="num">Interest (₹)</th>
-                    <th class="num">Total Due (₹)</th><th class="no-print">Reminder</th>
+                    <th class="num">Total Due (₹)</th>
                   </tr>
                 </thead>
                 <tbody><tr><td colspan="9" style="text-align:center;color:var(--muted-foreground);padding:28px">Click <b>Load sample</b> or sync live ledgers.</td></tr></tbody>
@@ -4152,30 +4147,30 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
       <section id="tab-suspense" class="tab">
         <div class="kpi-grid">
           <div class="stat-card">
-            <div class="stat-top"><span class="stat-label">Suspense Receipts</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span></div>
+            <div class="stat-top"><span class="stat-label">Receipts in suspense</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span></div>
             <div class="stat-val" id="susTotal">0</div>
             <div class="stat-foot"><span>Unidentified bank credits</span><b id="susSolvedPct">0% solved</b></div>
           </div>
           <div class="stat-card">
-            <div class="stat-top"><span class="stat-label">Exact / Clubbed Solved</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span></div>
+            <div class="stat-top"><span class="stat-label">Matched to bills</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span></div>
             <div class="stat-val amt-cr" id="susExact">0</div>
-            <div class="stat-foot"><span>Subset-Sum + Fingerprint</span></div>
+            <div class="stat-foot"><span>The amount equals one or more open bills</span></div>
           </div>
           <div class="stat-card">
-            <div class="stat-top"><span class="stat-label">Cross-FY Bills Matched</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg></span></div>
+            <div class="stat-top"><span class="stat-label">Last year's bills paid</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg></span></div>
             <div class="stat-val" id="susCrossFy">0</div>
-            <div class="stat-foot"><span>Prior-FY (Mar) → Apr Receipts</span></div>
+            <div class="stat-foot"><span>Bills of the earlier year</span></div>
           </div>
           <div class="stat-card">
-            <div class="stat-top"><span class="stat-label">Learned Fingerprints</span><span class="stat-ico ico-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span></div>
+            <div class="stat-top"><span class="stat-label">Payers known</span><span class="stat-ico ico-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span></div>
             <div class="stat-val" id="susFpCount">0</div>
-            <div class="stat-foot"><span>VPA / Account / Area rules</span></div>
+            <div class="stat-foot"><span>Learned from past receipts</span></div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">Clear Suspense: find who paid, and for which bills</h2>
+            <div><h2 class="card-title">Who paid, and for which bills</h2>
               <p class="card-desc">Reads the receipts lying in Suspense and every open debtor bill from Tally, and names the party even when several ledgers share a name: using the payer’s account, UPI ID and cheque book learned from past receipts, plus bills that add up (clubbed, short-paid, last year’s March bills paid in April).</p></div>
           </div>
           <div class="card-content">
@@ -4189,7 +4184,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
             <div class="toolbar" style="margin:4px 0 12px">
               <button class="btn sm" onclick="susApproveConfident()">Approve clear winners</button>
               <button class="btn success sm" onclick="susPostToTally()">Post approved to Tally</button>
-              <button class="btn sm" onclick="downloadSuspenseXml()">Download XML</button>
+              <button class="btn sm ov-man" onclick="downloadSuspenseXml()">Download file for Tally</button>
               <span id="susFpInfo" style="font-size:12px;color:var(--muted-foreground);align-self:center"></span>
             </div>
             <details class="more-opt"><summary>More options: keywords, learning, tolerances, paste / sample</summary>
@@ -4212,7 +4207,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
             </details>
             <div class="table-wrap" style="margin-top:12px">
               <table id="suspenseTable">
-                <thead><tr><th>Date</th><th>Bank narration</th><th class="num">Amount (₹)</th><th>Party (best first)</th><th>Bills paid</th><th>Why</th><th>Conf.</th><th>Action</th></tr></thead>
+                <thead><tr><th>Date</th><th>Bank narration</th><th class="num">Amount (₹)</th><th>Party (best first)</th><th>Bills paid</th><th>Why</th><th>Sure</th><th>Action</th></tr></thead>
                 <tbody><tr><td colspan="8" style="text-align:center;color:var(--muted-foreground);padding:26px">Click <b>Find matches in Tally</b>. No Tally here? Open <b>More options → Load sample</b>.</td></tr></tbody>
               </table>
             </div>
@@ -4222,11 +4217,11 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         <div class="card">
           <div class="card-header">
             <div><h2 class="card-title">Look-alike ledgers</h2><p class="card-desc">Ledgers that get mixed up while clearing suspense, e.g. “City Mart 1” and “City Mart - P1Z2”. Merge them in Vouchers › Day book changes. Sync Tally first to check your company.</p></div>
-            <div class="row" style="margin:0"><button class="btn sm" onclick="runMastersHealth()">Run Check</button><button class="btn sm" onclick="exportMastersHealth()">Export CSV</button></div>
+            <div class="row" style="margin:0"></div>
           </div>
           <div class="card-content">
             <div style="margin:0">
-              <div class="table-wrap" style="max-height:300px"><table id="mhDupTable"><thead><tr><th>Look-alike Ledgers</th><th>Group</th><th class="num">Similarity</th></tr></thead><tbody><tr><td colspan="3" class="empty">Click Run Check.</td></tr></tbody></table></div>
+              <div class="table-wrap" style="max-height:300px"><table id="mhDupTable"><thead><tr><th>Look-alike Ledgers</th><th>Group</th><th class="num">Similarity</th></tr></thead><tbody><tr><td colspan="3" class="empty">Looked for by itself once Tally is read.</td></tr></tbody></table></div>
             </div>
           </div>
         </div>
@@ -4243,30 +4238,30 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
           <div class="stat-card">
             <div class="stat-top"><span class="stat-label">Selected Total Debit</span><span class="stat-ico ico-destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span></div>
             <div class="stat-val amt-dr" id="dbSelDr">₹0.00</div>
-            <div class="stat-foot"><span>Live Selected Row Total</span></div>
+            <div class="stat-foot"><span>Ticked vouchers</span></div>
           </div>
           <div class="stat-card">
             <div class="stat-top"><span class="stat-label">Selected Total Credit</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></span></div>
             <div class="stat-val amt-cr" id="dbSelCr">₹0.00</div>
-            <div class="stat-foot"><span>Live Selected Row Total</span></div>
+            <div class="stat-foot"><span>Ticked vouchers</span></div>
           </div>
           <div class="stat-card">
-            <div class="stat-top"><span class="stat-label">Negative Cash Audit</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span></div>
-            <div class="stat-val" id="dbNegCashVal">Not Run</div>
-            <div class="stat-foot"><span id="dbNegCashSub">Checks every date chronologically</span></div>
+            <div class="stat-top"><span class="stat-label">Negative cash</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span></div>
+            <div class="stat-val" id="dbNegCashVal">Not checked</div>
+            <div class="stat-foot"><span id="dbNegCashSub">Checked by itself when the day book is loaded</span></div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Day Book Bulk Operations</h2>
-              <p class="card-desc">Bulk Replace Ledger · Bulk Change Date · Bulk Change Type (Contra-safe) · Auto Cash Receipt/Payment · Re-Save GST Uncertain</p>
+              <h2 class="card-title">Vouchers</h2>
+              <p class="card-desc">Tick vouchers, choose what to change, then save in Tally. Every voucher is read whole first, so bills, bank details, stock and cost centres stay.</p>
             </div>
             <div class="row" style="margin:0">
               <button class="btn sm" onclick="loadSampleDaybook()">Load sample</button>
-              <button class="btn sm" onclick="runNegCashAudit()">Run Negative Cash Check</button>
-              <button class="btn primary sm" onclick="dbResaveSelected()">Re-Save Selected (Clear GST Uncertain)</button>
+              <button class="btn sm ov-man" onclick="dbExportAlteredXml()">Download file for Tally</button>
+              <button class="btn success sm ov-aut" onclick="ovDbSave()">Save changes in Tally</button>
             </div>
           </div>
           <div class="card-content">
@@ -4291,32 +4286,15 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               </div>
               <span id="dbFilterInfo" style="font-size:12px;color:var(--muted-foreground)"></span>
             </div>
-            <div class="row">
-              <div class="field"><label>Swap From Ledger</label><input id="dbSwapFrom" placeholder="e.g. Suspense A/c" style="width:155px" /></div>
-              <div class="field"><label>Swap To Ledger</label><input id="dbSwapTo" placeholder="e.g. Ramesh Kirana Store" style="width:170px" /></div>
-              <button class="btn sm" onclick="dbBulkReplaceLedger()">Replace Ledger</button>
-
-              <div class="field" style="margin-left:8px"><label>New Date</label><input id="dbNewDate" value="15-11-2026" style="width:120px" /></div>
-              <button class="btn sm" onclick="dbBulkChangeDate()">Set Date</button>
-              <div class="field"><label>Shift by</label><input id="dbShiftN" type="number" value="1" style="width:70px" /></div>
-              <div class="field"><label>Unit</label><select id="dbShiftUnit"><option value="D">Day(s)</option><option value="M">Month(s)</option><option value="Y">Year(s)</option></select></div>
-              <button class="btn sm" onclick="dbShiftDates()">Shift Dates</button>
-
-              <div class="field" style="margin-left:8px"><label>Convert Voucher Type</label>
-                <select id="dbNewType" style="width:130px"><option>Payment</option><option>Receipt</option><option>Contra</option><option>Journal</option><option>Sales</option><option>Purchase</option></select>
-              </div>
-              <button class="btn sm" onclick="dbBulkChangeType()">Change Type</button>
-            </div>
-
-            <div class="row">
-              <div class="field"><label>Auto cash settlement</label><select id="dbCashMode">
-                <option value="combined">Combined (1 Receipt/Payment per Party)</option>
-                <option value="per_voucher">Per Voucher (1 Entry per Selected Bill)</option>
-              </select></div>
-              <button class="btn success sm" onclick="dbAutoCashSettle()">Make cash entries (XML)</button>
-              <div class="field"><label>GST effective date</label><input id="dbEffDate" placeholder="DD-MM-YYYY" /></div>
-              <button class="btn sm" onclick="dbSetEffDate()" title="Tags EFFECTIVEDATE on selected vouchers (verify on your Tally release before bulk use)">Tag Selected</button>
-              <button class="btn sm" onclick="dbExportAlteredXml()">Download Altered XML</button>
+            <div class="row" style="align-items:flex-end">
+              <div class="field"><label>With the ticked vouchers</label><select id="ovDbAct" onchange="ovDbAct()" style="width:230px"><option value="led">Replace a ledger</option><option value="date">Set one date</option><option value="shift">Move dates</option><option value="type">Change voucher type</option><option value="cash">Settle bills in cash</option><option value="eff">Set the GST effective date</option><option value="again">Save again as they are</option></select></div>
+              <div class="row" data-act="led" style="margin:0;align-items:flex-end"><div class="field"><label>This ledger</label><input id="dbSwapFrom" list="dlLedgers" placeholder="Pick from Tally" style="width:210px" /></div><div class="field"><label>Becomes</label><input id="dbSwapTo" list="dlLedgers" placeholder="Pick from Tally" style="width:210px" /></div><button class="btn sm" onclick="dbBulkReplaceLedger()">Replace</button></div>
+              <div class="row" data-act="date" style="margin:0;align-items:flex-end"><div class="field"><label>New date</label><input id="dbNewDate" placeholder="DD-MM-YYYY" style="width:130px" /></div><button class="btn sm" onclick="dbBulkChangeDate()">Set date</button></div>
+              <div class="row" data-act="shift" style="margin:0;align-items:flex-end"><div class="field"><label>Move by</label><input id="dbShiftN" type="number" value="1" style="width:80px" /></div><div class="field"><label>Unit</label><select id="dbShiftUnit"><option value="D">Day(s)</option><option value="M">Month(s)</option><option value="Y">Year(s)</option></select></div><button class="btn sm" onclick="dbShiftDates()">Move dates</button></div>
+              <div class="row" data-act="type" style="margin:0;align-items:flex-end"><div class="field"><label>New type</label><select id="dbNewType" style="width:140px"><option>Payment</option><option>Receipt</option><option>Contra</option><option>Journal</option><option>Sales</option><option>Purchase</option></select></div><button class="btn sm" onclick="dbBulkChangeType()">Change type</button></div>
+              <div class="row" data-act="cash" style="margin:0;align-items:flex-end"><div class="field"><label>Cash ledger</label><input id="ovCashLed" list="dlLedgers" data-grp="cash" placeholder="Pick from Tally" style="width:180px" /></div><div class="field"><label>Make</label><select id="dbCashMode"><option value="combined">One entry for each party</option><option value="per_voucher">One entry for each bill</option></select></div><button class="btn success sm" onclick="ovCashPost()">Post cash entries</button></div>
+              <div class="row" data-act="eff" style="margin:0;align-items:flex-end"><div class="field"><label>GST effective date</label><input id="dbEffDate" placeholder="DD-MM-YYYY" style="width:130px" /></div><button class="btn sm" onclick="dbSetEffDate()">Set</button></div>
+              <div class="row" data-act="again" style="margin:0;align-items:flex-end"><button class="btn sm" onclick="ovDbSave(true)" title="Clears vouchers that Tally shows as uncertain in GSTR-1 / 3B">Save the ticked again in Tally</button></div>
             </div>
 
             <div class="table-wrap">
@@ -4349,7 +4327,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div>
                 <div class="row" style="margin-bottom:8px"><input id="mlFilter" placeholder="Filter ledgers…" oninput="mlFillList()" style="flex:1" /><button class="btn sm" onclick="mlFillList(true)">Same-name group</button></div>
                 <select id="mlList" multiple size="7" style="width:100%;height:auto;padding:6px"></select>
-                <div class="row" style="margin:10px 0 0"><button class="btn primary sm" onclick="mlRun()">Consolidated View</button><button class="btn sm" onclick="mlExport()">Export CSV</button><button class="btn sm" onclick="odPdfCard(this)">Save as PDF</button></div>
+                <div class="row" style="margin:10px 0 0"><button class="btn primary sm" onclick="mlRun()">Consolidated View</button><button class="btn sm" onclick="odPdfCard(this)">Save as PDF</button></div>
               </div>
               <div>
                 <div class="row">
@@ -4371,19 +4349,19 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Auto Clear Bill-Wise Outstanding by FIFO Basis</h2>
-              <p class="card-desc">Eliminates "On Account" balances: matches Receipts/Payments & Advances against Opening & Bill references strictly in chronological FIFO order</p>
+              <h2 class="card-title">Set receipts and payments against the oldest bills</h2>
+              <p class="card-desc">Pick the party. Receipts or payments kept on account are set against its open bills, oldest first; what is left over stays as an advance. Bank, amount, date and number are not changed.</p>
             </div>
             <div class="row" style="margin:0">
               <button class="btn primary sm" onclick="fifoFetchFromTally()">Fetch Party from Tally</button>
               <button class="btn sm" onclick="loadSampleFifo()">Load sample</button>
-              <button class="btn primary sm" onclick="runFifoEngine()">Run FIFO Allocation</button>
-              <button class="btn success sm" onclick="downloadFifoXml()">Export Tally Bill-Wise XML</button>
+              <button class="btn sm ov-man" onclick="downloadFifoXml()">Download file for Tally</button>
+              <button class="btn success sm ov-aut" onclick="ovFifoPost()">Post to Tally</button>
             </div>
           </div>
           <div class="card-content">
             <div class="row">
-              <div class="field"><label>Party Ledger</label><input id="fifoParty" value="Ramesh Kirana Store" style="width:200px" /></div>
+              <div class="field"><label>Party Ledger</label><input id="fifoParty" value="" list="dlLedgers" placeholder="Pick from Tally" style="width:240px" /></div>
               <div class="field"><label>Party Role</label>
                 <select id="fifoRole"><option value="debtor">Debtor (sales vs receipts)</option><option value="creditor">Creditor (purchases vs payments)</option></select>
               </div>
@@ -4392,13 +4370,13 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field"><label>From</label><input id="fifoFrom" value="2026-04-01" style="width:112px" /></div>
               <div class="field"><label>To</label><input id="fifoTo" value="2027-03-31" style="width:112px" /></div>
             </div>
-            <textarea id="fifoInput" rows="4" placeholder="CSV: Date, Type(Sales/Receipt/Purchase/Payment), RefNo, Amount"></textarea>
+            <details class="more-opt"><summary>Bills and receipts read (or type them)</summary><textarea id="fifoInput" rows="5" placeholder="Date, Type (Sales / Receipt / Purchase / Payment), Bill no., Amount"></textarea></details>
 
             <div class="split-grid" style="margin-top:14px;margin-bottom:0">
               <div class="table-wrap">
                 <table id="fifoAllocTable">
                   <thead><tr><th>Settlement Date</th><th>Voucher</th><th>Adjusted Against (FIFO)</th><th>Ref Type</th><th class="num">Allocated (₹)</th></tr></thead>
-                  <tbody><tr><td colspan="5" style="text-align:center;color:var(--muted-foreground);padding:22px">Run FIFO Allocation to see bill-by-bill clearing.</td></tr></tbody>
+                  <tbody><tr><td colspan="5" style="text-align:center;color:var(--muted-foreground);padding:22px">Pick a party to see which bills are cleared.</td></tr></tbody>
                 </table>
               </div>
               <div class="table-wrap">
@@ -4969,7 +4947,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.22 · Updated on 22-12-2026 19:01 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.22 · Updated on 22-12-2026 20:29 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -5589,7 +5567,7 @@ function buildBulkVouchers() {
 
   state.bulkRows = [];
   const endCap = document.getElementById('invEnd') && document.getElementById('invEnd').dataset.manual ? parseInt(document.getElementById('invEnd').value, 10) : null;
-  const cut = l => (l.includes('\t') ? l.split('\t') : ixRows(l)[0] || []).map(x => String(x).trim()), first = cut(lines[0]), hasHdr = !(parseFloat(String(first[2] || '').replace(/[₹,\s]/g, '')) > 0);
+  const cut = l => (l.includes('\t') ? l.split('\t') : ixRows(l)[0] || []).map(x => String(x).trim()), first = cut(lines[0]), hasHdr = !(parseFloat(String(first[2] || '').replace(/[₹,\s]/g, '')) > 0) && !ovIso(tdIsoDate(first[0] || ''));
   const body = lines.slice(hasHdr ? 1 : 0).filter(l => cut(l).length >= 3);
   if (endCap && seq + body.length - 1 > endCap) return toast(`${body.length} invoices need numbers ${seq} to ${seq + body.length - 1}, but End No is ${endCap}. Raise End No or remove rows.`, 'warn');
   for (let i = hasHdr ? 1 : 0; i < lines.length; i++) {
@@ -5616,35 +5594,7 @@ function buildBulkVouchers() {
   </tr>`).join('');
 }
 
-async function pushBulkToTally() {
-  if (!state.bulkRows.length) return toast('Compute GST invoices first.', 'warn');
-  const remoteIds = [];
-  const blocks = state.bulkRows.map((r, i) => {
-    const rid = `TD-SLS-${String(r.invNo).replace(/[^A-Za-z0-9]/g, '')}-${spHash(r.invNo + '|' + r.date + '|' + r.total).toString(36)}`;
-    remoteIds.push({ remote_id: rid, date: parseDateToTally(r.date), voucher_type: 'Sales' });
-    const entries = [
-      { ledger: r.party, amt: -r.total },
-      { ledger: tdSalesLedger(r.rate), amt: r.taxable }
-    ];
-    if (r.igst) entries.push({ ledger: tdGstLedger('Output', 'IGST', r.rate), amt: r.igst });
-    if (r.cgst) entries.push({ ledger: tdGstLedger('Output', 'CGST', r.rate / 2), amt: r.cgst });
-    if (r.sgst) entries.push({ ledger: tdGstLedger('Output', 'SGST', r.rate / 2), amt: r.sgst });
-    if (r.roundOff) entries.push({ ledger: 'Round Off', amt: r.roundOff });
-    const entXml = entries.map(e => `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(e.ledger)}</LEDGERNAME><ISDEEMEDPOSITIVE>${e.amt<0?'Yes':'No'}</ISDEEMEDPOSITIVE><AMOUNT>${e.amt.toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>`).join('');
-    return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="${rid}" VCHTYPE="Sales" ACTION="Create"><DATE>${parseDateToTally(r.date)}</DATE><VOUCHERTYPENAME>Sales</VOUCHERTYPENAME><VOUCHERNUMBER>${escXml(r.invNo)}</VOUCHERNUMBER><NARRATION>Auto-generated via OpenOffice Desk (${r.rate}% GST)</NARRATION>${entXml}</VOUCHER></TALLYMESSAGE>`;
-  }).join('\n');
-  lastBulkXML = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>${blocks}</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-  const total = state.bulkRows.reduce((a, r) => a + r.total, 0);
-  const gm = tdGstMasters(state.bulkRows.flatMap(r => r.igst ? [{ name: tdGstLedger('Output', 'IGST', r.rate), head: 'IGST', rate: r.rate }] : r.cgst ? [{ name: tdGstLedger('Output', 'CGST', r.rate / 2), head: 'CGST', rate: r.rate / 2 }, { name: tdGstLedger('Output', 'SGST', r.rate / 2), head: 'SGST', rate: r.rate / 2 }] : []));
-  try {
-    if (gm && state.live) await sendTallyXml(gm);
-    await tdPushChunks('Bulk Sales GST', blocks.split(/\n(?=<TALLYMESSAGE)/), remoteIds, total, 50); // 50 at a time, and it says what Tally really took
-  } catch (e) {
-    recordHistory('Bulk Sales (XML)', remoteIds, total, 'OFFLINE_XML');
-    downloadXML('bulk_sales_vouchers.xml', lastBulkXML);
-    toast('Bridge offline: downloaded Sales XML file.', 'warn');
-  }
-}
+async function pushBulkToTally() { return ovBulkPost(); }
 
 // ---------------- TAB 3: OUTSTANDINGS & WHATSAPP ----------------
 function loadSampleDues() {
@@ -5677,11 +5627,10 @@ function renderDues() {
     const bCls = age > 90 ? 'b-destructive' : (age > 60 ? 'b-warning' : 'b-success');
     r.reminder = (`Dear ${r.party},\nPayment Reminder:\nBill No: ${r.bill} (${tdD(r.date)})\nPending Principal: ₹${fmt(r.pending)}\nOverdue Interest (${overdue} days @ ${rate}%): ₹${fmt(interest)}\nTotal Payable: ₹${fmt(due)}\nKindly remit at the earliest.`);
     return `<tr>
-      <td><b>${escXml(r.party)}</b></td><td><span style="font-family:var(--font-mono);font-size:12px">${escXml(r.bill)}</span></td><td>${r.date}</td>
+      <td><b>${escXml(r.party)}</b></td><td><span style="font-family:var(--font-mono);font-size:12px">${escXml(r.bill)}</span></td><td>${tdD(r.date)}</td>
       <td class="num">${age}</td><td><span class="badge ${bCls}">${bucket}</span></td>
       <td class="num">${fmt(r.pending)}</td><td class="num amt-dr">${fmt(interest)}</td>
       <td class="num amt-cr">₹${fmt(due)}</td>
-      <td class="no-print"><button class="btn sm" onclick="duesCopy(${idx})">Copy Reminder</button></td>
     </tr>`;
   }).join('');
 
@@ -5760,7 +5709,7 @@ async function refreshMcpDrafts() {
       <td>${d.status==='PENDING_APPROVAL' ? `<a class="btn primary sm" target="_blank" href="${bridge}/approve?draft_id=${d.draft_id}&sig=${d.sig}">Inspect & Approve ↗</a>` : '–'}</td>
     </tr>`).join('');
   } catch (e) {
-    tb.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--destructive);padding:24px">MCP Bridge not reachable at ${bridge}. Start <code>python tally_mcp_server.py bridge</code>.</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--destructive);padding:24px">Office Desk Auto is not running, so drafts cannot be read. Start it and press Refresh.</td></tr>`;
   }
 }
 
@@ -5867,7 +5816,7 @@ function renderDaybook() {
   }
   tb.innerHTML = odPaged('db', vis).map(({ r, i }) => `<tr>
     <td><input type="checkbox" ${r.sel ? 'checked' : ''} onchange="dbToggleOne(${i}, this.checked)" /></td>
-    <td>${escXml(r.date)}</td><td><code>${escXml(r.vno)}</code></td>
+    <td>${tdD(r.date)}</td><td><code>${escXml(r.vno)}</code></td>
     <td><span class="badge b-primary">${escXml(r.type)}</span></td>
     <td><b>${escXml(r.party)}</b></td><td>${escXml(r.counter)}</td>
     <td class="num amt-dr">${r.dr ? fmt(r.dr) : ''}</td>
@@ -5941,7 +5890,7 @@ function dbBulkChangeDate() {
   if (!sel.length || !nd) return toast('Select rows and specify a new date.', 'warn');
   sel.forEach(r => { r.date = nd; r.status = 'Date Changed'; });
   renderDaybook();
-  toast(`Moved ${sel.length} voucher(s) to ${nd}.`, 'ok');
+  toast(`Moved ${sel.length} voucher(s) to ${tdD(nd)}.`, 'ok');
 }
 
 function dbIsCashBank(n) {
@@ -5965,25 +5914,19 @@ function dbBulkChangeType() {
   toast(`Converted ${ok} voucher(s) to ${nt}.${bad.length ? ` Skipped ${bad.length} (ledgers not valid for ${nt}): ${bad.slice(0, 4).join(', ')}` : ''}`, bad.length ? 'warn' : 'ok');
 }
 
-function dbResaveSelected() {
-  const sel = dbRows.filter(r => r.sel);
-  if (!sel.length) return toast('Tick vouchers first to re-save.', 'warn');
-  sel.forEach(r => r.status = 'Re-saved ✓');
-  renderDaybook();
-  Promise.resolve(dbExportAlteredXml(false)).then(n => { if (n) toast(`Prepared Re-save XML for ${n} voucher(s) to clear GSTR-1/3B Uncertain status.`, 'ok'); });
-}
+function dbResaveSelected() { return ovDbSave(true); }
 
 function runNegCashAudit() {
   if (!dbRows.length) return toast('Load Day Book rows first.', 'warn');
-  const cashLed = state.ledgers.find(l => l.name.toLowerCase() === 'cash');
+  const cashN = new Set(ovCash().map(n => n.toLowerCase())); if (!cashN.size) cashN.add('cash'); const cashL = state.ledgers.filter(l => cashN.has(l.name.toLowerCase())), cashLed = cashL[0];
   if (state.live) { // the opening in Tally is as on 1 April: with a later start the cash on that day is not known, and is not guessed
-    if (!cashLed) return toast('No ledger named "Cash" in this company: the check needs it.', 'warn');
+    if (!cashLed) return toast('No ledger under Cash-in-Hand in this company: the check needs it.', 'warn');
     const f0 = tdIsoDate(document.getElementById('dbFrom').value); if (f0 && f0.slice(5) !== '04-01') return toast('Load the Day Book from 1 April first: the cash balance on a later start date is not known.', 'warn'); }
-  let running = cashLed ? -(cashLed.opening || 0) : 0;
+  let running = tdR2(cashL.reduce((t, l) => t - (l.opening || 0), 0));
   const byDate = {};
   dbRows.forEach(r => {
-    if (r.ents ? r.ents.some(e => e.l.toLowerCase() === 'cash') : r.counter.toLowerCase() === 'cash' || r.party.toLowerCase() === 'cash') {
-      const ce = (r.ents || []).filter(e => e.l.toLowerCase() === 'cash'), delta = ce.length ? -ce.reduce((s, e) => s + e.a, 0) : r.party.toLowerCase() === 'cash' ? r.dr - r.cr : r.cr - r.dr;
+    if (r.ents ? r.ents.some(e => cashN.has(e.l.toLowerCase())) : cashN.has(r.counter.toLowerCase()) || cashN.has(r.party.toLowerCase())) {
+      const ce = (r.ents || []).filter(e => cashN.has(e.l.toLowerCase())), delta = ce.length ? -ce.reduce((s, e) => s + e.a, 0) : cashN.has(r.party.toLowerCase()) ? r.dr - r.cr : r.cr - r.dr;
       byDate[r.date] = (byDate[r.date] || 0) + delta;
     }
   });
@@ -6001,42 +5944,14 @@ function runNegCashAudit() {
     sub.textContent = `Lowest on ${minDate} (${negDays} negative day(s))`;
     toast(`Negative Cash Warning: Cash dips to -₹${fmt(Math.abs(minBal))} on ${minDate}!`, 'bad');
   } else {
-    el.textContent = 'Safe (Positive)';
+    el.textContent = 'Never negative';
     el.style.color = 'var(--success)';
     sub.textContent = `Lowest balance ₹${fmt(minBal)} on ${minDate}`;
     toast(`Negative Cash Check passed! Lowest Cash balance: ₹${fmt(minBal)}.`, 'ok');
   }
 }
 
-function dbAutoCashSettle() {
-  const sel = dbRows.filter(r => r.sel && (r.type === 'Sales' || r.type === 'Purchase'));
-  if (!sel.length) return toast('Select Sales or Purchase vouchers to settle in Cash.', 'warn');
-  const mode = document.getElementById('dbCashMode').value;
-  const grouped = [];
-  if (mode === 'combined') {
-    const map = {};
-    sel.forEach(r => {
-      const k = `${r.type}|${r.party}`;
-      if (!map[k]) map[k] = { type: r.type === 'Sales' ? 'Receipt' : 'Payment', party: r.party, amt: 0, date: r.date, refs: [] };
-      map[k].amt += (r.dr || r.cr); if (r.date > map[k].date) map[k].date = r.date;
-      map[k].refs.push(r.vno);
-    });
-    Object.values(map).forEach(x => grouped.push(x));
-  } else {
-    sel.forEach(r => grouped.push({ type: r.type === 'Sales' ? 'Receipt' : 'Payment', party: r.party, amt: r.dr || r.cr, date: r.date, refs: [r.vno] }));
-  }
-  const blocks = grouped.map((g, i) => {
-    const dt = parseDateToTally(g.date);
-    const isRcpt = g.type === 'Receipt';
-    const e1 = isRcpt ? { l: 'Cash', a: -g.amt } : { l: g.party, a: -g.amt };
-    const e2 = isRcpt ? { l: g.party, a: g.amt } : { l: 'Cash', a: g.amt };
-    return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="TD-CASH-${odHash(JSON.stringify(g))}" VCHTYPE="${g.type}" ACTION="Create"><DATE>${dt}</DATE><VOUCHERTYPENAME>${g.type}</VOUCHERTYPENAME><NARRATION>Auto Cash Settlement against ${escXml(g.refs.join(', '))}</NARRATION><ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(e1.l)}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>${e1.a.toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(e2.l)}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${e2.a.toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>`;
-  }).join('\n');
-  dbLastXml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>\n${blocks}\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-  const pre = document.getElementById('dbXmlOut');
-  pre.textContent = dbLastXml; pre.style.display = 'block';
-  toast(`Generated ${grouped.length} Auto Cash ${mode} voucher(s)!`, 'ok');
-}
+function dbAutoCashSettle() { return ovCashPost(); }
 
 function dbEntriesXml(r) {
   const ents = r.ents && r.ents.length ? r.ents
@@ -6049,7 +5964,7 @@ async function dbExportAlteredXml(download = true) {
   if (!sel.length) return toast('These rows were pasted or are samples, so there is no voucher in Tally to change. Load the Day Book from Tally.', 'warn');
   if (!state.live) return toast('Connect Tally first: each voucher is read whole before it is changed, so bills, bank details, stock and cost centres stay.', 'warn');
   // only what was asked is changed (ledger, date, type) inside the voucher as Tally has it. Before, only ledger and amount were sent and the rest was lost (22 Dec 2026)
-  const S = new XMLSerializer(), days = new Map(), orig = [], out = [], fail = [], msg = el => `<TALLYMESSAGE xmlns:UDF="TallyUDF">${S.serializeToString(el).replace(/ xmlns="[^"]*"/g, '')}</TALLYMESSAGE>`;
+  const S = new XMLSerializer(), days = new Map(), orig = [], out = [], fail = [], took = [], msg = el => `<TALLYMESSAGE xmlns:UDF="TallyUDF">${S.serializeToString(el).replace(/ xmlns="[^"]*"/g, '')}</TALLYMESSAGE>`;
   for (const r of sel) { let el; const fresh = !days.has(r.src.date); try { el = await gfxReadVoucher(r.src, days); } catch (e) { fail.push(e.message); continue; } if (fresh) await tdSleep(200);
     const o = el.cloneNode(true); o.setAttribute('ACTION', 'Alter'); orig.push(msg(o));
     const c = el.cloneNode(true), map = {}; (r.ents || []).forEach((e, k) => { const was = r.src.leds[k]; if (was && was !== e.l) map[was.toLowerCase()] = e.l; });
@@ -6060,10 +5975,10 @@ async function dbExportAlteredXml(download = true) {
       out.push(ibDel(el.getAttribute('REMOTEID') || r.src.rid, r.src.type, r.src.date)); c.setAttribute('REMOTEID', `TD-DBT-${odHash((r.src.rid || r.src.vno) + '|' + r.type)}`); c.removeAttribute('VCHKEY'); c.setAttribute('VCHTYPE', r.type); c.setAttribute('ACTION', 'Create'); gfxSet(c, 'VOUCHERTYPENAME', r.type);
       ['GUID', 'ALTERID', 'MASTERID', 'VOUCHERKEY', 'VOUCHERRETAINKEY', 'REMOTEID'].forEach(t => [...c.children].filter(x => x.tagName === t).forEach(x => x.remove())); }
     else c.setAttribute('ACTION', 'Alter');
-    out.push(msg(c)); }
+    out.push(msg(c)); took.push({ r, rid: c.getAttribute('REMOTEID') }); }
   if (pick.length > sel.length) toast(`${pick.length - sel.length} row(s) left out: not read from Tally.`, 'warn'); if (fail.length) toast(`${fail.length} voucher(s) left out: ${fail[0]}`, 'warn'); if (!out.length) return;
   const env = b => `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>\n${b.join('\n')}\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-  dbLastXml = env(out); const pre = document.getElementById('dbXmlOut'); pre.textContent = dbLastXml; pre.style.display = 'block';
+  dbLastXml = env(out); window.dbOut = { out, orig, rows: took, env };
   if (download) { downloadXML('daybook_originals_backup.xml', env(orig)); downloadXML('daybook_bulk_alter.xml', dbLastXml); }
   return out.length;
 }
@@ -6096,10 +6011,10 @@ function runFifoEngine() {
   const settles = [];
   if (opening > 0) bills.push({ date: 'Opening', ref: 'Opening Balance', orig: opening, rem: opening });
 
-  for (let i = 1; i < lines.length; i++) {
-    const c = lines[i].split(',').map(x => x.trim());
+  for (let i = /date/i.test(lines[0]) ? 1 : 0; i < lines.length; i++) {
+    const c = (ixRows(lines[i])[0] || []).map(x => String(x).trim());
     if (c.length < 4) continue;
-    const t = c[1].toLowerCase(), amt = parseFloat(c[3]) || 0;
+    const t = c[1].toLowerCase(), amt = parseFloat(String(c[3]).replace(/[₹,\s]/g, '')) || 0;
     if (t === billType) bills.push({ date: tdIsoDate(c[0]), ref: c[2], orig: amt, rem: amt });
     else if (t === settleType) settles.push({ date: tdIsoDate(c[0]), ref: c[2], amt });
   }
@@ -6123,16 +6038,16 @@ function runFifoEngine() {
 
   document.getElementById('badgeFifo').textContent = fifoAllocs.length;
   document.querySelector('#fifoAllocTable tbody').innerHTML = fifoAllocs.map(a => `<tr>
-    <td>${a.date}</td><td><code>${escXml(a.vno)}</code></td><td><b>${escXml(a.against)}</b></td>
+    <td>${tdD(a.date)}</td><td><code>${escXml(a.vno)}</code></td><td><b>${escXml(a.against)}</b></td>
     <td><span class="badge ${a.refType==='Agst Ref'?'b-success':'b-warning'}">${a.refType}</span></td>
     <td class="num amt-cr">₹${fmt(a.amt)}</td>
   </tr>`).join('');
 
   const openBills = bills.filter(b => b.rem > 0.001);
   document.querySelector('#fifoRemTable tbody').innerHTML = openBills.length ? openBills.map(b => `<tr>
-    <td><b>${escXml(b.ref)}</b></td><td>${b.date}</td>
+    <td><b>${escXml(b.ref)}</b></td><td>${b.date === 'Opening' ? 'Opening' : tdD(b.date)}</td>
     <td class="num">₹${fmt(b.orig)}</td><td class="num amt-dr">₹${fmt(b.rem)}</td>
-  </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--success);padding:20px">All bills 100% cleared! Zero pending balance.</td></tr>';
+  </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--success);padding:20px">No bill is open.</td></tr>';
 
   // Build Tally Bill-Allocation XML
   const party = document.getElementById('fifoParty').value.trim();
@@ -6161,7 +6076,7 @@ function runFifoEngine() {
 }
 
 function downloadFifoXml() {
-  if (!fifoLastXml || !(fifoStat.alter + fifoStat.create)) return toast(fifoStat.skip ? `Nothing to make: ${fifoStat.skip} voucher(s) have more than two ledger lines, items or cost centres. Set their bills in Tally.` : 'Run FIFO Allocation first.', 'warn');
+  if (!fifoLastXml || !(fifoStat.alter + fifoStat.create)) return toast(fifoStat.skip ? `Nothing to make: ${fifoStat.skip} voucher(s) have more than two ledger lines, items or cost centres. Set their bills in Tally.` : 'Nothing is worked out yet.', 'warn');
   if (fifoStat.create && !document.getElementById('fifoBank').value.trim()) return toast('Pick the bank or cash ledger from Tally first.', 'warn');
   if (!confirm(fifoStat.create ? `This file makes ${fifoStat.create} NEW voucher(s), because these rows were typed or pasted. If these receipts or payments are already in Tally, importing it will count them twice: use "Fetch from Tally" instead.\n\nMake the file?` : `This file changes ${fifoStat.alter} voucher(s) already in Tally: only the bills they are set against. Bank, amount, date and number stay the same.${fifoStat.skip ? `\n${fifoStat.skip} voucher(s) with more than two lines are left out.` : ''}\n\nTake a Tally backup before importing. Make the file?`)) return;
   downloadXML('fifo_bill_allocations.xml', fifoLastXml);
@@ -6517,19 +6432,19 @@ function renderSuspenseTable() {
     ).join('');
 
     const billsHtml = (pick && pick.ss)
-      ? pick.ss.bills.map(b => `<span class="badge ${b.fy==='PRIOR_FY'?'b-warning':'b-primary'}" style="margin:2px">${escXml(b.billNo)} · ₹${fmt(b.pending)}${b.fy==='PRIOR_FY'?' [Mar/Prior FY]':''}</span>`).join(' ')
-      : '<span style="color:var(--muted-foreground)">On Account (No exact subset)</span>';
+      ? pick.ss.bills.map(b => `<span class="badge ${b.fy==='PRIOR_FY'?'b-warning':'b-primary'}" style="margin:2px">${escXml(b.billNo)} · ₹${fmt(b.pending)}${b.fy==='PRIOR_FY'?' (last year)':''}</span>`).join(' ')
+      : '<span style="color:var(--muted-foreground)">On account: no bill of this amount</span>';
 
     const confCls = !pick ? 'b-destructive' : (pick.conf >= 75 ? 'b-success' : (pick.conf >= 45 ? 'b-warning' : 'b-destructive'));
     return `<tr>
-      <td style="white-space:nowrap">${item.rcpt.date}</td>
+      <td style="white-space:nowrap">${tdD(item.rcpt.date)}</td>
       <td style="max-width:220px"><code>${escXml(item.rcpt.narr)}</code></td>
       <td class="num amt-cr">₹${fmt(item.rcpt.amt)}</td>
       <td><select onchange="pickSusBranch(${i}, this.value)" style="width:210px;height:31px;font-size:12px">${opts || '<option>No match</option>'}</select></td>
       <td style="max-width:280px">${billsHtml}</td>
-      <td style="font-size:11.5px;color:var(--muted-foreground)">${pick ? pick.reasons.join(' · ') : '–'}</td>
+      <td style="font-size:11.5px;color:var(--muted-foreground);max-width:240px" title="${escXml(pick ? pick.reasons.join(' · ') : '')}">${pick ? escXml(pick.reasons.slice(0, 2).join(' · ') + (pick.reasons.length > 2 ? ` +${pick.reasons.length - 2} more` : '')) : 'No open bill or past payer fits'}</td>
       <td><span class="badge ${confCls}">${pick ? pick.conf + '%' : '0%'}</span></td>
-      <td><button class="btn ${item.approved?'success':'primary'} sm" onclick="approveSusRow(${i})">${item.approved?'Approved ✓':'Approve'}</button></td>
+      <td>${pick ? `<button class="btn ${item.approved?'success':'primary'} sm" onclick="approveSusRow(${i})">${item.posted ? 'Posted' : item.approved ? 'Approved ✓' : 'Approve'}</button>` : '<span class="muted">Pick by hand in Tally</span>'}</td>
     </tr>`;
   }).join('');
 
@@ -8586,7 +8501,7 @@ function spRunChecks(rows) {
   const amts = rows.map(r => r.amt), mean = amts.reduce((a, b) => a + b, 0) / amts.length;
   const sd = Math.sqrt(amts.reduce((a, v) => a + (v - mean) ** 2, 0) / amts.length);
   const outl = sd > 0 ? rows.filter(r => Math.abs(r.amt - mean) > 2.5 * sd) : [];
-  add(outl.length ? 'warning' : 'success', 'Statistical outliers (2.5σ)', outl.length ? `${outl.length} row(s) far from the batch mean ₹${fmt(mean)}.` : 'No outliers against the batch mean.');
+  add(outl.length ? 'warning' : 'success', 'Unusual amounts', outl.length ? `${outl.length} row(s) far from the average of ₹${fmt(mean)}.` : 'No amount is far from the others.');
   const isCash = n => /cash/i.test(n) || (state.ledgers.find(l => l.name === n)?.parent === 'Cash-in-Hand');
   const byDayPay = {}; rows.filter(r => isCash(r.cr) && r.type !== 'Contra').forEach(r => { const k = `${r.date}|${r.dr}`; byDayPay[k] = (byDayPay[k] || 0) + r.amt; });
   const cashPay = Object.entries(byDayPay).filter(([, v]) => v > 10000);
@@ -8850,14 +8765,6 @@ function runMastersHealth() {
   document.querySelector('#mhDupTable tbody').innerHTML = mhDups.length ? mhDups.slice(0, 200).map(d => `<tr><td><b>${escXml(d.a)}</b><br><span style="color:var(--muted-foreground)">${escXml(d.b)}</span></td><td>${escXml(d.group)}</td><td class="num"><span class="badge ${d.sc >= 0.95 ? 'b-destructive' : 'b-warning'}">${Math.round(d.sc * 100)}%</span></td></tr>`).join('') : '<tr><td colspan="3" class="empty">No look-alike names found.</td></tr>';
   toast(mhDups.length ? `${mhDups.length} look-alike pair(s). Merge them in Vouchers › Day book changes.` : 'No look-alike ledgers found.', mhDups.length ? 'warn' : 'ok');
 }
-function exportMastersHealth() {
-  if (!mhDups.length && !mhUnused.length) runMastersHealth();
-  const q = s => `"${String(s).replace(/"/g, '""')}"`;
-  const lines = ['Check,Ledger,Other Ledger / Group,Score'];
-  mhDups.forEach(d => lines.push(['Look-alike', q(d.a), q(d.b), Math.round(d.sc * 100) + '%'].join(',')));
-  mhUnused.forEach(l => lines.push(['Nil balance', q(l.name), q(l.parent), ''].join(',')));
-  spDownload('﻿' + lines.join('\r\n'), 'Masters_Health.csv', 'text/csv');
-}
 
 // ---- India locale: DD-MM-YYYY, Indian FY, amount in words ----
 function tdIsoDate(v) {
@@ -8985,7 +8892,7 @@ async function susPostToTally() {
   // two receipts alike (same day, amount and text) are two vouchers: each keeps its own place in the list (22 Dec 2026)
   const nth = new Map(), seenK = {}; susResults.forEach(it => { const k = susKey(it.rcpt.date, it.rcpt.amt, it.rcpt.narr); nth.set(it, seenK[k] = (seenK[k] ?? -1) + 1); });
   const items = susResults.filter(it => it.approved && !it.posted && it.ranked[it.selectedIdx]), used = {};
-  if (!items.length) return toast('Approve rows first (or use "Approve all ≥ 75%").', 'warn');
+  if (!items.length) return toast('Approve rows first (or use "Approve clear winners").', 'warn');
   let alters = 0, creates = 0, skipped = 0;
   const stamp = Date.now();
   const blocks = items.map((it, i) => {
@@ -8999,7 +8906,7 @@ async function susPostToTally() {
   if (!blocks) return toast('Nothing to post (multi-line suspense vouchers need manual handling).', 'warn');
   const xml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>\n${blocks}\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
   susLastXml = xml;
-  const pre = document.getElementById('susXmlOut'); pre.textContent = xml; pre.style.display = 'block';
+  const pre = document.getElementById('susXmlOut'); pre.textContent = xml;
   downloadXML('suspense_clearing_backup.xml', xml); // always keep a copy
   if (!confirm(`Post to Tally now?\n\n${alters} existing suspense voucher(s) will be ALTERED (Suspense → party + bills)\n${creates} new receipt(s) will be CREATED (rows not fetched from Tally)${skipped ? `\n${skipped} multi-line voucher(s) skipped` : ''}\n\nTake a Tally backup first.`)) return;
   try { const res = String(await sendTallyXml(xml) || ''), took = ibNum(res, 'CREATED') + ibNum(res, 'ALTERED'), er = ibNum(res, 'ERRORS'), want = alters + creates, why = (res.match(/<LINEERROR>([^<]*)/) || [])[1];
@@ -9073,19 +8980,6 @@ function tdFillVchTypes() {
 }
 
 // ---- Dues: copy-ready reminders (no external links) ----
-async function duesCopy(i) {
-  const r = state.duesRows[i]; if (!r || !r.reminder) return;
-  try { await navigator.clipboard.writeText(r.reminder); toast(`Reminder for ${r.party} copied: paste it into any app.`, 'ok'); }
-  catch { prompt('Copy the reminder:', r.reminder); }
-}
-function duesDownloadReminders() {
-  if (!state.duesRows.length) return toast('Load or fetch dues first.', 'warn');
-  if (!state.duesRows[0].reminder) renderDues();
-  const byParty = {};
-  state.duesRows.forEach(r => (byParty[r.party] = byParty[r.party] || []).push(r));
-  const txt = Object.entries(byParty).map(([p, rows]) => `==== ${p} ====\n` + rows.map(r => r.reminder).join('\n\n')).join('\n\n');
-  spDownload(txt, `Payment_Reminders_${tdD(new Date().toISOString().slice(0, 10))}.txt`, 'text/plain');
-}
 
 // ---- Day Book extras ----
 function dbDupKeys() {
@@ -9113,7 +9007,7 @@ function dbSetEffDate() {
   if (!sel.length || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return toast('Tick vouchers and enter a DD-MM-YYYY date.', 'warn');
   sel.forEach(r => { r.effDate = v; r.status = 'Eff. Date Tagged'; });
   renderDaybook();
-  toast(`Tagged ${sel.length} voucher(s) with effective date ${tdD(v)}. Export with "Download Altered XML".`, 'ok');
+  toast(`Tagged ${sel.length} voucher(s) with effective date ${tdD(v)}. Press Save changes in Tally.`, 'ok');
 }
 
 // ---- Shared: fetch vouchers with ledger lines ----
@@ -9411,11 +9305,6 @@ function dpRun() {
     + `<tr><td><b>Total</b></td><td></td><td class="num"><b>${fmt(T('open'))}</b></td><td class="num"><b>${fmt(T('full'))}</b></td><td class="num"><b>${fmt(T('half'))}</b></td><td class="num"><b>${fmt(T('sale'))}</b></td><td></td><td class="num"><b>${fmt(T('dep'))}</b></td><td class="num"><b>${fmt(T('close'))}</b></td><td class="num"><b>${fmt(T('stcg'))}</b></td></tr>`;
   toast(`Depreciation ₹${fmt(T('dep'))} across ${Object.keys(G).length} block(s)${T('stcg') ? ` · short-term ${T('stcg') < 0 ? 'loss' : 'gain'} ₹${fmt(Math.abs(T('stcg')))}` : ''}.`, 'ok');
 }
-function dpCsv() {
-  if (!dpRows.length) dpRun();
-  const q = s => `"${String(s).replace(/"/g, '""')}"`;
-  spDownload('﻿' + ['Block,Rate %,Opening WDV,Additions >=180d,Additions <180d,Sale Proceeds,WDV before Dep,Depreciation,Closing WDV,STCG', ...dpRows.map(r => [q(r.block), r.rate, r.open, r.full, r.half, r.sale, Math.max(0, r.base), r.dep, r.close, r.stcg].join(','))].join('\r\n'), 'Depreciation_Blocks.csv', 'text/csv');
-}
 function dpXml() {
   if (!dpRows.length) dpRun();
   const led = document.getElementById('dpLedger').value.trim(); if (!led) return toast('Pick the depreciation ledger from Tally first.', 'warn');
@@ -9426,7 +9315,7 @@ function dpXml() {
   const xml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>
 <TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="TD-DEP-${odHash(String((typeof TDK !== 'undefined' && TDK.company) || state.company || '').toLowerCase() + '|' + dt + '|' + led)}" VCHTYPE="Journal" ACTION="Create"><DATE>${parseDateToTally(dt)}</DATE><VOUCHERTYPENAME>Journal</VOUCHERTYPENAME><NARRATION>Being depreciation for the year on WDV (block of assets)</NARRATION><ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(led)}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-${tot.toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>${rows.map(r => `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(r.block)}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${r.dep.toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>`).join('')}</VOUCHER></TALLYMESSAGE>
 </REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-  const pre = document.getElementById('dpXmlOut'); pre.textContent = xml; pre.style.display = 'block';
+  const pre = document.getElementById('dpXmlOut'); pre.textContent = xml;
   downloadXML('depreciation_journal.xml', xml);
 }
 
@@ -10080,11 +9969,9 @@ async function msFetch() {
     if (!rows.length) return toast('No open creditor bills returned by Tally.', 'warn');
     const v = msVendorSet();
     ix$('msPaste').value = 'Vendor,Invoice No,Invoice Date,Amount,Paid Date,Agreement (Y/N),MSME (Y/N)\n' + rows.map(b => [b.party, b.name, tdD(b.date), b.bal.toFixed(2), '', 'N', v.has(b.party.toLowerCase()) ? 'Y' : 'N'].join(',')).join('\n');
-    msRun(); toast(`${rows.length} open creditor bill(s) fetched. Mark MSME vendors and agreements, then recompute.`, 'ok');
+    msRun(); toast(`${rows.length} open creditor bill(s) read. Write the micro and small suppliers in the box to see their ageing.`, 'ok');
   } catch (e) { toast('Bridge offline: paste bills instead. ' + e.message, 'warn'); }
 }
-function msCsv() { if (!msRows.length) return toast('Compute first.', 'warn');
-  spDownload(ixCsv([['Vendor', 'Invoice No', 'Invoice Date', 'Amount', 'Agreement', 'Limit (days)', 'Due Date', 'Paid Date', 'Days', 'Delay', 'Sec 16 Interest', 'Status', 's.37(2)(g) [43B(h)] disallowance'], ...msRows.map(r => [r.vendor, r.invNo, tdD(r.inv), r.amt, r.agree ? 'Yes' : 'No', r.limit, tdD(r.due), r.paid ? tdD(r.paid) : '', r.days, r.delay, r.interest, r.status, r.dis43 ? 'Yes' : 'No'])]), 'MSME_Ageing.csv', 'text/csv'); }
 function msNoteText() {
   const ref = tdD(tdIsoDate(ix$('msRef').value) || spIso(new Date())), fy = tdD(tdIsoDate(ix$('msFyEnd').value) || tdFy().end);
   const od = msRows.filter(r => r.status === 'Overdue'), late = msRows.filter(r => r.status === 'Paid late'), dis = msRows.filter(r => r.dis43);
@@ -10225,7 +10112,7 @@ async function meGenerate() {
   let actuals = null;
   if (mode === 'roll') {
     const p = new Date(months[0].y, months[0].m - 1, 1), from = spIso(p), to = spIso(new Date(p.getFullYear(), p.getMonth() + 1, 0));
-    try { const v = await tdVouchers(from, to); actuals = {}; v.forEach(x => x.ents.forEach(e => { if (e.a < 0) actuals[e.l] = tdR2((actuals[e.l] || 0) - e.a); })); }
+    try { const v = await tdVouchers(from, to); actuals = {}; v.forEach(x => x.ents.forEach(e => { actuals[e.l] = tdR2((actuals[e.l] || 0) - e.a); })); }
     catch (e) { return toast('Same as last month needs Tally connected, to read last month\'s amounts. ' + e.message, 'warn'); }
   }
   try {
@@ -10248,28 +10135,7 @@ function meRender() {
 }
 function meBlocks() { return meRows.map(r => ixVoucher(r.rid, r.type, r.date, r.narr, [{ l: r.dr, a: r.amt }, { l: r.cr, a: -r.amt }])); }
 function meXmlDownload() { if (!meRows.length) return toast('Generate first.', 'warn'); downloadXML('monthly_expenses.xml', ixEnvelope(meBlocks())); }
-function meToBatch() {
-  if (!meRows.length) return toast('Generate first.', 'warn');
-  spRowsOut = meRows.map((r, i) => ({ sel: true, date: r.date, type: r.type, dr: r.dr, cr: r.cr, amt: r.amt, narr: r.narr, vno: '', kind: 'Expense', grp: r.date, pos: i + 1, of: meRows.length, rid: r.rid }));
-  spSourceTotals = {}; meRows.forEach(r => { spSourceTotals[r.date] = tdR2((spSourceTotals[r.date] || 0) + r.amt); });
-  spRender(); showTab('splitter'); toast('Sent to Voucher Batch Desk: run the pre-post checks there.', 'ok');
-}
 const meHash = () => spHash(String((typeof TDK !== 'undefined' && TDK.company) || state.company || '').toLowerCase() + '|' + meRows.map(r => r.rid + r.amt).join('|')).toString(36);
-function meGate() {
-  if (!meRows.length) return toast('Generate first.', 'warn');
-  const dr = tdR2(meRows.reduce((s, r) => s + r.amt, 0)), done = JSON.parse(localStorage.getItem('td_mexp_batches') || '[]'), dup = done.includes(meHash());
-  const port = (ix$('bridgeUrl').value.match(/:(\d+)/) || [])[1] || '9190';
-  ix$('meGateInfo').innerHTML = `<b>${meRows.length}</b> voucher(s) · Dr ₹${fmt(dr)} = Cr ₹${fmt(dr)} <span class="badge b-success">tied</span> · company <b>${escXml(state.company || 'active Tally company')}</b> · bridge port <b>${port}</b>${dup ? '<br><span class="badge b-destructive">This exact batch was already pushed: push is blocked.</span>' : ''}`;
-  ix$('meGateOk').checked = false; ix$('meGateCard').style.display = ''; ix$('meGateCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-async function mePush() {
-  if (!ix$('meGateOk').checked) return toast('Tick the confirmation first.', 'warn');
-  const h = meHash(), done = JSON.parse(localStorage.getItem('td_mexp_batches') || '[]');
-  if (done.includes(h)) return toast('Duplicate batch blocked: this exact set was pushed before.', 'bad');
-  const pushed = await tdPushChunks('Monthly Expenses', meBlocks(), meRows.map(r => r.rid), tdR2(meRows.reduce((s, r) => s + r.amt, 0)), 50);
-  if (pushed && !window.tdPushRefused) { done.push(h); localStorage.setItem('td_mexp_batches', JSON.stringify(done.slice(-200))); }
-  ix$('meGateCard').style.display = 'none';
-}
 function meSample() {
   const now = new Date(); ix$('meFrom').value = `${String(now.getMonth() + 1).padStart(2, '0')}-${now.getFullYear()}`; ix$('meCount').value = 3;
   ix$('meLedgers').value = 'Rent, 15000\nElectricity Charges, 4200\nTelephone & Internet, 1180\nPrinting & Stationery, 650\nStaff Welfare, 2400';
@@ -12479,7 +12345,7 @@ function grSimplify() {
 }
 
 // ---- buttons that used to do nothing silently ----
-const _msRun = msRun; msRun = function () { if (!ix$('msPaste').value.trim()) return toast('Fetch creditor bills from Tally or paste them first.', 'warn'); const r = _msRun(); if (!msRows.length) toast('No MSME bills: mark MSME (Y) against the vendors, then Compute.', 'warn'); return r; };
+const _msRun = msRun; msRun = function () { if (!ix$('msPaste').value.trim()) return toast('Fetch creditor bills from Tally or paste them first.', 'warn'); const r = _msRun(); if (!msRows.length) toast('No MSME bills: mark MSME (Y) against the vendors, and the ageing appears.', 'warn'); return r; };
 const _g2b = runGstr2BFullReco; runGstr2BFullReco = function () { if (!ix$('g2bBooksCsv').value.trim() || !ix$('g2bPortalCsv').value.trim()) return toast('Load both the Tally side and the portal side first.', 'warn'); return _g2b(); };
 const _trImp = trImportPaste; trImportPaste = function () { if (!ix$('trPaste').value.trim()) return toast('Paste the rows first.', 'warn'); const r = _trImp(); toast(`${(trSrc || []).length} row(s) taken.`, (trSrc || []).length ? 'ok' : 'warn'); return r; };
 const _mgDel = mgDeleteFrom; mgDeleteFrom = async function () { if (!ix$('mgFromLed').value.trim()) return toast('Enter the ledger to delete (FROM).', 'warn'); return _mgDel(); };
@@ -13884,25 +13750,25 @@ const TD_GUIDE = [
     'Banks send 12 monthly password-protected PDFs; merge them into one clean file first.',
     ['Add the PDFs and the password.', 'Pick the tool (merge, split, remove password, rotate).', 'Download the result.'],
     'Twelve ICICI e-statements with the customer-ID password become one unlocked yearly PDF.'],
-  ['splitter', 'Voucher Batch Desk', 'Creates many balanced vouchers from one instruction: monthly spreads or daily splits.',
+  ['splitter', 'Batch entry', 'Creates many balanced vouchers from one instruction: monthly spreads or daily splits.',
     'Spreading a year\'s salary or rent across months by hand is slow and error-prone.',
     ['Type the instruction or pick a preset, set the ledgers from the dropdowns.', 'Check the preview: the last row balances to the paisa.', 'Download Excel/XML or push.'],
     'Rent ₹3,60,000 for the year → 12 journal entries of ₹30,000 dated the 1st of each month.'],
   ['suspense', 'Suspense Clearing', 'Finds who actually paid each receipt sitting in Suspense.',
     'Clients with many similar party names (City Mart 1, City Mart - P1Z2) get receipts posted to Suspense; this names the right one.',
-    ['Click "Find matches in Tally".', 'Review the suggested party and the bills it settles (score and reasons shown).', 'Approve the confident ones and push the journals.'],
+    ['The receipts in Suspense and the open bills are read from Tally by themselves.', 'Review the suggested party and the bills it settles (score and reasons shown).', 'Approve the clear ones and post them.'],
     '₹50,601 from "CITY MART" via NEFT matches City Mart 1: same remitter account as their last six payments and it equals two open bills.'],
-  ['bulk', 'Bulk B2C / UPI & GST', 'Makes sales invoices from a list of daily UPI/B2C collections with GST back-calculated.',
+  ['bulk', 'Bulk sales', 'Makes sales invoices from a list of daily UPI/B2C collections with GST back-calculated.',
     'Shops collect on UPI all day; the sales and GST must still be booked rate-wise.',
-    ['Paste date, amount and GST rate (or use the sample).', 'Choose inclusive or exclusive GST.', 'Push: IGST, CGST and SGST go to rate-wise ledgers.'],
+    ['Paste date, party or UPI reference, amount and GST rate: the bills are worked out as you paste.', 'Pick one party ledger for all UPI names, and the sales ledger if the one found by rate is not right.', 'Post to Tally: numbers already in Tally are left out, and nothing is posted if a ledger is missing.'],
     '₹11,800 UPI collection at 18% inclusive → Sales ₹10,000, CGST 9% ₹900, SGST 9% ₹900.'],
-  ['daybook', 'Day Book Power Tools', 'Bulk changes on vouchers already in Tally: replace ledger, change date/type, totals, negative-cash check.',
+  ['daybook', 'Day book changes', 'Bulk changes on vouchers already in Tally: replace ledger, change date/type, totals, negative-cash check.',
     'Fix a wrong ledger used in 200 vouchers in one go instead of opening each.',
-    ['Fetch the day book for the period.', 'Select rows and choose the action.', 'Review and push the alteration.'],
+    ['Load the day book for the period.', 'Tick vouchers, choose what to change and press it.', 'Save changes in Tally: each voucher is read whole, changed, and read back. A copy as it was before is downloaded.'],
     'All "Petrol" entries moved to "Vehicle Running Expenses" in one push.'],
-  ['fifo', 'Auto FIFO Bill Clearer', 'Adjusts "On Account" receipts and payments against the oldest open bills.',
+  ['fifo', 'FIFO bill clearing', 'Adjusts "On Account" receipts and payments against the oldest open bills.',
     'Debtor ageing is wrong while receipts sit On Account.',
-    ['Pick the party.', 'Preview the allocation (oldest bill first).', 'Push the bill-wise vouchers.'],
+    ['Pick the party: its bills are read from Tally by themselves.', 'Look at which bill each receipt clears (oldest first).', 'Post to Tally.'],
     'City Mart paid ₹1,00,000 on account; it clears bills of 05-04 (₹60,000) and 20-04 (₹40,000).'],
   ['depr', 'Depreciation (Block of Assets)', 'Income-tax depreciation block-wise, straight from the fixed-asset ledgers in Tally.',
     'Additions used for less than 180 days get half the rate (s.33(4)); sales reduce the block.',
@@ -13910,23 +13776,23 @@ const TD_GUIDE = [
     'Computer bought 12-11 for ₹90,000: 40% rate, half for under 180 days → ₹18,000.'],
   ['dues', 'Outstandings & Dues', 'Ageing of receivables/payables, interest on overdue bills and reminder notes.',
     'Shows who to chase first and how much interest is due.',
-    ['Fetch bills from Tally.', 'Set the interest rate and the as-on date.', 'Export the reminder text or print.'],
+    ['The open bills are read from Tally by themselves.', 'Fill in the interest rate only if one is agreed, and the credit days.', 'Send the reminder letters by PDF, Word or WhatsApp.'],
     'City Mart: ₹1,20,000 over 90 days old, interest at 18% for 40 days ₹2,367.'],
-  ['vfs', 'Vertical FS (Non-Corp)', 'Balance sheet and P&L in the ICAI format for firms and proprietors, from the Tally trial balance.',
+  ['vfs', 'Vertical financials', 'Balance sheet and P&L in the ICAI format for firms and proprietors, from the Tally trial balance.',
     'Bank and tax-audit files need statements in the standard vertical format with notes.',
-    ['Fetch current and previous year trial balance.', 'Check the ledger-to-note mapping.', 'Export Excel with live totals or print.'],
+    ['Press Fetch CY + PY from Tally.', 'Check the ledger-to-note mapping.', 'Export Excel with live totals or print.'],
     'Sundry creditors flow to the "Trade payables" note; partners\' capital to Note 3.'],
   ['msme', 'MSME 45-Day Ageing', 'Checks payments to micro/small suppliers against the 15/45-day limit.',
     'Unpaid beyond the limit at year end is disallowed (s.37(2)(g) [43B(h)]) and attracts interest under the MSMED Act.',
-    ['Fetch creditor bills from Tally and mark MSME suppliers.', 'Compute ageing.', 'Pay or provide for the flagged bills; download the note.'],
+    ['The open supplier bills are read from Tally by themselves: write the micro and small suppliers in the box.', 'The limit, delay and interest appear at once.', 'Pay or provide for the flagged bills; download the note.'],
     'Bill of 10-02 from a micro supplier, no agreement: due 25-02; unpaid on 31-03 → disallowed this year, allowed when paid.'],
-  ['stage', 'Invoice Staging Gate', 'Purchase invoices wait here and are checked before posting.',
+  ['stage', 'Bills not in 2A / 2B', 'Purchase invoices wait here and are checked before posting.',
     'Stops duplicate bills, wrong GSTINs and tax mistakes reaching the books.',
-    ['Click "Scan e-invoice QR" and pick the bill PDFs or phone photos: GSTIN, bill no., date, total and IRN fill in from the QR. Add taxable value and tax.', 'Stage & Validate; fix rows marked Duplicate or Mismatch.', 'Export or push only the approved ones.'],
+    ['Click "Scan e-invoice QR" and pick the bill PDFs or phone photos: GSTIN, bill no., date, total and IRN fill in from the QR. Add taxable value and tax.', 'The rows are checked with Tally by themselves; fix those marked Duplicate or Mismatch.', 'Approve and push. Tally is read once more just before posting.'],
     'Ten supplier bills photographed on a phone: the QR fills City Mart Distributors, CM/221, 12-11-2026, ₹11,800: no typing of numbers.'],
-  ['mexp', 'Monthly Expenses', 'Generates recurring monthly expense entries from last year\'s actuals or fixed amounts.',
+  ['mexp', 'Monthly Expenses', 'Makes the expense entries that come every month: a fixed amount, or the same as last month.',
     'Rent, salary, internet: the same entries every month.',
-    ['Load the recurring ledgers from Tally.', 'Fill the monthly amounts.', 'Confirm and push (duplicate months are blocked).'],
+    ['Pick the expense ledgers from Tally.', 'Fill in the monthly amounts and choose the months.', 'Post to Tally: what is already booked for the month is left out.'],
     'Internet ₹1,180 every month from April to March in one click.'],
   ['comp', 'Compliance Health', 'Scans the books for income-tax, TDS, GST and bookkeeping problems: read-only.',
     'Finds notice-worthy issues before the department or the auditor does.',
@@ -14052,7 +13918,7 @@ async function stScanQr(inp) {
   const lines = found.map(({ p }) => { const g = String(p.SellerGstin || '').toUpperCase(), sup = byG[g] || ('Supplier ' + g), inter = g.slice(0, 2) !== String(p.BuyerGstin || '').slice(0, 2);
     return [sup, g, p.DocNo || '', String(p.DocDt || '').replace(/\//g, '-'), '', '', '', '', p.TotInvVal || '', '', `IRN ${String(p.Irn || '').slice(0, 12)}… · HSN ${p.MainHsnCode || '–'} · ${p.ItemCnt || '?'} item(s) · ${inter ? 'IGST (inter-state)' : 'CGST+SGST'}`].join(', '); });
   if (lines.length) { const ta = ix$('stPaste'); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + lines.join('\n'); }
-  toast(`${found.length} e-invoice QR read${miss.length ? ` · no e-invoice QR in: ${miss.slice(0, 4).join(', ')}${miss.length > 4 ? '…' : ''}` : ''}. GSTIN, bill no., date and total are filled: add taxable value and tax, then Stage.`, found.length ? 'ok' : 'warn');
+  toast(`${found.length} e-invoice QR read${miss.length ? ` · no e-invoice QR in: ${miss.slice(0, 4).join(', ')}${miss.length > 4 ? '…' : ''}` : ''}. GSTIN, bill no., date and total are filled: add taxable value and tax.`, found.length ? 'ok' : 'warn');
   ix$('stInfo').textContent = `${found.length} QR read`;
 }
 
@@ -14305,15 +14171,15 @@ async function tdAiPortable(inp) {
   const M = {
     bank: ['Bank & Smart Ledger', 'Bank Statement & Smart Ledger', 'Paste or upload a statement; ledgers are suggested from your rules, learning and built-in knowledge, with narrations and GST on bank charges.'],
     mb: ['Multi-Bank Analyzer', 'Several Bank Accounts Together', 'Read many bank statements at once, catch balance gaps, post transfers between your own banks once, and push all together.'],
-    splitter: ['Voucher Batch Desk', 'Voucher Batch Desk', 'Make many balanced vouchers from one instruction: monthly spreads or daily splits: check them, then push.'],
+    splitter: ['Batch entry', 'Batch entry', 'Make many balanced vouchers from one instruction: monthly spreads or daily splits: check them, then push.'],
     gstrrecon: ['GSTR-2B/2A/IMS Recon', 'GST Purchase Reconciliation (2B / 2A / IMS)', 'Match purchase bills in Tally with the GST portal files and see what credit is safe to take.'],
     it2025tds: ['TDS on expenses', 'TDS on expenses', 'Contractors, professionals, rent, commission, interest and partners: what is due, what Tally has, what is short.'],
     gstr2b: ['GSTR-2A / 2B → Tally', 'Purchases: GSTR-2A / 2B → Tally', 'Till the 11th load the GSTR-2A, from the 14th the GSTR-2B: bills already in Tally are left out, the rest is booked with one click, and what is missing goes to vendor follow-up.'],
     history: ['Push History & Undo', 'Push History & Undo', 'Every push is logged: undo a whole batch if it went wrong.'],
     mcp: ['AI / MCP Approval Gate', 'AI Drafts: You Approve', 'Entries prepared by an AI assistant wait here; nothing reaches Tally until you approve.'],
-    daybook: ['Day Book Power Tools', 'Day Book Bulk Changes', 'Change ledgers, dates or voucher types in many vouchers at once, and check for negative cash.'],
-    fifo: ['Auto FIFO Bill Clearer', 'Clear On-Account Balances (oldest bill first)', 'Adjust on-account receipts and payments against the oldest open bills.'],
-    stage: ['Invoice Staging Gate', 'Purchase Bill Check Before Posting', 'Bills wait here and are checked (GSTIN, tax, duplicates): only approved ones go to Tally.'],
+    daybook: ['Day book changes', 'Day book changes', 'Change ledgers, dates or voucher types in many vouchers at once, and check for negative cash.'],
+    fifo: ['Auto FIFO Bill Clearer', 'Clear on-account balances (oldest bill first)', 'Adjust on-account receipts and payments against the oldest open bills.'],
+    stage: ['Invoice Staging Gate', 'Bills not in 2A / 2B', 'Bills wait here and are checked (GSTIN, tax, duplicates): only approved ones go to Tally.'],
   };
   Object.entries(M).forEach(([k, v]) => { if (TAB_META[k]) TAB_META[k] = v; });
   const T = [['Two-Phase Commit (2PC) AI Draft Approval Queue', 'AI drafts waiting for your approval'], ['Push History & Surgical Rollback', 'Push history & undo'], ['Deterministic Token-Set + Trigram Fuzzy Matcher', ''],
@@ -16447,7 +16313,7 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(() => { const sel
   sel.before(box); }, 400));
 
 // ---- a calendar on every date field (type or pick; the field keeps its own format) ----
-function tdIsDateField(el) { if (!el || el.tagName !== 'INPUT' || el.type === 'date' || el.dataset.tdCal || el.readOnly) return false;
+function tdIsDateField(el) { if (!el || el.dataset.list || el.getAttribute("list") || el.tagName !== 'INPUT' || el.type === 'date' || el.dataset.tdCal || el.readOnly) return false;
   if (el.type && !/^(text|)$/.test(el.type)) return false;
   const lab = (el.closest('.field')?.querySelector('label')?.textContent || '') + ' ' + (el.placeholder || '');
   if (/ledger|party|account|name|bank|prefix|narration|letter|signed|sign/i.test(lab) || el.getAttribute('list')) return false;
@@ -16493,7 +16359,7 @@ function dbCoRender() {
   try { if (new Set(dbRows.map(r => r.co).filter(Boolean)).size > 1) { const vis = dbVisible(), trs = document.querySelectorAll('#daybookTable tbody tr'); vis.forEach(({ r }, j) => { const td = trs[j] && trs[j].children[4]; if (td && r.co && !td.querySelector('.td-co-tag')) td.insertAdjacentHTML('beforeend', `<br><span class="td-co-tag">${tdH(r.co)}</span>`); }); } } catch (e) {}
   return out; }; })();
 // exports of rows from several companies: one file per company (each imports only into its own company)
-['dbExportAlteredXml', 'dbAutoCashSettle'].forEach(fn => { const _f = window[fn]; if (typeof _f !== 'function') return; window[fn] = async function () {
+['dbExportAlteredXml'].forEach(fn => { const _f = window[fn]; if (typeof _f !== 'function') return; window[fn] = async function () {
   const sel = dbRows.filter(r => r.sel), cos = [...new Set(sel.map(r => r.co).filter(Boolean))]; if (!cos.length) return _f.apply(this, arguments);
   const _d = spDownload, _x = downloadXML, args = arguments, was = dbRows.map(r => r.sel), rows = dbRows; let n = 0;
   try { for (const co of cos) { const tag = cos.length > 1 ? co.replace(/[^\w]+/g, '_') + '__' : '', at = rows.find(r => r.co === co); rows.forEach((r, k) => { r.sel = was[k] && r.co === co; });
@@ -16962,7 +16828,7 @@ table.meta{width:100%;font-size:11pt}table.meta td{white-space:nowrap}.subj{text
 // ---------- screen ----------
 function n2fuRender() {
   const box = ix$('n2fuBox'); if (!box) return; const G = n2fuGroups(), C = n2fuCfg();
-  if (!n2.res) { box.innerHTML = '<div class="muted" style="padding:6px 0">Load GSTR-2A and fetch purchases first: the letters are made from the bills that need action.</div>'; return; }
+  if (!n2.res) { box.innerHTML = '<div class="muted" style="padding:6px 0">Load the GSTR-2A first: the letters are made from the bills that need action.</div>'; return; }
   if (state.live && !n2fu.addr && !n2fu.busy) n2fuTally();
   if (!G.length) { let all = 0; try { if (n2fuCfg().only !== 'all' && n2.res) all = new Set(n2.res.rows.filter(r => N2FU_ST.includes(r.st)).map(r => (r.ctin || '') + '|' + r.party)).size; } catch (e) {}
     box.innerHTML = all ? `<div class="muted" style="padding:6px 0">No urgent letters. ${all} supplier${all === 1 ? '' : 's'} need a normal letter. <button type="button" class="btn sm" onclick="n2fuAllBills()">Show all bills</button></div>` : '<div class="muted" style="padding:6px 0">No supplier needs a letter: every bill is in GSTR-2A.</div>'; return; }
@@ -23962,6 +23828,7 @@ function stParty(r) { const L = state.ledgers || [], lo = String(r.sup || '').tr
     if (need.length) return toast(`Pick from Tally's list: ${need.map(x => x[1]).join(', ')}.`, 'warn');
     if (a.some(r => !r.party)) { stValidate(); return toast('Some approved bills have no party ledger in Tally: see the reason column.', 'warn'); }
     const keep = a.map(r => r.sup); a.forEach(r => { r.sup = r.party; });
+    if (push) { if (!state.live) return toast('Tally is not connected. Nothing was posted.', 'warn'); stBooks = null; await stCheckBooks(); if (!stBooks) return toast('The bills already in Tally could not be read, so nothing was posted.', 'bad'); if (a.some(r => r.status !== 'Ready')) return toast('Some approved bills are already in Tally: they are unticked now. Look, then push again.', 'warn'); }
     if (!push) { const out = _x.apply(this, arguments); a.forEach((r, k) => { r.sup = keep[k]; }); return out; }
     const fy = d => { const y = +String(d).slice(0, 4), m = +String(d).slice(5, 7); return m >= 4 ? y : y - 1; };
     const _p = tdPushChunks; let sent = null;
@@ -23978,7 +23845,7 @@ function stParty(r) { const L = state.ledgers || [], lo = String(r.sup || '').tr
   // the part sits in Purchases & ITC; the sample button and the old Vouchers entry go
   const tidy = () => { try { document.querySelectorAll('#tab-stage [onclick^="stSample"]').forEach(b => b.remove());
       const t = document.querySelector('#tab-stage .card-title'); if (t && !/not in 2A/i.test(t.textContent)) t.textContent = 'Bills not in 2A / 2B (client-given bills)';
-      const bar = document.querySelector('#tab-stage [onclick^="stXml(true)"]'); if (bar && !ix$('stUndo')) bar.insertAdjacentHTML('afterend', '<button type="button" class="btn sm td-undo" id="stUndo" onclick="tdUndoLast()">Undo last push</button>'); } catch (e) {} };
+       } catch (e) {} };
   document.addEventListener('DOMContentLoaded', tidy); setTimeout(tidy, 1200);
 })();
 
@@ -26600,6 +26467,127 @@ function arTick() { const auto = !!(ix$('autoModeToggle') || {}).checked, act = 
     const st = document.createElement('style'); st.textContent = 'html.ar-auto body .ar-btn,html.ar-auto body button[onclick="odItcCheck()"]{display:none!important}'; document.head.appendChild(st); setInterval(arTick, 500); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 50)) : setTimeout(go, 50); })();
 
+
+// =====================================================================
+// Overhaul of the other screens (22 Dec 2026): worked out while typing, posted straight to Tally with checks
+// before and a read-back after, and one name for one thing. Bank screens and the six read today are not touched.
+// =====================================================================
+const ovV = id => String((ix$(id) || {}).value || '').trim(); window.ovLed = n => { const l = (state.ledgers || []).find(x => x.name.toLowerCase() === String(n || '').trim().toLowerCase()); return l && tdInTally(l.name) ? l.name : ''; };
+const ovSent = p => !!p && !window.tdPushRefused && !window.tdPushUnsure, ovIso = d => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d || '') && spIso(new Date(d + 'T00:00:00')) === d;
+const ovNoTally = () => { if (state.live) return false; toast('Tally is not connected: start Office Desk Auto and open the company. Nothing was posted.', 'warn'); return true; };
+const ovCash = () => { const L = (state.ledgers || []).filter(l => /^cash[- ]?in[- ]?hand$/i.test(l.parent || '') || /^cash$/i.test(l.name)); return [...new Set(L.map(l => l.name))]; };
+const ovSplit = x => (String(x || '').match(/<TALLYMESSAGE\b[\s\S]*?<\/TALLYMESSAGE>/g) || []);
+
+// ---- worked out by itself: no Compute, Run or Stage button; what is wrong is said under the box ----
+{ const _t = toast; toast = function (m, k) { if (window.ovMute) { window.ovMute.push([String(m || ''), k]); return; } return _t.apply(this, arguments); }; }
+const ovRows = id => ixRows(ovV(id)).filter((c, k) => c.some(x => String(x).trim()) && !(k === 0 && (ixHeader(c) || /block/i.test(c[0])))).length;
+const OV_LIVE = {
+  bulk: { box: 'bulkRawInput', also: ['invPrefix', 'invStart', 'bulkTaxMode', 'bulkGstRate', 'bulkInclusive'], run: () => buildBulkVouchers(), none: () => { state.bulkRows = []; ix$('bulkTable').querySelector('tbody').innerHTML = '<tr><td colspan="10" class="empty">The invoices appear here as the rows are pasted.</td></tr>'; bulkEndSync(); } },
+  msme: { box: 'msPaste', also: ['msRef', 'msFyEnd', 'msBankRate', 'msVendors'], run: () => msRun(), skip: () => ovRows('msPaste') - msParse().length },
+  depr: { box: 'dpInput', also: [], run: () => dpRun(), skip: () => ovRows('dpInput') - dpRows.length },
+  fifo: { box: 'fifoInput', also: ['fifoBank', 'fifoOpening'], run: () => runFifoEngine(), skip: () => ixRows(ovV('fifoInput')).filter((c, k) => c.some(x => String(x).trim()) && !(k === 0 && /date/i.test(c[0])) && !(ovIso(tdIsoDate(c[0])) && /^(sales|purchase|receipt|payment)$/i.test(String(c[1]).trim()) && ixN(c[3]) > 0)).length },
+  stage: { box: 'stPaste', also: [], run: () => { stStage(); if (state.live && stRows.length) setTimeout(() => stCheckBooks(), 50); }, skip: () => ovRows('stPaste') - stRows.length },
+  mexp: { box: 'meLedgers', also: ['meFromSel', 'meToSel', 'mePost', 'meDay', 'meType', 'meCr', 'meTotal', 'meSpread', '#mode'], run: () => meGenerate() } };
+function ovSay(id, msgs) { const J = OV_LIVE[id], b = ix$(J.box); if (!b) return; const host = b.closest('details') || b; let el = ix$('ovSay_' + id); if (!el) { el = document.createElement('p'); el.id = 'ovSay_' + id; el.setAttribute('role', 'status'); el.style.cssText = 'margin:8px 0 0;font-size:12.5px'; host.after(el); }
+  const bad = msgs.filter(m => /^(bad|warn)$/.test(m[1])), show = bad.length ? bad : msgs.slice(-1); el.textContent = show.map(m => m[0]).join(' '); el.style.color = bad.length ? 'var(--destructive)' : 'var(--muted-foreground)'; el.hidden = !show.length; }
+async function ovLive(id) { const J = OV_LIVE[id]; if (window.ovMute || J.busy) return; J.busy = 1; const M = window.ovMute = []; try { const r = J.run(); if (r && r.then) await r; } catch (e) { M.push([String(e.message || e), 'bad']); } finally { window.ovMute = null; J.busy = 0; } { let n = 0; try { n = J.skip ? J.skip() : 0; } catch (e) {} if (n) M.push([`${n} row(s) not understood and left out: check the date, type and amount.`, 'warn']); } ovSay(id, M); }
+function ovTick() { const s = document.querySelector('section.tab.active'), id = s ? s.id.slice(4) : '', J = OV_LIVE[id]; if (!J) return; const own = ovV(J.box), k = J.also.map(x => x === '#mode' ? meModeVal() : ovV(x)).join('|') + '|' + own;
+  if (J.key === k) return; if (J.pend !== k) { J.pend = k; J.at = Date.now(); return; } if (Date.now() - J.at < 500 || J.busy) return; J.key = k; if (own) ovLive(id); else if (J.had) { if (J.none) J.none(); ovSay(id, []); } J.had = !!own; }
+
+// ---- Bulk sales: every ledger from Tally, invoices already in Tally left out, then posted ----
+async function ovBulkPost(file) { const R = state.bulkRows || []; if (!R.length) return toast('Paste the rows first.', 'warn'); if (!file && ovNoTally()) return; const ovLed = file ? n => String(n || '').trim() : window.ovLed;
+  const one = ovV('ovBulkParty'), sl = ovV('ovBulkSales'), stop = [], L = {}; const get = (n, what) => { const f = ovLed(n); if (!f) stop.push(`${what}: "${n}"`); return f; };
+  if (R.some(r => !ovIso(tdIsoDate(r.date)))) return toast('Some rows have a date that is not understood. Nothing was posted.', 'bad');
+  const old = R.filter(r => (r.rate === 12 || r.rate === 28) && tdIsoDate(r.date) >= '2025-09-22'); if (old.length && !confirm(`${old.length} invoice(s) dated on or after 22-09-2025 are at 12% or 28%. These rates ended for most goods from that date (Notification 9/2025-CT (Rate)).\n\nPost them at these rates?`)) return;
+  if (one) get(one, 'Party ledger'); else [...new Set(R.map(r => r.party))].forEach(p => get(p, 'Party'));
+  const pick = r => { const k = r.rate + '|' + (r.igst ? 'i' : 'c'); if (L[k]) return L[k]; const o = L[k] = { s: sl ? get(sl, 'Sales ledger') : get(tdSalesLedger(r.rate), `Sales ledger for ${r.rate}%`) }; if (r.igst) o.i = get(tdGstLedger('Output', 'IGST', r.rate), 'IGST'); if (r.cgst) { o.c = get(tdGstLedger('Output', 'CGST', r.rate / 2), 'CGST'); o.g = get(tdGstLedger('Output', 'SGST', r.rate / 2), 'SGST'); } return o; };
+  R.forEach(pick); const ro = R.some(r => r.roundOff) ? ((state.ledgers || []).find(l => /round/i.test(l.name) && tdInTally(l.name)) || {}).name || (file ? 'Round Off' : (stop.push('Round off ledger'), '')) : '';
+  if (stop.length) return toast(`Not in Tally: ${[...new Set(stop)].slice(0, 5).join('; ')}${new Set(stop).size > 5 ? ' and more' : ''}. Pick the ledger above, or make it in Tally. Nothing was posted.`, 'bad');
+  let have = new Set(); if (!file) try { const ds = R.map(r => tdIsoDate(r.date)).sort(); have = new Set((await tdVouchersByMonth(tdFyStart(ds[0]), ds[ds.length - 1])).filter(v => /sales/i.test(v.type)).map(v => String(v.vno).trim().toUpperCase())); } catch (e) { return toast(`The invoices already in Tally could not be read, so nothing was posted: ${e.message}`, 'bad'); }
+  const N = R.filter(r => !have.has(String(r.invNo).trim().toUpperCase())), dup = R.length - N.length; if (!N.length) return toast('All these invoice numbers are already in Tally. Nothing was posted. Change the start number if these are new bills.', 'warn');
+  const ids = [], B = N.map(r => { const o = pick(r), rid = `TD-SLS-${String(r.invNo).replace(/[^A-Za-z0-9]/g, '')}-${spHash(r.invNo + '|' + r.date + '|' + r.total).toString(36)}`; ids.push(rid);
+    return ixVoucher(rid, 'Sales', tdIsoDate(r.date), `Being sales as per ${r.invNo}${one ? ' to ' + r.party : ''}, GST ${r.rate}%`, [{ l: one ? ovLed(one) : ovLed(r.party), a: r.total }, { l: o.s, a: -r.taxable }, { l: o.i, a: -r.igst }, { l: o.c, a: -r.cgst }, { l: o.g, a: -r.sgst }, { l: ro, a: -r.roundOff }].filter(e => Math.abs(e.a) > 0.004), 'Create', r.invNo); });
+  if (file) { downloadXML('bulk_sales.xml', ixEnvelope(B)); return toast('File made. The ledger names and the invoice numbers could not be checked against Tally: check them before importing.', 'warn'); }
+  await tdPushChunks('Bulk sales', B, ids, tdR2(N.reduce((s, r) => s + r.total, 0)), 50); if (dup) toast(`${dup} invoice(s) left out: the number is already in Tally.`, 'warn'); }
+
+// ---- Depreciation: the journal goes to Tally, once ----
+async function ovDepPost() { if (!dpRows.length) return toast('No depreciation is worked out yet.', 'warn'); if (ovNoTally()) return; const led = ovLed(ovV('dpLedger')), dt = tdIsoDate(ovV('dpDate')), R = dpRows.filter(r => r.dep > 0);
+  if (!led) return toast('Pick the depreciation ledger from Tally first.', 'warn'); if (!ovIso(dt)) return toast('Fill in the year-end date.', 'warn'); if (!R.length) return toast('No depreciation to post.', 'warn');
+  const no = R.filter(r => !ovLed(r.block)).map(r => r.block); if (no.length) return toast(`These are not ledgers in Tally: ${no.slice(0, 4).join(', ')}. Use the asset ledger's own name. Nothing was posted.`, 'bad');
+  const rid = `TD-DEP-${odHash(String((typeof TDK !== 'undefined' && TDK.company) || state.company || '').toLowerCase() + '|' + dt + '|' + led)}`, tot = tdR2(R.reduce((s, r) => s + r.dep, 0)); let V; try { V = await tdVouchers(dt, dt); } catch (e) { return toast('The entries of that day could not be read, so nothing was posted: ' + e.message, 'bad'); }
+  const was = V.filter(v => v.ents.some(e => e.l.toLowerCase() === led.toLowerCase())), oth = was.filter(v => v.rid !== rid); if (oth.length) return toast(`Depreciation is already booked on ${tdD(dt)}: ${oth[0].type} ${oth[0].vno || ''}, ₹${fmt(Math.abs(oth[0].ents.find(e => e.l.toLowerCase() === led.toLowerCase()).a))}. Nothing was posted.`, 'bad');
+  const mine = was.length > 0, b = ixVoucher(rid, 'Journal', dt, 'Being depreciation for the year on written down value (block of assets)', [{ l: led, a: tot }, ...R.map(r => ({ l: ovLed(r.block), a: -r.dep }))], mine ? 'Alter' : 'Create'); await tdPushChunks('Depreciation', [b], [rid], tot, 50); }
+
+// ---- FIFO: the bills are set in Tally ----
+async function ovFifoPost() { const B = ovSplit(fifoLastXml); if (!B.length) return toast(fifoStat.skip ? `Nothing to post: ${fifoStat.skip} voucher(s) have more than two ledger lines, items or cost centres. Set their bills in Tally.` : 'Nothing is worked out yet.', 'warn'); if (ovNoTally()) return;
+  if (fifoStat.create) { if (!ovLed(ovV('fifoParty')) || !ovLed(ovV('fifoBank'))) return toast('Pick the party and the bank or cash ledger from Tally first.', 'warn'); if (!confirm(`${fifoStat.create} NEW voucher(s) will be made, because these rows were typed or pasted.\n\nIf these receipts or payments are already in Tally they would be counted twice.\n\nPost?`)) return; }
+  const ids = B.map(b => (b.match(/REMOTEID="([^"]*)"/) || [])[1]); await tdPushChunks('Bills set (oldest first)', B, ids, 0, 25); if (fifoStat.skip) toast(`${fifoStat.skip} voucher(s) left out: more than two ledger lines, items or cost centres. Set their bills in Tally.`, 'warn'); }
+
+// ---- Day book: "saved" is said only after Tally has been read back ----
+const dbWas = r => !!r.src && (r.date !== r.src.date || r.type !== r.src.type || !!r.effDate || (r.ents || []).some((e, k) => r.src.leds[k] !== undefined && r.src.leds[k] !== e.l));
+async function ovDbSave(again) { const R = dbRows.filter(r => again ? r.sel && r.src : dbWas(r)); if (!R.length) return toast(again ? 'Tick the vouchers to save again (read from Tally).' : 'Nothing is changed yet.', 'warn'); if (ovNoTally()) return;
+  if (new Set(dbRows.map(r => r.co).filter(Boolean)).size > 1) return toast('Vouchers of several companies are loaded. Load one company to save in Tally, or use Download file (one file for each company).', 'warn');
+  const bad = R.filter(r => !ovIso(r.date)); if (bad.length) return toast(`${bad.length} voucher(s) have a wrong date. Nothing was saved.`, 'bad');
+  const no = [...new Set(R.flatMap(r => (r.ents || []).filter((e, k) => r.src.leds[k] !== e.l && !ovLed(e.l)).map(e => e.l)))]; if (no.length) return toast(`Not in Tally: ${no.slice(0, 3).join(', ')}. Pick the ledger from the list. Nothing was saved.`, 'bad');
+  const keep = dbRows.map(r => r.sel); let n = 0; dbRows.forEach(r => { r.sel = R.includes(r); }); window.dbOut = null;
+  try { n = await dbExportAlteredXml(false); } finally { dbRows.forEach((r, k) => { r.sel = keep[k]; }); } const O = window.dbOut; if (!n || !O || !O.out.length) return;
+  downloadXML('daybook_before_change.xml', O.env(O.orig)); const S = O.rows, moved = S.filter(x => x.r.type !== x.r.src.type).length, B = O.out; // the old and the new form of a voucher whose type changes go together
+  await tdPushChunks(again ? 'Day book: saved again' : 'Day book changes', B, B.map(b => (b.match(/REMOTEID="([^"]*)"/) || [])[1]), 0, 50);
+  let V = []; try { await tdSleep(500); const ds = [...new Set(S.map(x => x.r.date))].sort(); if (ds.length <= 12) for (const d of ds) V.push(...await tdVouchers(d, d)); else V = await tdVouchersByMonth(ds[0], ds[ds.length - 1]); } catch (e) { S.forEach(x => { x.r.status = 'Not checked'; }); renderDaybook(); return toast('Sent, but Tally could not be read back. Load the day book again to see what was saved.', 'warn'); }
+  const by = new Map(V.map(v => [v.rid, v])), miss = []; S.forEach(({ r, rid }) => { const v = by.get(rid), want = (r.ents || []).map(e => e.l.toLowerCase()).sort().join('|'), ok = v && v.date === r.date && v.type === r.type && v.ents.map(e => e.l.toLowerCase()).sort().join('|') === want;
+    if (ok) { r.status = 'Saved in Tally'; r.src = { ...r.src, rid, date: r.date, type: r.type, leds: (r.ents || []).map(e => e.l) }; r.origType = r.type; r.effDate = ''; r.sel = false; } else { r.status = 'Not saved'; miss.push(r.vno || tdD(r.date)); } });
+  renderDaybook(); toast(miss.length ? `${S.length - miss.length} of ${S.length} saved. Not saved: ${miss.slice(0, 5).join(', ')}.` : `Checked in Tally: all ${S.length} voucher(s) are saved${moved ? `, ${moved} with a new type` : ''}. A copy as they were before is in your downloads.`, miss.length ? 'bad' : 'ok'); }
+async function ovCashPost() { const sel = dbRows.filter(r => r.sel && /^(sales|purchase)$/i.test(r.type)); if (!sel.length) return toast('Tick Sales or Purchase vouchers to settle in cash.', 'warn'); if (ovNoTally()) return; if (new Set(dbRows.map(r => r.co).filter(Boolean)).size > 1) return toast('Load one company at a time for cash entries.', 'warn');
+  const cash = ovLed(ovV('ovCashLed')); if (!cash) return toast('Pick the cash ledger from Tally first.', 'warn'); const G = {}, each = ovV('dbCashMode') !== 'combined';
+  sel.forEach(r => { const rc = /sales/i.test(r.type), k = `${rc}|${r.party}|${each ? r.date + '|' + r.vno : ''}`, g = G[k] = G[k] || { rc, party: r.party, amt: 0, date: r.date, refs: [] }; g.amt = tdR2(g.amt + (r.dr || r.cr)); if (r.date > g.date) g.date = r.date; g.refs.push(r.vno); });
+  const L = Object.values(G), no = [...new Set(L.filter(g => !ovLed(g.party)).map(g => g.party))]; if (no.length) return toast(`Not a ledger in Tally: ${no.slice(0, 3).join(', ')}. Nothing was posted.`, 'bad');
+  const day = {}; L.forEach(g => { const k = `${g.rc}|${g.party}|${g.date}`; day[k] = tdR2((day[k] || 0) + g.amt); }); const big = Object.entries(day).filter(([k, v]) => k.startsWith('true') && v >= 200000), pay = Object.entries(day).filter(([k, v]) => k.startsWith('false') && v > 10000);
+  if (big.length) return toast(`${big[0][0].split('|')[1]}: ₹${fmt(big[0][1])} in cash from one person in a day. Cash of ₹2,00,000 or more is not allowed (s.186 of the Income-tax Act, 2025; s.269ST of 1961). Nothing was posted.`, 'bad');
+  if (pay.length && !confirm(`${pay.length} cash payment(s) above ₹10,000 to one person in a day.\n\nThe expense is not allowed as a deduction (s.36(4) of the Income-tax Act, 2025; s.40A(3) of 1961).\n\nPost them as cash?`)) return;
+  const ids = [], B = L.map(g => { const rid = `TD-CASH-${odHash(`${g.rc}|${g.party}|${g.refs.slice().sort().join(',')}|${g.amt}`)}`; ids.push(rid); return ixVoucher(rid, g.rc ? 'Receipt' : 'Payment', g.date, `Being cash ${g.rc ? 'received' : 'paid'} against ${g.refs.join(', ')}`, g.rc ? [{ l: cash, a: g.amt }, { l: ovLed(g.party), a: -g.amt }] : [{ l: ovLed(g.party), a: g.amt }, { l: cash, a: -g.amt }]); });
+  await tdPushChunks('Cash entries', B, ids, tdR2(L.reduce((s, g) => s + g.amt, 0)), 50); }
+function ovDbAct() { const v = ovV('ovDbAct'); document.querySelectorAll('#tab-daybook [data-act]').forEach(d => { d.classList.toggle('ov-shut', d.dataset.act !== v); }); if (v === 'cash') { const c = ix$('ovCashLed'); if (c && !c.value) c.value = ovCash().find(n => ovLed(n)) || ''; } }
+if (typeof dbLoadFromTally === 'function') { const _l = dbLoadFromTally; dbLoadFromTally = async function () { const r = await _l.apply(this, arguments); if (dbRows.length) { const f = tdIsoDate(ovV('dbFrom')); if (state.live && f.slice(5) !== '04-01') { ix$('dbNegCashVal').textContent = 'Not checked'; ix$('dbNegCashVal').style.color = ''; ix$('dbNegCashSub').textContent = 'Load from 1 April: cash on a later start date is not known'; } else { window.ovMute = []; try { runNegCashAudit(); } finally { window.ovMute = null; } } } return r; }; }
+
+// ---- Monthly expenses: ledgers are picked, not typed; what is already booked for the month is left out ----
+const ovMeList = () => ixRows(ovV('meLedgers')).filter(c => c[0] && !/^ledger$/i.test(c[0])).map(c => ({ l: c[0], a: ixN(c[1]) || '' }));
+function ovMeSet(L) { ix$('meLedgers').value = L.map(x => `${/[",]/.test(x.l) ? '"' + x.l.replace(/"/g, '""') + '"' : x.l}, ${x.a}`).join('\n'); ovMeDraw(); }
+function ovMeDraw() { const box = ix$('ovMeGrid'); if (!box) return; const L = ovMeList(), m = meModeVal(), k = JSON.stringify([L, m, (state.ledgers || []).length]); if (box.dataset.k === k || (box.contains(document.activeElement) && box.dataset.n === String(L.length) && box.dataset.m === m)) return; box.dataset.k = k; box.dataset.n = L.length; box.dataset.m = m;
+  const E = (state.ledgers || []).filter(l => /expenses/i.test(l.parent || '') && !L.some(x => x.l === l.name)).map(l => l.name).sort();
+  box.innerHTML = `<div class="table-wrap" style="max-height:360px"><table><thead><tr><th>Expense ledger</th>${m === 'fixed' ? '<th class="num">Every month (₹)</th>' : ''}<th></th></tr></thead><tbody>${L.map((x, i) => `<tr><td>${tdH(x.l)}${state.live && !ovLed(x.l) ? ' <span class="badge b-destructive">Not in Tally</span>' : ''}</td>${m === 'fixed' ? `<td class="num"><input type="number" min="0" aria-label="Amount for ${tdH(x.l)}" value="${x.a}" style="width:130px;text-align:right" oninput="ovMeAmt(${i},this.value)"></td>` : ''}<td><button class="btn ghost sm" onclick="ovMeDel(${i})" aria-label="Remove ${tdH(x.l)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="3" class="empty">Add the expense ledgers that come every month.</td></tr>'}</tbody></table></div><div class="row" style="margin:10px 0 0"><div class="field"><label>Add an expense ledger</label><select id="ovMeAdd" style="width:260px" onchange="if(this.value)ovMeSet([...ovMeList(),{l:this.value,a:''}])"><option value="">${E.length ? 'Pick from Tally' : 'Connect Tally to see the ledgers'}</option>${E.map(n => `<option>${tdH(n)}</option>`).join('')}</select></div></div>`; }
+function ovMeAmt(i, v) { const L = ovMeList(); if (!L[i]) return; L[i].a = v; ix$('meLedgers').value = L.map(x => `${/[",]/.test(x.l) ? '"' + x.l.replace(/"/g, '""') + '"' : x.l}, ${x.a}`).join('\n'); }
+function ovMeDel(i) { const L = ovMeList(); L.splice(i, 1); ovMeSet(L); }
+async function ovMePost() { if (!meRows.length) return toast('Nothing to post yet.', 'warn'); if (ovNoTally()) return; const cs = new Set(ovCash()), big = meRows.filter(r => cs.has(r.cr) && r.amt > 10000); if (big.length && !confirm(`${big.length} expense(s) above ₹10,000 are paid in cash.\n\nIf one person gets more than ₹10,000 in cash in a day, the expense is not allowed as a deduction (s.36(4) of the Income-tax Act, 2025; s.40A(3) of 1961).\n\nPost them as cash?`)) return; const no = [...new Set(meRows.flatMap(r => [r.dr, r.cr]))].filter(n => !ovLed(n)); if (no.length) return toast(`Not in Tally: ${no.slice(0, 4).join(', ')}. Pick them from the list. Nothing was posted.`, 'bad');
+  const ms = [...new Set(meRows.map(r => r.date.slice(0, 7)))].sort(), end = m => spIso(new Date(+m.slice(0, 4), +m.slice(5), 0)), got = {}; try { for (const m of ms) (await tdVouchers(m + '-01', end(m))).forEach(v => v.ents.forEach(e => { if (e.a < 0) (got[m + '|' + e.l.toLowerCase()] = got[m + '|' + e.l.toLowerCase()] || []).push(tdR2(-e.a)); })); } catch (e) { return toast(`The entries of those months could not be read, so nothing was posted: ${e.message}`, 'bad'); }
+  const had = r => got[r.date.slice(0, 7) + '|' + r.dr.toLowerCase()] || [], out = meRows.filter(r => had(r).includes(r.amt)), N = meRows.filter(r => !out.includes(r)), near = N.filter(r => had(r).length); out.forEach(r => { r.basis = 'Already in Tally: left out'; });
+  if (!N.length) { meRender(); return toast('All of these are already in Tally for those months. Nothing was posted.', 'warn'); }
+  if (near.length && !confirm(`${near.length} expense(s) already have an entry of another amount in the same month:\n\n${near.slice(0, 6).map(r => `${r.dr}, ${tdD(r.date).slice(3)}: Tally ₹${fmt(had(r).reduce((a, b) => a + b, 0))}, this ₹${fmt(r.amt)}`).join('\n')}\n\nPost these also?`)) return;
+  const p = await tdPushChunks('Monthly expenses', N.map(r => ixVoucher(r.rid, r.type, r.date, r.narr, [{ l: ovLed(r.dr), a: r.amt }, { l: ovLed(r.cr), a: -r.amt }])), N.map(r => r.rid), tdR2(N.reduce((s, r) => s + r.amt, 0)), 50); if (ovSent(p)) N.forEach(r => { r.basis = 'Posted'; }); meRender(); if (out.length) toast(`${out.length} left out: the same amount is already in Tally for that month.`, 'warn'); }
+
+// ---- Look-alike ledgers: looked for by itself, in small steps so that the screen never stops ----
+let ovDupKey = ''; async function ovLookAlike() { const L = (state.ledgers || []).filter(l => l.name && /Debtors|Creditors|Bank|Loan|Capital|Branch/i.test(l.parent || '')), k = L.length + '|' + (state.company || ''); if (!L.length || k === ovDupKey) return; ovDupKey = k;
+  const base = n => n.toLowerCase().replace(/\s*[-–(].*$/, '').replace(/\s+\d+$/, '').replace(/[^a-z0-9 ]/g, '').trim(), P = L.map(l => ({ l, b: base(l.name), p: tdPhon(l.name), g: new Set((' ' + l.name.toLowerCase().replace(/[^a-z0-9]/g, '')).match(/(?=(..))/g) ? [...l.name.toLowerCase().replace(/[^a-z0-9]/g, '')].map((c, i, a) => c + (a[i + 1] || '')).filter(x => x.length > 1) : []) })), D = [], G = {};
+  P.forEach(x => (G[x.l.parent] = G[x.l.parent] || []).push(x)); let t = performance.now();
+  for (const A of Object.values(G)) for (let i = 0; i < A.length; i++) { for (let j = i + 1; j < A.length; j++) { const a = A[i], b = A[j], same = (a.b && a.b === b.b) || (a.p.length > 3 && a.p === b.p); if (!same) { if (Math.abs(a.l.name.length - b.l.name.length) > 8) continue; let c = 0; a.g.forEach(x => { if (b.g.has(x)) c++; }); if (c * 2 < (a.g.size + b.g.size) * 0.55) continue; } const sc = same ? 1 : fuzzyScore(a.l.name, b.l.name); if (sc >= 0.8) D.push({ a: a.l.name, b: b.l.name, group: a.l.parent, sc }); }
+    if (performance.now() - t > 25) { await tdSleep(0); if (ovDupKey !== k) return; t = performance.now(); } }
+  mhDups = D.sort((x, y) => y.sc - x.sc); ix$('mhDupTable').querySelector('tbody').innerHTML = D.length ? D.slice(0, 200).map(d => `<tr><td><b>${tdH(d.a)}</b><br><span class="muted">${tdH(d.b)}</span></td><td>${tdH(d.group)}</td><td class="num">${Math.round(d.sc * 100)}%</td></tr>`).join('') + (D.length > 200 ? `<tr><td colspan="3" class="muted">Showing 200 of ${D.length}.</td></tr>` : '') : '<tr><td colspan="3" class="empty">No look-alike ledgers.</td></tr>'; }
+
+// ---- cards used now and then are folded; opening one is one click ----
+function ovFold(el, open, first) { if (!el || el.dataset.ovFold) return; const h = el.querySelector('.card-header'); if (!h) return; el.dataset.ovFold = '1'; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; const kids = () => [...el.children].filter(c => c !== h), set = o => { el.dataset.ovOpen = o ? 1 : 0; kids().forEach(c => { c.classList.toggle('ov-shut', !o); }); b.textContent = o ? 'Close' : 'Open'; b.setAttribute('aria-expanded', String(o)); h.classList.toggle('ov-only', !o); };
+  b.onclick = () => { set(el.dataset.ovOpen !== '1'); if (first && el.dataset.ovOpen === '1' && state.live) first(); }; b.classList.add('ov-foldbtn'); h.appendChild(b); const s = el.scrollIntoView; el.scrollIntoView = function () { set(true); return s.apply(this, arguments); }; set(!!open); }
+const OV_TABS = ['suspense', 'splitter', 'bulk', 'mexp', 'daybook', 'gstr2b', 'stage', 'n2a', 'a2x', 'gstr1', 'gyc', 'dues', 'fifo', 'msme', 'vfs', 'depr', 'comp', 'pdft', 'history', 'mcp', 'deadlines', 'guide'];
+Object.assign(TAB_META, {
+  suspense: ['Suspense clearing', 'Clear suspense', TAB_META.suspense[2]], bulk: ['Bulk sales', 'Bulk sales (UPI and B2C)', 'Paste the receipts: GST is worked out bill by bill, checked against Tally and posted.'],
+  mexp: ['Monthly expenses', 'Monthly expenses', 'Rent, salary and other expenses that come every month.'], depr: ['Depreciation', 'Depreciation (Income-tax, block of assets)', 'Written down value by block, half rate for assets used for less than 180 days, and the journal in Tally.'],
+  msme: ['MSME payments', 'MSME payments: 45 days', 'Which bills of micro and small suppliers are late, the interest, and what is disallowed at the year end.'], dues: ['Outstandings', 'Outstandings and reminders', 'Open bills by age, with reminder letters.'],
+  comp: ['Health check', 'Health check of the books', TAB_META.comp[2]] });
+(() => { const _s = showTab; showTab = function (id) { const r = _s.apply(this, arguments); try { const s = ix$('topSub'); if (s) s.style.display = OV_TABS.includes(id) && ix$('tab-' + id).querySelector('.td-purpose') ? 'none' : ''; if (id === 'suspense') setTimeout(ovLookAlike, 400); if (id === 'mexp') ovMeDraw(); } catch (e) {} return r; };
+  const go = () => { const st = document.createElement('style'); st.textContent = 'html body #tab-daybook [data-act]:not(#_):not(#_):not(#_):not(#_){display:contents!important}html body .ov-shut:not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}.ov-only{border-bottom:0!important}html body .ov-only:not(#_):not(#_):not(#_):not(#_):not(#_) .toolbar,html body .ov-only:not(#_):not(#_):not(#_):not(#_):not(#_)>.row{display:none!important}.ov-foldbtn{margin-left:auto}html.ar-auto body section.tab .ov-man:not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}html:not(.ar-auto) body section.tab .ov-aut:not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}'; st.textContent += '#ovTiles .ov2-t small:not(#_):not(#_):not(#_):not(#_):not(#_){white-space:normal!important;overflow:visible!important}'; document.head.appendChild(st);
+    ['lkBox_dues', 'lkBox_conf'].forEach(x => { const b = ix$(x); if (b) ovFold(b.closest('.card'), x === 'lkBox_dues'); }); ['arcCard', 'icrCard', 'plrCard', 'ovSplitClean', 'ulCard'].forEach(x => ovFold(ix$(x))); { const b = ix$('p2R37Box'); if (b) ovFold(b.closest('.card'), false, () => { if (!P2R37.asOn) p2R37Run(); }); } ovDbAct(); ovMeDraw(); setInterval(() => { ovTick(); const s = document.querySelector('section.tab.active'); if (s && s.id === 'tab-mexp') ovMeDraw(); if (s && s.id === 'tab-suspense') ovLookAlike(); }, 400); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 1200)) : setTimeout(go, 1200); })();
+AR_JOBS.suspense = { btn: 'susFind()', run: () => susFind(), key: () => ['susLedger', 'susFrom', 'susTo'].map(arV).join('|'), ok: () => !susResults.some(x => x.approved && !x.posted) && !window.susSample && arDt('susFrom') && arDt('susTo') && (arLed('susLedger') || (state.ledgers || []).some(l => /suspen[cs]/i.test(l.name) && tdInTally(l.name))), need: 'No suspense ledger was found in Tally: pick it below and its receipts are read by themselves.', info: 'susSrcInfo' };
+{ const _l = loadSuspenseSample; loadSuspenseSample = function () { window.susSample = 1; return _l.apply(this, arguments); }; }
+if (TD_TAB_STATE && TD_TAB_STATE.suspense) { const _c = TD_TAB_STATE.suspense; TD_TAB_STATE.suspense = function () { window.susSample = 0; return _c.apply(this, arguments); }; }
 
 // ===== An old copy says so (22 Dec 2026) =====
 // An open tab, or a copy in a folder, does not change when a new version is published, and its figures can then be older
