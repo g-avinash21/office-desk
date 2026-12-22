@@ -1,4 +1,21 @@
-# Office Desk design direction: Mint
+# Office Desk design direction: Return form (22 Dec 2026)
+
+Chosen by the owner from three options. The screens look like a GST or income-tax form, which the staff already know how to read. The rules live in one block at the end of `index.html` (`<style id="odForm">`), on screen only: letters, PDF and print are not affected. Older look blocks above it are kept because the layout builds on them.
+
+| Part | Light / dark | Rule |
+|---|---|---|
+| Band (menu strip, card heading) | #123f7c / #1a3a68 | White heading, one line of help under it |
+| Main action in a band | #ffd45c with dark text | One yellow button in a card, never two |
+| Table heading | #e3ebf6 / #1b2b45 | Every cell is boxed; amounts are on the right |
+| Text | #0f1c2e / #e8eef8 | At least 4.5:1 on its background |
+| Corners | 0 on cards and tables, 2px on controls | Round only: switch, radio, status dot, calendar day |
+| Green, amber, red | status only | Always with a word |
+
+The rules below (labels, focus, states, wording) still hold.
+
+---
+
+# Earlier direction: Mint
 
 One line of reasoning per choice, so a future change has something to be checked against.
 

@@ -4,6 +4,13 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-22
 
+### New look for the whole app: Return form
+- Blue bands, boxed cells and one yellow button for the main action, like a GST or income-tax form. Every screen, light and dark. Bank has the same look; how it works is not changed.
+- New search bar at the top (Uiverse, Bodyhc, MIT). Go or Enter opens the first result; before, Enter did nothing.
+- Less scrolling: shorter header, closer rows, and the page description is shown once.
+- Plainer names in Batch entry, Day book changes, Outstandings and Financial statements (for example "Pre-Post Checks" is now "Checks before posting").
+- Every text on every screen was measured for contrast in light and dark. Letters, PDF and print are as before.
+
 ### Other screens overhauled (all except Bank and the TDS, 26AS, Advance tax and GSTR-3B screens done earlier today)
 - Bulk sales, Bills not in 2A / 2B, Monthly expenses, FIFO, MSME and Depreciation work out by themselves while you type. The Compute, Run and Stage buttons are gone; rows that are not understood are counted and named, not dropped silently.
 - FIFO, Depreciation, cash entries and Day book changes are posted straight to Tally instead of an XML file (the file stays in Manual Mode).

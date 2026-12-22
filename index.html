@@ -758,8 +758,6 @@ input[type="text"],input[type="number"],input[type="date"],input[type="password"
 .toast{transition-timing-function:cubic-bezier(.2,.8,.2,1)!important;animation-timing-function:cubic-bezier(.2,.8,.2,1)!important}
 
 /* 7. Dark theme search box: the purple/pink Uiverse glow ring is off (Hallmark 2a, craft R2); a plain Mint edge instead */
-.dark #tdPoda>.glow,.dark #tdPoda>.darkBorderBg,.dark #tdPoda>.white,.dark #tdPoda>.border{display:none!important}
-.dark #tdPoda>.search-box{border:1px solid rgba(255,255,255,.14)}
 
 /* 8. Labels in sentence case, untracked (Hallmark 67) */
 .bridge-top,.m-card-meta,.od-rm-k,.cal-wd,.cal2 .cal-dow span{text-transform:none!important;letter-spacing:0!important}
@@ -1742,21 +1740,8 @@ input.td-example{color:#94a3b8!important;font-style:italic}
 @keyframes tdSegSelect{0%{transform:scale(.95)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
 .dark .td-seg .td-seg-radio:hover .td-seg-name{background-color:rgba(255,255,255,.08)}
 
-/* From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/curvy-earwig-22
-   MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) — glowing border on the top search, dark mode only */
 #tdPoda{position:relative;display:flex;align-items:center;flex:1 1 260px;min-width:180px;max-width:340px}
 #tdPoda>.search-box{position:relative;z-index:1;width:100%}
-#tdPoda>.glow,#tdPoda>.darkBorderBg,#tdPoda>.white,#tdPoda>.border{display:none}
-.dark #tdPoda>.glow,.dark #tdPoda>.darkBorderBg,.dark #tdPoda>.white,.dark #tdPoda>.border{display:block;position:absolute;overflow:hidden;z-index:0;border-radius:12px;filter:blur(3px);pointer-events:none}
-.dark #tdPoda>.darkBorderBg{inset:-5px}.dark #tdPoda>.white{inset:-3px;border-radius:10px;filter:blur(2px)}.dark #tdPoda>.border{inset:-1px;border-radius:11px;filter:blur(.5px)}.dark #tdPoda>.glow{inset:-25px;filter:blur(30px);opacity:.4}
-.dark #tdPoda>.white::before,.dark #tdPoda>.border::before,.dark #tdPoda>.darkBorderBg::before,.dark #tdPoda>.glow::before{content:"";z-index:-2;top:50%;left:50%;position:absolute;width:600px;height:600px;background-repeat:no-repeat;background-position:0 0;transition:all 2s}
-.dark #tdPoda>.white::before{transform:translate(-50%,-50%) rotate(83deg);filter:brightness(1.4);background-image:conic-gradient(rgba(0,0,0,0) 0%,#a099d8,rgba(0,0,0,0) 8%,rgba(0,0,0,0) 50%,#dfa2da,rgba(0,0,0,0) 58%)}
-.dark #tdPoda>.border::before{transform:translate(-50%,-50%) rotate(70deg);filter:brightness(1.3);background-image:conic-gradient(#1c191c,#402fb5 5%,#1c191c 14%,#1c191c 50%,#cf30aa 60%,#1c191c 64%)}
-.dark #tdPoda>.darkBorderBg::before{transform:translate(-50%,-50%) rotate(82deg);background-image:conic-gradient(rgba(0,0,0,0),#18116a,rgba(0,0,0,0) 10%,rgba(0,0,0,0) 50%,#6e1b60,rgba(0,0,0,0) 60%)}
-.dark #tdPoda>.glow::before{width:999px;height:999px;transform:translate(-50%,-50%) rotate(60deg);background-image:conic-gradient(#000,#402fb5 5%,#000 38%,#000 50%,#cf30aa 60%,#000 87%)}
-.dark #tdPoda:hover>.darkBorderBg::before{transform:translate(-50%,-50%) rotate(-98deg)}.dark #tdPoda:hover>.glow::before{transform:translate(-50%,-50%) rotate(-120deg)}.dark #tdPoda:hover>.white::before{transform:translate(-50%,-50%) rotate(-97deg)}.dark #tdPoda:hover>.border::before{transform:translate(-50%,-50%) rotate(-110deg)}
-.dark #tdPoda:focus-within>.darkBorderBg::before{transform:translate(-50%,-50%) rotate(442deg);transition:all 4s}.dark #tdPoda:focus-within>.glow::before{transform:translate(-50%,-50%) rotate(420deg);transition:all 4s}.dark #tdPoda:focus-within>.white::before{transform:translate(-50%,-50%) rotate(443deg);transition:all 4s}.dark #tdPoda:focus-within>.border::before{transform:translate(-50%,-50%) rotate(430deg);transition:all 4s}
-.dark #tdPoda>.search-box{background:#010201!important;border-color:transparent}
 .td-co-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px;font-size:13px}
 .td-co-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:#fff}
 .td-co-chip:has(input:checked){border-color:#5eead4;background:var(--primary-soft);color:var(--mint-accent-ink)}
@@ -2400,8 +2385,6 @@ tbody tr:hover td{background:var(--mint-surface-2)}
 .search-box input#globalSearch{border:0!important;background:transparent!important;box-shadow:none!important;min-height:0!important;height:36px!important;padding:0 8px!important;font-style:normal!important;outline:0}
 .search-box:focus-within{border-color:var(--mint-accent-ink)!important;box-shadow:0 0 0 3px var(--primary-ring,rgba(10,122,107,.25))!important}
 .search-box kbd{background:transparent;border:1px solid var(--mint-rule-2);color:var(--mint-ink-2);font-size:11px}
-.dark #tdPoda>.glow,.dark #tdPoda>.darkBorderBg,.dark #tdPoda>.white,.dark #tdPoda>.border{display:none!important}
-.dark #tdPoda>.search-box{background:var(--mint-surface)!important;border-color:var(--mint-rule-2)!important}
 @media (max-width:1100px){.search-box kbd{display:none}}
 /* mobile header: nothing hidden off-screen */
 @media (max-width:640px){
@@ -3261,8 +3244,10 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
       <div class="search-shell">
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="globalSearch" type="text" placeholder="Search ledgers or jump to a module…" oninput="runGlobalSearch(this.value)" onfocus="runGlobalSearch(this.value)" />
+          <input id="globalSearch" type="text" placeholder="Search…" title="Search a screen or a ledger (Ctrl K)" aria-label="Search a screen or a ledger" oninput="runGlobalSearch(this.value)" onfocus="runGlobalSearch(this.value)" />
           <kbd>Ctrl K</kbd>
+          <!-- From Uiverse.io by Bodyhc - https://uiverse.io/Bodyhc/afraid-eel-42 · MIT License, Copyright (c) Bodyhc (Abdullah Soliman) -->
+          <button type="button" class="od-find-go" onclick="odFindGo()" title="Open the first result (Enter)">Go</button>
         </div>
         <div id="searchResults" class="search-results"></div>
       </div>
@@ -3308,10 +3293,10 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
       <!-- ==================== VOUCHER BATCH DESK (Daily Splitter + Monthly Generator) ==================== -->
       <section id="tab-splitter" class="tab">
         <div class="kpi-grid">
-          <div class="stat-card"><div class="stat-top"><span class="stat-label">Vouchers in Batch</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span></div><div class="stat-val" id="spKRows">0</div><div class="stat-foot"><span id="spKDays">0 dates</span><b id="spKSel">0 selected</b></div></div>
-          <div class="stat-card"><div class="stat-top"><span class="stat-label">Batch Total</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div><div class="stat-val amt-cr" id="spKTotal">₹0.00</div><div id="spKWords" style="font-size:11px;color:var(--muted-foreground);line-height:1.35"></div><div class="stat-foot"><span>Selected</span><b id="spKSelTotal">₹0.00</b></div></div>
-          <div class="stat-card"><div class="stat-top"><span class="stat-label">Ties to Source Totals</span><span class="stat-ico ico-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span></div><div class="stat-val" id="spKCheck">Pending</div><div class="stat-foot"><span>Day / month totals to the paisa</span></div></div>
-          <div class="stat-card"><div class="stat-top"><span class="stat-label">Pre-Post Checks</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span></div><div class="stat-val" id="spKPre">–</div><div class="stat-foot"><span>Push is blocked on errors</span></div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Vouchers</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span></div><div class="stat-val" id="spKRows">0</div><div class="stat-foot"><span id="spKDays">0 dates</span><b id="spKSel">0 selected</b></div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Total</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div><div class="stat-val amt-cr" id="spKTotal">₹0.00</div><div id="spKWords" style="font-size:11px;color:var(--muted-foreground);line-height:1.35"></div><div class="stat-foot"><span>Selected</span><b id="spKSelTotal">₹0.00</b></div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Totals agree</span><span class="stat-ico ico-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span></div><div class="stat-val" id="spKCheck">Pending</div><div class="stat-foot"><span>Day and month totals, to the paisa</span></div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Checks</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span></div><div class="stat-val" id="spKPre">–</div><div class="stat-foot"><span>Push is blocked on errors</span></div></div>
         </div>
 
         <div class="split-grid">
@@ -3319,14 +3304,14 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
             <div class="card-header">
               <div>
                 <h2 class="card-title">1 · Generate</h2>
-                <p class="card-desc">Monthly: spread a month total across days. Daily: split each day's total into N entries. Rows 1 to N−1 are distinct ₹-step amounts and the last row balances to the paisa. Same inputs always give the same result (seeded).</p>
+                <p class="card-desc">Monthly: spread a month total across days. Daily: split each day's total into N entries. The last row balances to the paisa.</p>
               </div>
                             <!-- From Uiverse.io by Pankaj-Meharchandani - https://uiverse.io/Pankaj-Meharchandani/curly-robin-81 · MIT License, Copyright (c) Pankaj-Meharchandani (Pankaj Meharchandani) --><div class="td-tiles" id="spModeTabs" role="radiogroup" aria-label="Generation mode"><label><input class="td-tile-input" type="radio" name="spMode" value="month" checked onchange="spSetMode('month')" /><span class="td-tile"><span class="td-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span class="td-tile-label">Monthly Spread</span></span></label><label><input class="td-tile-input" type="radio" name="spMode" value="day" onchange="spSetMode('day')" /><span class="td-tile"><span class="td-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg></span><span class="td-tile-label">Daily Split</span></span></label><label><input class="td-tile-input" type="radio" name="spMode" value="same" onchange="spSetMode('same')" /><span class="td-tile"><span class="td-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14"/></svg></span><span class="td-tile-label">Same Amount</span></span></label><label><input class="td-tile-input" type="radio" name="spMode" value="list" onchange="spSetMode('list')" /><span class="td-tile"><span class="td-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><span class="td-tile-label">Excel Paste</span></span></label></div>
             </div>
             <div class="card-content">
               <div class="row" style="margin-bottom:12px">
                 <div class="field" style="flex:1;min-width:260px"><label>Say it in one line</label><input id="spNL" placeholder="e.g. sales 1.2 lakh nov 2026 skip sundays step 10 ±15% 6 rows per day" onkeydown="if(event.key==='Enter')spParseNL()" /></div>
-                <button class="btn sm" onclick="spParseNL()">Parse</button>
+                <button class="btn sm" onclick="spParseNL()">Read</button>
               </div>
               <div id="spNLMsg" style="font-size:12px;color:var(--muted-foreground);margin:-6px 0 12px"></div>
 
@@ -3372,7 +3357,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
                 <div class="field"><label>Voucher Type</label><select id="spVchType" onchange="spAutoLedgers()"><option selected>Sales</option><option>Credit Sales</option><option>Receipt</option><option>Payment</option><option>Purchase</option><option>Contra</option><option>Journal</option></select></div>
                 <div class="field"><label>Dr Ledger</label><input id="spDrLedger" value="Cash" style="width:170px" /></div>
                 <div class="field"><label>Cr Ledger</label><input id="spCrLedger" value="B2C Sales" style="width:170px" /></div>
-                <button class="btn ghost sm" onclick="spAutoLedgers(true)" title="Suggest Dr/Cr from your Tally ledgers for this voucher type">Auto-match Dr/Cr</button>
+                <button class="btn ghost sm" onclick="spAutoLedgers(true)" title="Suggest Dr/Cr from your Tally ledgers for this voucher type">Find ledgers</button>
               </div>
               <div class="row">
                 <div class="field"><label>Vch No Prefix</label><input id="spVnoPrefix" value="DBS/26-27/" style="width:120px" /></div>
@@ -3389,7 +3374,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
 
           <div class="card">
             <div class="card-header">
-              <div><h2 class="card-title">2 · Pre-Post Checks</h2><p class="card-desc">Run before anything goes to Tally</p></div>
+              <div><h2 class="card-title">2 · Checks before posting</h2><p class="card-desc">Run before anything goes to Tally</p></div>
               <div class="field"><label>Locked before (books closed)</label><input id="spLock" placeholder="DD-MM-YYYY" style="width:130px" onchange="spRender()" /></div>
             </div>
             <div class="card-content"><div id="spChecks" style="display:flex;flex-direction:column;gap:8px"><div class="empty" style="padding:20px">Generate a batch to run checks.</div></div></div>
@@ -3398,7 +3383,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
 
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">3 · Review, Edit &amp; Push</h2><p class="card-desc">Edit any cell. Ledger dropdowns list your Tally ledgers. Only ticked rows are exported or pushed.</p></div>
+            <div><h2 class="card-title">3 · Look, change and post</h2><p class="card-desc">Edit any cell. Ledger dropdowns list your Tally ledgers. Only ticked rows are exported or pushed.</p></div>
             <div class="row" style="margin:0">
               <button class="btn sm" onclick="exportSplitterExcel()">Download Excel</button>
               <button class="btn sm" onclick="exportSplitterCsv()">CSV</button>
@@ -3410,12 +3395,12 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
             <div class="row">
               <select id="spFilterType" onchange="spRender()"><option value="ALL">All Types</option><option>Sales</option><option>Credit Sales</option><option>Receipt</option><option>Payment</option><option>Purchase</option><option>Contra</option><option>Journal</option></select>
               <input id="spSearch" placeholder="Search vch no, ledger, narration…" oninput="spRender()" style="flex:1;min-width:200px" />
-              <button class="btn sm" onclick="spRegenNarr()">Regenerate Narrations</button>
+              <button class="btn sm" onclick="spRegenNarr()">Write narrations again</button>
               <button class="btn sm" onclick="spRenumber()">Renumber</button>
               <button class="btn ghost sm" onclick="spDeleteSelected()">Delete Selected</button>
             </div>
             <div class="row" style="background:var(--muted);padding:10px 12px;border-radius:12px">
-              <span style="font-size:12px;font-weight:600">Narration Find &amp; Replace</span>
+              <span style="font-size:12px;font-weight:600">Find and replace in narrations</span>
               <input id="spFind" placeholder="Find text…" style="width:180px" />
               <input id="spReplace" placeholder="Replace with…" style="width:180px" />
               <button class="btn sm" onclick="spFindReplace()">Replace in Selected</button>
@@ -3622,7 +3607,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
             <p class="card-desc">Auto-mapped by Tally primary group and ledger keywords; change any row and it is remembered for this entity. "Flows to" shows exactly where each balance lands.</p></div>
             <div class="toolbar">
               <select id="vfsFilter" onchange="vfsRenderMap()"><option value="all">All ledgers</option><option value="warn">Warnings only</option><option value="un">Unmapped only</option></select>
-              <button class="btn sm" onclick="vfsAutoMap(true)">Re-run Auto-Map</button>
+              <button class="btn sm" onclick="vfsAutoMap(true)">Map again</button>
             </div>
           </div>
           <div class="card-content"><div class="table-wrap" style="max-height:420px"><table id="vfsMapTable"><thead><tr><th>Ledger</th><th>Tally group</th><th class="num">CY (Dr+)</th><th class="num">PY (Dr+)</th><th>Maps to</th><th>Flows to</th><th>Flag</th></tr></thead><tbody><tr><td colspan="7" class="empty">Load a trial balance.</td></tr></tbody></table></div></div>
@@ -3805,7 +3790,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
           </div>
         </div>
         <div class="card">
-          <div class="card-header"><div><h2 class="card-title">Review Queue</h2></div>
+          <div class="card-header"><div><h2 class="card-title">Bills</h2></div>
             <div class="toolbar"><select id="stOnly" onchange="stRender()"><option value="">All</option><option>Ready</option><option>Duplicate</option><option>Mismatch</option></select><button class="btn sm ov-man" onclick="stXml(false)">Download file for Tally</button><button class="btn success sm" onclick="stXml(true)">Push Approved</button></div></div>
           <div class="card-content"><div class="table-wrap"><table id="stTable"><thead><tr><th>OK</th><th>Supplier</th><th>GSTIN</th><th>Invoice</th><th>Date</th><th class="num">Taxable</th><th class="num">Tax</th><th class="num">Total</th><th>Status</th><th>Reason</th></tr></thead><tbody><tr><td colspan="10" class="empty">The bills appear here once pasted or scanned.</td></tr></tbody></table></div></div>
         </div>
@@ -4044,7 +4029,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
           <div class="card-header">
             <div>
               <h2 class="card-title">Bills to make</h2>
-              <p class="card-desc">Paste date, party or UPI reference, amount and (if it differs) the GST rate. Rates 0, 5, 18 and 40%. Invoices dated before 22-09-2025 can carry 12% or 28% in the rate column; bricks and roofing tiles still carry 12% (Notification 14/2025-CT (Rate)) (Notification 9/2025-CT (Rate) onwards)</p>
+              <p class="card-desc">Paste date, party or UPI reference, amount and (if it differs) the GST rate. Rates 0, 5, 18 and 40%. Invoices dated before 22-09-2025 can carry 12% or 28% (Notification 9/2025-CT (Rate)); bricks and roofing tiles still carry 12% (Notification 14/2025-CT (Rate)).</p>
             </div>
             <div class="row" style="margin:0">
               <button class="btn sm" onclick="loadSampleBulk()">Load sample</button>
@@ -4104,10 +4089,10 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
       <!-- ==================== TAB 3: OUTSTANDINGS & WHATSAPP ==================== -->
       <section id="tab-dues" class="tab">
         <div class="kpi-grid" id="duesSummary">
-          <div class="stat-card"><div class="stat-top"><span class="stat-label">Total Receivable</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div><div class="stat-val">₹0.00</div><div class="stat-foot"><span>Principal outstanding</span></div></div>
-          <div class="stat-card"><div class="stat-top"><span class="stat-label">Accrued Interest</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span></div><div class="stat-val">₹0.00</div><div class="stat-foot"><span>Post credit period</span></div></div>
-          <div class="stat-card"><div class="stat-top"><span class="stat-label">Grand Total Due</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span></div><div class="stat-val">₹0.00</div><div class="stat-foot"><span>Principal + Interest</span></div></div>
-          <div class="stat-card"><div class="stat-top"><span class="stat-label">Critical (&gt;90 Days)</span><span class="stat-ico ico-destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span></div><div class="stat-val">₹0.00</div><div class="stat-foot"><span>Immediate follow-up</span></div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">To receive</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div><div class="stat-val">₹0.00</div><div class="stat-foot"><span>Principal outstanding</span></div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Interest</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span></div><div class="stat-val">₹0.00</div><div class="stat-foot"><span>Post credit period</span></div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Total due</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span></div><div class="stat-val">₹0.00</div><div class="stat-foot"><span>Principal + Interest</span></div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Over 90 days</span><span class="stat-ico ico-destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span></div><div class="stat-val">₹0.00</div><div class="stat-foot"><span>Follow up first</span></div></div>
         </div>
 
         <div class="card">
@@ -4231,17 +4216,17 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
       <section id="tab-daybook" class="tab">
         <div class="kpi-grid">
           <div class="stat-card">
-            <div class="stat-top"><span class="stat-label">Selected Rows</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span></div>
+            <div class="stat-top"><span class="stat-label">Ticked</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span></div>
             <div class="stat-val" id="dbSelCount">0</div>
-            <div class="stat-foot"><span>Tick rows to bulk-act</span><b id="dbTotalRows">0 loaded</b></div>
+            <div class="stat-foot"><span>Tick the vouchers to change</span><b id="dbTotalRows">0 loaded</b></div>
           </div>
           <div class="stat-card">
-            <div class="stat-top"><span class="stat-label">Selected Total Debit</span><span class="stat-ico ico-destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span></div>
+            <div class="stat-top"><span class="stat-label">Debit</span><span class="stat-ico ico-destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span></div>
             <div class="stat-val amt-dr" id="dbSelDr">₹0.00</div>
             <div class="stat-foot"><span>Ticked vouchers</span></div>
           </div>
           <div class="stat-card">
-            <div class="stat-top"><span class="stat-label">Selected Total Credit</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></span></div>
+            <div class="stat-top"><span class="stat-label">Credit</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></span></div>
             <div class="stat-val amt-cr" id="dbSelCr">₹0.00</div>
             <div class="stat-foot"><span>Ticked vouchers</span></div>
           </div>
@@ -4315,8 +4300,8 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
       
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">Ledger Tools: Multi-Ledger View &amp; From → To Merge</h2>
-            <p class="card-desc">See vouchers and net balance across several ledgers together (branches, sister concerns, look-alike parties), or merge one ledger into another across every voucher. Read from Tally, preview, then push.</p></div>
+            <div><h2 class="card-title">See ledgers together, or merge two</h2>
+            <p class="card-desc">Vouchers and net balance of several ledgers together (branches, look-alike parties), or move every voucher of one ledger into another. You see what will move first.</p></div>
             <div class="row" style="margin:0">
               <div class="field"><label>From</label><input id="lgFrom" style="width:112px" /></div>
               <div class="field"><label>To</label><input id="lgTo" style="width:112px" /></div>
@@ -4327,19 +4312,19 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div>
                 <div class="row" style="margin-bottom:8px"><input id="mlFilter" placeholder="Filter ledgers…" oninput="mlFillList()" style="flex:1" /><button class="btn sm" onclick="mlFillList(true)">Same-name group</button></div>
                 <select id="mlList" multiple size="7" style="width:100%;height:auto;padding:6px"></select>
-                <div class="row" style="margin:10px 0 0"><button class="btn primary sm" onclick="mlRun()">Consolidated View</button><button class="btn sm" onclick="odPdfCard(this)">Save as PDF</button></div>
+                <div class="row" style="margin:10px 0 0"><button class="btn primary sm" onclick="mlRun()">Show together</button><button class="btn sm" onclick="odPdfCard(this)">Save as PDF</button></div>
               </div>
               <div>
                 <div class="row">
-                  <div class="field" style="flex:1"><label>Merge FROM ledger (duplicate)</label><input id="mgFromLed" placeholder="e.g. City Mart 1" /></div>
-                  <div class="field" style="flex:1"><label>INTO ledger (keep)</label><input id="mgToLed" placeholder="e.g. City Mart - P1Z2" /></div>
+                  <div class="field" style="flex:1"><label>Move everything from</label><input id="mgFromLed" placeholder="e.g. City Mart 1" /></div>
+                  <div class="field" style="flex:1"><label>Into (this one stays)</label><input id="mgToLed" placeholder="e.g. City Mart - P1Z2" /></div>
                 </div>
                 <label class="switch-wrap" style="margin-bottom:10px"><input type="checkbox" id="mgOpening" checked /><span class="switch"></span><span>Also move opening balance</span></label>
-                <div class="row" style="margin:0"><button class="btn sm" onclick="mgPreview()">Preview Merge</button><button class="btn success sm" onclick="mgPush()">Push Merge (chunked)</button><button class="btn ghost sm" onclick="mgDeleteFrom()">Delete FROM ledger</button></div>
+                <div class="row" style="margin:0"><button class="btn sm" onclick="mgPreview()">See what will move</button><button class="btn success sm" onclick="mgPush()">Merge in Tally</button><button class="btn ghost sm" onclick="mgDeleteFrom()">Delete the emptied ledger</button></div>
                 <div id="mgInfo" style="font-size:12px;color:var(--muted-foreground);margin-top:8px"></div>
               </div>
             </div>
-            <div class="table-wrap"><table id="mlTable"><thead><tr><th>Date</th><th>Type</th><th>Vch No</th><th>Ledger</th><th class="num">Dr (₹)</th><th class="num">Cr (₹)</th><th class="num">Running Net</th><th>Narration</th></tr></thead><tbody><tr><td colspan="8" class="empty">Pick ledgers and click Consolidated View, or Preview Merge.</td></tr></tbody></table></div>
+            <div class="table-wrap"><table id="mlTable"><thead><tr><th>Date</th><th>Type</th><th>Vch No</th><th>Ledger</th><th class="num">Dr (₹)</th><th class="num">Cr (₹)</th><th class="num">Running Net</th><th>Narration</th></tr></thead><tbody><tr><td colspan="8" class="empty">Pick ledgers and press Show together, or see what will move.</td></tr></tbody></table></div>
           </div>
         </div>
       </section>
@@ -4947,7 +4932,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.22 · Updated on 22-12-2026 20:29 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.22 · Updated on 22-12-2026 20:49 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -5087,6 +5072,11 @@ document.addEventListener('click', e => {
     document.getElementById('searchResults').classList.remove('open');
   }
 });
+
+// Go (or Enter) opens the first result; with nothing typed it puts the cursor in the box
+function odFindGo() { const i = document.getElementById('globalSearch'); i.focus(); if (!i.value.trim()) return; runGlobalSearch(i.value);
+  const f = document.querySelector('#searchResults .sr-item, #searchResults [onclick]'); if (f) f.click(); else toast(`Nothing found for "${i.value.trim()}".`, 'warn'); }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'globalSearch' && !e.isComposing) { e.preventDefault(); odFindGo(); } });
 
 function runGlobalSearch(q) {
   const box = document.getElementById('searchResults');
@@ -5635,10 +5625,10 @@ function renderDues() {
   }).join('');
 
   document.getElementById('duesSummary').innerHTML = `
-    <div class="stat-card"><div class="stat-top"><span class="stat-label">Total Receivable</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div><div class="stat-val">₹${fmt(totPending)}</div><div class="stat-foot"><span>${state.duesRows.length} open bills</span></div></div>
-    <div class="stat-card"><div class="stat-top"><span class="stat-label">Accrued Interest</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span></div><div class="stat-val amt-dr">₹${fmt(totInt)}</div><div class="stat-foot"><span>@ ${rate}% p.a. (&gt; ${crDays}d)</span></div></div>
-    <div class="stat-card"><div class="stat-top"><span class="stat-label">Grand Total Due</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span></div><div class="stat-val amt-cr">₹${fmt(totPending + totInt)}</div><div class="stat-foot"><span>Principal + Interest</span></div></div>
-    <div class="stat-card"><div class="stat-top"><span class="stat-label">Critical (&gt;90 Days)</span><span class="stat-ico ico-destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span></div><div class="stat-val amt-dr">₹${fmt(over90)}</div><div class="stat-foot"><span>Immediate collection</span></div></div>`;
+    <div class="stat-card"><div class="stat-top"><span class="stat-label">To receive</span><span class="stat-ico ico-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div><div class="stat-val">₹${fmt(totPending)}</div><div class="stat-foot"><span>${state.duesRows.length} open bills</span></div></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-label">Interest</span><span class="stat-ico ico-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span></div><div class="stat-val amt-dr">₹${fmt(totInt)}</div><div class="stat-foot"><span>@ ${rate}% p.a. (&gt; ${crDays}d)</span></div></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-label">Total due</span><span class="stat-ico ico-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span></div><div class="stat-val amt-cr">₹${fmt(totPending + totInt)}</div><div class="stat-foot"><span>Principal + Interest</span></div></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-label">Over 90 days</span><span class="stat-ico ico-destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span></div><div class="stat-val amt-dr">₹${fmt(over90)}</div><div class="stat-foot"><span>Immediate collection</span></div></div>`;
 }
 
 // ---------------- TAB 4: PUSH HISTORY & ROLLBACK ----------------
@@ -16369,7 +16359,7 @@ function dbCoRender() {
 
 // =====================================================================
 // Uiverse elements (MIT): notifications (xerith_8140), busy loader (alexruix), quick actions (neerajbaniwal),
-// search glow in dark mode (Lakshay-art). Credits at each block in the CSS.
+// Credits at each block in the CSS.
 // =====================================================================
 // ---- notifications (Uiverse Cybercom682 alerts): same calls as before: toast(message, 'ok' | 'info' | 'warn' | 'bad') ----
 toast = function (msg, type = 'ok') {
@@ -16389,7 +16379,7 @@ document.addEventListener('DOMContentLoaded', () => { let t = 0; new MutationObs
 // ---- search box glow (dark mode only: the effect is made for a dark background) ----
 document.addEventListener('DOMContentLoaded', () => { const sb = document.querySelector('.search-box'); if (!sb || ix$('tdPoda')) return;
   const w = document.createElement('div'); w.id = 'tdPoda'; sb.parentNode.insertBefore(w, sb);
-  w.innerHTML = '<!-- From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/curvy-earwig-22 · MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) --><div class="glow"></div><div class="darkBorderBg"></div><div class="darkBorderBg"></div><div class="darkBorderBg"></div><div class="white"></div><div class="border"></div>';
+  w.innerHTML = '';
   w.appendChild(sb); });
 
 function tdSwitchDress() {}
@@ -25900,7 +25890,7 @@ const OD_WHY_OPT = {
   'set date': 'Gives all ticked vouchers the same new date.',
   'change type': 'Changes the voucher type of the ticked vouchers, for example Journal to Payment.',
   'run negative cash check': 'Finds days when cash in hand went below zero, which an auditor will question.',
-  'preview merge': 'Shows what will move before two duplicate ledgers are merged.',
+  'see what will move': 'Shows what will move before two duplicate ledgers are merged.',
   // GST
   'check in tally': 'Finds which 2B bills are already in Tally, so nothing is entered twice.',
   'check unpaid bills': 'Lists bills unpaid for 180 days, whose ITC must be reversed (Rule 37).',
@@ -26581,7 +26571,7 @@ Object.assign(TAB_META, {
   mexp: ['Monthly expenses', 'Monthly expenses', 'Rent, salary and other expenses that come every month.'], depr: ['Depreciation', 'Depreciation (Income-tax, block of assets)', 'Written down value by block, half rate for assets used for less than 180 days, and the journal in Tally.'],
   msme: ['MSME payments', 'MSME payments: 45 days', 'Which bills of micro and small suppliers are late, the interest, and what is disallowed at the year end.'], dues: ['Outstandings', 'Outstandings and reminders', 'Open bills by age, with reminder letters.'],
   comp: ['Health check', 'Health check of the books', TAB_META.comp[2]] });
-(() => { const _s = showTab; showTab = function (id) { const r = _s.apply(this, arguments); try { const s = ix$('topSub'); if (s) s.style.display = OV_TABS.includes(id) && ix$('tab-' + id).querySelector('.td-purpose') ? 'none' : ''; if (id === 'suspense') setTimeout(ovLookAlike, 400); if (id === 'mexp') ovMeDraw(); } catch (e) {} return r; };
+(() => { const _s = showTab; showTab = function (id) { const r = _s.apply(this, arguments); try { const s = ix$('topSub'); if (s) s.style.display = ix$('tab-' + id) && ix$('tab-' + id).querySelector('.td-purpose') ? 'none' : ''; if (id === 'suspense') setTimeout(ovLookAlike, 400); if (id === 'mexp') ovMeDraw(); } catch (e) {} return r; };
   const go = () => { const st = document.createElement('style'); st.textContent = 'html body #tab-daybook [data-act]:not(#_):not(#_):not(#_):not(#_){display:contents!important}html body .ov-shut:not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}.ov-only{border-bottom:0!important}html body .ov-only:not(#_):not(#_):not(#_):not(#_):not(#_) .toolbar,html body .ov-only:not(#_):not(#_):not(#_):not(#_):not(#_)>.row{display:none!important}.ov-foldbtn{margin-left:auto}html.ar-auto body section.tab .ov-man:not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}html:not(.ar-auto) body section.tab .ov-aut:not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}'; st.textContent += '#ovTiles .ov2-t small:not(#_):not(#_):not(#_):not(#_):not(#_){white-space:normal!important;overflow:visible!important}'; document.head.appendChild(st);
     ['lkBox_dues', 'lkBox_conf'].forEach(x => { const b = ix$(x); if (b) ovFold(b.closest('.card'), x === 'lkBox_dues'); }); ['arcCard', 'icrCard', 'plrCard', 'ovSplitClean', 'ulCard'].forEach(x => ovFold(ix$(x))); { const b = ix$('p2R37Box'); if (b) ovFold(b.closest('.card'), false, () => { if (!P2R37.asOn) p2R37Run(); }); } ovDbAct(); ovMeDraw(); setInterval(() => { ovTick(); const s = document.querySelector('section.tab.active'); if (s && s.id === 'tab-mexp') ovMeDraw(); if (s && s.id === 'tab-suspense') ovLookAlike(); }, 400); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 1200)) : setTimeout(go, 1200); })();
@@ -26606,5 +26596,79 @@ setTimeout(odVersionCheck, 6000); setInterval(odVersionCheck, 20 * 60000); windo
 function odLabels(root) { (root || document).querySelectorAll('.field > label:not([for])').forEach(l => { if (l.control) return; const c = l.parentNode.querySelector('input:not([type=hidden]):not([type=file]),select,textarea'); if (!c) return; if (!c.id) c.id = 'odf' + (odLabels.n = (odLabels.n || 0) + 1); l.htmlFor = c.id; }); }
 odLabels(); document.addEventListener('pointerdown', e => { const l = e.target.closest && e.target.closest('.field > label:not([for])'); if (l) odLabels(l.parentNode.parentNode); }, true);
 </script>
+<style id="odForm">
+/* ===== Look E: Return form (22 Dec 2026, chosen by the owner). Blue bands, boxed cells, square corners and one yellow button for
+   the main action, like a GST or income-tax form. Screen only: letters, PDF and print are not touched. Presentation only. ===== */
+@media screen{
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){--rv-bg:#fff;--rv-surface:#fff;--rv-muted-bg:#f3f6fb;--rv-field:#fff;--rv-th-bg:#e3ebf6;--rv-footer-bg:#fff;--rv-ink:#0f1c2e;--rv-ink-2:#22334a;--rv-muted:#47566b;--rv-placeholder:#5d6c82;--rv-border:#9fb2cc;--rv-border-2:#8aa0bf;--rv-card-rule:#9fb2cc;--rv-row-rule:#c7d3e3;--rv-row-hover:#eaf0f8;--rv-check-border:#5d6c82;--rv-primary:#123f7c;--rv-primary-hover:#0d305f;--rv-on-primary:#fff;--rv-accent:#123f7c;--rv-accent-ink:#123f7c;--rv-accent-soft:#e3ebf6;--rv-accent-line:#9fb2cc;--rv-link:#123f7c;--rv-ring:rgba(18,63,124,.25);--rv-ring-solid:#123f7c;--rv-r:0px;--rv-r-ctrl:2px;--rv-badge-r:2px;--rv-gap:14px;--rv-head-bg:#fff;--rv-head-ink:#0f1c2e;--rv-head-muted:#47566b;--rv-head-border:#9fb2cc;--rv-head-field:#fff;--rv-head-hover:#e3ebf6;--rv-head-kbd:#f3f6fb;--rv-head-rule:#9fb2cc;--rv-switch-off:#6f829d;--rv-logo-bg:#123f7c;--rv-logo-ink:#fff;--rv-badge-bg:#f3f6fb;--rv-badge-border:#9fb2cc;--rv-key-bg:#e3ebf6;--rv-key-border:#9fb2cc;--rv-key-label:#123f7c;--rv-count-bg:#e3ebf6;--rv-count-on-bg:#e3ebf6;--rv-nav-count-on:#123f7c;--rv-cal-hero:#123f7c;--rv-cal-hero-ink:#fff;--rv-cal-hero-muted:#dbe6f6;--rv-tabstrip:#123f7c;--fb:#123f7c;--fb-ink:#fff;--fb-sub:#dbe6f6;--fb-go:#ffd45c;--fb-go-h:#ffc52b;--fb-go-ink:#0f1c2e}
+html.rv.rv-c.rv-d.dark:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){--rv-bg:#0c1420;--rv-surface:#111b2a;--rv-muted-bg:#16233a;--rv-field:#0c1420;--rv-th-bg:#1b2b45;--rv-footer-bg:#0c1420;--rv-ink:#e8eef8;--rv-ink-2:#d0dbeb;--rv-muted:#aebdd2;--rv-placeholder:#93a4bc;--rv-border:#3a4f6f;--rv-border-2:#4b6286;--rv-card-rule:#3a4f6f;--rv-row-rule:#2a3b56;--rv-row-hover:#18263c;--rv-check-border:#93a4bc;--rv-primary:#9cc2ff;--rv-primary-hover:#bdd6ff;--rv-on-primary:#0b1a30;--rv-accent:#9cc2ff;--rv-accent-ink:#9cc2ff;--rv-accent-soft:#1d3355;--rv-accent-line:#4b6286;--rv-link:#9cc2ff;--rv-ring:rgba(156,194,255,.3);--rv-ring-solid:#9cc2ff;--rv-head-bg:#111b2a;--rv-head-ink:#e8eef8;--rv-head-muted:#aebdd2;--rv-head-border:#3a4f6f;--rv-head-field:#0c1420;--rv-head-hover:#1d3355;--rv-head-kbd:#16233a;--rv-head-rule:#3a4f6f;--rv-switch-off:#4b6286;--rv-badge-bg:#16233a;--rv-badge-border:#3a4f6f;--rv-key-bg:#1d3355;--rv-key-border:#4b6286;--rv-key-label:#cfe0fb;--rv-count-bg:#1d3355;--rv-count-on-bg:#1d3355;--rv-nav-count-on:#9cc2ff;--rv-cal-hero:#1a3a68;--rv-cal-hero-ink:#fff;--rv-cal-hero-muted:#cfe0fb;--rv-tabstrip:#1a3a68;--fb:#1a3a68;--fb-ink:#fff;--fb-sub:#cfe0fb;--fb-go:#ffd45c;--fb-go-h:#ffe08a;--fb-go-ink:#0f1c2e}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar{height:58px!important;min-height:58px!important;padding-top:0!important;padding-bottom:0!important;border-bottom:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .switch-wrap,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .switch-wrap span:not(.switch),html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .hdr-sel,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .icon-btn,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .conn-badge,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .conn-badge span,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar input,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar kbd,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar #tdPoda span{color:var(--rv-ink-2)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar input::placeholder{color:var(--rv-placeholder)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .hdr-sel{border:1px solid var(--rv-border)!important;border-radius:2px!important;background-color:var(--rv-field)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .switch-wrap input:checked+.switch{background:var(--fb)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .td-topnav{background:var(--fb)!important;border:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .td-topnav #tdNav8{gap:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .td-topnav #tdNav8 .nav-btn{color:var(--fb-sub)!important;padding:0 13px!important;border-radius:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .td-topnav #tdNav8 .nav-btn:hover{color:#fff!important;box-shadow:inset 0 -3px 0 var(--fb-go)!important;background:transparent!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .td-topnav #tdNav8 .nav-btn.active{background:var(--rv-bg)!important;color:var(--rv-accent)!important;box-shadow:none!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .td-topnav #tdNav8 .nav-btn:focus-visible{outline:2px solid var(--fb-go)!important;outline-offset:-3px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #odBar .od-pill{border-radius:2px!important;background:var(--rv-surface)!important;border-color:var(--rv-border)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #odBar .od-pill,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #odBar .od-pill *{color:var(--rv-ink)!important;-webkit-text-fill-color:currentColor!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .page-header{padding:14px 0 6px!important;margin:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .page-header h1{font-size:22px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .kpi-grid:not(.ov-shut){gap:0!important;border:1px solid var(--rv-border)!important;margin-bottom:14px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .kpi-grid .stat-card{border:0!important;border-right:1px solid var(--rv-border)!important;border-radius:0!important;padding:10px 16px!important;background:var(--rv-surface)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .kpi-grid .stat-card:last-child{border-right:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .stat-val{font-size:22px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card{border-radius:0!important;border:1px solid var(--rv-border)!important;box-shadow:none!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header{background:var(--fb)!important;padding:9px 14px!important;border-radius:0!important;border-bottom:0!important;align-items:center!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header :is(.card-title,h2,h3){color:var(--fb-ink)!important;font-size:15px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header :is(.card-desc,.card-desc *,label,small,p,.muted):not(.btn):not(.btn *):not(.badge){color:var(--fb-sub)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header .btn{border-radius:2px!important;border-color:transparent!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header :is(.btn.primary,.btn.success){background:var(--fb-go)!important;color:var(--fb-go-ink)!important;border-color:var(--fb-go)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header :is(.btn.primary,.btn.success):hover:not(:disabled){background:var(--fb-go-h)!important;border-color:var(--fb-go-h)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header a:not(.btn){color:#fff!important;text-decoration:underline!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header code{background:rgba(255,255,255,.14)!important;color:#fff!important;border:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-content{padding:14px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .table-wrap{border-radius:0!important;border:1px solid var(--rv-border)!important;background:var(--rv-surface)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .table-wrap table th{background:var(--rv-th-bg)!important;color:var(--rv-ink)!important;border:1px solid var(--rv-border)!important;border-top:0!important;border-left:0!important;padding:8px 10px!important;border-radius:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .table-wrap table td{border:1px solid var(--rv-row-rule)!important;border-top:0!important;border-left:0!important;padding:7px 10px!important;border-radius:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .table-wrap table tr>:last-child{border-right:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .btn:not(.card-header .btn){border-radius:2px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .badge,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .od-pill,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .td-grp .td-seg-name{border-radius:2px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .icon-btn :is(svg,svg *){stroke:var(--rv-ink-2)!important;color:var(--rv-ink-2)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .switch-wrap .switch::after,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .switch-wrap .switch::before{background:#fff!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header .btn:disabled{background:transparent!important;color:var(--fb-sub)!important;border:1px solid var(--fb-sub)!important;opacity:1!important;cursor:not-allowed!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .a2x-strict span{color:var(--rv-ink)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header .a2x-left{color:var(--fb-sub)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .card>.card-header :is(.td-tile,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .td-tile *,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .switch-wrap:not(.a2x-strict) span){color:var(--rv-ink)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body :is(.cal-mode,.cal-mode button,.cal-chip,.cal-hero,.gd-ex,.td-seg-name,.gs.brf,.gs-s,.td-tile,.p2u-drop,.a2x-st,.a2x-rseg,.a2x-rseg button,.switch-wrap,.seg-tabs button,.sr-item){border-radius:2px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.content :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:2px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.content :is(#spChecks>div,.card-content>.row,#tab-gstr2b div){border-radius:2px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.content .cal-hero+*{border-radius:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.content [id$=calGrid],html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.content .cal-box,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body main.content .cal-wrap{border-radius:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #odRemind,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #odRemind .od-rm-b1,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #searchResults,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .search-results{border-radius:2px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .hdr-sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2322334a' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:12px!important}
+html.rv.rv-c.rv-d.dark:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body header.topbar .hdr-sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23d0dbeb' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E")!important}
+}
+</style>
+<style id="odFind">
+/* From Uiverse.io by Bodyhc - https://uiverse.io/Bodyhc/afraid-eel-42
+   MIT License, Copyright (c) Bodyhc (Abdullah Soliman)
+   The search bar at the top. Names scoped to #tdPoda; 300px wide and 36px high, with the height, corners and blue of the controls beside it (asked by the owner); the Go button inside and its slow grow on hover are as in the original. */
+@media screen{
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .search-shell .search-results{width:360px!important;right:auto!important;max-width:92vw!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdPoda{flex:0 1 300px!important;width:300px!important;max-width:300px!important;min-width:0!important;border:0!important;background:transparent!important;border-radius:2px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdPoda .search-box{position:relative!important;height:36px!important;min-height:0!important;max-height:36px!important;box-sizing:border-box!important;padding:0 66px 0 10px!important;border:1px solid var(--rv-border)!important;border-radius:2px!important;background:var(--rv-field)!important;box-shadow:none!important;overflow:visible!important}
+html.rv.rv-c.rv-d.dark:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdPoda .search-box{background:var(--rv-muted-bg)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdPoda .search-box:focus-within{outline:2px solid var(--rv-ring-solid)!important;outline-offset:1px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdPoda #globalSearch{border:none!important;background:transparent!important;border-radius:2px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdPoda .od-find-go{position:absolute!important;top:-1px!important;right:-1px!important;height:36px!important;min-height:0!important;margin:0!important;padding:10px 18px!important;border:none!important;border-radius:2px!important;background-color:var(--rv-primary)!important;color:var(--rv-on-primary)!important;font:inherit!important;font-size:14px!important;font-weight:700!important;line-height:16px!important;cursor:pointer!important;box-shadow:none!important;transition:.9s ease!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdPoda .od-find-go:hover{transform:scale(1.1)!important;color:var(--rv-on-primary)!important;background-color:var(--rv-primary-hover)!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdPoda .od-find-go:focus-visible{outline:2px solid var(--rv-ring-solid)!important;outline-offset:2px!important}
+}
+@media (prefers-reduced-motion:reduce){html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdPoda .od-find-go{transition:none!important}}
+</style>
 </body>
 </html>
