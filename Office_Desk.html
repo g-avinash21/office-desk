@@ -4969,7 +4969,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.22 · Updated on 22-12-2026 18:51 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.22 · Updated on 22-12-2026 19:01 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -18393,7 +18393,7 @@ function icrXlsx() {
 // (and again when the company, year or mode changes). "Download Excel" stays grey while anything is being read and
 // turns solid when all is done; if the books could not be read, clicking it tries Tally once more first.
 (() => { const tick = () => { const tab = ix$('tab-gabs'); if (!tab) return; const busy = !!(ga.running || ga.booksBusy || ga.connecting);
-    const has3 = Object.keys(ga.r3 || {}).length > 0, hasB = Object.keys(ga.books || {}).length > 0, full = hasB && !!(ga.booksAt || {}).full, key = [state.company, ga.trade, ga.fy, typeof gaMode === 'function' ? gaMode() : ''].join('|');
+    const own1 = typeof g3Own === 'function' && g3Own(), has3 = Object.keys(ga.r3 || {}).length > 0 || own1, hasB = Object.keys(ga.books || {}).length > 0, full = hasB && !!(ga.booksAt || {}).full, key = [state.company, ga.trade, ga.fy, typeof gaMode === 'function' ? gaMode() : ''].join('|');
     if (busy) ga._end = Date.now();
     if (has3 && !state.live && !ga.connecting && ga._connKey !== key && typeof connectTally === 'function') { ga._connKey = key; ga.connecting = true; Promise.resolve().then(() => connectTally(true)).catch(() => {}).finally(() => { ga.connecting = false; }); }
     if (has3 && state.live && !busy && ga._autoKey !== key) { ga._autoKey = key; ga._tries = 0; gaBooks(); }
@@ -19116,9 +19116,9 @@ async function g1Books() {
     const doc = await tdCollection('Voucher', TD_VCH_FETCH + ',Reference,PartyGSTIN', from, to), els = [...doc.querySelectorAll('VOUCHER')];
     const V = tdVchOf(doc).map((v, i) => ({ ...v, pg: (els[i].querySelector('PARTYGSTIN')?.textContent || '').trim().toUpperCase(), canc: /yes/i.test(els[i].querySelector('ISCANCELLED')?.textContent || '') }));
     G1.books = V.filter(v => !v.canc && (/sales|credit\s*note|debit\s*note/i.test(v.type)) && v.ents.some(e => cpCat(e.l) === 'sales')).map(v => {
-      const tx = -v.ents.filter(e => cpCat(e.l) === 'sales').reduce((s, e) => s + e.a, 0), tax = -v.ents.filter(e => cpCat(e.l) === 'duty' && /gst|tax|cess/i.test(e.l) && !/input|tds|tcs|apmc|market\s*cess/i.test(e.l)).reduce((s, e) => s + e.a, 0);
+      const tx = -v.ents.filter(e => cpCat(e.l) === 'sales').reduce((s, e) => s + e.a, 0), tax = -v.ents.filter(e => cpCat(e.l) === 'duty' && /gst|tax|cess/i.test(odFix(e.l)) && !/input|tds|tcs|apmc|market\s*cess/i.test(e.l)).reduce((s, e) => s + e.a, 0);
       const L = P2.led && P2.led.byName[String(v.party || '').toLowerCase()], g = v.pg || (L && L.g) || '';
-      const dut = re => -v.ents.filter(e => cpCat(e.l) === 'duty' && re.test(e.l) && !/input|tds|tcs/i.test(e.l)).reduce((s, e) => s + e.a, 0);
+      const dut = re => -v.ents.filter(e => cpCat(e.l) === 'duty' && re.test(odFix(e.l)) && !/input|tds|tcs/i.test(e.l)).reduce((s, e) => s + e.a, 0);
       return { m: v.date.slice(0, 7), no: v.vno, d: v.date, type: v.type, party: v.party, g, tx: g1N(tx), tax: g1N(tax), ig: g1N(dut(/igst|integrated/i)), cs: g1N(dut(/cgst|sgst|utgst|central|state\s*tax|union\s*territory/i)), cn: /credit\s*note/i.test(v.type) }; });
     G1.canc = V.filter(v => v.canc && /sales|credit\s*note|debit\s*note/i.test(v.type)).map(v => ({ no: v.vno, d: v.date, type: v.type, party: v.party }));
     st.textContent = `${G1.books.length} sales / note vouchers read.`; g1Match(); g1Render();
@@ -20023,15 +20023,15 @@ function grT2bBuild() { // books records from the Tally files, tied to the porta
 function gaSlip(S, ents, b, hd, isRc) { const base = ents.filter(e => /sales|purchase/i.test(tdPrimary(e.n) || '')); if (!base.length || S.length > 4000 || ents.some(e => isRc(e.n) || /\brcm\b|reverse\s*charge/i.test(odFix(e.n)))) return;
   const P = { i: 0, c: 0, s: 0, z: 0 }, X = { i: 0, l: 0 }; let un = false, v = 0; ents.forEach(e => { const h = hd(e.n); if (h) P[h] += e.a; });
   base.forEach(e => { v += e.a; if (odExempt(e.n)) return; const r = gaNameRate(e.n).r; if (r == null) { un = true; return; } const t = e.a * r / 100; if (/\bigst\b|inter\s*-?state/i.test(odFix(e.n))) X.i += t; else X.l += t; });
-  const A = Math.abs, loc = P.c + P.s, post = P.i + loc, exp = X.i + X.l, tol = Math.max(5, A(exp) * 0.003), led = [...new Set(base.map(e => e.n))].slice(0, 3).join(' + '), put = (w, t) => S.push({ ...b, w, t, led, v: tdR2(A(v)), p: tdR2(A(post)), x: tdR2(A(exp)) }), zero = /export|\bsez\b|\blut\b/i.test(led);
+  const A = Math.abs, loc = P.c + P.s, post = P.i + loc, exp = X.i + X.l, tol = Math.max(5, A(exp) * 0.003), led = [...new Set(base.map(e => e.n))].slice(0, 3).join(' + '), side = /sales/i.test(tdPrimary(base[0].n) || '') ? 'sales' : 'purchases', put = (w, t) => S.push({ ...b, w, t, side, led, v: tdR2(A(v)), p: tdR2(A(post)), x: tdR2(A(exp)) }), zero = /export|\bsez\b|\blut\b/i.test(led);
   if (A(P.c - P.s) > 1) return put('CGST and SGST are not equal', `CGST ${fmt(A(P.c))}, SGST ${fmt(A(P.s))}`);
   if (un) return; if (A(exp) < 1 && A(post) > 1) return put('GST charged on an exempt ledger', `GST ${fmt(A(post))}: is it the wrong ledger?`);
   if (A(exp) > 5 && A(post) < 1) return zero ? 0 : put('Taxable ledger but no GST on the bill', `should be about ${fmt(A(exp))}, or the ledger should be the exempt one`);
   if (A(post - exp) <= tol) { if (A(X.i - P.i) > tol) put(A(X.i) > A(P.i) ? 'IGST ledger, but CGST and SGST posted' : 'Local ledger, but IGST posted', `GST ${fmt(A(post))}`); return; }
   const br = base.length === 1 && v ? A(post / v * 100) : 0, near = [5, 12, 18, 28, 40, 3].find(r => A(br - r) < 0.15); put('GST does not match the rate in the ledger name', `posted ${fmt(A(post))}, at the ledger's rate ${fmt(A(exp))}${near ? `: this is ${near}%, wrong ledger` : ''}`); }
 // the list for the checks: one line a month for each kind of mistake, with the bills
-function gaSlipChecks(S, names) { const G = {}, dt = d => tdD(tdIso(d)); (S || []).forEach(x => { const k = x.k + '|' + x.w; (G[k] = G[k] || { k: x.k, w: x.w, L: [] }).L.push(x); });
-  const out = Object.values(G).sort((a, b) => a.k - b.k).map(g => ({ sev: 'review', m: GA_MON[g.k], src: 'slip', what: `Tally entry: ${g.w}`, detail: `${g.L.length} bill(s). ${g.L.slice().sort((a, b) => Math.abs(b.p - b.x) - Math.abs(a.p - a.x)).slice(0, 6).map(x => `No. ${x.no || '–'} of ${dt(x.d)}${x.party ? ', ' + x.party : ''} (${x.led}, value ${fmt(x.v)}): ${x.t}`).join(' | ')}${g.L.length > 6 ? ` | and ${g.L.length - 6} more` : ''}` }));
+function gaSlipChecks(S, names) { const G = {}, dt = d => tdD(tdIso(d)); (S || []).forEach(x => { const k = x.k + '|' + x.side + x.w; (G[k] = G[k] || { k: x.k, w: x.w, side: x.side, L: [] }).L.push(x); });
+  const out = Object.values(G).sort((a, b) => a.k - b.k).map(g => ({ sev: 'review', m: GA_MON[g.k], src: 'slip', what: `Tally entry (${g.side}): ${g.w}`, detail: `${g.L.length} bill(s). ${g.L.slice().sort((a, b) => Math.abs(b.p - b.x) - Math.abs(a.p - a.x)).slice(0, 6).map(x => `No. ${x.no || '–'} of ${dt(x.d)}${x.party ? ', ' + x.party : ''} (${x.led}, value ${fmt(x.v)}): ${x.t}`).join(' | ')}${g.L.length > 6 ? ` | and ${g.L.length - 6} more` : ''}` }));
   (names || []).forEach(n => { const f = odFix(n); if (f.toLowerCase() !== n.toLowerCase()) out.push({ sev: 'info', m: '–', src: 'slip', what: 'Ledger name spelt wrongly', detail: `"${n}" was read as "${f}". Correct the name in Tally (Alter ledger).` }); }); return out; }
 // why a working is not final yet: something not read, or the bills do not equal the Profit & Loss
 const gaDraft = () => !Object.keys(ga.books || {}).length ? '' : (ga.notRead || []).length ? `NOT READ: ${ga.notRead.slice(0, 3).join(', ')}` : (ga.untied || []).length ? `NOT TALLIED: ${ga.untied.slice(0, 2).join('; ')}` : ga.tallyStuck || ga.booksErr ? 'THE READING FROM TALLY DID NOT FINISH' : '';
@@ -25383,10 +25383,24 @@ function g3Data() {
   return { fy, label: `${fy}-${String((fy + 1) % 100).padStart(2, '0')}`, rows, any1: rows.some(r => r.r1) };
 }
 
-async function g3FetchBooks() {
-  if (!ga.fy && (Object.keys(G1.r1).length || Object.keys(G1.r3).length)) ga.fy = g3Data().label; // the year of the returns loaded here
-  const st = ix$('g3Status'); if (st) st.textContent = `Reading the books for FY ${ga.fy || tdFy().label} from Tally: one month at a time…`;
-  try { await gaBooks(); } catch (e) {} g3Render(); }
+// GSTR-1 loaded without the 3B: its year and name decide which books are read
+function g3Own() { if (Object.keys(ga.r3 || {}).length || !Object.keys(G1.r1 || {}).length) return false; const ks = Object.keys(G1.r1).sort(), n = {}; ks.forEach(k => { const [y, m] = k.split('-').map(Number), f = m >= 4 ? y : y - 1; n[f] = (n[f] || 0) + 1; }); const f = +Object.entries(n).sort((a, b) => b[1] - a[1])[0][0], l = `${f}-${String((f + 1) % 100).padStart(2, '0')}`; if (ga.fy !== l) ga.fy = l; if (G1.legal && ga.trade !== G1.legal) ga.trade = G1.legal; return true; }
+const g3Mix = () => { const a = String(ga.gstin || '').toUpperCase(), b = String(G1.gstin || '').toUpperCase(); return Object.keys(ga.r3 || {}).length && a.length === 15 && b.length === 15 && a !== b ? `THE GSTR-3B IS OF ${a} AND THE GSTR-1 OF ${b}` : ''; };
+const g3Draft = () => g3Mix() || gaDraft() || (state.live && !Object.keys(ga.books || {}).length ? 'THE BOOKS ARE NOT READ YET' : '');
+// why a month differs, worked out head by head: a total that agrees can still hide a wrong head or a wrong table
+function g3Why(D) { const out = [], H = [['ig', 'IGST'], ['cg', 'CGST'], ['sg', 'SGST'], ['ce', 'cess']], m2 = v => '₹' + fmt(Math.abs(tdR2(v))), big = v => Math.abs(v) > 1, end = `30-11-${D.fy + 1}`, open = new Date().toISOString().slice(0, 10) <= `${D.fy + 1}-11-30`, fix = (now, late) => open ? `${now} by ${end} (s.37(3) CGST Act).` : `The last date to change GSTR-1, ${end}, has passed (s.37(3) CGST Act): ${late}`;
+  const add = (m, k, t) => out.push({ m, k, t }), nm = { r1: 'GSTR-1', r3: 'GSTR-3B', bk: 'the books' };
+  const right = (r, hs, wrong3, wrong1, none) => { const eq = x => r.bk && hs.every(h => !big(r.bk[h] - r[x][h])); return eq('r1') && !eq('r3') ? `The books agree with GSTR-1, so GSTR-3B looks wrong. ${wrong3}` : eq('r3') && !eq('r1') ? `The books agree with GSTR-3B, so GSTR-1 looks wrong. ${wrong1}` : none; }; // the third source decides
+  D.rows.forEach(r => { [['r1', 'r3'], ['r1', 'bk']].forEach(([a, b]) => { const A = r[a], B = r[b]; if (!A || !B) return; const v = tdR2(A.v - B.v), g = tdR2(A.gst - B.gst), z = tdR2(A.ce - B.ce), t = tdR2(A.tx - B.tx), e = tdR2(A.ex - B.ex), two = `${nm[a]} and ${nm[b]}`;
+      if (!big(v) && big(t) && big(e)) add(r.m, two, `Total sales agree, but ${m2(t)} is ${t > 0 ? 'taxable' : 'exempt / nil'} in ${nm[a]} and ${t > 0 ? 'exempt / nil' : 'taxable'} in ${nm[b]}. ${b === 'bk' ? 'Check which is right: the bills, and the ledger used in Tally.' : right(r, ['tx', 'ex'], 'Shown in the wrong table of GSTR-3B; no tax effect if the tax agrees. Report it rightly in GSTR-9.', `Shown in the wrong table of GSTR-1. ${fix('Amend it', 'report it rightly in GSTR-9.')}`, 'Shown in the wrong table of one return. Report it rightly in GSTR-9.')}`);
+      if (!big(g) && (big(A.ig - B.ig) || big(A.cg - B.cg) || big(A.sg - B.sg))) add(r.m, two, `Total GST agrees, but the heads do not: ${H.slice(0, 3).filter(([h]) => big(A[h] - B[h])).map(([h, n]) => `${n} ${fmt(A[h])} against ${fmt(B[h])}`).join(', ')}. ${b === 'r3' ? right(r, ['ig', 'cg', 'sg'], 'If so, tax was paid under the wrong head: pay under the right one and claim refund of the other (s.77 CGST Act, s.19 IGST Act; no interest).', fix('If so, amend the GSTR-1', 'report the right heads in GSTR-9, and tell the buyer.'), 'Check the place of supply on the bills to see which return is wrong.') : 'Check the place of supply on the bills.'}`);
+      if (big(v) || big(g) || big(z)) { const T = tdR2(g + z), val = big(v) ? `Sales ${m2(v)} ${v > 0 ? 'more' : 'less'} in ${nm[a]}` : 'Sales agree', tax = big(T) ? `tax ${m2(T)} ${T > 0 ? 'more' : 'less'}` : '';
+        const what = b === 'r3' ? (T > 1 ? `Tax declared in GSTR-1 but not paid in GSTR-3B: pay it with interest (s.50 CGST Act); a DRC-01B can come (Rule 88C).` : T < -1 ? `GSTR-3B has tax that is not in GSTR-1: a bill may be missing there, and the buyer cannot take credit. ${fix('Add or amend it in a later GSTR-1', 'show it in GSTR-9; the tax is already paid in 3B.')}` : `No tax effect: exempt / nil sales left out of one return.`)
+          : (T > 1 ? 'A bill or debit note filed but not in Tally, or entered with less tax.' : T < -1 ? `Sales in Tally not filed in GSTR-1. ${fix('Add them in a later GSTR-1 and pay the tax in GSTR-3B', 'show them in GSTR-9 and pay any tax not paid, with interest, by DRC-03.')}` : 'No tax effect: check exempt / nil sales.');
+        add(r.m, two, `${val}${tax ? `, ${tax}` : ''}. ${what}`); } });
+    if (!r.r1 && (r.r3 || (r.bk && r.bk.v))) add(r.m, 'GSTR-1', 'GSTR-1 of this month is not loaded: nothing is compared.'); });
+  if (Object.keys(ga.books || {}).length) (ga.slipChk || []).filter(c => /\(sales\)/.test(c.what)).forEach(c => add(c.m, c.what.replace('Tally entry (sales): ', 'Tally: '), c.detail));
+  return out; }
 // GSTR-1 folder: every GSTR-1 PDF (and JSON / zip) in the folder and its sub-folders, like the 3B folder
 const g1IsFile = n => /\.(json|zip)$/i.test(n) || (/\.pdf$/i.test(n) && (/GSTR[-_ ]?1(?![0-9])|\bR1\b/i.test(n)));
 async function g1Walk(h, path = '', out = []) { for await (const [n, e] of h.entries()) { if (e.kind === 'directory') { if (path.split('/').length < 3) await g1Walk(e, path + n + '/', out); } else if (g1IsFile(n)) out.push(await e.getFile()); } return out; }
@@ -25401,24 +25415,26 @@ async function g1Folder() {
 function g3Render() {
   const host = ix$('g3Out'), st = ix$('g3Status'); if (!host) return; const D = g3Data();
   const n1 = D.rows.filter(r => r.r1).length, n3 = D.rows.filter(r => r.r3).length, nb = D.rows.filter(r => r.bk).length;
-  st.textContent = `FY ${D.label} · GSTR-3B ${n3} month(s) · GSTR-1 ${n1} · Books ${nb}${n1 ? '' : '; load the GSTR-1 PDFs (or JSON) for this year'}.`;
+  st.textContent = `FY ${D.label} · GSTR-3B ${n3} month(s) · GSTR-1 ${n1} · Books ${nb}${n1 ? '' : '; load the GSTR-1 PDFs (or JSON) for this year'}.${ga.running || ga.booksBusy ? ' Reading the books from Tally…' : g3Draft() ? ` ${g3Draft()}: do not use yet.` : ga.tied ? ' Books tallied with the Profit & Loss in every month.' : ''}`; const why = g3Why(D);
   if (!n1) { host.innerHTML = ''; return; }
   const c = v => `<td class="num">${v == null ? '<span class="muted">–</span>' : fmt(v)}</td>`, dd = (a, b) => a == null || b == null ? null : tdR2(a - b);
   const dc = v => v == null ? '<td class="num"><span class="muted">–</span></td>' : `<td class="num${Math.abs(v) > 1 ? ' g3-bad' : ' g3-ok'}">${Math.abs(v) > 1 ? fmt(v) : '✓'}</td>`;
   const T = { r3: {}, r1: {}, bk: {} }; D.rows.forEach(r => ['r3', 'r1', 'bk'].forEach(s => { if (r[s]) ['v', 'gst', 'ce'].forEach(h => T[s][h] = tdR2((T[s][h] || 0) + r[s][h])); }));
+  const split = r => r.r1 && [['r3'], ['bk']].map(([b]) => r[b] && ['tx', 'ex', 'ig', 'cg', 'sg'].some(h => Math.abs(r.r1[h] - r[b][h]) > 1));
   const line = (lab, r, cls = '') => `<tr${cls}><td>${lab}</td>${['v', 'gst', 'ce'].map(h => c(r.r1 && r.r1[h])).join('')}${['v', 'gst', 'ce'].map(h => dc(dd(r.r1 && r.r1[h], r.r3 && r.r3[h]))).join('')}${['v', 'gst', 'ce'].map(h => dc(dd(r.r1 && r.r1[h], r.bk && r.bk[h]))).join('')}</tr>`;
   const tot = { r3: Object.keys(T.r3).length ? T.r3 : null, r1: Object.keys(T.r1).length ? T.r1 : null, bk: Object.keys(T.bk).length ? T.bk : null };
   const sub = '<th class="num">Value</th><th class="num">GST</th><th class="num">Cess</th>';
   host.innerHTML = `<div class="table-wrap"><table class="g3-t"><thead>
     <tr><th rowspan="2">Month</th><th colspan="3" class="g3-g">GSTR-1 as filed</th><th colspan="3" class="g3-g g3-d">GSTR-1 − 3B</th><th colspan="3" class="g3-g g3-d">GSTR-1 − Books</th></tr>
     <tr>${sub.repeat(3)}</tr></thead><tbody>
-    ${D.rows.map(r => line(r.m, r)).join('')}${line('Total', tot, ' class="g3-tot"')}</tbody></table></div>
-    <p class="muted" style="font-size:12px;margin-top:8px">Sales value = taxable + exempt / nil / non-GST. GSTR-1 = "Total Liability" of the filed GSTR-1 (reverse charge left out) plus table 8. GST = IGST + CGST + SGST. ✓ = agrees within ₹1;: = that return or the books not loaded. The Excel shows all three side by side.</p>`;
+    ${D.rows.map(r => { const w = split(r) || [], ok = b => r[b] && ['v', 'gst', 'ce'].every(h => Math.abs(r.r1[h] - r[b][h]) <= 1); return line(r.m + ((w[0] && ok('r3')) || (w[1] && ok('bk')) ? ' <span class="badge b-warning" title="The totals agree, but not the heads or the taxable / exempt split">see below</span>' : ''), r); }).join('')}${line('Total', tot, ' class="g3-tot"')}</tbody></table></div>
+    <p class="muted" style="font-size:12px;margin-top:8px">Sales value = taxable + exempt / nil / non-GST. GSTR-1 = "Total Liability" of the filed GSTR-1 (reverse charge left out) plus table 8. GST = IGST + CGST + SGST. ✓ = agrees within ₹1; – = that return or the books not loaded. The Excel shows all three side by side.</p>${why.length ? `<h3 style="margin:18px 0 8px;font-size:15px">Why they differ, and what to do (${why.length})</h3><div class="table-wrap"><table><thead><tr><th>Month</th><th>Between</th><th>Reason</th></tr></thead><tbody>${why.map(w => `<tr><td>${tdH(w.m)}</td><td>${tdH(w.k)}</td><td style="min-width:420px">${tdH(w.t)}</td></tr>`).join('')}</tbody></table></div>` : '<p style="margin-top:12px"><b>All loaded months agree, head by head.</b></p>'}`;
 }
 
 // ---- Excel: one sheet ----
-function g3Xlsx() {
-  const D = g3Data(); if (!D.any1) return toast('Load the GSTR-1 PDFs (or JSON) first.', 'warn');
+async function g3Xlsx() {
+  if (state.live && !ga.running && !ga.booksBusy) { try { await gaBooks(true); } catch (e) {} } // read again only if something changed in Tally
+  const D = g3Data(), why = g3Why(D), draft = g3Draft(); if (!D.any1) return toast('Load the GSTR-1 PDFs (or JSON) first.', 'warn');
   const X = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])), col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
   const who = String(ga.trade || G1.legal || state.company || 'CLIENT').toUpperCase(), gstin = ga.gstin || G1.gstin || '';
   // styles: 1 title · 2 subtitle · 3 group head · 4 sub head · 5 month · 6 money · 7 money (band) · 8 diff · 9 diff (band) · 10 total label · 11 total money · 12 total diff · 13 section · 14 note · 15 month (band) · 16 head label left · 17 diff group head
@@ -25456,7 +25472,7 @@ function g3Xlsx() {
 <dxfs count="2"><dxf><font><b/><color rgb="FFB91C1C"/></font><fill><patternFill patternType="solid"><bgColor rgb="FFFEE2E2"/></patternFill></fill></dxf><dxf><font><color rgb="FF15803D"/></font></dxf></dxfs></styleSheet>`;
   const rows = [], merges = [], cell = (s, v, f) => ({ s, v, f });
   const S = ['r3', 'r1', 'bk'], H = ['v', 'gst', 'ce'];
-  rows.push([cell(1, `GSTR-3B vs GSTR-1 vs BOOKS: ${who}`)], [cell(2, `${gstin ? 'GSTIN ' + gstin + '  ·  ' : ''}FY ${D.label}  ·  Outward supplies  ·  Books: ${(ga.booksAt || {}).company || state.company || 'not fetched'}  ·  Made ${tdD(spIso(new Date()))}`)], []);
+  rows.push([cell(1, `${draft ? `DRAFT, DO NOT USE: ${draft} · ` : ''}GSTR-3B vs GSTR-1 vs BOOKS: ${who}`)], [cell(2, `${gstin ? 'GSTIN ' + gstin + '  ·  ' : ''}FY ${D.label}  ·  Outward supplies  ·  Books: ${(ga.booksAt || {}).company || state.company || 'not read'}${ga.tied ? ' (bills tallied with the Profit & Loss)' : ''}  ·  Made ${tdD(spIso(new Date()))} with Office Desk version ${odStamp() || 'not known'}`)], []);
   merges.push('A1:P1', 'A2:P2');
   // header rows 4–5
   const g4 = [cell(3, 'MONTH')]; [['SALES VALUE', 1], ['GST  (IGST + CGST + SGST)', 4], ['CESS', 7]].forEach(([t, a]) => { g4[a] = cell(3, t); g4[a + 1] = cell(3, ''); g4[a + 2] = cell(3, ''); merges.push(`${col(a)}4:${col(a + 2)}4`); });
@@ -25502,7 +25518,11 @@ function g3Xlsx() {
       rows.push([cell(band ? 15 : 5, r.m.toUpperCase()), v(o && o.tx), v(o && o.ex), v(o && o.ig), v(o && o.cg), v(o && o.sg), v(o && o.ce), cell(band ? 7 : 6, null, `IF(COUNT(D${rn},E${rn},F${rn},G${rn})=0,"",D${rn}+E${rn}+F${rn}+G${rn})`)]); });
     const tr = rows.length + 1; rows.push([cell(10, 'TOTAL'), ...['B', 'C', 'D', 'E', 'F', 'G', 'H'].map(x => cell(11, null, `IF(COUNT(${x}${f0}:${x}${tr - 1})=0,"",SUM(${x}${f0}:${x}${tr - 1}))`))]);
     rows.push([]); });
-  const sd = rows.map((r, i) => `<row r="${i + 1}"${i === 0 ? ' ht="24" customHeight="1"' : i === 3 ? ' ht="20" customHeight="1"' : i === 4 ? ' ht="18" customHeight="1"' : i === rows.length - 1 ? ' ht="30" customHeight="1"' : ''}>${(r || []).map((c, j) => { if (!c) return ''; const ref = col(j) + (i + 1);
+  // reasons, under the source blocks so that no formula moves
+  const wide = new Set(); rows.push([cell(13, `WHY THEY DIFFER, AND WHAT TO DO (${why.length})`)]); if (!why.length) rows.push([cell(5, 'All loaded months agree, head by head.')]); else { rows.push([cell(4, 'MONTH'), cell(4, 'BETWEEN'), cell(4, ''), cell(4, 'REASON')]); merges.push(`B${rows.length}:C${rows.length}`, `D${rows.length}:P${rows.length}`);
+    why.forEach(w => { rows.push([cell(5, w.m), cell(14, w.k), cell(14, ''), cell(14, w.t)]); const n = rows.length; merges.push(`B${n}:C${n}`, `D${n}:P${n}`); wide.add(n + '|' + Math.max(1, Math.ceil(w.t.length / 170))); }); }
+  const tall = Object.fromEntries([...wide].map(x => x.split('|').map(Number)));
+  const sd = rows.map((r, i) => `<row r="${i + 1}"${i === 0 ? ' ht="24" customHeight="1"' : i === 3 ? ' ht="20" customHeight="1"' : i === 4 ? ' ht="18" customHeight="1"' : tall[i + 1] ? ` ht="${Math.max(26, tall[i + 1] * 13)}" customHeight="1"` : ''}>${(r || []).map((c, j) => { if (!c) return ''; const ref = col(j) + (i + 1);
     if (c.f) return `<c r="${ref}" s="${c.s}"><f>${X(c.f)}</f></c>`;
     if (typeof c.v === 'number' && isFinite(c.v)) return `<c r="${ref}" s="${c.s}"><v>${c.v}</v></c>`;
     if (c.v == null || c.v === '') return `<c r="${ref}" s="${c.s}"/>`;
@@ -25522,7 +25542,7 @@ ${cf(`K${r0}:P${rT}`, 1)}${cf(`E${h0}:F${ht}`, 2)}
     ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${name}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">'${name}'!$4:$5</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
     ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
     ['xl/styles.xml', styles], ['xl/worksheets/sheet1.xml', sheet]]);
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `3B_vs_GSTR1_vs_Books_${who.replace(/[^\w]+/g, '_')}_${D.label}.xlsx`; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); if (draft) toast(`Draft only: ${draft}`, 'bad'); a.download = `${draft ? 'DRAFT_' : ''}3B_vs_GSTR1_vs_Books_${who.replace(/[^\w]+/g, '_')}_${D.label}.xlsx`; a.click();
 }
 
 // the card sits under "3 · 3B vs Books/Tally" on the GST Abstract screen
@@ -25530,7 +25550,7 @@ ${cf(`K${r0}:P${rT}`, 1)}${cf(`E${h0}:F${ht}`, 2)}
     host.innerHTML = `<div class="card" id="g3Card"><div class="card-header"><div><h2 class="card-title">GSTR-3B vs GSTR-1 vs Tally</h2>
       <p class="card-desc">Open the client's GSTR-1 and GSTR-3B folders (sub-folders too; you can also drop the PDFs here). The books are read from Tally by themselves, as on the GST Abstract screen.</p></div>
       <div class="toolbar"><button class="btn primary sm" onclick="g1Folder()">Open GSTR-1 folder</button><button class="btn sm" onclick="gaPick()">Open GSTR-3B folder</button><button class="btn success sm" id="g3Dl" onclick="g3Xlsx()">Download Excel</button></div></div>
-      <div class="card-content"><div id="g3Status" class="muted" style="font-size:12.5px;min-height:18px"></div><div id="g3Out"></div></div></div>`;
+      <div class="card-content"><div id="g3Status" class="muted" style="font-size:12.5px;min-height:18px"></div><div id="g3Out" style="margin-top:12px"></div></div></div>`;
     const el = ix$('g3Card'); el.addEventListener('dragover', e => e.preventDefault()); el.addEventListener('drop', e => { e.preventDefault(); g1Files(e.dataTransfer.files); });
     g3Render(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 60)) : setTimeout(go, 60);
@@ -25539,9 +25559,9 @@ ${cf(`K${r0}:P${rT}`, 1)}${cf(`E${h0}:F${ht}`, 2)}
 
 // "Download Excel" stays grey while anything is being read (GSTR-1 files, 3B folder, books from Tally), like the GST Abstract
 (() => { const tick = () => { const dl = ix$('g3Dl'); if (!dl) return; const D = Object.keys(G1.r1).length, has3 = Object.keys(ga.r3 || {}).length || Object.keys(G1.r3 || {}).length;
-    const tb = !!(ga.running || ga.booksBusy || ga.connecting), busy = !!G1.reading || tb, done = D > 0 && !busy;
+    const tb = !!(ga.running || ga.booksBusy || ga.connecting), busy = !!G1.reading || tb, wait = state.live && !Object.keys(ga.books || {}).length && !ga.wrongCo && !ga.noRetry && (ga._tries || 0) < 3, done = D > 0 && !busy && !wait; if (ga._g3b !== undefined && ga._g3b !== (busy ? 1 : 0)) { try { g3Render(); } catch (e) {} } ga._g3b = busy ? 1 : 0; // the line above the table follows the reading
     dl.disabled = !done; dl.style.opacity = done ? '' : '.45'; dl.style.cursor = done ? '' : 'not-allowed'; dl.className = done ? 'btn primary sm' : 'btn success sm';
-    dl.textContent = G1.reading ? `Loading Excel… ${G1.pct || 0}%` : ga.connecting ? 'Loading Excel… connecting to Tally' : tb ? `Loading Excel… ${ga.pct || 0}%` : 'Download Excel';
+    dl.textContent = G1.reading ? `Loading Excel… ${G1.pct || 0}%` : ga.connecting ? 'Loading Excel… connecting to Tally' : tb ? `Loading Excel… ${ga.pct || 0}%` : D && wait ? 'Download Excel (waiting for Tally)' : 'Download Excel';
     dl.title = !D ? 'Open the GSTR-1 folder first' : busy ? 'The Excel is ready once everything is read' : !has3 ? 'No GSTR-3B loaded: the Excel will have GSTR-1 and books only' : ''; };
   setInterval(tick, 400); })();
 

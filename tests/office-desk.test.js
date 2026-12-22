@@ -310,3 +310,12 @@ test('GST words misspelt by the staff are read right, and genuine words are left
 test('VERSION.txt carries the same stamp as the page, so an old copy can be told', () => {
   const v = require('fs').readFileSync(require('path').join(__dirname, '..', 'VERSION.txt'), 'utf8').trim(), m = HTML.match(/Updated on (\d\d-\d\d-\d{4} \d\d:\d\d) IST/); assert.equal(v, m[1]);
 });
+
+test('3B vs GSTR-1 vs books: a total that agrees does not hide a wrong head or a wrong table', () => {
+  const a = HTML.indexOf('function g3Why('), box = { tdR2: n => Math.round(n * 100) / 100, fmt: n => String(n), ga: { books: {} } }; vm.createContext(box); vm.runInContext(HTML.slice(a, HTML.indexOf('\n  return out; }', a) + 16), box);
+  const o = (tx, ex, ig, cg) => ({ tx, ex, v: tx + ex, ig, cg, sg: cg, ce: 0, gst: ig + 2 * cg }), run = r => box.g3Why({ fy: 2025, rows: [{ m: 'July', ...r }] }).map(w => w.t);
+  assert.equal(run({ r1: o(100, 50, 0, 9), r3: o(100, 50, 0, 9), bk: o(100, 50, 0, 9) }).length, 0);
+  assert.match(run({ r1: o(100, 50, 0, 9), r3: o(150, 0, 0, 9), bk: o(100, 50, 0, 9) })[0], /books agree with GSTR-1, so GSTR-3B looks wrong/);
+  assert.match(run({ r1: o(100, 0, 18, 0), r3: o(100, 0, 0, 9), bk: o(100, 0, 0, 9) })[0], /so GSTR-1 looks wrong/);
+  assert.match(run({ r1: o(200, 0, 0, 18), r3: o(100, 0, 0, 9) })[0], /s\.50 CGST Act/);
+});
