@@ -1,4 +1,9 @@
 pages/*.gz
 *.exe
+*.msi
+*.sha256
+*.wixpdb
+msi.log
+notes.md
 rsrc_*.syso
 Desk

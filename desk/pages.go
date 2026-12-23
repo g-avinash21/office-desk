@@ -46,10 +46,9 @@ func deskBy(slug string) *desk {
 }
 
 var (
-	pageMu    sync.Mutex
-	pageCache = map[string][]byte{} // ready to send, gzip
-	state     = map[string]string{} // slug -> Last-Modified of the page kept on this PC
-	stampRe   = regexp.MustCompile(`(?:Updated on|Last updated|updated|BUILD = ')[^0-9<]{0,12}(\d{1,2}[- ][0-9A-Za-z]{2,9}[- ]\d{4}(?:[ ,·]{1,3}\d{2}:\d{2})?)`)
+	pageMu  sync.Mutex
+	state   = map[string]string{} // slug -> Last-Modified of the page kept on this PC; "ready:" and "stamp:" what was prepared from it
+	stampRe = regexp.MustCompile(`(?:Updated on|Last updated|updated|BUILD = ')[^0-9<]{0,12}(\d{1,2}[- ][0-9A-Za-z]{2,9}[- ]\d{4}(?:[ ,·]{1,3}\d{2}:\d{2})?)`)
 )
 
 func dataDir() string {
@@ -119,40 +118,115 @@ func fit(d *desk, p []byte) []byte {
 }
 
 func page(d *desk) ([]byte, error) {
-	pageMu.Lock()
-	defer pageMu.Unlock()
-	if b := pageCache[d.Slug]; b != nil {
-		return b, nil
-	}
 	p, err := rawPage(d)
 	if err != nil {
 		return nil, err
 	}
-	b := gz(fit(d, p))
-	pageCache[d.Slug] = b
-	return b, nil
+	return gz(fit(d, p)), nil
 }
+
+func loadState() { // with pageMu held
+	if b, e := os.ReadFile(stateFile()); e == nil {
+		json.Unmarshal(b, &state)
+	}
+}
+
+func saveState() {
+	b, _ := json.Marshal(state)
+	os.WriteFile(stateFile(), b, 0o644)
+}
+
+// ready: the page as this Desk serves it, prepared once and kept on the disk. "" when it could not be written.
+func ready(d *desk) string {
+	pageMu.Lock()
+	defer pageMu.Unlock()
+	loadState()
+	f, want := filepath.Join(dataDir(), d.Slug+".ready.html.gz"), pageID(d)
+	if _, err := os.Stat(f); err == nil && state["ready:"+d.Slug] == want && haveLibs(d) {
+		return f
+	}
+	defer giveBack()
+	p, err := rawPage(d)
+	if err != nil {
+		return ""
+	}
+	p, libs, err := lighten(fit(d, p))
+	if err != nil {
+		return ""
+	}
+	b := gz(p)
+	if os.WriteFile(f+".new", b, 0o644) != nil || os.Rename(f+".new", f) != nil {
+		return ""
+	}
+	state["ready:"+d.Slug], state["libs:"+d.Slug] = want, strings.Join(libs, " ")
+	saveState()
+	tidyLibs()
+	return f
+}
+
+func haveLibs(d *desk) bool {
+	for _, n := range strings.Fields(state["libs:"+d.Slug]) {
+		if _, err := os.Stat(filepath.Join(libDir(), n+".gz")); err != nil {
+			return false
+		}
+	}
+	return true
+}
+
+func pageID(d *desk) string { return version + " " + buildTime + " " + state[d.Slug] }
 
 func stamp(d *desk) string {
 	p, err := rawPage(d)
 	if err != nil {
 		return ""
 	}
-	m := stampRe.FindAllSubmatch(p, -1)
-	if len(m) == 0 {
-		return ""
+	last := ""
+	for _, w := range []string{"pdated", "BUILD = '"} { // look only near these words: a page has up to 18 million letters
+		for i := 0; ; {
+			k := bytes.Index(p[i:], []byte(w))
+			if k < 0 {
+				break
+			}
+			i += k
+			if m := stampRe.FindSubmatch(p[max(0, i-6):min(len(p), i+70)]); m != nil {
+				last = string(m[1])
+			}
+			i += len(w)
+		}
+		if last != "" {
+			break
+		}
 	}
-	return string(m[len(m)-1][1])
+	return indian(last)
 }
 
-var stamps sync.Map
-
-func stampOf(d *desk) string {
-	if v, ok := stamps.Load(d.Slug); ok {
-		return v.(string)
+// indian: "23 Dec 2026" as 23-12-2026; the time, when given, is left off
+func indian(s string) string {
+	f := regexp.MustCompile(`^(\d{1,2})[- ]([0-9A-Za-z]+)[- ](\d{4})`).FindStringSubmatch(s)
+	if f == nil {
+		return s
 	}
+	for _, l := range []string{"2-1-2006", "2-Jan-2006", "2-January-2006"} {
+		if t, err := time.Parse(l, f[1]+"-"+f[2]+"-"+f[3]); err == nil {
+			return t.Format("02-01-2006")
+		}
+	}
+	return f[0]
+}
+
+// stampOf: worked out once for each page, then remembered on this PC
+func stampOf(d *desk) string {
+	pageMu.Lock()
+	defer pageMu.Unlock()
+	loadState()
+	id := pageID(d) + "|"
+	if v := state["stamp:"+d.Slug]; strings.HasPrefix(v, id) {
+		return v[len(id):]
+	}
+	defer giveBack()
 	s := stamp(d)
-	stamps.Store(d.Slug, s)
+	state["stamp:"+d.Slug] = id + s
+	saveState()
 	return s
 }
 
@@ -161,9 +235,7 @@ var web = &http.Client{Timeout: 90 * time.Second}
 // updatePages fetches a page only when the website has a newer one than the page in use. Nothing is sent.
 func updatePages() (n int, err error) {
 	pageMu.Lock()
-	if b, e := os.ReadFile(stateFile()); e == nil {
-		json.Unmarshal(b, &state)
-	}
+	loadState()
 	pageMu.Unlock()
 	built, _ := time.Parse(time.RFC3339, buildTime)
 	for i := range desks {
@@ -210,11 +282,8 @@ func updatePages() (n int, err error) {
 		}
 		pageMu.Lock()
 		state[d.Slug] = lm
-		delete(pageCache, d.Slug)
-		b, _ := json.Marshal(state)
-		os.WriteFile(stateFile(), b, 0o644)
+		saveState()
 		pageMu.Unlock()
-		stamps.Delete(d.Slug)
 		n++
 	}
 	if r, e := web.Get(site + "office-desk/desk/VERSION"); e == nil {
@@ -245,22 +314,26 @@ func fetch(u string, max int64) ([]byte, error) {
 
 // updateSelf: one press on "Update Desk". The file must match the fingerprint published beside it by the GitHub build.
 func updateSelf() error {
-	sum, err := fetch(release+"Desk.exe.sha256", 200)
+	name, start, put := "Desk.exe", "MZ", swapExe
+	if installed() {
+		name, start, put = "Desk.msi", "\xD0\xCF\x11\xE0", runInstaller
+	}
+	sum, err := fetch(release+name+".sha256", 200)
 	if err != nil {
 		return err
 	}
-	b, err := fetch(release+"Desk.exe", 200<<20)
+	b, err := fetch(release+name, 200<<20)
 	if err != nil {
 		return err
 	}
-	if !matches(b, string(sum)) {
-		return errors.New("the new Desk.exe did not come through whole. The present one stays; try again")
+	if !matches(b, start, string(sum)) {
+		return errors.New("the new Desk did not come through whole. The present one stays; try again")
 	}
-	return swapExe(b) // the new one asks this one to close
+	return put(b)
 }
 
-func matches(b []byte, sum string) bool {
+func matches(b []byte, start, sum string) bool {
 	h := sha256.Sum256(b)
 	f := strings.Fields(sum)
-	return len(f) > 0 && len(b) > 1<<20 && string(b[:2]) == "MZ" && strings.EqualFold(f[0], hex.EncodeToString(h[:]))
+	return len(f) > 0 && len(b) > 1<<20 && strings.HasPrefix(string(b[:8]), start) && strings.EqualFold(f[0], hex.EncodeToString(h[:]))
 }

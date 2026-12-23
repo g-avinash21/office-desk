@@ -7,14 +7,27 @@
 Offline, single-file workbench for a CA office on TallyPrime: bank statements to Tally, bank reconciliation, suspense clearing, GST abstract (GSTR-3B vs books), GSTR-2A / 2B to Tally with reconciliation, supplier letters, purchases not in GSTR-2A (180 days), TDS (Income-tax Act 2025), PDF tools and a compliance health check. Concept by Avinash G.
 
 
-## Desk.exe: all four desks in one program (Windows)
+## Desk: all four desks in one program (Windows)
 
-[Download Desk.exe](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.exe) and open it. Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk open from one screen and work offline. The connection to TallyPrime is inside: no .bat file, and Chrome does not ask to connect.
+[Download Desk.msi](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.msi) and open it: it installs for this Windows user (no administrator needed), adds an icon and moves the old Desk .bat files to the Recycle Bin. Remove it in Windows Settings, Apps. ([Desk.exe](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.exe) runs without installing.) Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk open from one screen and work offline. The connection to TallyPrime is inside: no .bat file, and Chrome does not ask to connect.
 
 - It answers only this PC (`127.0.0.1:9190`). Other websites are refused. Tally data is not sent anywhere.
 - When online it takes newer pages of the four desks from this website. Nothing is sent.
 - It is not signed with a paid certificate, so Windows may show "Windows protected your PC": More info, Run anyway. The source is in `desk/`; GitHub builds the file, tests it on Windows and prints its SHA-256 on the [release page](https://github.com/g-avinash21/office-desk/releases).
-- "Keep it" on its screen copies it to `%LOCALAPPDATA%\Desk`, adds a Desktop icon and starts it with Windows, for this Windows user only. It also moves the old Office, Tally, Fin and ITC Desk .bat files to the Recycle Bin. "Take it off" undoes this.
+- With Desk.exe alone, "Keep it" on its screen copies it to `%LOCALAPPDATA%\Desk` and adds a Desktop icon, for this Windows user only. It also moves the old Office, Tally, Fin and ITC Desk .bat files to the Recycle Bin. "Take it off" undoes this.
+- It does not start with Windows unless you turn that on. When its last window has been closed for 30 minutes it closes by itself.
+- "Old .bat files: Find them" lists every old .bat file of these tools on this PC. Only the ticked ones go, to the Recycle Bin. Other .bat files are never touched.
+
+### The Tally engine (`desk/engine.go`)
+
+All four desks ask TallyPrime through one engine, one question at a time.
+
+- **Tally is not held up.** After a heavy question Tally gets a short rest. A question whose window was closed is dropped. When Tally stops answering, the engine first knocks and does not pile up questions.
+- **Vouchers already read are used again only with proof.** Tally is asked for the id and version number of every voucher the question covers, and for its counter of masters. One voucher added, altered or deleted, and everything asked is read afresh. Tally's own counters do not move when a voucher is deleted, so they are never trusted alone.
+- **It checks itself.** An answer is kept only if it holds as many vouchers as the proof. Kept answers are compared with a full fresh reading from time to time; one difference and the engine stops reusing until Desk is started again.
+- Kept answers stay on this PC (`%LOCALAPPDATA%\Desk\engine`), 45 days and 300 MB at most, and go when Desk is removed.
+- What it is doing: http://127.0.0.1:9190/desk/engine. Tests: `cd desk && go test .`
+- Methods learnt from [tally-database-loader](https://github.com/dhananjay1405/tally-database-loader) (MIT), [TallyConnector](https://github.com/Accounting-Companion/TallyConnector), [singleflight](https://github.com/golang/sync), [groupcache](https://github.com/golang/groupcache), [gobreaker](https://github.com/sony/gobreaker) and [httpcache](https://github.com/gregjones/httpcache). No code was copied.
 
 ## How it connects to TallyPrime
 
