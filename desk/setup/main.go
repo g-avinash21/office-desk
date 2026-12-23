@@ -50,6 +50,8 @@ var (
 	deskFile = filepath.Join(os.Getenv("LOCALAPPDATA"), "Desk", "Desk.exe")
 )
 
+var heard func(string) // used by the test only
+
 const wmTodo = 0x8000 + 1
 
 // ui runs f on the thread of the window
@@ -232,6 +234,10 @@ func message(t string) {
 		if !busy {
 			busy = true
 			go install(w)
+		}
+	case "heard":
+		if heard != nil {
+			heard(w.Text)
 		}
 	case "open":
 		exec.Command(deskFile).Start()

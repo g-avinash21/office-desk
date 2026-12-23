@@ -34,7 +34,7 @@ jobs:
       - name: Make Desk Setup and the Store package
         run: |
           cp Desk.msi web/office-desk.svg web/itc-desk.svg web/gstr-9-desk.svg web/fin-desk.svg web/manrope-500.woff2 web/manrope-600.woff2 web/manrope-700.woff2 setup/assets/
-          (cd setup && go run github.com/tc-hib/go-winres@v0.3.3 make --in winres.json --arch amd64 --product-version "$V.0" --file-version "$V.0" && GOFLAGS=-mod=mod go vet . && GOFLAGS=-mod=mod CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$V" -o ../Desk-Setup.exe .)
+          (cd setup && go run github.com/tc-hib/go-winres@v0.3.3 make --in winres.json --arch amd64 --product-version "$V.0" --file-version "$V.0" && GOFLAGS=-mod=mod go vet . && GOFLAGS=-mod=mod CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$V" -o ../Desk-Setup.exe . && GOFLAGS=-mod=mod CGO_ENABLED=0 go build -tags hook -ldflags "-H windowsgui -X main.version=$V" -o test.exe .)
           sha256sum Desk-Setup.exe | tee Desk-Setup.exe.sha256
           python store/make.py
           KIT=$(ls -d "/c/Program Files (x86)/Windows Kits/10/bin/"10.*/x64/makeappx.exe | sort -V | tail -1); MSYS_NO_PATHCONV=1 "$KIT" pack /o /d store/out /p Desk.msix; ls -l Desk-Setup.exe Desk.msix
