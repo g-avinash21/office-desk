@@ -41,11 +41,11 @@ jobs:
       - name: Try it on Windows
         shell: powershell
         run: |
+          ./smoke-setup.ps1 $env:V
+          ./smoke-store.ps1 $env:V
           ./smoke.ps1
           ./smoke-msi.ps1 $env:V
           ./smoke-ui.ps1
-          ./smoke-setup.ps1 $env:V
-          ./smoke-store.ps1 $env:V
       - uses: actions/upload-artifact@v4
         with: { name: Desk, path: 'desk/Desk*.*' }
       - name: Publish, once for each version

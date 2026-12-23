@@ -9,11 +9,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"sync"
@@ -210,6 +212,7 @@ func message(t string) {
 	if json.Unmarshal([]byte(t), &w) != nil {
 		return
 	}
+	log.Println("asked:", w.Do)
 	switch w.Do {
 	case "hello":
 		tell(state())
@@ -298,7 +301,13 @@ func plain() {
 
 func main() {
 	runtime.LockOSThread()
-	if v, err := webviewloader.GetInstalledVersion(); err != nil || v == "" {
+	if f, err := os.Create(filepath.Join(os.TempDir(), "Desk Setup window.log")); err == nil { // what went wrong, should the window fail
+		log.SetOutput(f)
+		debug.SetCrashOutput(f, debug.CrashOptions{})
+	}
+	v, err := webviewloader.GetInstalledVersion()
+	log.Println("WebView2", v, err)
+	if err != nil || v == "" {
 		plain()
 		return
 	}
@@ -326,6 +335,7 @@ func main() {
 		plain()
 		return
 	}
+	log.Println("window ready")
 	page = p
 	if s, err := p.GetSettings(); err == nil {
 		s.PutAreDefaultContextMenusEnabled(false)
