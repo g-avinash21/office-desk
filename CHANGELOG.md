@@ -4,6 +4,36 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### Financial statements: a gap is never silent
+- If the Balance Sheet does not tally, or a ledger such as Suspense has no note, the statement, the PDF and the Excel now say so in red, with the amount and the ledger names. Earlier this showed only in a check that folds away.
+
+### ₹ in place of Rs
+- Financial statements show ₹, ₹ thousand or ₹ lakh on screen, in the PDF and in the Excel. Amounts in words ("Rupees Two Lakh … Only") stay in words.
+
+### Every PDF in the new design
+- The same look as the screens: a yellow bar beside the title, graphite heads, light grey totals. The handbook has a contents page and a table of steps for each screen. Letters to suppliers stay plain black.
+
+### Every Excel in the new design
+- All Excel files share one look: graphite heads, light grey totals with a dark line above, thin grey lines, Calibri. Yellow marks only the cells to fill in; green, amber and red mark status. Six different styles are gone.
+- Plain tables now have a proper head that stays in view, and print on the width of one page.
+- Compared with the earlier files cell by cell: every value, formula and number format is the same.
+- Fixed: in "Download Excel" of a screen's tables, columns such as Age (days), Rate and Date are no longer added up in the Total line.
+
+### Bottom bar follows the screen
+- It shows only the buttons that do something on that screen at that moment. Clear and Download Excel come once something is loaded, a posting button once there is something to post, and Push history or Undo once something was posted.
+- The Guide has one button, Download handbook (PDF), in place of an Excel of the guide.
+
+### Month close taken out of the menu
+- The Month close tab, its guide entry and the "See all clients" links are gone. Home still shows the eight steps of the company that is open.
+- With no company open, the dark strip on Home is one thin line.
+
+### GSTR-3B against books: With inventory
+- Fixed: in "With inventory", a sales or purchase ledger with "IGST" or "Cess" in its name (such as "IGST Purchase @ 18%" or "Sales @ 28% + Cess") was counted as tax, which overstated ITC and cess. The Tally group of the ledger now decides, not the words in its name.
+- Fixed: in the same mode, sales and purchases posted to an exempt ledger are shown as exempt, also when the name is misspelt ("Exemted", "Examted").
+- Fixed: in the same mode, a bill that comes from Tally with both its ledger line and its item lines now uses the GST rate of each item. Earlier its exempt items were shown as taxable. The tax was right.
+- "Accounting vouchers only": figures not changed. It now says when the ledgers carry no GST rate and "With inventory" should be chosen.
+- Fixed: on GSTR-2A to Tally, the last word of "Rounding for Tally" (ROUNDUP) came out of its box.
+
 ### Only what the work needs on each screen
 - Purchases (GSTR-2B) now shows two parts only: GSTR-2B to Tally, and Letters to suppliers. The letters open by themselves once Tally is read in full and a supplier has to be written to.
 - The other parts (reconciliation, mistakes in Tally, ITC for GSTR-3B, ITC flag check, 180-day follow-up, by supplier, ITC register, settings, ledgers) wait under a "More" button in the headline. Tick one to show it; the tick is kept in this browser. A step of the month that leads to a hidden part still opens it, a red dot on "More" says mistakes were found, and a bill flagged "ineligible for ITC" shows by itself.

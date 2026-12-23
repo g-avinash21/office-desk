@@ -330,3 +330,10 @@ test('Example data stays off unless the address asks for it', () => {
   assert.ok(at > 0 && /if \(!\/\[\?&\]demo\\b\/\.test\(location\.search\)\) return;/.test(head));
   assert.match(HTML.slice(HTML.indexOf('<script id="demoFill">'), HTML.indexOf('<script id="demoFill">') + 120), /if \(!window\.DEMO\) return;/);
 });
+
+test('GSTR-3B against books, With inventory: a sales or purchase ledger is a value even when its name says IGST or Cess', () => {
+  const src = grab('gaRateBooks');
+  assert.match(src, /const head = n => isVal\(n\) \? null :/, 'the Tally group is asked before the words of the name');
+  assert.match(src, /if \(whole && it\.some\(i => i\.r != null\)\) it\.forEach/, 'item rates are used when the items add up to the ledger line');
+  assert.match(src, /rateIn = n => odExempt\(n\) \? 0 : tdRateIn\(n\)/, 'an exempt ledger is exempt by its name');
+});

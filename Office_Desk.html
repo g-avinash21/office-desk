@@ -3669,7 +3669,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field"><label>Constitution</label><select id="vfsType"><option>Partnership Firm</option><option>LLP</option><option>Proprietorship</option><option>Trust / Society / AOP</option></select></div>
               <div class="field"><label>CY end date</label><input id="vfsCyEnd" style="width:130px" placeholder="DD-MM-YYYY"></div>
               <div class="field"><label>PY end date</label><input id="vfsPyEnd" style="width:130px" placeholder="DD-MM-YYYY"></div>
-              <div class="field"><label>Reporting unit</label><select id="vfsUnit" onchange="vfsRender()"><option value="1">Rs</option><option value="1000">Rs '000</option><option value="100000">Rs lakhs</option></select></div>
+              <div class="field"><label>Reporting unit</label><select id="vfsUnit" onchange="vfsRender()"><option value="1">₹</option><option value="1000">₹ thousand</option><option value="100000">₹ lakh</option></select></div>
               <div class="field"><label>Profit transfers to</label><select id="vfsProfitTo" onchange="vfsRender()"><option value="C3">Owners' capital (Note 3)</option><option value="R4">Reserves &amp; surplus (Note 4)</option></select></div>
             </div>
             <div class="row">
@@ -4586,7 +4586,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         <section id="sec-summary" class="m-card col-12">
           <div class="m-card-header">
             <h2 class="m-card-title">1. ITC Reconciliation &amp; GSTR-3B Table 4 Summary</h2>
-            <span class="m-card-meta">DETERMINISTIC INR &bull; TABLE 4(A)/4(B)/4(C)</span>
+            <span class="m-card-meta">DETERMINISTIC ₹ &bull; TABLE 4(A)/4(B)/4(C)</span>
           </div>
 
           <div class="m-kpi-strip">
@@ -5014,7 +5014,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.23 · Updated on 23-12-2026 09:20 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.23 · Updated on 23-12-2026 10:04 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -9701,6 +9701,10 @@ function vfsNoteLines() {
   }
   return L;
 }
+// a Balance Sheet that does not tally says so on the statement, in the PDF and in the Excel, with the ledgers that have no place in the format
+function vfsGapText() { if (!vfs.tb.length) return ''; const C = vfsCompute('cy').b, P = vfsCompute('py').b, dc = tdR2(C.tel - C.ta), dp = tdR2(P.tel - P.ta), un = vfs.tb.filter(l => !vfs.map[l.name] && (Math.abs(l.cy) > 0.5 || Math.abs(l.py) > 0.5)); if (Math.abs(dc) <= 1 && Math.abs(dp) <= 1 && !un.length) return '';
+  const side = l => `${l.name} (₹${fmt(Math.abs(l.cy || l.py))} ${(l.cy || l.py) < 0 ? 'Cr' : 'Dr'})`, D = [Math.abs(dc) > 1 ? `this year by ₹${fmt(Math.abs(dc))}` : '', Math.abs(dp) > 1 ? `last year by ₹${fmt(Math.abs(dp))}` : ''].filter(Boolean);
+  return `${D.length ? `DRAFT: the Balance Sheet does not tally, ${D.join(' and ')}.` : 'DRAFT: some ledgers are left out.'}${un.length ? ` Not in the statement, because no note is chosen for ${un.length === 1 ? 'it' : 'them'}: ${un.slice(0, 5).map(side).join(', ')}${un.length > 5 ? ` and ${un.length - 5} more` : ''}.` : ''} Choose the note under "Change the inputs"${un.some(l => /suspense/i.test(l.name)) ? ', or clear Suspense in Tally first' : ''}.`; }
 function vfsShow(view, btn) {
   vfs.view = view;
   if (btn) { ix$('vfsView').querySelectorAll('button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
@@ -9715,6 +9719,8 @@ function vfsShow(view, btn) {
     html += k === 'h' || k === 'h2' ? `<tr><td colspan="4"><b>${escXml(lbl)}</b></td></tr>` : `<tr${k === 't' ? ' style="font-weight:700;background:var(--muted)"' : ''}><td style="white-space:pre">${escXml(lbl)}</td><td>${note || ''}</td><td class="num">${f(c)}</td><td class="num">${f(p)}</td></tr>`;
   });
   ix$('vfsOut').querySelector('tbody').innerHTML = html;
+  let w = ix$('vfsGap'); if (!w) { w = document.createElement('div'); w.id = 'vfsGap'; w.setAttribute('role', 'status'); w.style.cssText = 'margin:0 0 12px;padding:10px 14px;border:1px solid #BA1A1A;border-radius:4px;color:#BA1A1A;font-size:13.5px;font-weight:600'; ix$('vfsOut').closest('.table-wrap').before(w); }
+  const t = vfsGapText(); w.textContent = t; w.hidden = !t; w.style.display = t ? '' : 'none';
 }
 function vfsXls() {
   if (!vfs.tb.length) return toast('Load a trial balance first.', 'warn');
@@ -9733,7 +9739,7 @@ function vfsXls() {
     if (lbl === 'TOTAL') { push({ cls: 't', cells: [lbl, '', ...sum(subs)] }); subs = []; return; }
     subs.push(push({ cls: 't', cells: [lbl, '', ...sum(block)] })); block = [];
   });
-  push({ cells: ['', '', '', ''] });
+  push({ cells: [vfsGapText(), '', '', ''] });
   // Profit & loss: every derived line is a live formula over the rows above it
   push({ cls: 'h', cells: [`Statement of Profit and Loss for the year ended ${cyL}`, 'Note', cyL, pyL] });
   const at = {}; block = [];
@@ -12268,7 +12274,29 @@ const TDX = (() => {
   const CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; }
   const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
   const enc = new TextEncoder();
-  function zip(files) { // stored (no compression): small, exact, opens everywhere
+  // ---- one look for every Excel (Dec 2026): graphite heads, light grey totals, thin grey lines, Calibri. Yellow stays for cells to fill in; green / amber / red stay
+  // for status. Only colours and the font name change here: values, formulas, number formats and layout are left alone. ----
+  const HUE = { '2D4EC8': '2A2F36', '1F2A44': '2A2F36', '182449': '1B1F24', '0F172A': '1B1F24', '171B26': '1B1F24', '334155': '4A525C', 'E9EEFC': 'E9ECEF', 'EAF1F8': 'E9ECEF', 'F1F4F9': 'E9ECEF', 'F4F6FA': 'E9ECEF', 'F8FAFC': 'F5F6F7', 'F5F7FB': 'F5F6F7',
+    'CBD5E1': 'C5CBD1', 'D5DCEB': 'C5CBD1', 'E2E8F0': 'C5CBD1', 'DCE2EE': 'C5CBD1', '4A5268': '565D66', '475569': '565D66', '64748B': '565D66', '8A93AB': '8A929C', '1D4ED8': '1B5A94', '6E7790': '8A929C' };
+  const tint = files => files.map(([n, t]) => typeof t !== 'string' ? [n, t] : n === 'xl/styles.xml' ? [n, t.replace(/rgb="FF([0-9A-F]{6})"/gi, (m, c) => `rgb="FF${HUE[c.toUpperCase()] || c}"`).replace(/name val="Arial"/g, 'name val="Calibri"')]
+    : /^xl\/worksheets\//.test(n) ? [n, t.replace(/tabColor rgb="(?:FF)?([0-9A-F]{6})"/gi, (m, c) => `tabColor rgb="FF${/^(2D4EC8|182449)$/i.test(c) ? 'F7C81E' : HUE[c.toUpperCase()] || c}"`)] : [n, t]);
+  // plain tables carry only "bold": find each table (a row of bold words with rows of data under it) so that it gets a head, lines and totals.
+  // h head · d data · t total · '' outside a table; w = columns of the table
+  function look(rows) { const K = rows.map(() => ['', 0]); let w = 0; const has = c => c && (c.f || c.d || c.in || (c.v != null && c.v !== '')), num = c => c && (c.f && !c.text || c.d || typeof c.v === 'number');
+    rows.forEach((r, i) => { const C = (r || []).filter(has), n = C.length, nx = (rows[i + 1] || []).filter(has).length;
+      if (n >= 3 && C.every(c => c.bold && !c.title && !c.tone && !c.f && !c.d && typeof c.v === 'string') && nx >= 2) { w = r.length; K[i] = ['h', w]; return; }
+      if (!w) return; if (n < 2) { w = 0; return; } K[i] = [C.some(num) && C.filter(num).every(c => c.bold) && C.some(c => c.bold) ? 't' : 'd', Math.max(w, r.length)]; }); return K; }
+  // the style list of a plain workbook: its own styles, then the same with lines (+n), then the same as a total (+2n), then the head
+  const dress = xml => { const m = xml.match(/<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/), X0 = m[2].match(/<xf\b[^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g), n = X0.length, nf = +xml.match(/<fonts count="(\d+)"/)[1], nl = +xml.match(/<fills count="(\d+)"/)[1], put = (x, a) => x.replace(/^<xf\b/, `<xf ${a}`), bold = x => /fontId=/.test(x) ? x : put(x, 'fontId="1" applyFont="1"'), fl = x => /fillId=/.test(x) ? x : put(x, `fillId="${nl + 1}" applyFill="1"`);
+    const F0 = x => /fontId=/.test(x) ? x : put(x, 'fontId="0" applyFont="1"'), all = [...X0.map(F0), ...X0.map(x => put(F0(x), 'borderId="1" applyBorder="1"')), ...X0.map(x => put(fl(bold(x)), 'borderId="2" applyBorder="1"')), `<xf fontId="${nf}" fillId="${nl}" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`];
+    const solid = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`, side = (t, st, c) => `<${t} style="${st}"><color rgb="FF${c}"/></${t}>`, G = 'C5CBD1', bd = (st, c) => `<border>${side('left', 'thin', G)}${side('right', 'thin', G)}${side('top', st, c)}${side('bottom', 'thin', G)}<diagonal/></border>`;
+    return { n, xml: xml.replace(m[0], `<cellXfs count="${all.length}">${all.join('')}</cellXfs>`).replace(/<fonts count="\d+">([\s\S]*?)<\/fonts>/, (q, f) => `<fonts count="${nf + 1}">${f}<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>`)
+      .replace(/<fills count="\d+">([\s\S]*?)<\/fills>/, (q, f) => `<fills count="${nl + 2}">${f}${solid('2A2F36')}${solid('E9ECEF')}</fills>`).replace('<borders count="1"><border/></borders>', `<borders count="3"><border/>${bd('thin', G)}${bd('medium', '2A2F36')}</borders>`) }; };
+  // put the table styles on the cells already written, and close the gaps in a table row with empty styled cells
+  const wear = (rowXml, kind, n, i) => { const [k, w] = kind; if (!k) return rowXml; const at = s => k === 'h' ? 3 * n : (k === 't' ? 2 * n : n) + s, seen = new Set(); let x = rowXml.replace(/<c r="([A-Z]+)(\d+)"([^>]*?) s="(\d+)"/g, (m, c, q, o, s) => { seen.add(c); return `<c r="${c}${q}"${o} s="${at(+s)}"`; });
+    const C = {}; x.replace(/<c r="([A-Z]+)\d+"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g, (m, c) => { C[c] = m; return m; }); const cells = []; for (let j = 0; j < w; j++) { const c = col(j); cells.push(C[c] || `<c r="${c}${i + 1}" s="${at(0)}"/>`); } return `<row r="${i + 1}">${cells.join('')}</row>`; };
+  const pane = K => { const h = K.findIndex(k => k[0] === 'h'), one = K.filter(k => k[0] === 'h').length === 1; return one && h < 12 ? `<pane ySplit="${h + 1}" topLeftCell="A${h + 2}" activePane="bottomLeft" state="frozen"/>` : ''; };
+  function zip(files) { files = tint(files); // stored (no compression): small, exact, opens everywhere
     const parts = [], cen = []; let off = 0;
     for (const [name, text] of files) {
       const nm = enc.encode(name), data = typeof text === 'string' ? enc.encode(text) : text, c = crc32(data), h = new DataView(new ArrayBuffer(30));
@@ -12283,23 +12311,24 @@ const TDX = (() => {
   }
   const X = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
   const col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const BOOK_ST = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf numFmtId="4" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/><xf numFmtId="4" fontId="1" applyNumberFormat="1" applyFont="1"/><xf fontId="2" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   // rows: [[{v, f, bold, title}]], merges: ['A1:F1']
   function book(sheetName, rows, merges = []) {
     if (typeof tdAuditRows === 'function') rows = tdAuditRows(rows);
     const width = []; rows.forEach(r => r.forEach((c, j) => { if (c && !c.f && c.v != null) width[j] = Math.min(60, Math.max(width[j] || 8, String(c.v).length + 2)); }));
-    const sd = rows.map((r, i) => `<row r="${i + 1}">${r.map((c, j) => {
+    const K = look(rows), D = dress(BOOK_ST); const sd = rows.map((r, i) => wear(`<row r="${i + 1}">${r.map((c, j) => {
       if (!c || (c.v === '' && !c.f) || c.v == null && !c.f) return ''; const ref = col(j) + (i + 1);
       if (c.f) return c.cv == null ? `<c r="${ref}" s="${c.bold ? 3 : 1}"><f>${X(c.f)}</f></c>` : typeof c.cv === 'number' ? `<c r="${ref}" s="${c.bold ? 3 : 1}"><f>${X(c.f)}</f><v>${c.cv}</v></c>` : `<c r="${ref}" t="str" s="${c.bold ? 2 : 0}"><f>${X(c.f)}</f><v>${X(c.cv)}</v></c>`;
       if (typeof c.v === 'number' && isFinite(c.v)) return `<c r="${ref}" s="${c.bold ? 3 : 1}"><v>${c.v}</v></c>`;
       return `<c r="${ref}" t="inlineStr" s="${c.title ? 4 : c.bold ? 2 : 0}"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`;
-    }).join('')}</row>`).join('');
-    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"/></sheetViews><cols>${width.map((w, j) => w ? `<col min="${j + 1}" max="${j + 1}" width="${w}" customWidth="1"/>` : '').join('')}</cols><sheetData>${sd}</sheetData>${merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}<ignoredErrors><ignoredError sqref="A1:XFD1048576" formulaRange="1" formula="1" emptyCellReference="1" numberStoredAsText="1"/></ignoredErrors></worksheet>`;
+    }).join('')}</row>`, K[i], D.n, i)).join('');
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0">${pane(K)}</sheetView></sheetViews><cols>${width.map((w, j) => w ? `<col min="${j + 1}" max="${j + 1}" width="${w}" customWidth="1"/>` : '').join('')}</cols><sheetData>${sd}</sheetData>${merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><ignoredErrors><ignoredError sqref="A1:XFD1048576" formulaRange="1" formula="1" emptyCellReference="1" numberStoredAsText="1"/></ignoredErrors></worksheet>`;
     return zip([
       ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
       ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
       ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${X(sheetName.replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31) || 'Sheet1')}" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
       ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
-      ['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf numFmtId="4" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/><xf numFmtId="4" fontId="1" applyNumberFormat="1" applyFont="1"/><xf fontId="2" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+      ['xl/styles.xml', D.xml],
       ['xl/worksheets/sheet1.xml', sheet],
     ]);
   }
@@ -12322,7 +12351,7 @@ const TDX = (() => {
     });
     return book(name, rows, merges);
   }
-  return { book, fromHtml, zip };
+  return { book, fromHtml, zip, tint, look, dress, wear, pane };
 })();
 const _spDownload = spDownload;
 spDownload = function (content, name, mime) {
@@ -13914,33 +13943,13 @@ function tdHelp() { const sec = document.querySelector('section.tab.active'); co
 
 // ---- a small PDF writer: A4, Helvetica, wrapped text, page numbers (prints well on a laser printer) ----
 function tdGuidePdf() {
-  const W = 595, H = 842, M = 50, enc = s => String(s).replace(/₹/g, 'Rs.').replace(/[––]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/→/g, '->').replace(/×/g, 'x').replace(/[^\x20-\x7e]/g, '').replace(/([\\()])/g, '\\$1');
-  const wid = (s, sz) => s.length * sz * 0.5; // Helvetica average
-  const pages = []; let ops = [], y = H - M;
-  const newPage = () => { if (ops.length) pages.push(ops); ops = []; y = H - M; };
-  const text = (s, sz, bold, indent = 0, gap = 4) => {
-    const words = enc(s).split(' '); let line = '';
-    const flush = () => { if (y < M + sz) newPage(); ops.push(`BT /${bold ? 'F2' : 'F1'} ${sz} Tf ${M + indent} ${y} Td (${line}) Tj ET`); y -= sz + gap; line = ''; };
-    words.forEach(w => { const t = line ? line + ' ' + w : w; if (wid(t, sz) > W - 2 * M - indent && line) { flush(); line = w; } else line = t; }); if (line) flush();
-  };
-  text('Office Desk - Guide & Handbook', 20, true, 0, 10);
-  text('What each module does, why it matters and how to use it - with a real example. Concept by Avinash G.', 10, false, 0, 14);
-  TD_GUIDE.forEach(([, t, what, why, steps, ex]) => {
-    if (y < M + 140) newPage(); y -= 6;
-    text(t, 14, true, 0, 6); text(what, 10.5, false); text('Why: ' + why, 10.5, false);
-    text('How:', 10.5, true); steps.forEach((s, i) => text(`${i + 1}. ${s}`, 10.5, false, 14)); text('Example: ' + ex, 10.5, false, 0, 10);
-  });
-  newPage();
-  const objs = [], add = s => { objs.push(s); return objs.length; };
-  const f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'), f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-  const pagesId = objs.length + 1; objs.push(null); const kids = [];
-  pages.forEach((p, i) => { const body = p.concat([`BT /F1 9 Tf ${W / 2 - 20} 25 Td (Page ${i + 1} of ${pages.length}) Tj ET`]).join('\n'); const c = add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
-    kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`)); });
-  objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
-  const cat = add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
-  let out = '%PDF-1.4\n', off = []; objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
-  const xref = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF`;
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'application/pdf' })); a.download = 'Office_Desk_Handbook.pdf'; a.click();
+  if (typeof pdfMake === 'undefined') return toast('PDF maker did not load.', 'warn'); const X = odPdfTxt;
+  const body = TD_GUIDE.map(([, t, what, why, steps, ex], i) => ({ stack: [{ text: X(t), fontSize: 13, bold: true, color: '#2A2F36', tocItem: true, tocStyle: { fontSize: 10 }, tocMargin: [0, 2, 0, 2] }, { text: X(what), color: '#565D66', margin: [0, 2, 0, 4] }, { text: [{ text: 'Why: ', bold: true }, X(why)], margin: [0, 0, 0, 6] },
+    { table: { widths: [28, '*'], headerRows: 1, body: [[{ text: 'Step', bold: true, color: '#FFFFFF', fillColor: '#2A2F36' }, { text: 'What to do', bold: true, color: '#FFFFFF', fillColor: '#2A2F36' }], ...steps.map((s, j) => [{ text: String(j + 1), bold: true, alignment: 'right' }, X(s)])] }, layout: OD_PDF_L }, { text: [{ text: 'Example: ', bold: true }, X(ex)], margin: [0, 6, 0, 16] }], unbreakable: true }));
+  const dd = { pageSize: 'A4', pageMargins: [44, 44, 44, 48], info: { title: 'Office Desk: Guide and handbook', creator: 'Office Desk' }, defaultStyle: { font: 'Roboto', fontSize: 10, lineHeight: 1.2, color: '#1B1F24' },
+    content: [odPdfTitle('Office Desk: Guide and handbook', 'What each screen does, why it matters and how to use it, with an example. Concept by Avinash G'), { toc: { title: { text: 'Contents', bold: true, fontSize: 12, margin: [0, 0, 0, 6] } } }, { text: '', pageBreak: 'after' }, ...body],
+    footer: (p, n) => ({ columns: [{ text: 'Office Desk · Guide and handbook', fontSize: 7.5, color: '#8A929C' }, { text: `Page ${p} of ${n}`, alignment: 'right', fontSize: 7.5, color: '#8A929C' }], margin: [44, 14, 44, 0] }) };
+  const q = pdfMake.createPdf(dd).download('Office_Desk_Handbook.pdf'); if (q && q.catch) q.catch(e => toast('PDF failed: ' + e.message, 'warn')); toast('Saving PDF: Office_Desk_Handbook.pdf', 'ok');
 }
 TAB_META.guide = ['Guide & Handbook', 'Guide & Handbook', 'What each module does, why, and how to use it: with real examples. Download it as a printable PDF.'];
 const _tdGuideShow = showTab;
@@ -14331,8 +14340,7 @@ TD_GUIDE.splice(TD_GUIDE.findIndex(g => g[0] === 'gstrrecon') + 1, 0, ['gabs', '
   'Tax shown in GSTR-1 but not paid in 3B brings DRC-01B notices and interest; sales in books but missing from GSTR-1 are the classic scrutiny point.',
   ['The books are read from Tally by themselves (sales ledgers and output IGST/CGST/SGST, credit notes netted).', 'Drop the GSTR-1 and GSTR-3B JSON files downloaded from the portal (any number of months).', 'Look at rows marked Check; export to Excel for the file.'],
   'October: books ₹1,80,000 tax, GSTR-1 ₹1,80,000, 3B ₹1,62,000 → "GSTR-1 tax more than 3B: short payment; DRC-01B / interest risk".']);
-TD_GUIDE.splice(1, 0, ['mclose', 'Month close', 'Where every client stands for the month, step by step, in one table.',
-  'You see which client is waiting and for what, and no 3B is filed with a step left out.', ['Pick the month. Every client opened in Office Desk for that month is listed.', 'Press a cell that is not done: it opens the screen where that work is done.', 'Cells fill by themselves from the bank, 2A / 2B and returns screens. If something is undone in Tally, the step opens again.'], 'City Mart, November: bank tallied, 2B loaded, 4 bills left to enter. Letters and 3B stay closed till those bills are in.']);
+
 
 // ---- every pop-up gets a × close button; Esc also closes ----
 (() => {
@@ -14578,7 +14586,7 @@ function gaXlsx() {
   const enc = new TextEncoder(), CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; }
   const crc = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
   const parts = [], cen = []; let off = 0;
-  files.forEach(([n, t]) => { const nm = enc.encode(n), d = enc.encode(t), h = new DataView(new ArrayBuffer(30)), cr = crc(d);
+  TDX.tint(files).forEach(([n, t]) => { const nm = enc.encode(n), d = enc.encode(t), h = new DataView(new ArrayBuffer(30)), cr = crc(d);
     h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, cr, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
     const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, cr, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
     parts.push(new Uint8Array(h.buffer), nm, d); cen.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + d.length; });
@@ -16165,8 +16173,10 @@ function gaSplitRate(vals, tax, dt) {
 async function gaRateBooks(y0, onlyMonths, mode) {
   if (!state.groupParent || !Object.keys(state.groupParent).length) { try { await tdLoadGroups(); } catch (e) {} }
   if (typeof tdLoadDutyHeads === 'function' && !state.ledHead) { try { await tdLoadDutyHeads(); } catch (e) {} }
-  const H = state.ledHead || {}, head = n => H[n.toLowerCase()] || (/\bigst\b|integrated/i.test(n) ? 'i' : /\bcgst\b|central tax/i.test(n) ? 'c' : /\b(sgst|utgst)\b|state tax/i.test(n) ? 's' : /\bcess\b/i.test(n) ? 'z' : null);
-  const grp = (n, re) => { try { return tdUnder(n, re); } catch (e) { return false; } };
+  const H = state.ledHead || {}, grp = (n, re) => { try { return tdUnder(n, re); } catch (e) { return false; } };
+  // the group in Tally comes first: "IGST PURCHASE @ 18 %" and "GST Sales @ 28%+ Cess" are values, not tax, whatever words their names carry
+  const value = {}, isVal = n => n in value ? value[n] : (value[n] = grp(n, /^(sales accounts|purchase accounts|direct expenses|indirect expenses|direct incomes|indirect incomes|fixed assets|sundry debtors|sundry creditors)$/));
+  const head = n => isVal(n) ? null : H[n.toLowerCase()] || (/\bigst\b|integrated/i.test(n) ? 'i' : /\bcgst\b|central tax/i.test(n) ? 'c' : /\b(sgst|utgst)\b|state tax/i.test(n) ? 's' : /\bcess\b/i.test(n) ? 'z' : null), rateIn = n => odExempt(n) ? 0 : tdRateIn(n); // exempt ledgers by name, misspelt or not
   const isSale = n => grp(n, /^sales accounts$/) || (!head(n) && /\bsales?\b/i.test(n) && !/return/i.test(n) && !(state.ledgers || []).some(l => l.name.toLowerCase() === n.toLowerCase()));
   const isPur = n => grp(n, /^purchase accounts$/) || (!head(n) && /\bpurchases?\b/i.test(n) && !(state.ledgers || []).some(l => l.name.toLowerCase() === n.toLowerCase()));
   const isIn = n => /input|\bitc\b|purchase/i.test(n), isOut = n => /output|sales|payable/i.test(n), isRcm = n => /\brcm\b|reverse/i.test(n);
@@ -16197,7 +16207,7 @@ async function gaRateBooks(y0, onlyMonths, mode) {
         if (inv.length) inv.forEach(ie => { let r = null; if (mode === 'inv') kids(ie, 'RATEDETAILS.LIST').forEach(x => { const h = kid(x, 'GSTRATEDUTYHEAD'), rt = parseFloat(kid(x, 'GSTRATE')); if (/integrated|igst/i.test(h) && isFinite(rt)) r = rt; });
           const al = kids(ie, 'ACCOUNTINGALLOCATIONS.LIST').map(a => ({ n: kid(a, 'LEDGERNAME'), a: parseFloat(kid(a, 'AMOUNT')) || 0 })).filter(a => a.n && a.a);
           const amt = al.length ? al.reduce((t, a) => t + a.a, 0) : parseFloat(kid(ie, 'AMOUNT')) || 0; if (!amt) return; itemSum += amt;
-          items.push({ a: amt, r: r != null ? r : al.length ? tdRateIn(al[0].n) : null, n: al.length ? al[0].n : '' }); });
+          items.push({ a: amt, r: r != null ? r : al.length ? rateIn(al[0].n) : null, n: al.length ? al[0].n : '' }); });
         // side: the voucher type, else which way the GST went, else the sign of the value
         const tIn = taxL.filter(e => isIn(e.n)).length, tOut = taxL.filter(e => isOut(e.n)).length;
         let sale = /credit\s*note|sales|sale\b|invoice/i.test(vt) && !/purchase/i.test(vt) ? true : /debit\s*note|purchase/i.test(vt) ? false : null;
@@ -16206,7 +16216,9 @@ async function gaRateBooks(y0, onlyMonths, mode) {
           if (sS && !sP) sale = true; else if (sP && !sS) sale = false; }
         if (sale === null) { if (baseL.some(e => isSale(e.n)) || items.some(i => i.n && isSale(i.n))) sale = true; else if (baseL.some(e => isPur(e.n)) || items.some(i => i.n && isPur(i.n))) sale = false; else if (tOut && !tIn) sale = true; else if (tIn && !tOut) sale = false; }
         const lines = [];
-        baseL.forEach(e => lines.push({ v: e.a, r: tdRateIn(e.n) }));
+        // a bill that comes with both the ledger line and its item lines: the items carry the rates, so they stand in for that ledger line when they add up to it
+        baseL.forEach(e => { const it = items.filter(i => i.n.toLowerCase() === e.n.toLowerCase()), whole = it.length && Math.abs(it.reduce((t, i) => t + i.a, 0) - e.a) <= 0.5 && baseL.filter(x => x.n.toLowerCase() === e.n.toLowerCase()).length === 1;
+          if (whole && it.some(i => i.r != null)) it.forEach(i => lines.push({ v: i.a, r: i.r })); else lines.push({ v: e.a, r: rateIn(e.n) }); });
         if (items.length && Math.abs(missing) > 0.5) { // item lines: use the items, and any remainder of the unbalanced amount as a line of unknown rate
           items.forEach(i => lines.push({ v: i.a, r: i.r }));
           const rest = missing - itemSum; if (Math.abs(rest) > 1) lines.push({ v: rest, r: null }); }
@@ -16278,7 +16290,7 @@ ga.byMode = ga.byMode || {};
         try { await gaGstFromLedgers(B, months, y0a, !most); } catch (e) { if (ga.abort) return; ga.notRead = [...new Set([...(ga.notRead || []), 'the GST ledgers'])]; return; }
         if (ga.abort) return; ga.noRate = 0; ga.booksAt = { ...(ga.booksAt || {}), mode: 'acc', kind: 'values from the Profit & Loss; GST, cess and RCM as posted on every bill' };
         ga.byMode.acc = { books: B, at: ga.booksAt, co: state.company }; gaRender();
-        ga.status(`Books read from ${state.company || 'Tally'}: values from the Profit & Loss; GST, cess and RCM as posted on every bill.${ga.tied ? ` Tallied: the bills read equal the Profit & Loss in every month (sales ₹${fmt(ga.tied.S)}, purchases ₹${fmt(ga.tied.P)}).` : ''}${ga.exByBill && ga.exByBill.length ? ` Taken as exempt because their bills carry no GST: ${ga.exByBill.slice(0, 4).join(', ')}.` : ''}${ga.nameGap && ga.nameGap.length ? ` Posted GST differs from value × rate in ${ga.nameGap.length} month(s): ${ga.nameGap.slice(0, 4).join('; ')}.` : ''}`); return; } }
+        ga.status(`Books read from ${state.company || 'Tally'}: values from the Profit & Loss; GST, cess and RCM as posted on every bill.${ga.tied ? ` Tallied: the bills read equal the Profit & Loss in every month (sales ₹${fmt(ga.tied.S)}, purchases ₹${fmt(ga.tied.P)}).` : ''}${most ? ' Many sales or purchase ledgers here have no GST rate in their name: if this client bills stock items, choose "With inventory", because exempt items inside a taxed bill can be seen only there.' : ''}${ga.exByBill && ga.exByBill.length ? ` Taken as exempt because their bills carry no GST: ${ga.exByBill.slice(0, 4).join(', ')}.` : ''}${ga.nameGap && ga.nameGap.length ? ` Posted GST differs from value × rate in ${ga.nameGap.length} month(s): ${ga.nameGap.slice(0, 4).join('; ')}.` : ''}`); return; } }
     const auto = mode === 'acc';
     const m3 = String(ga.fy || '').match(/(\d{2,4})/), y0 = m3 ? (+m3[1] < 100 ? 2000 + +m3[1] : +m3[1]) : +tdFy().start.slice(0, 4);
     const R = await gaRateBooks(y0, months, 'inv'); if (ga.abort) return; // item rates when Tally has them; else the rate is worked out from the tax charged
@@ -18155,23 +18167,24 @@ TDX.books = function (sheets) {
   const ser = iso => Math.round((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 864e5);
   // styles: 0 text · 1 number · 2 bold · 3 bold number · 4 title · 5 date · 6 input date · 7 input number · 8 input text · 9 percent-ish number (0.00) · 10 bold date
   const st = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd-mm-yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2EFDA"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFEB9C"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCE4D6"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="16"><xf/><xf numFmtId="4" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/><xf numFmtId="4" fontId="1" applyNumberFormat="1" applyFont="1"/><xf fontId="2" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="164" fillId="2" applyNumberFormat="1" applyFill="1"/><xf numFmtId="4" fillId="2" applyNumberFormat="1" applyFill="1"/><xf fillId="2" applyFill="1"/><xf numFmtId="2" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" applyNumberFormat="1" applyFont="1"/><xf fillId="3" applyFill="1"/><xf fillId="4" applyFill="1"/><xf fillId="5" applyFill="1"/><xf numFmtId="4" fontId="1" fillId="5" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="4" fillId="5" applyNumberFormat="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-  const sheetXml = (rows, widths) => {
+  const D = TDX.dress(st);
+  const sheetXml = (rows, widths) => { const K = TDX.look(rows);
     const w = widths || []; if (!widths) rows.forEach(r => (r || []).forEach((c, j) => { if (c && c.v != null && !c.f) w[j] = Math.min(48, Math.max(w[j] || 9, String(c.v).length + 2)); else if (c && (c.d || c.f)) w[j] = Math.max(w[j] || 9, 12); }));
-    const sd = rows.map((r, i) => `<row r="${i + 1}">${(r || []).map((c, j) => { if (!c) return ''; const ref = col(j) + (i + 1);
+    const sd = rows.map((r, i) => TDX.wear(`<row r="${i + 1}">${(r || []).map((c, j) => { if (!c) return ''; const ref = col(j) + (i + 1);
       if (c.in && (c.v == null || c.v === '') && !c.d) return `<c r="${ref}" s="${c.date ? 6 : c.num ? 7 : 8}"/>`;
       if (c.f) return `<c r="${ref}" s="${c.date ? (c.bold ? 10 : 5) : c.text ? (c.bold ? 2 : 0) : c.bold ? 3 : c.dec ? 9 : 1}"${c.text ? ' t="str"' : ''}><f>${X(c.f)}</f></c>`;
       if (c.d) return `<c r="${ref}" s="${c.in ? 6 : c.bold ? 10 : 5}"><v>${ser(c.d)}</v></c>`;
       if (typeof c.v === 'number' && isFinite(c.v)) return `<c r="${ref}" s="${c.tone === 'bad' ? (c.bold ? 14 : 15) : c.in ? 7 : c.bold ? 3 : c.dec ? 9 : 1}"><v>${c.v}</v></c>`;
       if (c.v == null || c.v === '') return '';
-      return `<c r="${ref}" t="inlineStr" s="${c.tone ? ({ ok: 11, warn: 12, bad: 13 })[c.tone] || 0 : c.title ? 4 : c.bold ? 2 : c.in ? 8 : 0}"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`; }).join('')}</row>`).join('');
-    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"/></sheetViews><cols>${w.map((x, j) => x ? `<col min="${j + 1}" max="${j + 1}" width="${x}" customWidth="1"/>` : '').join('')}</cols><sheetData>${sd}</sheetData><ignoredErrors><ignoredError sqref="A1:XFD1048576" formulaRange="1" formula="1" emptyCellReference="1" numberStoredAsText="1"/></ignoredErrors></worksheet>`; };
+      return `<c r="${ref}" t="inlineStr" s="${c.tone ? ({ ok: 11, warn: 12, bad: 13 })[c.tone] || 0 : c.title ? 4 : c.bold ? 2 : c.in ? 8 : 0}"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`; }).join('')}</row>`, K[i], D.n, i)).join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0">${TDX.pane(K)}</sheetView></sheetViews><cols>${w.map((x, j) => x ? `<col min="${j + 1}" max="${j + 1}" width="${x}" customWidth="1"/>` : '').join('')}</cols><sheetData>${sd}</sheetData><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><ignoredErrors><ignoredError sqref="A1:XFD1048576" formulaRange="1" formula="1" emptyCellReference="1" numberStoredAsText="1"/></ignoredErrors></worksheet>`; };
   const nm = sheets.map(s => X(String(s[0]).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31)));
   return TDX.zip([
     ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
     ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
     ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${nm.map((n, i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
     ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-    ['xl/styles.xml', st], ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s[1], s[2])])]);
+    ['xl/styles.xml', D.xml], ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s[1], s[2])])]);
 };
 
 // =====================================================================
@@ -18877,7 +18890,7 @@ function tdExportTab(id) {
     const body = [...t.tBodies].flatMap(b => [...b.rows]).filter(tdRealRow).map(r => [...r.cells].map(tdCellVal));
     const rows = [[{ v: `${ttl}: ${state.company || ''}`.replace(/: $/, ''), title: true }], [{ v: 'Exported ' + tdD(spIso(new Date())) }], [], head, ...body];
     const w = Math.max(head.length, ...body.map(r => r.length)), first = 5, last = 4 + body.length;
-    if (body.length > 1) { const tot = []; for (let j = 0; j < w; j++) { const nums = body.filter(r => r[j] && typeof r[j].v === 'number').length; if (nums >= body.length * 0.6) { const c = String.fromCharCode(65 + j); tot[j] = j < 26 ? { f: `SUM(${c}${first}:${c}${last})`, bold: true } : null; } }
+    if (body.length > 1) { const tot = []; for (let j = 0; j < w; j++) { const nums = body.filter(r => r[j] && typeof r[j].v === 'number').length; if (nums >= body.length * 0.6 && !/\b(age|days?|rate|date|no|number|note|step)\b|%/i.test((head[j] || {}).v || '')) { const c = String.fromCharCode(65 + j); tot[j] = j < 26 ? { f: `SUM(${c}${first}:${c}${last})`, bold: true } : null; } }
       if (tot.some(Boolean)) { if (!tot[0]) tot[0] = { v: 'Total', bold: true }; rows.push(tot); } }
     return [nm, rows]; });
   const a = document.createElement('a'); a.href = URL.createObjectURL(TDX.books(sheets)); a.download = `${(TAB_META[id] || [id])[0].replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_')}_${(state.company || 'Office_Desk').replace(/[^\w]+/g, '_')}_${tdD(spIso(new Date()))}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -20606,18 +20619,29 @@ function odPdfHtml(el) {
   c.querySelectorAll('[style]').forEach(n => n.removeAttribute('style'));
   return el.tagName === 'TABLE' ? c.outerHTML : c.innerHTML;
 }
+// one look for every PDF (Dec 2026), the same as the screens and the Excel files: a yellow bar beside the title, graphite heads, light grey totals, thin grey lines.
+// Letters are left as plain black letters.
+const OD_PDF_L = { hLineWidth: () => 0.5, vLineWidth: () => 0.5, hLineColor: () => '#C5CBD1', vLineColor: () => '#C5CBD1', paddingLeft: () => 5, paddingRight: () => 5, paddingTop: () => 1.5, paddingBottom: () => 1.5 };
+const odPdfTitle = (t, sub) => ({ table: { widths: [3, '*'], body: [[{ text: '', fillColor: '#F7C81E' }, { stack: [{ text: t, fontSize: 16, bold: true, color: '#2A2F36' }, { text: sub || ' ', fontSize: 9, color: '#565D66', margin: [0, 2, 0, 0] }], margin: [6, 0, 0, 0] }]] }, layout: 'noBorders', margin: [0, 0, 0, 12] });
+function odPdfDress(n) { if (Array.isArray(n)) return n.forEach(odPdfDress); if (!n || typeof n !== 'object') return; const T = x => typeof x === 'string' ? x : Array.isArray(x) ? x.map(T).join('') : x && typeof x === 'object' ? T(x.text || x.stack || '') : '', st = x => [].concat((x && x.style) || []);
+  if (n.table && n.table.body) { if (n.layout !== 'noBorders') { n.layout = OD_PDF_L; n.table.dontBreakRows = true; if (!n.table.headerRows && n.table.body.length > 1 && n.table.body[0].length > 1 && n.table.body[0].every(c => st(c).includes('html-th'))) n.table.headerRows = 1; if (n.table.headerRows) n.table.keepWithHeaderRows = 1; n.margin = n.margin || [0, 2, 0, 8];
+      n.table.body.forEach(row => { const first = row.find(c => T(c).trim()), tot = first && !st(first).includes('html-th') && (/^(grand |sub[- ]?)?total\b/i.test(T(first).trim()) || row.some(c => st(c).some(x => /^tot(al)?$/.test(x)))); if (tot) row.forEach(c => { if (c && typeof c === 'object') { c.fillColor = '#E9ECEF'; c.bold = true; } }); }); }
+    n.table.body.forEach(odPdfDress); }
+  ['stack', 'text', 'columns', 'ul', 'ol'].forEach(k => { if (n[k] && typeof n[k] === 'object') odPdfDress(n[k]); }); }
 function odPdfMake(o) {
   if (typeof pdfMake === 'undefined' || typeof htmlToPdfmake === 'undefined') return toast('PDF maker did not load.', 'warn');
   try {
     const pages = (o.pages || [o.html]).map(h => odPdfTxt(h).replace(/<table class="meta"/g, `<table data-pdfmake='{"layout":"noBorders"}' class="meta"`)), html = pages.join(''), wide = (html.match(/<tr[\s>][\s\S]*?<\/tr>/i) || [''])[0].split(/<t[hd][\s>]/i).length - 1 > 7 || o.landscape;
-    const opt = { tableAutoSize: true, removeExtraBlanks: true, defaultStyles: { h1: { fontSize: 15, bold: true, marginBottom: 6 }, h2: { fontSize: 13, bold: true, marginBottom: 5, marginTop: 8 }, h3: { fontSize: 11.5, bold: true, marginBottom: 4, marginTop: 6 }, h4: { fontSize: 10.5, bold: true, marginBottom: 3 }, p: { margin: [0, 2, 0, 5] }, th: { bold: true, fillColor: '#e9eefc' }, td: {}, a: { color: '#2d4ec8', decoration: '' } } };
+    const opt = { tableAutoSize: true, removeExtraBlanks: true, defaultStyles: { h1: { fontSize: 15, bold: true, marginBottom: 6 }, h2: { fontSize: 13, bold: true, marginBottom: 5, marginTop: 8 }, h3: { fontSize: 11.5, bold: true, marginBottom: 4, marginTop: 6 }, h4: { fontSize: 10.5, bold: true, marginBottom: 3 }, p: { margin: [0, 2, 0, 5] }, th: o.letters ? { bold: true, fillColor: '#E9ECEF' } : { bold: true, fillColor: '#2A2F36', color: '#FFFFFF' }, td: {}, a: { color: '#1B5A94', decoration: '' } } };
     const content = pages.flatMap((h, i) => { const c = htmlToPdfmake(h, opt), a = Array.isArray(c) ? c : [c]; if (i && a.length) a[0] = Object.assign({}, a[0], { pageBreak: 'before' }); return a; });
     const co = (typeof state !== 'undefined' && state.company) || '', now = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    const head = o.letters || o.nohead ? [] : [{ text: odPdfTxt(o.title), fontSize: 16, bold: true, color: '#182449' }, { text: [co, o.sub].filter(Boolean).map(odPdfTxt).join(' · ') || ' ', fontSize: 9, color: '#4a5268', margin: [0, 2, 0, 10] }];
-    const dd = { pageSize: 'A4', pageOrientation: wide ? 'landscape' : 'portrait', pageMargins: o.letters ? [50, 50, 50, 50] : [36, 40, 36, 44], info: { title: o.title, creator: 'Office Desk' },
-      content: head.concat(content), defaultStyle: { font: 'Roboto', fontSize: o.letters ? 10.5 : 9, lineHeight: 1.15, color: '#111' },
-      styles: { num: { alignment: 'right' }, n: { alignment: 'right' }, 'amt-dr': { color: '#b42318' }, 'amt-cr': { color: '#2d4ec8' }, muted: { color: '#4a5268' }, lh: { alignment: 'center', fontSize: 9.5, marginBottom: 8 }, 'lh-n': { fontSize: 15, bold: true }, subj: { decoration: 'underline' }, sig: { marginTop: 16 }, badge: { fontSize: 8, color: '#4a5268' }, 'card-desc': { color: '#4a5268', fontSize: 8.5, marginBottom: 6 }, 'card-title': { fontSize: 12, bold: true, marginTop: 6, marginBottom: 2 }, 'stat-val': { fontSize: 12, bold: true }, 'stat-label': { color: '#4a5268', fontSize: 8 } },
-      footer: (p, n) => o.letters ? null : { columns: [{ text: 'Office Desk · ' + now, fontSize: 7.5, color: '#6e7790' }, { text: `Page ${p} of ${n}`, alignment: 'right', fontSize: 7.5, color: '#6e7790' }], margin: [36, 12, 36, 0] } };
+    const head = o.letters || o.nohead ? [] : [odPdfTitle(odPdfTxt(o.title), [co, o.sub].filter(Boolean).map(odPdfTxt).join(' · '))]; if (!o.letters) odPdfDress(content);
+    const dd = { pageSize: 'A4', pageOrientation: wide ? 'landscape' : 'portrait', pageMargins: o.letters ? [50, 40, 50, 34] : [36, 40, 36, 44], info: { title: o.title, creator: 'Office Desk' },
+      content: head.concat(content), defaultStyle: { font: 'Roboto', fontSize: o.letters ? 10.5 : 9, lineHeight: 1.15, color: '#1B1F24' },
+      styles: { num: { alignment: 'right' }, n: { alignment: 'right' }, 'amt-dr': { color: '#b42318' }, 'amt-cr': { color: '#1B5A94' }, muted: { color: '#565D66' }, lh: { alignment: 'center', fontSize: 9.5, marginBottom: 8 }, 'lh-n': { fontSize: 15, bold: true }, subj: { decoration: 'underline' }, sig: { marginTop: 16 }, badge: { fontSize: 8, color: '#565D66' }, 'card-desc': { color: '#565D66', fontSize: 8.5, marginBottom: 6 }, 'card-title': { fontSize: 12, bold: true, marginTop: 6, marginBottom: 2 }, 'stat-val': { fontSize: 12, bold: true }, 'stat-label': { color: '#565D66', fontSize: 8 } },
+      footer: (p, n) => o.letters ? null : { columns: [{ text: 'Office Desk · ' + now, fontSize: 7.5, color: '#8A929C' }, { text: `Page ${p} of ${n}`, alignment: 'right', fontSize: 7.5, color: '#8A929C' }], margin: [36, 12, 36, 0] } };
+    // a heading never stays alone at the foot of a page: it goes over with its table
+    if (!o.letters) dd.pageBreakBefore = (n, q) => { const h = [].concat(n.style || []).some(x => /^html-h[2-4]$/.test(x)); if (!h) return false; const f = Array.isArray(q) ? q : q && q.getFollowingNodesOnPage ? q.getFollowingNodesOnPage() : []; return f.filter(x => x.text !== undefined || x.table).length <= 2 && (n.startPosition || {}).verticalRatio > 0.5; };
     if (o.ret) return pdfMake.createPdf(dd); // the caller takes the PDF (Zip of letters)
     const file = (o.file || o.title).replace(/[^\w.-]+/g, '_').replace(/_+/g, '_') + '.pdf';
     const r = pdfMake.createPdf(dd).download(file); if (r && r.catch) r.catch(e => toast('PDF failed: ' + e.message, 'warn'));
@@ -20642,7 +20666,7 @@ function odPdfAdv() {
 function vfsPrint() {
   if (!vfs.tb.length) return toast('Load a trial balance first.', 'warn');
   const names = { bs: 'Balance Sheet', pl: 'Statement of Profit and Loss', notes: 'Notes to accounts' };
-  const parts = ['bs', 'pl', 'notes'].map((v, i) => { vfsShow(v); return `<h2>${names[v]}</h2>${odPdfHtml(ix$('vfsOut'))}`; });
+  const parts = ['bs', 'pl', 'notes'].map((v, i) => { vfsShow(v); return `<h2>${names[v]}</h2>${v === 'bs' && vfsGapText() ? `<p class="amt-dr"><b>${tdH(vfsGapText())}</b></p>` : ''}${odPdfHtml(ix$('vfsOut'))}`; });
   vfsShow('bs', ix$('vfsView').querySelector('button'));
   odPdfMake({ title: 'Financial statements', sub: (ix$('vfsEntity') || {}).value || '', pages: parts, file: 'Financial statements' });
 }
@@ -21639,14 +21663,14 @@ function rxPdf() { if (!P2.inv.some(o => o.src === '2B')) return toast('Load the
   const cax = rxSum(X.filter(x => x.two && !x.two.a2 && /^(RCM|Not available|ISD|Import)/.test(x.itc))), net = k => tdR2(two[k] - cax[k] - noi[k] - blk[k]);
   const list = (title, keys, note) => { const L = X.filter(x => keys.includes(x.key)); if (!L.length) return '';
     return `<h2>${title} <span>${L.length}</span></h2>${note ? `<p class="note">${note}</p>` : ''}<table class="l"><thead><tr><th>#</th><th>Supplier</th><th>Bill no.</th><th>Date</th><th class="n">2B value ₹</th><th class="n">GST ₹</th><th>Tally</th><th class="n">Tally total ₹</th><th>In short</th></tr></thead><tbody>${L.map((x, i) => `<tr><td>${i + 1}</td><td><b>${H(x.nm)}</b><small>${H(x.g)}</small></td><td>${H(x.two ? x.two.no : x.tl ? x.tl.no : '')}</td><td>${tdD(x.two ? x.two.d : x.tl ? x.tl.d : '')}</td><td class="n">${x.two ? m(x.two.val) : '–'}</td><td class="n">${x.two ? m(x.two.gst) : '–'}</td><td>${x.tl ? H([x.tl.vt, x.tl.vno].filter(Boolean).join(' ') || x.tl.no) + `<small>${tdD(x.tl.d)}</small>` : '–'}</td><td class="n">${x.tl ? m(x.tl.amt) : '–'}</td><td><b>${H(x.short || '')}</b>${x.dyn ? `<small>${rxMark(x.dyn)}</small>` : ''}</td></tr>`).join('')}</tbody></table>`; };
-  const css = `@page{size:A4 landscape;margin:11mm 10mm}*{box-sizing:border-box}body{font:9.5pt/1.35 Arial,sans-serif;color:#182449;margin:0}h1{font-size:17pt;margin:0 0 2px}h2{font-size:11.5pt;margin:16px 0 6px;page-break-after:avoid}h2 span{font-size:9pt;background:#E9EEFC;border-radius:9px;padding:1px 8px;margin-left:6px}
-    .meta{display:grid;grid-template-columns:repeat(4,auto);gap:2px 22px;justify-content:start;color:#4A5268;font-size:8.5pt;margin:4px 0 10px}.meta b{color:#182449}
-    table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{background:#2D4EC8;color:#fff;font-weight:700;font-size:8pt;text-align:left;padding:5px 6px}td{padding:4px 6px;border-bottom:1px solid #D5DCEB;vertical-align:top}
-    .n{text-align:right;white-space:nowrap}.b{font-weight:700}tr.tot td{background:#F1F4F9;font-weight:700}td small{display:block;color:#4A5268;font-size:7.8pt;font-weight:400}td small b{color:#182449}
+  const css = `@page{size:A4 landscape;margin:11mm 10mm}*{box-sizing:border-box}body{font:9.5pt/1.35 Arial,sans-serif;color:#1B1F24;margin:0}h1{font-size:17pt;margin:0 0 2px}h2{font-size:11.5pt;margin:16px 0 6px;page-break-after:avoid}h2 span{font-size:9pt;background:#E9ECEF;border-radius:9px;padding:1px 8px;margin-left:6px}
+    .meta{display:grid;grid-template-columns:repeat(4,auto);gap:2px 22px;justify-content:start;color:#565D66;font-size:8.5pt;margin:4px 0 10px}.meta b{color:#1B1F24}
+    table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{background:#2A2F36;color:#fff;font-weight:700;font-size:8pt;text-align:left;padding:5px 6px}td{padding:4px 6px;border-bottom:1px solid #C5CBD1;vertical-align:top}
+    .n{text-align:right;white-space:nowrap}.b{font-weight:700}tr.tot td{background:#E9ECEF;font-weight:700}td small{display:block;color:#565D66;font-size:7.8pt;font-weight:400}td small b{color:#1B1F24}
     i.d{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}i.ok{background:#1E6B3A}i.warn{background:#B7791F}i.bad{background:#B42318}i.mute{background:#8A9A97}
-    .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}.note{color:#4A5268;font-size:8.3pt;margin:0 0 6px}table.l tr{page-break-inside:avoid}
-    .kpi{display:flex;gap:10px;margin:6px 0 4px}.kpi div{flex:1;border:1px solid #D5DCEB;border-radius:10px;padding:8px 10px}.kpi span{display:block;color:#4A5268;font-size:8pt}.kpi b{font-size:14pt}
-    .foot{margin-top:14px;color:#4A5268;font-size:7.8pt}`;
+    .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}.note{color:#565D66;font-size:8.3pt;margin:0 0 6px}table.l tr{page-break-inside:avoid}
+    .kpi{display:flex;gap:10px;margin:6px 0 4px}.kpi div{flex:1;border:1px solid #C5CBD1;border-radius:10px;padding:8px 10px}.kpi span{display:block;color:#565D66;font-size:8pt}.kpi b{font-size:14pt}
+    .foot{margin-top:14px;color:#565D66;font-size:7.8pt}`;
   const kp = [['ITC to claim', '₹' + fmt(net('gst'))], ['Bills to push', X.filter(x => ['enter', 'late'].includes(x.key)).length], ['To correct in Tally', X.filter(x => ['diff', 'match2', 'pair', 'check'].includes(x.key)).length], ['Not in 2B: write to supplier', X.filter(x => ['notfiled', 'follow'].includes(x.key)).length]];
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>GSTR2B_Reconciliation_${H(co.replace(/[^\w]+/g, '_'))}_${per}</title><style>${css}</style></head><body>
     <h1>GSTR-2B Reconciliation · ${H(mon)}</h1><div class="meta"><span>Client <b>${H(co)}</b></span><span>GSTIN <b>${H(P2.gstin || '')}</b></span><span>FY <b>${H(F.label.replace(/^FY /, ''))}</b></span><span>Prepared on <b>${tdD(spIso(new Date()))}</b></span><span>Allowed difference <b>GST ₹${tol.tax}, date ${tol.days} days</b></span></div>
@@ -26679,10 +26703,10 @@ function mcRender() { const b = ix$('mcBody'); if (!b) return; if (!MC.per) MC.p
 { const _r = mcRender; mcRender = function () { const a = document.activeElement, id = a && a.id, p = id === 'mcQ' ? a.selectionStart : 0; const r = _r.apply(this, arguments); if (id === 'mcQ' && ix$('mcQ')) { ix$('mcQ').focus(); ix$('mcQ').setSelectionRange(p, p); } return r; }; }
 // Home: one line for the month, in place of three counters
 function mcHome() { const h = ix$('mcHome'); if (!h) return; const per = mcLast(), R = mcRows(per), n = k => R.filter(r => r.stage === k).length, x = [n('look') ? `${n('look')} need a look` : '', n('open') ? `${n('open')} open` : '', n('ready') ? `${n('ready')} ready to file` : '', n('filed') + n('closed') ? `${n('filed') + n('closed')} filed` : ''].filter(Boolean).join(', '); h.innerHTML = `<div><b>${mcTxt(per)}</b><span>${R.length ? `${R.length} client(s): ${x}.` : 'No client started yet.'}</span></div><button type="button" class="btn primary sm" onclick="showTab('mclose')">Open Month close</button>`; }
-{ const sec = TD_SECTIONS.find(s => s.key === 'home'); if (sec && !sec.tabs.some(t => t[0] === 'mclose')) sec.tabs.splice(1, 0, ['mclose', 'Month close']); }
+// the Month close screen (all clients in one table) was taken out of the menu on 23 Dec 2026 at the owner's request; Home shows the steps of the open company
 TD_PURPOSE.mclose = 'Where every client stands for the month: bank, GSTR-2B, bills, letters, 3B filed and 3B against the books.'; OD_WHY.mclose = 'One look tells which client is waiting and for what, so no return is filed with a step left out.';
 tdAddScreen('mclose', ['Month close', 'Month close', TD_PURPOSE.mclose], `<div class="card"><div class="card-content"><div class="row mc-top" id="mcTop"></div><div id="mcMine"></div><div class="table-wrap mc-wrap"><table id="mcTable"><thead><tr><th scope="col">Client</th>${MC_STEPS.map(s => `<th scope="col">${s[1]}</th>`).join('')}<th scope="col" class="num">Done</th></tr></thead><tbody id="mcBody"></tbody></table></div><p class="muted mc-foot">Filled by itself from the bank, 2A / 2B and returns screens used on this computer. Work done on another computer is not seen here. Steps go in order: input tax credit is only for bills in the GSTR-2B (s.16(2)(aa), CGST Act).</p></div></div>`);
-odfBoard = function () { try { const p = odfKey().split('|').pop(); if (/^\d{6}$/.test(p)) MC.per = p; } catch (e) {} showTab('mclose'); };
+odfBoard = function () { try { const p = odfKey().split('|').pop(); if (/^\d{6}$/.test(p)) MC.per = p; } catch (e) {} showTab('overview'); };
 if (typeof gaRender === 'function') { const _g = gaRender; gaRender = function () { const r = _g.apply(this, arguments); setTimeout(mcNote3b, 60); return r; }; }
 (() => { const _s = showTab; showTab = function (id) { const r = _s.apply(this, arguments); try { if (id === 'mclose') mcRender(); if (id === 'overview') mcHome(); } catch (e) { console.warn(e); } return r; };
   const go = () => { const o = ix$('tab-overview'); if (o && !ix$('mcHome')) { const d = document.createElement('div'); d.id = 'mcHome'; d.className = 'mc-home'; const at = [...o.children].find(c => !c.classList.contains('td-grp')); o.insertBefore(d, at || null); } mcHome(); tdRepaintNav(); };
@@ -27314,6 +27338,9 @@ html{--sa-on:#2A2F36}html.dark{--sa-on:#59616B}html.rv.rv-c.rv-d:not(#_):not(#_)
 </style>
 <!--more43-->
 <style id="more43">
+@media screen{html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #h4Strip:has(>.h4-none){min-height:0!important;padding:10px 20px!important;align-items:baseline!important;gap:18px!important}html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #h4Strip:has(>.h4-none) h1{font-size:17px!important}html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #h4Strip .h4-none{color:#BFC5CC!important;font-size:13.5px!important}}
+/* a choice box is always as wide as its words */
+@media screen{html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .a2x-rseg,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-seg:not(.td-grp *),html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .a2x-seg,html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .p2u-seg{width:max-content!important;min-width:max-content!important;max-width:none!important;flex:none!important}html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .field:has(>.a2x-rseg){min-width:max-content!important;flex:0 0 auto!important}}
 @media screen{html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .od-mh{display:none!important}
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .split-grid.od-m1{grid-template-columns:minmax(0,1fr)!important}
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .od-band .od-mb{margin-left:auto!important;white-space:nowrap!important}
@@ -27415,9 +27442,9 @@ html.dark #odMoreP{background:#23282E;color:#E9ECEF}html.dark #odMoreP label:hov
   const DO = { bank: () => 'Tally the bank', s2b: () => 'Load the GSTR-2B', reco: () => 'Check with Tally', enter: n => n ? `Enter ${n} bill${n > 1 ? 's' : ''}` : 'Enter the bills', jv: n => n ? `Settle ${n} not in 2B` : 'Settle bills not in 2B', letters: n => n ? `Send ${n} letter${n > 1 ? 's' : ''}` : 'Send the letters', filed: () => 'File the GSTR-3B', books: () => 'Compare 3B with books' };
   const num = c => { const m = String((c && c.t) || '').match(/^(\d+) (left|differ)/); return m ? +m[1] : 0; };
   let NEXT = null;
-  function strip() { const h = ix$('h4Strip'); if (!h) return; const per = mcLast(), c = co(); NEXT = null; if (!c) { h.innerHTML = `<div class="h4-mon"><h1>${mcTxt(per)}</h1><span>No company is open</span><button type="button" onclick="showTab('mclose')">See all clients</button></div><span style="flex:1;color:#BFC5CC">Open a company in TallyPrime and connect: its eight steps for the month show here.</span>`; return; }
+  function strip() { const h = ix$('h4Strip'); if (!h) return; const per = mcLast(), c = co(); NEXT = null; if (!c) { h.innerHTML = `<div class="h4-mon"><h1>${mcTxt(per)}</h1></div><span class="h4-none">No company is open. Open one in TallyPrime to see its steps for this month.</span>`; return; }
     const R = mcRow(c, per); NEXT = R.next ? { k: R.next[0], co: c, t: DO[R.next[0]](num(R.C[R.next[0]])) } : null;
-    h.innerHTML = `<div class="h4-mon"><h1>${mcTxt(per)}</h1><span>${R.n} of 8 steps done</span><button type="button" onclick="showTab('mclose')">See all clients</button></div><ol class="h4-steps">${MC_STEPS.map(s => { const x = R.C[s[0]], nx = R.next && R.next[0] === s[0], k = x.st === 'done' ? 'done' : x.st === 'bad' ? 'bad' : nx ? 'next' : ''; return `<li class="${k ? 'h4-' + k : ''}"><button type="button" title="${H(x.why)}"${x.st === 'lock' ? ' disabled' : ` data-k="${s[0]}"`}><i></i><b>${s[0] === 'books' ? 'Books agree' : s[0] === 'reco' ? 'Tally checked' : s[1]}</b><span>${H(x.t || 'Later')}</span></button></li>`; }).join('')}</ol>${NEXT ? `<button type="button" class="h4-go" data-k="${NEXT.k}">${H(NEXT.t)}</button>` : ''}`;
+    h.innerHTML = `<div class="h4-mon"><h1>${mcTxt(per)}</h1><span>${R.n} of 8 steps done</span></div><ol class="h4-steps">${MC_STEPS.map(s => { const x = R.C[s[0]], nx = R.next && R.next[0] === s[0], k = x.st === 'done' ? 'done' : x.st === 'bad' ? 'bad' : nx ? 'next' : ''; return `<li class="${k ? 'h4-' + k : ''}"><button type="button" title="${H(x.why)}"${x.st === 'lock' ? ' disabled' : ` data-k="${s[0]}"`}><i></i><b>${s[0] === 'books' ? 'Books agree' : s[0] === 'reco' ? 'Tally checked' : s[1]}</b><span>${H(x.t || 'Later')}</span></button></li>`; }).join('')}</ol>${NEXT ? `<button type="button" class="h4-go" data-k="${NEXT.k}">${H(NEXT.t)}</button>` : ''}`;
     h.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => mcOpen(c, b.dataset.k); }); }
   const COL = { bank: ['#0E7C93', '#E2F1F5'], vouchers: ['#6F4BB8', '#EEE9F8'], gst: ['#B5487A', '#F9E8F0'], tds: ['#17616C', '#E1EFF0'], parties: ['#3C62B0', '#E6EDF9'], reports: ['#8A5A3C', '#F4EBE4'], tools: ['#56616C', '#EBEEF0'] };
   function boxes() { const host = ix$('ovTiles'); if (!host) return; const c = co(), R = c ? mcRow(c, mcLast()) : null, S = {}; if (R) { const put = (id, x) => { if (!x || !x.t || x.st === 'lock' || x.st === 'none') return; const n = num(x); S[id] = x.st === 'done' ? ['Done', 'g', 0] : x.st === 'bad' ? [n ? String(n) : 'Check', 'd', n] : [n ? String(n) : 'Open', 'a', n]; };
@@ -27429,17 +27456,23 @@ html.dark #odMoreP{background:#23282E;color:#E9ECEF}html.dark #odMoreP label:hov
   // ----- the bottom bar: each button presses a button that is already on the open screen (no keyboard shortcuts) -----
   const tab = () => document.querySelector('section.tab.active'), seen = e => e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', txt = b => (b.textContent || b.value || '').replace(/\s+/g, ' ').trim();
   const POST = /\b(post|push|merge in|delete|save changes|enter|create|correct|make one|move|pass|undo|send|reverse|approve)\b/i;
-  function acts() { const s = tab(); if (!s) return {}; const id = s.id.slice(4), K = {}, G = i => { const e = ix$(i); return e && s.contains(e) && e.style.display !== 'none' ? e : null; }; K.help = G('tabHelpBtn') || ix$('tabHelpBtn'); K.clear = ix$('tabClearBtn');
+  /* The bar shows only what does something on this screen, as it stands now (owner, 23 Dec 2026): Clear and Excel come once something is loaded, Push history only where
+     entries go to Tally, and a main button that cannot be pressed yet stays away. */
+  const POSTS = /^(overview|pdf|brs|splitter|stage|bulk|mexp|daybook|bank|suspense|fifo|depr|it2025tds|tdsq|gstr2b|n2a|gyc|ledmerge|mcp)$/;
+  const loaded = s => { const id = s.id.slice(4); if (id === 'vfs') return !document.querySelector('#vfsOut td.empty') && /\d/.test((ix$('vfsOut') || {}).textContent || ''); if (id === 'pdft') return !!(window.ptxCount && !/^No files/.test(ptxCount())); return [...s.querySelectorAll('input[type=file]')].some(f => f.files && f.files.length) || tdTablesOf(id).length > 0 || [...s.querySelectorAll('textarea')].some(t => t.value.trim() && !t.readOnly) || !!worked(id); };
+  function acts() { const s = tab(); if (!s) return {}; const id = s.id.slice(4), K = acts0(); if (id === 'overview') return K; const has = loaded(s);
+    if (id === 'guide') return { main: [...s.querySelectorAll('button')].find(b => /tdGuidePdf/.test(b.getAttribute('onclick') || '')) || null }; if (/^(history|mcp|deadlines)$/.test(id) || !has) K.clear = null; if (!has || (K.xl && K.xl.disabled)) K.xl = null; if (K.main && !has && (K.main.disabled || POST.test(txt(K.main)) || /^(save|download)/i.test(txt(K.main)))) K.main = null; if (K.read && !has && /again/i.test(txt(K.read))) K.read = null; if (!(state.history || []).length) K.undo = null; if (K.xl && K.main && /excel/i.test(txt(K.main))) K.xl = null; K.hist = POSTS.test(id) && (state.history || []).length > 0; return K; }
+  function acts0() { const s = tab(); if (!s) return {}; const id = s.id.slice(4), K = {}, G = i => { const e = ix$(i); return e && s.contains(e) && e.style.display !== 'none' ? e : null; }; K.help = G('tabHelpBtn') || ix$('tabHelpBtn'); K.clear = ix$('tabClearBtn');
     if (id === 'overview') { K.help = K.clear = null; K.main = s.querySelector('.h4-go'); return K; } if (id === 'pdft') { K.main = ix$('ptGo'); return K; }
     const all = [...s.querySelectorAll('button,label.btn')].filter(b => (seen(b) || b.closest('.od-set')) && !b.closest('dialog,.td-grp,.page-header,[hidden],.od-mh') && b.style.display !== 'none' && txt(b)), on = all.filter(b => !b.disabled && b.getAttribute('aria-disabled') !== 'true'), f = (L, re) => L.find(b => re.test(txt(b)) && !/sample/i.test(txt(b)));
     K.read = f(on, /^(refresh|load day book|read again|read tally|scan |fetch |learn again)/i); K.xl = on.find(b => /excel/i.test(txt(b)) && /download|save|export/i.test(txt(b))) || G('tdXlBtn'); K.undo = f(on, /^undo last push/i);
     if (/^(deadlines|guide|history|mcp)$/.test(id) || document.querySelector('.od-actbar') && document.body.classList.contains('od-has-actbar')) return K; if (id === 'vfs' && worked('vfs')) { K.main = on.find(b => /^save as pdf/i.test(txt(b))); return K; } if (id === 'pdf') { K.main = on.find(b => b.closest('#pdStep3') && b.matches('.primary,.success') && /push|post/i.test(txt(b))); return K; } const M = b => b.matches('.primary,.success') && !b.closest('.sv') && !/sample|arro/i.test(txt(b) + b.className); K.main = on.find(b => M(b) && /post|push|save changes|enter \d/i.test(txt(b))) || on.find(M) || all.find(M); if (K.main === K.read) K.read = null; return K; }
   let bar, sig = '', arm = null, armT = 0; const stamp = () => { const m = (document.querySelector('footer.app-footer') || {}).textContent || '', x = m.match(/Updated on (\d\d-\d\d-\d{4} \d\d:\d\d)/); return x ? x[1] : ''; };
   const disarm = () => { clearTimeout(armT); if (arm) arm.classList.remove('od-aim'); arm = null; };
-  function paint() { if (!bar) return; const k = acts(), dis = b => b.disabled || b.getAttribute('aria-disabled') === 'true', L = [k.help && ['help', 'How to use'], k.read && ['read', txt(k.read)], k.xl && ['xl', 'Download Excel'], (k.undo || !tab() || tab().id !== 'tab-history') && ['undo', k.undo ? 'Undo last push' : 'Push history'], k.clear && ['clear', 'Clear']].filter(Boolean), m = k.main ? txt(k.main) : '', arms = arm && arm === k.main, cnt = tab() && tab().id === 'tab-pdft' && window.ptxCount ? ptxCount() : '', s = JSON.stringify([L, m, k.main && dis(k.main), arms, cnt]); if (s === sig) return; sig = s;
+  function paint() { if (!bar) return; const k = acts(), dis = b => b.disabled || b.getAttribute('aria-disabled') === 'true', L = [k.help && ['help', 'How to use'], k.read && ['read', txt(k.read)], k.xl && ['xl', 'Download Excel'], (k.undo || k.hist || (tab() && tab().id === 'tab-overview' && (state.history || []).length)) && ['undo', k.undo ? 'Undo last push' : 'Push history'], k.clear && ['clear', 'Clear']].filter(Boolean), m = k.main ? txt(k.main) : '', arms = arm && arm === k.main, cnt = tab() && tab().id === 'tab-pdft' && window.ptxCount ? ptxCount() : '', s = JSON.stringify([L, m, k.main && dis(k.main), arms, cnt]); if (s === sig) return; sig = s;
     bar.innerHTML = (cnt ? `<span class="od-cnt">${H(cnt)}</span>` : '') + L.map(([a, b]) => `<button type="button" data-f="${a}">${H(b)}</button>`).join('') + `<span class="od-by">Concept by Avinash G${stamp() ? ' · Last updated ' + stamp() : ''}</span>` + (m ? `<button type="button" class="od-f10${arms ? ' is-armed' : ''}" data-f="main"${dis(k.main) ? ' disabled' : ''} title="${H(m)}">${arms ? 'Press again: ' : ''}${H(m)}</button>` : ''); }
   function press(f) { const k = acts(); if (f !== 'main' && f !== 'undo') disarm(); if (f === 'undo' && !k.undo) showTab('history'); else if (f === 'undo') aim(k.undo); else if (f === 'main') { if (k.main && !k.main.disabled) aim(k.main); } else if (k[f]) k[f].click(); paint(); }
-  function aim(b) { if (!POST.test(txt(b)) || arm === b || /^tab-(overview|pdft)$/.test(tab().id)) { disarm(); return b.click(); } disarm(); arm = b; b.classList.add('od-aim'); armT = setTimeout(() => { disarm(); paint(); }, 6000); toast(`Press again to go ahead: ${txt(b)}`, 'warn'); }
+  function aim(b) { if (!POST.test(txt(b)) || arm === b || /^tab-(overview|pdft|guide)$/.test(tab().id)) { disarm(); return b.click(); } disarm(); arm = b; b.classList.add('od-aim'); armT = setTimeout(() => { disarm(); paint(); }, 6000); toast(`Press again to go ahead: ${txt(b)}`, 'warn'); }
 
   // ----- the frame: menu inside the dark bar, one row of sub tabs, one headline with the figures on the right -----
   const TT = { mclose: 'Month close', deadlines: 'Due dates', guide: 'Guide and handbook', pdf: 'Statement to Tally', brs: 'Bank reconciliation', suspense: 'Suspense account', splitter: 'Batch voucher entry', bulk: 'Bulk sales', mexp: 'Monthly expenses', daybook: 'Day book changes', gabs: 'GSTR-3B against Tally books', gret: 'GSTR-3B against GSTR-1', gstr2b: 'Purchases (GSTR-2B)', stage: 'Purchase bills in waiting', n2a: 'Bills in Tally not in 2A / 2B', a2x: 'GSTR-2A, one line per invoice', gstr1: 'GSTR-1 against sales', gyc: 'GST year close: portal ledgers and Tally', it2025tds: 'TDS on expenses', tdsq: 'TDS on purchases', tds26as: '26AS against Tally', advtax: 'Advance tax', dues: 'Outstandings, oldest first', fifo: 'Set receipts against bills', msme: 'MSME payments', vfs: 'Financial statements', depr: 'Income tax depreciation', comp: 'Health check of the books', pdft: 'PDF tools', history: 'Push history', mcp: 'AI approvals', ledmerge: 'Ledgers together and merge' };
