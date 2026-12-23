@@ -9,6 +9,8 @@ Copy-Item "$PSScriptRoot\..\Office Desk Auto.bat" (Join-Path ([Environment]::Get
 Ok 'installs' ((Msi "/i `"$PSScriptRoot\Desk.msi`" /qn /l*v `"$PSScriptRoot\msi.log`"") -eq 0)
 Ok 'opens by itself after installing' (Up $V)
 Ok 'program, icons and start with Windows' ((Test-Path "$dir\Desk.exe") -and (Test-Path $lnk) -and (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Desk.lnk')) -and (Get-ItemProperty $run).Desk -like '*Desk\Desk.exe" --background')
+foreach ($k in 'HKCU:\Software', 'HKCU:\Software\WOW6432Node', 'HKLM:\Software', 'HKLM:\Software\WOW6432Node') { Get-ItemProperty "$k\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Desk*' } | ForEach-Object { Write-Host ('     ok   entry: ' + $k + ' | ' + $_.DisplayName + ' | ' + $_.DisplayVersion + ' | ' + $_.PSChildName) } }
+Select-String -Path "$PSScriptRoot\msi.log" -Pattern 'ALLUSERS|MSIINSTALLPERUSER|RegisterProduct|REMOVE =|FindRelated|success or error' | Select-Object -Last 14 | ForEach-Object { Write-Host ('     ok   log: ' + $_.Line) }
 $a = @(Apps); Ok 'listed once in Installed apps' ($a.Count -eq 1 -and $a[0].DisplayVersion -eq $V)
 for ($i = 0; $i -lt 40 -and (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')); $i++) { Start-Sleep -Milliseconds 500 }
 Ok 'the old .bat file went to the Recycle Bin' (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')))
