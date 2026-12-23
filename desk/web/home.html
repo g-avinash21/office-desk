@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Desk</title><link rel="icon" type="image/svg+xml" href="/web/desk.svg">
+<style>
+@font-face{font-family:Manrope;font-weight:500;src:url(/web/manrope-500.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:600;src:url(/web/manrope-600.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:700;src:url(/web/manrope-700.woff2) format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F7;color:#1B1F24;font:500 14px/1.5 Manrope,'Segoe UI',Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{background:#2A2F36;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 32px}
+header img{width:32px;height:32px}
+header b{font-size:18px;font-weight:700}
+#tally{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:600}
+#tally i{width:9px;height:9px;border-radius:50%;background:#8B939D;flex:none}
+#tally.on i{background:#3DD68C}#tally.off i{background:#F7C81E}
+main{width:100%;max-width:1120px;margin:0 auto;padding:36px 32px;flex:1}
+.desks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.desks a{display:grid;grid-template-columns:60px 1fr;gap:4px 18px;align-items:center;background:#fff;border:1px solid #C5CBD1;border-radius:6px;padding:24px;color:inherit;text-decoration:none}
+.desks a:hover{border-color:#2A2F36;background:#FFFDF3}
+.desks img{width:60px;height:60px;grid-row:1/4}
+.desks b{font-size:19px;font-weight:700}
+.desks small{font-size:12.5px;color:#565D66}
+.pc{margin-top:28px;background:#fff;border:1px solid #C5CBD1;border-radius:6px}
+.pc div{display:flex;align-items:center;gap:20px;padding:14px 20px}
+.pc div+div{border-top:1px solid #E1E5E9}
+.pc p{margin:0;flex:1}.pc p b{display:block;font-weight:700}.pc p span{color:#565D66;font-size:13px}
+button{font:600 14px Manrope,'Segoe UI',Arial,sans-serif;height:36px;padding:0 16px;border-radius:6px;border:1px solid #AEB5BD;background:#fff;color:#1B1F24;cursor:pointer;white-space:nowrap;min-width:128px}
+button:hover{border-color:#2A2F36}button.y{background:#F7C81E;border-color:#F7C81E;color:#17120C}button:disabled{opacity:.55;cursor:default}
+a:focus-visible,button:focus-visible{outline:3px solid #1B5A94;outline-offset:2px}
+#note{margin:0 0 16px;background:#FEF6D8;border:1px solid #E5C95A;border-radius:6px;padding:12px 16px;display:none}#note.show{display:block}
+footer{color:#565D66;font-size:12.5px;padding:0 32px 20px;max-width:1120px;width:100%;margin:0 auto;display:flex;justify-content:space-between}
+@media(max-width:760px){.desks{grid-template-columns:1fr}.pc div{flex-wrap:wrap}}
+</style></head><body>
+<header><img src="/web/desk.svg" alt=""><b>Desk</b><span id="tally" role="status"><i></i><span>Looking for Tally…</span></span></header>
+<main>
+<p id="note" role="status"></p>
+<nav class="desks" id="desks" aria-label="Desks"></nav>
+<section class="pc" aria-label="This PC">
+<div><p><b>Keep Desk on this PC</b><span id="keepT">Puts an icon on the Desktop and starts Desk with Windows, without a window.</span></p><button id="keep" class="y">Keep it</button></div>
+<div><p><b>Bring my saved data</b><span>Clients, settings and letter logs you saved on the website. Chrome asks once: click Allow. The website keeps its copy.</span></p><button id="bring">Bring it</button></div>
+<div><p><b>New versions</b><span id="upT">Desk looks for newer pages by itself when this PC is online.</span></p><button id="up">Look now</button></div>
+<div><p><b>Close Desk</b><span>Stops the connection to Tally. Closing this window alone leaves it running near the clock.</span></p><button id="quit">Close</button></div>
+</section>
+</main>
+<footer><span>Concept by Avinash G</span><span id="ver"></span></footer>
+<script>
+const $ = i => document.getElementById(i), post = p => fetch(p, { method: 'POST' }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'It did not work'); return j; });
+const note = t => { $('note').textContent = t; $('note').classList.toggle('show', !!t); };
+async function load() { const s = await (await fetch('/desk/status')).json(), box = $('desks'); box.textContent = '';
+  s.desks.forEach(d => { const a = document.createElement('a'); a.href = '/' + d.slug + '/'; const im = new Image(); im.src = '/web/' + d.slug + '.svg'; im.alt = ''; const b = document.createElement('b'), t = document.createElement('span'), u = document.createElement('small'); b.textContent = d.name; t.textContent = d.what; u.textContent = d.stamp ? 'Updated ' + d.stamp : ''; a.append(im, b, t, u); box.append(a); });
+  $('ver').textContent = 'Version ' + s.version; keptShow(s.kept);
+  if (s.latest && s.latest !== s.version && s.latest.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0) > s.version.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0)) { const n = $('note'); n.textContent = 'Desk ' + s.latest + ' is out. '; const a = document.createElement('a'); a.href = 'https://github.com/g-avinash21/office-desk/releases'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Download Desk.exe'; n.append(a, ' and open it: it replaces this one.'); n.classList.add('show'); } }
+function keptShow(k) { $('keep').textContent = k ? 'Take it off' : 'Keep it'; $('keep').classList.toggle('y', !k); $('keep').dataset.on = k ? '0' : '1'; $('keepT').textContent = k ? 'Desk starts with Windows and has an icon on the Desktop.' : 'Puts an icon on the Desktop and starts Desk with Windows, without a window.'; }
+async function tally() { let t = { on: false }; try { t = await (await fetch('/desk/tally')).json(); } catch (e) { $('tally').className = 'off'; $('tally').lastElementChild.textContent = 'Desk is closed. Open it again from its icon.'; return; }
+  $('tally').className = t.on ? 'on' : 'off'; $('tally').lastElementChild.textContent = t.on ? (t.company ? 'Tally: ' + t.company : 'Tally is open, no company selected') : 'TallyPrime is not open'; }
+$('keep').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { keptShow((await post('/desk/keep?on=' + b.dataset.on)).kept); note(''); } catch (x) { note(x.message); } b.disabled = false; };
+$('bring').onclick = () => { location.href = 'https://g-avinash21.github.io/office-desk/#to-desk'; };
+$('up').onclick = async e => { const b = e.currentTarget; b.disabled = true; $('upT').textContent = 'Looking…'; try { const r = await post('/desk/update'); $('upT').textContent = r.n ? r.n + (r.n === 1 ? ' desk was updated.' : ' desks were updated.') : r.error ? 'Could not reach the website. The desks on this PC keep working.' : 'All four desks are the latest.'; await load(); } catch (x) { $('upT').textContent = x.message; } b.disabled = false; };
+$('quit').onclick = async () => { try { await post('/api/quit'); } catch (x) {} document.querySelector('main').innerHTML = '<p id="note" class="show" style="display:block">Desk is closed. You can close this window. Open it again from its icon.</p>'; $('tally').className = ''; $('tally').lastElementChild.textContent = ''; clearInterval(tm); };
+{ const m = location.hash.match(/^#moved=(\d+)$/); if (m) { note(+m[1] ? 'Your saved data is here now: ' + m[1] + ' items.' : 'Nothing new to bring: this PC already has everything.'); history.replaceState(null, '', '/'); } }
+load(); tally(); const tm = setInterval(() => { if (!document.hidden) tally(); }, 20000);
+</script></body></html>

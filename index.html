@@ -5014,7 +5014,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.23 · Updated on 23-12-2026 19:26 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.23 · Updated on 23-12-2026 20:17 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -26603,17 +26603,30 @@ function atShow() { const t = ix$('atType').value, per = t === 'ind' || t === 'h
 (() => {
   if (location.protocol !== 'https:' || document.querySelector('meta[name="od-copy"]')) return; const K = 'od_local_later'; let shown = false;
   const base = () => ((ix$('bridgeUrl') || {}).value || 'http://127.0.0.1:9190').replace(/\/$/, '');
+  // Desk.exe: the saved data of all four desks goes along (they share this website's storage). Caches that are read again anyway stay behind.
+  const packAll = async () => { const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== K) ls[k] = localStorage.getItem(k); }
+    const b64 = u => { let q = ''; for (let i = 0; i < u.length; i += 8192) q += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(q); }, skip = Symbol('skip');
+    const ser = async v => { if (v == null || typeof v === 'string' || typeof v === 'boolean' || typeof v === 'number') return v; if (typeof v !== 'object') return skip; if (v instanceof Date) return { $d: +v };
+      if (v instanceof Blob) return { $b: b64(new Uint8Array(await v.arrayBuffer())), k: 'blob', m: v.type }; if (v instanceof ArrayBuffer) return { $b: b64(new Uint8Array(v)), k: 'buf' }; if (ArrayBuffer.isView(v)) return { $b: b64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)), k: 'u8' };
+      if (Array.isArray(v)) { const a = []; for (const x of v) { const y = await ser(x); if (y === skip) return skip; a.push(y); } return a; } if (Object.getPrototypeOf(v) !== Object.prototype) return skip; /* a folder permission cannot be moved: it is chosen again once */
+      const o = {}; for (const k of Object.keys(v)) { const y = await ser(v[k]); if (y === skip) return skip; o[k] = y; } return o; };
+    const w = q => new Promise((a, b) => { q.onsuccess = () => a(q.result); q.onerror = () => b(q.error); }), idb = {};
+    for (const x of (indexedDB.databases ? await indexedDB.databases() : [])) { if (!x.name || /^(od_tally_cache|tallydesk-ai|tallydesk-folders)$/.test(x.name)) continue; try { const db = await w(indexedDB.open(x.name)), S = {}; for (const n of db.objectStoreNames) { const st = db.transaction(n).objectStore(n), [ks, vs] = await Promise.all([w(st.getAllKeys()), w(st.getAll())]), items = []; for (let i = 0; i < ks.length; i++) { if (typeof ks[i] !== 'string' && typeof ks[i] !== 'number') continue; const v = await ser(vs[i]); if (v !== skip) items.push([ks[i], v]); } S[n] = { keyPath: typeof st.keyPath === 'string' ? st.keyPath : null, auto: st.autoIncrement, items }; } idb[x.name] = { version: db.version, stores: S }; db.close(); } catch (e) {} }
+    return JSON.stringify({ ls, idb }); };
   window.odGoLocal = async btn => { if (btn) btn.disabled = true; try {
+      const me = await (await fetch(base() + '/api/ping', { cache: 'no-store' })).json();
+      if (me.desk) { const r = await (await fetch(base() + '/api/handover', { method: 'POST', body: await packAll() })).json(); if (!r.t) throw new Error(r.error || ''); location.href = `${base()}/move#${r.t}`; return; }
       const t = (await (await fetch(base() + '/api/token', { method: 'POST' })).json()).t, o = odStoreDump(); delete o[K];
       const pack = async x => { const b = new Uint8Array(await new Response(new Blob([JSON.stringify(x)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let q = ''; for (let i = 0; i < b.length; i += 8192) q += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(q).replace(/\+/g, '-').replace(/\//g, '_'); };
       let z = await pack(o); while (z.length > 1900000) { const big = Object.keys(o).sort((a, b) => o[b].length - o[a].length)[0]; delete o[big]; z = await pack(o); }
-      location.href = `${base()}/move#${t}.${z}`; } catch (e) { location.href = base() + '/'; } };
+      location.href = `${base()}/move#${t}.${z}`; } catch (e) { if (btn) btn.disabled = false; toast('This PC did not answer. Open Desk first, and click Allow when Chrome asks.', 'warn'); } };
+  if (location.hash === '#to-desk') { history.replaceState(null, '', location.pathname); const go = () => { shown = true; toast('Taking your saved data to Desk on this PC. Click Allow if Chrome asks.', 'info'); odGoLocal(); }; document.readyState === 'complete' ? go() : window.addEventListener('load', () => setTimeout(go, 600)); }
   window.odLocalLater = () => { try { localStorage.setItem(K, String(Date.now())); } catch (e) {} const x = ix$('odLocalBar'); if (x) x.remove(); };
   const look = async () => { if (shown || !state.live) return; shown = true; try { if (Date.now() - (+localStorage.getItem(K) || 0) < 7 * 864e5) return; } catch (e) {}
-    let page = false; try { page = !!(await (await fetch(base() + '/api/ping', { cache: 'no-store' })).json()).page; } catch (e) { return; }
+    let page = false, me = {}; try { me = await (await fetch(base() + '/api/ping', { cache: 'no-store' })).json(); page = !!me.page; } catch (e) { return; }
     const el = document.createElement('div'); el.id = 'odLocalBar'; el.className = 'td-fybar'; const top = document.querySelector('header.topbar'); (top || document.body.firstChild).after(el);
-    el.innerHTML = page ? `<span class="td-fybar-ico">!</span><span><b>Office Desk runs on this PC.</b> Open it there and Chrome never asks to connect to Tally. Your settings and letter log go along.</span><button class="btn sm primary" onclick="odGoLocal(this)">Open it there</button><button class="btn sm" onclick="odLocalLater()">Later</button>`
-      : `<span class="td-fybar-ico">!</span><span><b>Office Desk Auto on this PC is an old version.</b> The new one starts by itself with Windows and Chrome never asks to connect again. Close the black window, then run the new one once.</span><a class="btn sm primary" href="https://g-avinash21.github.io/office-desk/Office_Desk_Auto.zip">Download</a><button class="btn sm" onclick="odLocalLater()">Later</button>`; };
+    el.innerHTML = page ? `<span class="td-fybar-ico">!</span><span><b>${me.desk ? 'Desk' : 'Office Desk'} runs on this PC.</b> Open it there and Chrome never asks to connect to Tally. ${me.desk ? 'The saved data of all four desks goes along.' : 'Your settings and letter log go along.'}</span><button class="btn sm primary" onclick="odGoLocal(this)">Open it there</button><button class="btn sm" onclick="odLocalLater()">Later</button>`
+      : `<span class="td-fybar-ico">!</span><span><b>Office Desk Auto on this PC is an old version.</b> Desk.exe takes its place: all four desks in one program, and Chrome never asks to connect again. Close the black window, then open Desk.exe.</span><a class="btn sm primary" href="https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.exe">Download</a><button class="btn sm" onclick="odLocalLater()">Later</button>`; };
   setInterval(look, 3000);
 })();
 

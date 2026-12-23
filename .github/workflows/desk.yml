@@ -1,0 +1,35 @@
+name: Desk.exe
+on:
+  push:
+    branches: [main]
+    paths: ['desk/**', '.github/workflows/desk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash, working-directory: desk } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: desk/go.mod, cache-dependency-path: desk/go.sum }
+      - run: sh pages.sh
+      - run: go vet . && go test .
+      - name: Build
+        run: |
+          V=$(tr -d '\r\n ' < VERSION); echo "V=$V" >> "$GITHUB_ENV"
+          go run github.com/tc-hib/go-winres@v0.3.3 make --in winres.json --arch amd64 --product-version "$V.0" --file-version "$V.0"
+          CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$V -X main.buildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)" -o Desk.exe .
+          ls -l Desk.exe; sha256sum Desk.exe | tee Desk.exe.sha256
+      - name: Try it on Windows
+        shell: powershell
+        run: ./smoke.ps1
+      - uses: actions/upload-artifact@v4
+        with: { name: Desk, path: desk/Desk.exe }
+      - name: Publish, once for each version
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if gh release view "desk-v$V" >/dev/null 2>&1; then echo "desk-v$V is already out"; exit 0; fi
+          printf 'Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk in one program for Windows 10 and 11. Built from `desk/` and tested on Windows by GitHub.\n\nFirst opening: Windows may show "Windows protected your PC". Click More info, then Run anyway.\n\nSHA-256: `%s`\n' "$(cut -d' ' -f1 Desk.exe.sha256)" > notes.md
+          gh release create "desk-v$V" Desk.exe Desk.exe.sha256 --title "Desk $V" --notes-file notes.md --target "$GITHUB_SHA"

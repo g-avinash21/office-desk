@@ -1,0 +1,227 @@
+package main
+
+import (
+	"bytes"
+	"compress/gzip"
+	"embed"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed web pages
+var files embed.FS
+
+const site = "https://g-avinash21.github.io/"
+
+type desk struct {
+	Slug, Name, What, File string // File: page on the website
+	Must                   string // words that must be in a page before it is used
+}
+
+var desks = []desk{
+	{"office-desk", "Office Desk", "Tally, GST, bank, letters and reports for the office", "office-desk/Office_Desk.html", "Concept by Avinash G"},
+	{"itc-desk", "ITC Desk", "ITC reversal under Rules 42, 43 and 37", "ITC-Desk/index.html", "Concept by Avinash G"},
+	{"gstr-9-desk", "GSTR-9 Desk", "Annual return GSTR-9 and reconciliation GSTR-9C", "GSTR-9-Desk/index.html", "Concept by Avinash G"},
+	{"fin-desk", "Fin Desk", "Financial statements, CMA data and project reports", "FinDesk/FinDesk.html", "Concept by Avinash G"},
+}
+
+func deskBy(slug string) *desk {
+	for i := range desks {
+		if desks[i].Slug == slug {
+			return &desks[i]
+		}
+	}
+	return nil
+}
+
+var (
+	pageMu    sync.Mutex
+	pageCache = map[string][]byte{} // ready to send, gzip
+	state     = map[string]string{} // slug -> Last-Modified of the page kept on this PC
+	stampRe   = regexp.MustCompile(`(?:Updated on|Last updated|updated|BUILD = ')[^0-9<]{0,12}(\d{1,2}[- ][0-9A-Za-z]{2,9}[- ]\d{4}(?:[ ,·]{1,3}\d{2}:\d{2})?)`)
+)
+
+func dataDir() string {
+	d := os.Getenv("DESK_DIR")
+	if d == "" {
+		b := os.Getenv("LOCALAPPDATA")
+		if b == "" {
+			b, _ = os.UserCacheDir()
+		}
+		d = filepath.Join(b, "Desk")
+	}
+	os.MkdirAll(d, 0o755)
+	return d
+}
+
+func stateFile() string { return filepath.Join(dataDir(), "pages.json") }
+
+func gunzip(b []byte) ([]byte, error) {
+	r, err := gzip.NewReader(bytes.NewReader(b))
+	if err != nil {
+		return nil, err
+	}
+	return io.ReadAll(r)
+}
+func gz(b []byte) []byte {
+	var w bytes.Buffer
+	z, _ := gzip.NewWriterLevel(&w, 5)
+	z.Write(b)
+	z.Close()
+	return w.Bytes()
+}
+
+// rawPage: the newer page kept on this PC when there is one, else the page inside Desk.exe.
+func rawPage(d *desk) ([]byte, error) {
+	if b, err := os.ReadFile(filepath.Join(dataDir(), d.Slug+".html.gz")); err == nil {
+		if p, err := gunzip(b); err == nil && goodPage(d, p) {
+			return p, nil
+		}
+	}
+	b, err := files.ReadFile("pages/" + d.Slug + ".html.gz")
+	if err != nil {
+		return nil, err
+	}
+	return gunzip(b)
+}
+
+func goodPage(d *desk, p []byte) bool {
+	return len(p) > 1_000_000 && bytes.Contains(p, []byte(d.Must)) && bytes.Contains(p[len(p)-4096:], []byte("</html>"))
+}
+
+// fit makes a page work from Desk: ITC Desk talks to the link inside Desk, and every page gets the small "Desks" tab.
+func fit(d *desk, p []byte) []byte {
+	if d.Slug == "itc-desk" {
+		p = bytes.Replace(p, []byte("const LINK = 'http://127.0.0.1:9800'"), []byte("const LINK = location.origin + '/itc-link'"), 1)
+	}
+	tab, _ := files.ReadFile("web/tab.js")
+	i := bytes.LastIndex(p, []byte("</body>"))
+	if i < 0 {
+		i = len(p)
+	}
+	out := make([]byte, 0, len(p)+len(tab)+64)
+	out = append(out, p[:i]...)
+	out = append(out, "<script data-desk=\""+d.Slug+"\">"...)
+	out = append(out, tab...)
+	out = append(out, "</script>"...)
+	return append(out, p[i:]...)
+}
+
+func page(d *desk) ([]byte, error) {
+	pageMu.Lock()
+	defer pageMu.Unlock()
+	if b := pageCache[d.Slug]; b != nil {
+		return b, nil
+	}
+	p, err := rawPage(d)
+	if err != nil {
+		return nil, err
+	}
+	b := gz(fit(d, p))
+	pageCache[d.Slug] = b
+	return b, nil
+}
+
+func stamp(d *desk) string {
+	p, err := rawPage(d)
+	if err != nil {
+		return ""
+	}
+	m := stampRe.FindAllSubmatch(p, -1)
+	if len(m) == 0 {
+		return ""
+	}
+	return string(m[len(m)-1][1])
+}
+
+var stamps sync.Map
+
+func stampOf(d *desk) string {
+	if v, ok := stamps.Load(d.Slug); ok {
+		return v.(string)
+	}
+	s := stamp(d)
+	stamps.Store(d.Slug, s)
+	return s
+}
+
+var web = &http.Client{Timeout: 90 * time.Second}
+
+// updatePages fetches a page only when the website has a newer one than the page in use. Nothing is sent.
+func updatePages() (n int, err error) {
+	pageMu.Lock()
+	if b, e := os.ReadFile(stateFile()); e == nil {
+		json.Unmarshal(b, &state)
+	}
+	pageMu.Unlock()
+	built, _ := time.Parse(time.RFC3339, buildTime)
+	for i := range desks {
+		d := &desks[i]
+		h, e := web.Head(site + d.File)
+		if e != nil {
+			err = e
+			continue
+		}
+		h.Body.Close()
+		lm := h.Header.Get("Last-Modified")
+		when, e := http.ParseTime(lm)
+		if h.StatusCode != 200 || e != nil {
+			err = fmt.Errorf("%s: the website did not answer as expected", d.Name)
+			continue
+		}
+		pageMu.Lock()
+		have, _ := http.ParseTime(state[d.Slug])
+		pageMu.Unlock()
+		if have.IsZero() {
+			have = built
+		}
+		if !when.After(have) {
+			continue
+		}
+		r, e := web.Get(site + d.File)
+		if e != nil {
+			err = e
+			continue
+		}
+		p, e := io.ReadAll(io.LimitReader(r.Body, 80<<20))
+		r.Body.Close()
+		if e != nil || r.StatusCode != 200 || !goodPage(d, p) {
+			err = fmt.Errorf("%s: the new page did not come through whole; the present one stays", d.Name)
+			continue
+		}
+		f := filepath.Join(dataDir(), d.Slug+".html.gz")
+		if e = os.WriteFile(f+".new", gz(p), 0o644); e == nil {
+			e = os.Rename(f+".new", f)
+		}
+		if e != nil {
+			err = e
+			continue
+		}
+		pageMu.Lock()
+		state[d.Slug] = lm
+		delete(pageCache, d.Slug)
+		b, _ := json.Marshal(state)
+		os.WriteFile(stateFile(), b, 0o644)
+		pageMu.Unlock()
+		stamps.Delete(d.Slug)
+		n++
+	}
+	if r, e := web.Get(site + "office-desk/desk/VERSION"); e == nil {
+		if r.StatusCode == 200 {
+			b, _ := io.ReadAll(io.LimitReader(r.Body, 40))
+			if v := strings.TrimSpace(string(b)); regexp.MustCompile(`^\d+\.\d+\.\d+$`).MatchString(v) {
+				latest.Store(v)
+			}
+		}
+		r.Body.Close()
+	}
+	return n, err
+}

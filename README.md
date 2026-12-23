@@ -6,6 +6,16 @@
 
 Offline, single-file workbench for a CA office on TallyPrime: bank statements to Tally, bank reconciliation, suspense clearing, GST abstract (GSTR-3B vs books), GSTR-2A / 2B to Tally with reconciliation, supplier letters, purchases not in GSTR-2A (180 days), TDS (Income-tax Act 2025), PDF tools and a compliance health check. Concept by Avinash G.
 
+
+## Desk.exe: all four desks in one program (Windows)
+
+[Download Desk.exe](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.exe) and open it. Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk open from one screen and work offline. The connection to TallyPrime is inside: no .bat file, and Chrome does not ask to connect.
+
+- It answers only this PC (`127.0.0.1:9190`). Other websites are refused. Tally data is not sent anywhere.
+- When online it takes newer pages of the four desks from this website. Nothing is sent.
+- It is not signed with a paid certificate, so Windows may show "Windows protected your PC": More info, Run anyway. The source is in `desk/`; GitHub builds the file, tests it on Windows and prints its SHA-256 on the [release page](https://github.com/g-avinash21/office-desk/releases).
+- "Keep it" on its screen copies it to `%LOCALAPPDATA%\Desk`, adds a Desktop icon and starts it with Windows, for this Windows user only. "Take it off" undoes this.
+
 ## How it connects to TallyPrime
 
 ```mermaid

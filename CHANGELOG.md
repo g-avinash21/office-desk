@@ -4,6 +4,11 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### Desk.exe: all four desks in one Windows program
+- New: Desk.exe holds Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk with the Tally connection inside. It takes the place of Office Desk Auto and the ITC Desk launcher. The GSTR-9 Desk helper for the GST portal stays separate.
+- One request at a time goes to Tally, whichever desk asks. ITC Desk keeps its own rules: reads only, and new Journal vouchers.
+- "Bring my saved data" moves clients, settings and letter logs of all four desks from the website to this PC, once. The website keeps its copy.
+
 ### 2B check: right answer and much faster; Office Desk Auto becomes permanent
 - Fixed: the 2B check asked Tally for bills without saying the period. Tally then answered for whatever dates its own screen was on: no bills at all, or no answer for a long time. This was the real cause of "Push to Tally" for every bill. Every such request now carries its dates.
 - Faster: the check uses the light report of the GST Abstract (method of tally-database-loader, MIT), leaves sales, receipts and payments in Tally, and reads the GST lines in the same go instead of day by day. On real books one week of 613 vouchers went from 4.6 to 0.1 seconds.
