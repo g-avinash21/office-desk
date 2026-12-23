@@ -4,8 +4,9 @@
     <SummaryInformation Description="Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk in one program" />
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer Desk is already on this PC." />
     <MediaTemplate EmbedCab="yes" />
-    <Icon Id="DeskIcon" SourceFile="web\desk.ico" />
-    <Property Id="ARPPRODUCTICON" Value="DeskIcon" />
+    <Icon Id="Desk.ico" SourceFile="web\desk.ico" /><!-- in Installed apps -->
+    <Icon Id="Desk.exe" SourceFile="web\desk.ico" /><!-- for the shortcuts: Windows wants the name to end like the program -->
+    <Property Id="ARPPRODUCTICON" Value="Desk.ico" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/g-avinash21/office-desk" />
     <Property Id="ARPNOMODIFY" Value="1" />
     <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
@@ -30,13 +31,13 @@
     </StandardDirectory>
     <StandardDirectory Id="DesktopFolder">
       <Component Id="DesktopIcon" Guid="9A5F7C61-2E44-4C8D-9D0E-1B6A4F3C8B34">
-        <Shortcut Id="DesktopLnk" Name="Desk" Target="[INSTALLFOLDER]Desk.exe" WorkingDirectory="INSTALLFOLDER" Icon="DeskIcon" />
+        <Shortcut Id="DesktopLnk" Name="Desk" Target="[INSTALLFOLDER]Desk.exe" WorkingDirectory="INSTALLFOLDER" Icon="Desk.exe" />
         <RegistryValue Root="HKCU" Key="Software\Desk" Name="desktop" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder">
       <Component Id="MenuIcon" Guid="B7D2E6A3-51F8-4F0A-8C97-7E2D5A9B4C45">
-        <Shortcut Id="MenuLnk" Name="Desk" Target="[INSTALLFOLDER]Desk.exe" WorkingDirectory="INSTALLFOLDER" Icon="DeskIcon" />
+        <Shortcut Id="MenuLnk" Name="Desk" Target="[INSTALLFOLDER]Desk.exe" WorkingDirectory="INSTALLFOLDER" Icon="Desk.exe" />
         <RegistryValue Root="HKCU" Key="Software\Desk" Name="menu" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </StandardDirectory>
