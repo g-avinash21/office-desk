@@ -54,4 +54,4 @@ jobs:
         run: |
           if gh release view "desk-v$V" >/dev/null 2>&1; then echo "desk-v$V is already out"; exit 0; fi
           printf 'Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk in one program for Windows 10 and 11. Built from `desk/` and tested on Windows by GitHub.\n\nFirst opening: Windows may show "Windows protected your PC". Click More info, then Run anyway.\n\n**Desk-Setup.exe** installs it (recommended). Desk.msi is the same for offices that install by themselves; Desk.exe runs without installing.\n\nSHA-256\nDesk-Setup.exe: `%s`\nDesk.msi: `%s`\nDesk.exe: `%s`\n' "$(cut -d' ' -f1 Desk-Setup.exe.sha256)" "$(cut -d' ' -f1 Desk.msi.sha256)" "$(cut -d' ' -f1 Desk.exe.sha256)" > notes.md
-          gh release create "desk-v$V" Desk-Setup.exe Desk-Setup.exe.sha256 Desk.msi Desk.msi.sha256 Desk.exe Desk.exe.sha256 --title "Desk $V" --notes-file notes.md --target "$GITHUB_SHA"
+          gh release create "desk-v$V" Desk-Setup.exe Desk-Setup.exe.sha256 Desk.msix Desk.msi Desk.msi.sha256 Desk.exe Desk.exe.sha256 --title "Desk $V" --notes-file notes.md --target "$GITHUB_SHA"

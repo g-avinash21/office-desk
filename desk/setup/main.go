@@ -220,6 +220,10 @@ func message(t string) {
 		tell(state())
 		call("ShowWindow", hwnd, 5)
 		call("SetForegroundWindow", hwnd)
+		page.Hide() // the page was made while the window was hidden: this makes it draw at once
+		page.Show()
+		page.Resize()
+		page.NotifyParentWindowPositionChanged()
 		page.Focus()
 	case "drag":
 		call("ReleaseCapture")

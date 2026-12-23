@@ -4,6 +4,11 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### Desk 1.4.0: Desk Setup and the Microsoft Store package
+- New: Desk-Setup.exe, a setup window of our own after the owner's Google Stitch design. The four ledgers of the icon stack up while Desk is installed. "Start with Windows" is off and "Move my old .bat files to the Recycle Bin" is on. It knows an older, the same and a newer Desk, and says in plain words why something did not work. Desk.msi does the work inside it; on a PC without WebView2 the ordinary Windows windows appear.
+- New: a package for the Microsoft Store ("Desk by Avinash G"). The Store installs and updates it, so "Update Desk" and "Start with Windows" are not shown there.
+- New: privacy page (privacy.html).
+
 ### Desk 1.3.0: Tally engine, light pages, Desk.msi
 - New: one Tally engine for all four desks. One question at a time, a rest for Tally after a heavy one, and vouchers already read are used again only when it is proved that none was added, altered or deleted. A deleted voucher does not move Tally's own counters, so these are not trusted alone. It compares itself with full fresh readings and stops reusing at the first difference. GSTR-9 Desk uses it with its helper 1.9.9.
 - Light pages: the big parts of each page (scan reader, HSN list, PDF fonts and others) are kept beside it and loaded when first needed. Not one letter of a script is changed; a test puts every page together again and compares.
