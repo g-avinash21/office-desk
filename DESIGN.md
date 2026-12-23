@@ -1,23 +1,16 @@
-# Office Desk design direction: Return form (22 Dec 2026)
+# Office Desk design direction: graphite and yellow, full gridlines (23 Dec 2026)
 
-Chosen by the owner from three options. The screens look like a GST or income-tax form, which the staff already know how to read. The rules live in one block at the end of `index.html` (`<style id="odForm">`), on screen only: letters, PDF and print are not affected. Older look blocks above it are kept because the layout builds on them.
+Chosen by the owner after many options and drawn in Google Stitch. All rules sit in `<style id="od43">` and the script after it in `index.html`.
 
-| Part | Light / dark | Rule |
-|---|---|---|
-| Band (menu strip, card heading) | #123f7c / #1a3a68 | White heading, one line of help under it |
-| Main action in a band | #ffd45c with dark text | One yellow button in a card, never two |
-| Table heading | #e3ebf6 / #1b2b45 | Every cell is boxed; amounts are on the right |
-| Text | #0f1c2e / #e8eef8 | At least 4.5:1 on its background |
-| Corners | 0 on cards and tables, 2px on controls | Round only: switch, radio, status dot, calendar day |
-| Green, amber, red | status only | Always with a word |
+- **Colours:** bar #2A2F36, main button and open tab #F7C81E with #17120C text, selected row #FEF6D8, table heading #E9ECEF, lines #C5CBD1, text #1B1F24, quiet text #565D66. Done #157347, check #1B5A94, wrong #BA1A1A. Yellow is never a warning.
+- **Font:** Manrope. Headline 19px bold, body 13 to 14px, amounts in even-width digits.
+- **Frame:** menu in the bar, one row of sub tabs with search, clock and due dates, one headline with figures on the right, then the work edge to edge. No side menu, cards, shadows or gradients. Corners 4px.
+- **Tables:** gridlines on all sides, on every screen except Home.
+- **Home:** white boxes on #F3F5F7, no gridlines. Chart colours: sales #0095C8, purchases #D6006C, then #6D3BD1, #00A08A, #F0641E, #2F62D9. Checked for colour blindness.
+- **Bottom bar:** presses buttons that are already on the screen; it has no action of its own. No keyboard shortcuts except Ctrl+K.
+- Nothing recorded means nothing shown: never a guessed "Done".
 
-The rules below (labels, focus, states, wording) still hold.
-
----
-
-# Earlier direction: Mint
-
-One line of reasoning per choice, so a future change has something to be checked against.
+(Older notes below are kept for history.)
 
 ## Direction
 Calm, light, readable all day. Office Desk is used for hours by accountants reading numbers, so the surface is quiet and the accent is used only for "this is the active or primary thing".

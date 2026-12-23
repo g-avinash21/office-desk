@@ -2,14 +2,33 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-23
+
+### New look on every screen (graphite bar, yellow buttons, full gridlines)
+- Built from the owner's Stitch designs. The menu sits in the dark bar, the screens of a section in one row below it, then one headline with the figures of the screen on its right.
+- Home: the month's eight steps, the business dashboard with colour charts (sales and purchases, main expenses, money to receive), and all screens in seven boxes. Every amount carries the ₹ sign.
+- Each screen now has its own shape: bank statement and bank reconciliation as one sum (opening + received − paid = closing), suspense as one question at a time, monthly expenses and GSTR-3B against books as a month grid, TDS with a bar towards the yearly limit, advance tax as one line and four dates, outstandings by age with the right letter for each party, receipts and bills side by side, GST year of 180 days as a bar, client deadlines as a month grid with the clients due on the chosen day, financial statements as a page, PDF tools as a list.
+- Once the result is on the screen, the inputs fold away. "Change the inputs" brings them back.
+- Bottom bar on every screen: How to use, Excel, Undo, Clear, the last updated time and the main button. A button that posts, deletes or undoes in Tally asks for a second press there.
+- Keyboard shortcuts removed (Ctrl+S, Alt+D, Alt+X, Alt+C). Only Ctrl+K for search stays.
+- New logo and icon.
+
+### Other changes
+- QRMP (quarterly GST filing) removed from due dates, letters and settings. Composition (CMP-08) stays.
+- Outstandings: before 5:30 in the morning the age of a bill was one day short. Fixed.
+- Receipts against bills: after changing the party, the earlier party's receipts could stay on the screen and be posted under the new name. Now they are cleared, and posting is refused until the new party is read.
+- Ledgers together / merge is now a screen of its own under Parties (it was inside Day book changes). GSTR-3B against GSTR-1 shows the months side by side with the reason for each difference. Guide shows one screen at a time. Push history shows the client, and an undone batch can no longer be undone twice.
+- If Tally could not be read, the reason stays in view and the inputs stay open.
+- Otherwise no change to calculations, to what is read from Tally or to the checks before posting.
+
 ## 2026-12-22
 
-### New look for the whole app: Return form
-- Blue bands, boxed cells and one yellow button for the main action, like a GST or income-tax form. Every screen, light and dark. Bank has the same look; how it works is not changed.
-- New search bar at the top (Uiverse, Bodyhc, MIT). Go or Enter opens the first result; before, Enter did nothing.
-- Less scrolling: shorter header, closer rows, and the page description is shown once.
+### Month close, and a calmer layout on the same Indigo look
+- New screen Home > Month close: every client for the month in one table, step by step (bank tallied, 2B loaded, checked with Tally, bills entered, bills not in 2B, letters, 3B filed, 3B agrees with the books). Cells fill by themselves from what the screens recorded on this computer; a pending cell opens the right screen. It replaces the "All clients" window.
+- One row on top of every screen in place of three, so the work starts higher. Long help is one line with "More". Home shows names only, with the month on top.
+- Shorter search bar with Go (Uiverse, Bodyhc, MIT). Go or Enter opens the first result; before, Enter did nothing.
 - Plainer names in Batch entry, Day book changes, Outstandings and Financial statements (for example "Pre-Post Checks" is now "Checks before posting").
-- Every text on every screen was measured for contrast in light and dark. Letters, PDF and print are as before.
+- The "Return form" colours were tried and not kept. Letters, PDF and print are as before.
 
 ### Other screens overhauled (all except Bank and the TDS, 26AS, Advance tax and GSTR-3B screens done earlier today)
 - Bulk sales, Bills not in 2A / 2B, Monthly expenses, FIFO, MSME and Depreciation work out by themselves while you type. The Compute, Run and Stage buttons are gone; rows that are not understood are counted and named, not dropped silently.
@@ -153,7 +172,7 @@ Full review of the tool: calculations, law, bugs and screens.
 
 - GST Abstract: a GSTR-3B filed within a due date that CBIC extended is no longer flagged late. September 2025 was due 25-10-2025 (Notification 17/2025-Central Tax dated 18-10-2025), so a return filed on 24-10-2025 now shows "Filed in the extended time: no late fee, no interest" instead of asking for ₹200 late fee and ₹72 interest.
 
-- New screen, GST → GST close (portal ledgers): load the Electronic Liability Register, Cash Ledger and Credit Ledger CSVs (best: 1 April to 30 April of the next year) and close GST in Tally for the year (default) or one month. It checks the GSTIN of every file and of the Tally company, the company's year, and that the files cover the period and its return; works out from the portal the set-off by head (s.49(5), rule 88A), the credit left, the cash ledger balance and the tax, RCM and interest paid after the period (s.50); classes GST ledgers from Tally's own GST settings (other GST ledgers are mapped once by drop-down, saved per company; an unclassed ledger stops posting); finds every challan in the bank books by amount and date and corrects one booked outside GST ledgers (e.g. Drawings) by Journal; and posts the closing Journal only when books and portal agree within ₹10. Books already closed show "Nothing to post". Checked on Fiya Marketing FY 2025-26: the same entries as the manual closing, to the paisa.
+- New screen, GST → GST close (portal ledgers): load the Electronic Liability Register, Cash Ledger and Credit Ledger CSVs (best: 1 April to 30 April of the next year) and close GST in Tally for the year (default) or one month. It checks the GSTIN of every file and of the Tally company, the company's year, and that the files cover the period and its return; works out from the portal the set-off by head (s.49(5), rule 88A), the credit left, the cash ledger balance and the tax, RCM and interest paid after the period (s.50); classes GST ledgers from Tally's own GST settings (other GST ledgers are mapped once by drop-down, saved per company; an unclassed ledger stops posting); finds every challan in the bank books by amount and date and corrects one booked outside GST ledgers (e.g. Drawings) by Journal; and posts the closing Journal only when books and portal agree within ₹10. Books already closed show "Nothing to post". Checked on a client's FY 2025-26 books: the same entries as the manual closing, to the paisa.
 
 - GST Abstract: a month where exempt / nil sales were filed as taxable in 3B (or the reverse) is now listed under "Differences to explain" with the amount and the GSTR-9 table to use. Before, the month table compared taxable + exempt together and showed nil, while the year table showed the taxable line off by the same amount.
 

@@ -62,7 +62,7 @@ Matching: same supplier GSTIN (or same PAN for a branch), bill number with the y
 2. Unzip `Office_Desk_Auto.zip`, run `Office Desk Auto.bat` and keep its window open.
 3. Open `Office_Desk.html`, click the status badge at the top and Sync. Pick the company and year.
 
-Settings, learned rules, letter logs and ITC choices are kept in the browser on that PC. ⚙ → **Office Desk data on this computer** (or Ctrl+S) downloads a backup; **Restore from backup** brings it back on another PC.
+Settings, learned rules, letter logs and ITC choices are kept in the browser on that PC. ⚙ → **Office Desk data on this computer** downloads a backup; **Restore from backup** brings it back on another PC.
 
 ## Tests
 
