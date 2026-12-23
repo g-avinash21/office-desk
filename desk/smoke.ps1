@@ -13,7 +13,7 @@ $r = $null; $p = Start-Process "$PSScriptRoot\Desk.exe" -ArgumentList '--backgro
 for ($i = 0; $i -lt 40; $i++) { try { $r = Invoke-RestMethod "$b/api/ping" -TimeoutSec 2; if ($r.desk) { break } } catch {}; Start-Sleep -Milliseconds 500 }
 Ok 'closes the old launcher by itself' ($old.HasExited)
 Ok 'starts and answers' ($r.ok -and $r.desk)
-foreach ($s in 'office-desk', 'itc-desk', 'gstr-9-desk', 'fin-desk') { $x = Invoke-WebRequest -UseBasicParsing "$b/$s/" -TimeoutSec 90; Ok "$s opens" ($x.Content.Length -gt 1000000 -and $x.Content.Contains('data-desk="' + $s)) }
+foreach ($s in 'office-desk', 'itc-desk', 'gstr-9-desk', 'fin-desk') { $x = Invoke-WebRequest -UseBasicParsing "$b/$s/" -TimeoutSec 90; Ok "$s opens" ($x.Content.Length -gt 100000 -and $x.Content.Contains('data-desk="' + $s)) }
 Ok 'other websites are refused' ((Code "$b/api/tally" @{ Origin = 'https://evil.example' }) -eq 403)
 Ok 'says Tally is not open' (-not (Invoke-RestMethod "$b/desk/tally" -Headers $o -TimeoutSec 30).on)
 $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Desk.lnk'; $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
@@ -21,7 +21,15 @@ $k = Invoke-RestMethod -Method Post "$b/desk/keep?on=1" -Headers $o -TimeoutSec 
 Ok 'old .bat files are gone' (-not (Test-Path "$desk\Office Desk Auto.bat") -and -not (Test-Path "$dl\old\Office Desk Auto (3).bat") -and -not (Test-Path "$fd\Fin Desk Auto.bat"))
 Ok 'they are in the Recycle Bin' (@((New-Object -ComObject Shell.Application).Namespace(10).Items() | Where-Object { $_.Name -like 'Office Desk Auto*' }).Count -ge 1)
 Ok 'other .bat files are untouched' ((Test-Path "$desk\backup.bat") -and (Test-Path "$dl\GSTR-9 Desk Auto.bat") -and (Test-Path "$dl\ITC Desk.bat"))
-Ok 'Desktop icon' (Test-Path $lnk); Ok 'starts with Windows' ((Get-ItemProperty $run).Desk -like '*Desk.exe" --background')
+Ok 'Desktop icon' (Test-Path $lnk); Ok 'does not start with Windows by itself' (-not (Get-ItemProperty $run -ErrorAction SilentlyContinue).Desk)
+$s = Invoke-RestMethod -Method Post "$b/desk/start?on=1" -Headers $o -TimeoutSec 60; Ok 'starts with Windows when turned on' ($s.start -and (Get-ItemProperty $run).Desk -like '*Desk.exe" --background')
+$s = Invoke-RestMethod -Method Post "$b/desk/start?on=0" -Headers $o -TimeoutSec 60; Ok 'and not when turned off' (-not $s.start -and -not (Get-ItemProperty $run -ErrorAction SilentlyContinue).Desk)
+New-Item -ItemType Directory -Force 'C:\Old things\a\b' | Out-Null; Copy-Item $bat 'C:\Old things\a\b\Office Desk Auto (2).bat'; Copy-Item "$desk\backup.bat" 'C:\Old things\a\b\ITC Desk.bat'
+$f = Invoke-RestMethod -Method Post "$b/desk/old" -Headers $o -TimeoutSec 330; $f.files | ForEach-Object { Write-Host "     found: $($_.path)  $($_.keep)" }; $mine = @($f.files | Where-Object { $_.path -like 'C:\Old things\*' })
+Ok 'finds an old .bat file anywhere on the PC' ($f.whole -and $mine.Count -eq 1 -and -not $mine[0].keep)
+$q = Invoke-RestMethod -Method Post "$b/desk/old/remove" -Headers $o -ContentType 'application/json' -Body (@{ paths = @($mine[0].path, 'C:\Old things\a\b\ITC Desk.bat') } | ConvertTo-Json) -TimeoutSec 120
+Ok 'removes it, and nothing that it did not list' ($q.gone -eq 1 -and -not (Test-Path -LiteralPath $mine[0].path) -and (Test-Path 'C:\Old things\a\b\ITC Desk.bat'))
+$m = [math]::Round((Get-Process Desk | Measure-Object WorkingSet64 -Sum).Sum / 1MB); Write-Host "     memory: $m MB"; Ok 'small in memory' ($m -lt 90)
 $kept = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath; Ok 'icon points to the kept copy' ((Test-Path $kept) -and (Get-FileHash $kept).Hash -eq (Get-FileHash "$PSScriptRoot\Desk.exe").Hash)
 $q = Start-Process $kept -ArgumentList '--background' -PassThru; Ok 'a second one steps back' ($q.WaitForExit(15000)); Ok 'the first keeps running' (-not $p.HasExited)
 Ok 'Take it off' (-not (Invoke-RestMethod -Method Post "$b/desk/keep?on=0" -Headers $o -TimeoutSec 60).kept); Ok 'icon gone' (-not (Test-Path $lnk))

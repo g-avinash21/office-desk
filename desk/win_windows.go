@@ -115,14 +115,86 @@ func swapExe(b []byte) error {
 
 func home0() string { return filepath.Join(dataDir(), "Desk.exe") }
 
+func iconFile() string { return filepath.Join(folder(windows.FOLDERID_Desktop), "Desk.lnk") }
+
+// kept: Desk has its own copy on this PC and an icon on the Desktop
 func kept() bool {
-	k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.QUERY_VALUE)
+	if installed() {
+		return true
+	}
+	_, a := os.Stat(iconFile())
+	_, b := os.Stat(home0())
+	return a == nil && b == nil
+}
+
+func regText(path, name string) string {
+	k, err := registry.OpenKey(registry.CURRENT_USER, path, registry.QUERY_VALUE)
 	if err != nil {
-		return false
+		return ""
 	}
 	defer k.Close()
-	_, _, err = k.GetStringValue("Desk")
-	return err == nil
+	v, _, _ := k.GetStringValue(name)
+	return v
+}
+
+// atStart: starts with Windows. Off unless the user turns it on.
+func atStart() bool { return regText(runKey, "Desk") != "" }
+
+func setStart(on bool) error {
+	k, _, err := registry.CreateKey(registry.CURRENT_USER, runKey, registry.SET_VALUE)
+	if err != nil {
+		return err
+	}
+	defer k.Close()
+	m, _, err := registry.CreateKey(registry.CURRENT_USER, `Software\Desk`, registry.SET_VALUE)
+	if err != nil {
+		return err
+	}
+	defer m.Close()
+	if !on {
+		k.DeleteValue("Desk")
+		m.DeleteValue("start")
+		return nil
+	}
+	if !kept() {
+		if err = keep(true); err != nil {
+			return err
+		}
+	}
+	if err = k.SetStringValue("Desk", `"`+home0()+`" --background`); err != nil {
+		return err
+	}
+	return m.SetStringValue("start", "on")
+}
+
+// oldStart: Desk 1.1.0 turned "starts with Windows" on by itself. It is turned off once; only the user's own choice stays.
+func oldStart() {
+	if atStart() && regText(`Software\Desk`, "start") == "" {
+		setStart(false)
+	}
+}
+
+// disks inside this PC; network and removable drives are left out
+func disks() (l []string) {
+	m, _ := windows.GetLogicalDrives()
+	for i := 0; i < 26; i++ {
+		if m&(1<<i) == 0 {
+			continue
+		}
+		d := string(rune('A'+i)) + `:\`
+		p, _ := windows.UTF16PtrFromString(d)
+		if windows.GetDriveType(p) == windows.DRIVE_FIXED {
+			l = append(l, d)
+		}
+	}
+	return
+}
+
+func recycle(l []string) {
+	c := exec.Command("powershell.exe", "-NoProfile", "-Command", "Add-Type -AssemblyName Microsoft.VisualBasic; $env:DESK_FILES -split \"`n\" | ForEach-Object { try { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($_, 'OnlyErrorDialogs', 'SendToRecycleBin') } catch {} }")
+	c.Env = append(os.Environ(), "DESK_FILES="+strings.Join(l, "\n"))
+	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	c.Run()
 }
 
 func folder(id *windows.KNOWNFOLDERID) string {
@@ -130,18 +202,12 @@ func folder(id *windows.KNOWNFOLDERID) string {
 	return p
 }
 
-// keep: for this Windows user only. Copies Desk.exe to its own folder, puts an icon on the Desktop and starts it with Windows.
+// keep: for this Windows user only. Copies Desk.exe to its own folder and puts an icon on the Desktop.
 func keep(on bool) error {
-	icon := filepath.Join(folder(windows.FOLDERID_Desktop), "Desk.lnk")
-	k, _, err := registry.CreateKey(registry.CURRENT_USER, runKey, registry.SET_VALUE)
-	if err != nil {
-		return err
-	}
-	defer k.Close()
+	icon := iconFile()
 	if !on {
-		k.DeleteValue("Desk")
 		os.Remove(icon)
-		return nil
+		return setStart(false)
 	}
 	me, err := os.Executable()
 	if err != nil {
@@ -152,9 +218,6 @@ func keep(on bool) error {
 		if err = copyFile(me, to); err != nil {
 			return err
 		}
-	}
-	if err = k.SetStringValue("Desk", `"`+to+`" --background`); err != nil {
-		return err
 	}
 	c := exec.Command("powershell.exe", "-NoProfile", "-Command", "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:DESK_LNK); $s.TargetPath=$env:DESK_EXE; $s.WorkingDirectory=Split-Path $env:DESK_EXE; $s.Description='Desk'; $s.Save()")
 	c.Env = append(os.Environ(), "DESK_LNK="+icon, "DESK_EXE="+to)

@@ -24,9 +24,6 @@
           <RemoveFile Id="OldExe" Name="Desk.exe.old" On="uninstall" />
           <RemoveFolder Id="DeskFolder" On="uninstall" />
         </Component>
-        <Component Id="Starts" Guid="3B8E1D52-0C0B-4E8B-A0C4-5D6B7C2F9A23">
-          <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="Desk" Type="string" Value="&quot;[INSTALLFOLDER]Desk.exe&quot; --background" KeyPath="yes" />
-        </Component>
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="DesktopFolder">
@@ -41,12 +38,57 @@
         <RegistryValue Root="HKCU" Key="Software\Desk" Name="menu" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </StandardDirectory>
-    <Feature Id="Main"><ComponentRef Id="Program" /><ComponentRef Id="Starts" /><ComponentRef Id="DesktopIcon" /><ComponentRef Id="MenuIcon" /></Feature>
+    <Feature Id="Main"><ComponentRef Id="Program" /><ComponentRef Id="DesktopIcon" /><ComponentRef Id="MenuIcon" /></Feature>
+    <!-- on removal Desk clears what it made itself: start with Windows, prepared pages, kept answers -->
+    <CustomAction Id="CleanUp" FileRef="DeskExe" ExeCommand="--removed" Execute="deferred" Impersonate="yes" Return="ignore" />
     <CustomAction Id="OpenDesk" FileRef="DeskExe" ExeCommand="--installed" Execute="immediate" Return="asyncNoWait" />
     <CustomAction Id="OpenQuiet" FileRef="DeskExe" ExeCommand="--background" Execute="immediate" Return="asyncNoWait" />
     <InstallExecuteSequence>
-      <Custom Action="OpenDesk" After="InstallFinalize" Condition="NOT REMOVE AND NOT DESKUPDATE" />
+      <Custom Action="CleanUp" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="OpenDesk" After="InstallFinalize" Condition="NOT REMOVE AND NOT DESKUPDATE AND UILevel &lt; 5" />
       <Custom Action="OpenQuiet" After="InstallFinalize" Condition="NOT REMOVE AND DESKUPDATE" />
     </InstallExecuteSequence>
+    <!-- the windows: Install, progress, Ready. Artwork after the owner's Google Stitch design -->
+    <WixVariable Id="WixUIDialogBmp" Value="msi-side.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="msi-top.bmp" />
+    <UI Id="DeskUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Segoe UI" Size="9" Red="23" Green="33" Blue="28" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="15" Bold="yes" Red="23" Green="33" Blue="28" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="11" Bold="yes" Red="23" Green="33" Blue="28" />
+      <TextStyle Id="DeskQuiet" FaceName="Segoe UI" Size="9" Red="81" Green="96" Blue="90" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <DialogRef Id="ErrorDlg" /><DialogRef Id="FatalError" /><DialogRef Id="FilesInUse" /><DialogRef Id="MsiRMFilesInUse" /><DialogRef Id="PrepareDlg" /><DialogRef Id="ProgressDlg" /><DialogRef Id="ResumeDlg" /><DialogRef Id="UserExit" /><DialogRef Id="CancelDlg" />
+      <Dialog Id="DeskStart" Width="370" Height="270" Title="Desk">
+        <Control Id="Go" Type="PushButton" X="232" Y="243" Width="60" Height="17" Default="yes" Text="Install">
+          <Publish Event="Reinstall" Value="ALL" Condition="Installed" Order="1" />
+          <Publish Event="ReinstallMode" Value="amus" Condition="Installed" Order="2" />
+          <Publish Event="EndDialog" Value="Return" Order="3" />
+        </Control>
+        <Control Id="No" Type="PushButton" X="298" Y="243" Width="60" Height="17" Cancel="yes" Text="Cancel"><Publish Event="SpawnDialog" Value="CancelDlg" /></Control>
+        <Control Id="Art" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="WixUI_Bmp_Dialog" />
+        <Control Id="Foot" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="143" Y="42" Width="215" Height="26" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}Install Desk" />
+        <Control Id="What" Type="Text" X="143" Y="70" Width="210" Height="28" Transparent="yes" NoPrefix="yes" Text="{\DeskQuiet}Four office tools in one program, connected to TallyPrime on this PC." />
+        <Control Id="L1" Type="Text" X="143" Y="108" Width="210" Height="13" Transparent="yes" NoPrefix="yes" Text="&#8226;  Icon on the Desktop" />
+        <Control Id="L2" Type="Text" X="143" Y="125" Width="210" Height="13" Transparent="yes" NoPrefix="yes" Text="&#8226;  Does not start with Windows" />
+        <Control Id="L3" Type="Text" X="143" Y="142" Width="210" Height="26" Transparent="yes" NoPrefix="yes" Text="&#8226;  Old Office, Tally, Fin and ITC Desk .bat files go to the Recycle Bin" />
+        <Control Id="Note" Type="Text" X="143" Y="182" Width="210" Height="13" Transparent="yes" NoPrefix="yes" Text="{\DeskQuiet}No administrator password needed." />
+      </Dialog>
+      <Dialog Id="DeskReady" Width="370" Height="270" Title="Desk">
+        <Control Id="Open" Type="PushButton" X="298" Y="243" Width="60" Height="17" Default="yes" Cancel="yes" Text="Open Desk">
+          <Publish Event="DoAction" Value="OpenDesk" Order="1" />
+          <Publish Event="EndDialog" Value="Return" Order="2" />
+        </Control>
+        <Control Id="Art" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="WixUI_Bmp_Dialog" />
+        <Control Id="Foot" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="143" Y="92" Width="215" Height="26" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}Desk is ready" />
+        <Control Id="What" Type="Text" X="143" Y="120" Width="210" Height="28" Transparent="yes" NoPrefix="yes" Text="{\DeskQuiet}Open it any time from the Desk icon on the Desktop." />
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="DeskStart" Before="ProgressDlg" Condition="NOT REMOVE" />
+        <Show Dialog="DeskReady" OnExit="success" />
+      </InstallUISequence>
+    </UI>
+    <UIRef Id="WixUI_Common" />
   </Package>
 </Wix>

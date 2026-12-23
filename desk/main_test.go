@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -9,8 +10,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
+	"time"
 )
 
 const jv = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA><TALLYMESSAGE><VOUCHER VCHTYPE="Journal" ACTION="Create"><VOUCHERTYPENAME>Journal</VOUCHERTYPENAME></VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`
@@ -55,10 +59,10 @@ func TestPages(t *testing.T) {
 	_, q := serve(t)
 	for _, d := range desks {
 		c, b := q("GET", "/"+d.Slug+"/", "", "")
-		if c != 200 || len(b) < 1_000_000 || !bytes.Contains(b, []byte(`data-desk="`+d.Slug)) {
+		if c != 200 || len(b) < 100_000 || len(b) > 7_000_000 || !bytes.Contains(b, []byte(`data-desk="`+d.Slug)) {
 			t.Fatal(d.Slug, c, len(b))
 		}
-		if d.Slug == "itc-desk" && (!bytes.Contains(b, []byte("location.origin + '/itc-link'")) || bytes.Contains(b, []byte("const LINK = 'http"))) {
+		if d.Slug == "itc-desk" && !itcJoined(b) {
 			t.Fatal("ITC Desk still points at its own link")
 		}
 	}
@@ -68,6 +72,21 @@ func TestPages(t *testing.T) {
 	if c, _ := q("GET", "/../main.go", "", ""); c == 200 {
 		t.Fatal("outside file")
 	}
+}
+
+// itcJoined: ITC Desk talks to the link inside Desk
+func itcJoined(b []byte) bool {
+	for _, m := range regexp.MustCompile(`/lib/([0-9a-f]+\.js)`).FindAllSubmatch(b, -1) {
+		x, _ := os.ReadFile(filepath.Join(libDir(), string(m[1])+".gz"))
+		x, _ = gunzip(x)
+		if bytes.Contains(x, []byte("const LINK = 'http")) {
+			return false
+		}
+		if bytes.Contains(x, []byte("location.origin + '/itc-link'")) {
+			return true
+		}
+	}
+	return false
 }
 
 func TestGuards(t *testing.T) {
@@ -169,5 +188,81 @@ func TestDates(t *testing.T) {
 		if s := stamp(&desks[i]); len(s) != 10 {
 			t.Fatal(desks[i].Name, s)
 		}
+	}
+}
+
+func TestOldFiles(t *testing.T) {
+	d := t.TempDir()
+	w := func(p, s string) string {
+		p = filepath.Join(d, p)
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		os.WriteFile(p, []byte(s), 0o644)
+		return p
+	}
+	a := w("a/b/c/d/Office Desk Auto (3).bat", "title Office Desk")
+	b := w("x/Fin.Desk.Auto.bat", "set FSHOME=FinDesk")
+	g := w("x/GSTR-9 Desk Auto.bat", "title GSTR-9 Desk Auto")
+	mine := []string{w("x/ITC Desk.bat", "rem my own file"), w("backup.bat", "Office Desk"), w("Windows/Office Desk Auto.bat", "Office Desk")}
+	src := w("git/ITC Desk.bat", "rem ITC Desk launcher")
+	w("git/.git/HEAD", "x")
+	l, whole := findOld(context.Background(), []string{d})
+	k := map[string]string{}
+	for _, o := range l {
+		k[o.Path] = o.Keep
+	}
+	if !whole || len(l) != 4 || k[a] != "" || k[b] != "" || k[g] == "" || k[src] == "" {
+		t.Fatal(whole, l)
+	}
+	gone, left := removeOld(append([]string{a, b}, mine...))
+	if len(gone) != 2 || len(left) != 0 {
+		t.Fatal(gone, left)
+	}
+	for _, p := range append(mine, g, src) {
+		if _, err := os.Stat(p); err != nil {
+			t.Fatal("touched", p)
+		}
+	}
+}
+
+func TestRest(t *testing.T) {
+	used()
+	n := time.Now()
+	if resting(n) || !resting(n.Add(restAfter+time.Minute)) {
+		t.Fatal("rest")
+	}
+	openPages.Add(1)
+	if resting(n.Add(9 * time.Hour)) {
+		t.Fatal("closed with a window open")
+	}
+	openPages.Add(-1)
+}
+
+// every page, light and put together again, must be the page itself
+func TestLight(t *testing.T) {
+	t.Setenv("DESK_DIR", t.TempDir())
+	src, part := regexp.MustCompile(`<script src="/lib/([0-9a-f]+\.js)">`), regexp.MustCompile(` data-part="([0-9a-f]+\.txt)">`)
+	for i := range desks {
+		d := &desks[i]
+		p, err := rawPage(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p = fit(d, p)
+		out, libs, err := lighten(p)
+		if err != nil || len(libs) == 0 {
+			t.Fatal(d.Name, err, len(libs))
+		}
+		get := func(n []byte) []byte {
+			b, _ := os.ReadFile(filepath.Join(libDir(), string(n)+".gz"))
+			b, _ = gunzip(b)
+			return b
+		}
+		b := bytes.Replace(out, []byte(lazyJS), nil, 1)
+		b = src.ReplaceAllFunc(b, func(m []byte) []byte { return append([]byte("<script>"), get(src.FindSubmatch(m)[1])...) })
+		b = part.ReplaceAllFunc(b, func(m []byte) []byte { return append([]byte(">"), get(part.FindSubmatch(m)[1])...) })
+		if !bytes.Equal(b, bytes.ReplaceAll(p, []byte("\r\n"), []byte("\n"))) && !bytes.Equal(b, p) {
+			t.Fatal(d.Name, "is not the same page", len(b), len(p))
+		}
+		t.Log(d.Name, len(p), "->", len(out), len(libs), "parts")
 	}
 }

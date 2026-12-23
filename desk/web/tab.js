@@ -7,3 +7,4 @@
     document.body.appendChild(h); };
   document.body ? go() : document.addEventListener('DOMContentLoaded', go);
 })();
+(() => { const go = () => { try { const s = new WebSocket('ws://' + location.host + '/desk/here'); s.onclose = () => setTimeout(go, 30000); } catch (e) {} }; go(); })(); // tells Desk that a window is open

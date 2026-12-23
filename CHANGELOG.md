@@ -4,11 +4,13 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
-### Desk 1.2.0: Desk.msi
-- New: Desk.msi installs Desk with one double click, for this Windows user, without an administrator. It is listed in Windows under Installed apps and is removed there. Made by GitHub with the WiX Toolset 5 and tried on Windows: install, a newer one over it while it runs, and removal.
-- "Update Desk" uses Desk.msi when Desk was installed with it.
-- New look of the first screen, after the owner's Google Stitch design, with the tools' own icons. Desk has its own colours (white and ledger green), so it is not mistaken for Office Desk. New Desk icon: four ledgers, one for each tool, in its colour.
-- The first time, one line says what to do.
+### Desk 1.3.0: Tally engine, light pages, Desk.msi
+- New: one Tally engine for all four desks. One question at a time, a rest for Tally after a heavy one, and vouchers already read are used again only when it is proved that none was added, altered or deleted. A deleted voucher does not move Tally's own counters, so these are not trusted alone. It compares itself with full fresh readings and stops reusing at the first difference. GSTR-9 Desk uses it with its helper 1.9.9.
+- Light pages: the big parts of each page (scan reader, HSN list, PDF fonts and others) are kept beside it and loaded when first needed. Not one letter of a script is changed; a test puts every page together again and compares.
+- Light on the PC: Desk does not start with Windows unless you turn it on, and closes by itself 30 minutes after its last window is closed. If an earlier Desk had turned "start with Windows" on, it is turned off once.
+- "Old .bat files: Find them" looks on the whole PC, shows the list first, and moves only the ticked ones to the Recycle Bin.
+- New: Desk.msi installs Desk for this Windows user, without an administrator. It is listed in Windows under Installed apps and is removed there. Made by GitHub with the WiX Toolset 5 and tried on Windows, window by window. "Update Desk" uses it when Desk was installed with it.
+- New look of the first screen and the installer, after the owner's Google Stitch design, with the tools' own icons. New Desk icon: four ledgers, one for each tool, in its colour.
 
 ### Bill numbers with a year in them
 - Fixed: to compare bill numbers without their year, the end of SI-26/27-3275 ("27-3275") was taken for a year, so every bill of such a supplier looked like one bill. "Entered twice" then listed bills that were all different, and a new bill could be shown as already in Tally. Only a real financial year is taken off now (26/27, 2026-27, 2627).

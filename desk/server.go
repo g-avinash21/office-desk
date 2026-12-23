@@ -1,7 +1,7 @@
 package main
 
 import (
-	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -39,33 +40,8 @@ func own() string { return "http://" + addr }
 
 func stop() { quitOnce.Do(func() { close(quit) }) }
 
-// ---------- Tally: one request at a time for each Tally, whichever desk asks ----------
-var (
-	tallyMu   sync.Mutex
-	tallyLock = map[string]*sync.Mutex{}
-	tallyWeb  = &http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}
-)
-
-func askTally(port string, body []byte, wait time.Duration) ([]byte, string, error) {
-	tallyMu.Lock()
-	l := tallyLock[port]
-	if l == nil {
-		l = &sync.Mutex{}
-		tallyLock[port] = l
-	}
-	tallyMu.Unlock()
-	l.Lock()
-	defer l.Unlock()
-	c := *tallyWeb
-	c.Timeout = wait
-	r, err := c.Post(tallyBase+port, "text/xml; charset=utf-8", bytes.NewReader(body))
-	if err != nil {
-		return nil, "", err
-	}
-	defer r.Body.Close()
-	b, err := io.ReadAll(r.Body)
-	return b, r.Header.Get("Content-Type"), err
-}
+// ---------- Tally: see engine.go ----------
+var tallyWeb = &http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}
 
 // text: Tally's answer the way Tally wrote it (UTF-16 by its mark or charset, else UTF-8)
 func text(b []byte, ct string) []byte {
@@ -94,7 +70,12 @@ func company(port string, wait time.Duration) (string, error) {
 		return "", err
 	}
 	if m := resultRe.FindSubmatch(text(b, ct)); m != nil {
-		return html.UnescapeString(string(m[1])), nil
+		c := html.UnescapeString(string(m[1]))
+		l := lineOf(port)
+		l.mu.Lock()
+		l.name = c
+		l.mu.Unlock()
+		return c, nil
 	}
 	return "", nil
 }
@@ -127,6 +108,8 @@ func handler() http.Handler {
 	mux.HandleFunc("/api/", api)
 	mux.HandleFunc("/itc-link/", itcLink)
 	mux.HandleFunc("/desk/", home)
+	mux.HandleFunc("/desk/here", here)
+	mux.HandleFunc("/lib/", lib)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// only pages of this PC and the tool's own website; the address asked for must be this one (no borrowed names)
 		if h := r.Host; h != addr && h != strings.Replace(addr, "127.0.0.1", "localhost", 1) {
@@ -150,6 +133,7 @@ func handler() http.Handler {
 			h.Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 			h.Set("Access-Control-Allow-Private-Network", "true")
 		}
+		used()
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		if r.Method == "OPTIONS" {
@@ -199,6 +183,26 @@ func front(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/"+slug+"/", 302)
 		return
 	}
+	// a page that fetches itself wants its whole self, to save a copy
+	if f := ready(d); f != "" && r.Header.Get("Sec-Fetch-Dest") != "empty" && strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		if x, err := os.Open(f); err == nil { // straight from the disk, nothing kept in memory
+			defer x.Close()
+			if i, err := x.Stat(); err == nil {
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.Header().Set("Cache-Control", "no-cache")
+				tag := `"` + strconv.FormatInt(i.ModTime().UnixNano(), 36) + `"`
+				w.Header().Set("ETag", tag)
+				if r.Header.Get("If-None-Match") == tag {
+					w.WriteHeader(304)
+					return
+				}
+				w.Header().Set("Content-Encoding", "gzip")
+				w.Header().Set("Content-Length", strconv.FormatInt(i.Size(), 10))
+				io.Copy(w, x)
+				return
+			}
+		}
+	}
 	b, err := page(d)
 	if err != nil {
 		http.Error(w, d.Name+" could not be opened: "+err.Error(), 500)
@@ -247,7 +251,7 @@ func api(w http.ResponseWriter, r *http.Request) {
 		b, err := io.ReadAll(io.LimitReader(r.Body, 100<<20))
 		if err == nil {
 			var ct string
-			if b, ct, err = askTally(tport(r), b, 180*time.Second); err == nil {
+			if b, ct, err = askFor(r.Context(), tport(r), b, 180*time.Second); err == nil {
 				w.Header().Set("Content-Type", "text/xml; charset=utf-8")
 				w.Write(text(b, ct))
 				return
@@ -403,10 +407,21 @@ func home(w http.ResponseWriter, r *http.Request) {
 			l = append(l, map[string]any{"slug": d.Slug, "name": d.Name, "what": d.What, "stamp": stampOf(d)})
 		}
 		v, _ := latest.Load().(string)
-		sendJSON(w, 200, map[string]any{"version": version, "latest": v, "desks": l, "kept": kept(), "msi": installed(), "away": putAway})
+		sendJSON(w, 200, map[string]any{"version": version, "latest": v, "desks": l, "kept": kept(), "msi": installed(), "start": atStart(), "away": putAway})
 	case "/desk/tally":
+		if l := lineOf("9000"); len(l.turn) > 0 { // a reading is going on: no extra question, the name last seen is shown
+			l.mu.Lock()
+			c := l.name
+			l.mu.Unlock()
+			if c != "" {
+				sendJSON(w, 200, map[string]any{"on": true, "company": c})
+				return
+			}
+		}
 		c, err := company("9000", 8*time.Second)
 		sendJSON(w, 200, map[string]any{"on": err == nil, "company": c})
+	case "/desk/engine":
+		engineState(w)
 	case "/desk/update":
 		if r.Method != "POST" {
 			http.NotFound(w, r)
@@ -429,6 +444,36 @@ func home(w http.ResponseWriter, r *http.Request) {
 		}
 		sendJSON(w, 200, map[string]any{"kept": kept(), "away": putAway})
 		putAway = nil
+	case "/desk/start":
+		if r.Method != "POST" {
+			http.NotFound(w, r)
+			return
+		}
+		if err := setStart(r.URL.Query().Get("on") == "1"); err != nil {
+			sendJSON(w, 500, map[string]any{"error": err.Error()})
+			return
+		}
+		sendJSON(w, 200, map[string]any{"start": atStart(), "kept": kept()})
+	case "/desk/old": // look for old .bat files on this PC
+		if r.Method != "POST" {
+			http.NotFound(w, r)
+			return
+		}
+		ctx, end := context.WithTimeout(r.Context(), 5*time.Minute)
+		defer end()
+		l, whole := findOld(ctx, disks())
+		if l == nil {
+			l = []oldFile{}
+		}
+		sendJSON(w, 200, map[string]any{"files": l, "whole": whole})
+	case "/desk/old/remove":
+		var ask struct{ Paths []string }
+		if r.Method != "POST" || json.NewDecoder(io.LimitReader(r.Body, 4<<20)).Decode(&ask) != nil {
+			http.NotFound(w, r)
+			return
+		}
+		gone, left := removeOld(ask.Paths)
+		sendJSON(w, 200, map[string]any{"gone": len(gone), "left": left})
 	case "/desk/self":
 		if r.Method != "POST" {
 			http.NotFound(w, r)

@@ -27,14 +27,16 @@ jobs:
           dotnet tool install --global wix --version 5.0.2
           export PATH="$PATH:$USERPROFILE/.dotnet/tools:$HOME/.dotnet/tools"
           wix extension add --global WixToolset.Util.wixext/5.0.2
-          wix build desk.wxs -arch x64 -ext WixToolset.Util.wixext -d "V=$V" -o Desk.msi
-          wix build desk.wxs -arch x64 -ext WixToolset.Util.wixext -d "V=99.0.0" -o Next.msi
+          wix extension add --global WixToolset.UI.wixext/5.0.2
+          wix build desk.wxs -arch x64 -ext WixToolset.Util.wixext -ext WixToolset.UI.wixext -d "V=$V" -o Desk.msi
+          wix build desk.wxs -arch x64 -ext WixToolset.Util.wixext -ext WixToolset.UI.wixext -d "V=99.0.0" -o Next.msi
           ls -l *.msi; sha256sum Desk.msi | tee Desk.msi.sha256
       - name: Try it on Windows
         shell: powershell
         run: |
           ./smoke.ps1
           ./smoke-msi.ps1 $env:V
+          ./smoke-ui.ps1
       - uses: actions/upload-artifact@v4
         with: { name: Desk, path: 'desk/Desk.*' }
       - name: Publish, once for each version

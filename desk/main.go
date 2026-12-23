@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -79,14 +80,22 @@ func listen() net.Listener {
 }
 
 func main() {
+	debug.SetGCPercent(40) // small in memory
 	background, fresh := false, false
 	for _, a := range os.Args[1:] {
+		if a == "--removed" { // Desk.msi is taking Desk off this PC
+			setStart(false)
+			os.RemoveAll(libDir())
+			os.RemoveAll(engDir())
+			return
+		}
 		background = background || a == "--background"
 		fresh = fresh || a == "--installed" // just put on this PC by Desk.msi
 	}
 	if me, err := os.Executable(); err == nil {
 		os.Remove(me + ".old")
 	}
+	oldStart()
 	l := listen()
 	if l == nil {
 		if !background {
@@ -105,9 +114,13 @@ func main() {
 		time.Sleep(20 * time.Second)
 		for {
 			updatePages()
+			trimKept()
+			giveBack()
 			time.Sleep(6 * time.Hour)
 		}
 	}()
+	used()
+	go watchIdle()
 	if !background {
 		openWindow(own() + "/")
 	}
