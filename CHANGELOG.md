@@ -7,7 +7,7 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 ### Desk 1.2.0: Desk.msi
 - New: Desk.msi installs Desk with one double click, for this Windows user, without an administrator. It is listed in Windows under Installed apps and is removed there. Made by GitHub with the WiX Toolset 5 and tried on Windows: install, a newer one over it while it runs, and removal.
 - "Update Desk" uses Desk.msi when Desk was installed with it.
-- New look of the first screen, after the owner's Google Stitch design, with the tools' own icons. New Desk icon: four ledgers, one for each tool, in its colour.
+- New look of the first screen, after the owner's Google Stitch design, with the tools' own icons. Desk has its own colours (white and ledger green), so it is not mistaken for Office Desk. New Desk icon: four ledgers, one for each tool, in its colour.
 - The first time, one line says what to do.
 
 ### Bill numbers with a year in them
