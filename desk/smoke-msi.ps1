@@ -12,7 +12,7 @@ Ok 'program, icons and start with Windows' ((Test-Path "$dir\Desk.exe") -and (Te
 $a = @(Apps); Ok 'listed once in Installed apps' ($a.Count -eq 1 -and $a[0].DisplayVersion -eq $V)
 $w = New-Object -ComObject WindowsInstaller.Installer; $as = $w.GetType().InvokeMember('ProductInfo', 'GetProperty', $null, $w, @($a[0].PSChildName, 'AssignmentType'))
 Ok 'for this Windows user only, no administrator needed' ($as -eq '0')
-$ic = '' + $w.GetType().InvokeMember('ProductInfo', 'GetProperty', $null, $w, @($a[0].PSChildName, 'ProductIcon')); Write-Host "     icon: $ic"
+$ic = '' + $w.GetType().InvokeMember('ProductInfo', 'GetProperty', $null, $w, @($a[0].PSChildName, 'ProductIcon')); $ic = [Environment]::ExpandEnvironmentVariables($ic); Write-Host "     icon: $ic"
 Ok 'with its own icon' ($ic -and (Test-Path -LiteralPath ($ic -replace ',\d+$', '')) -and (Get-FileHash -LiteralPath ($ic -replace ',\d+$', '')).Hash -eq (Get-FileHash "$PSScriptRoot\web\desk.ico").Hash)
 for ($i = 0; $i -lt 40 -and (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')); $i++) { Start-Sleep -Milliseconds 500 }
 Ok 'the old .bat file went to the Recycle Bin' (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')))
