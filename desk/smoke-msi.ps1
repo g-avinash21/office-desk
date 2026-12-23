@@ -21,5 +21,5 @@ Ok 'a newer one goes over it while it runs' ((Msi "/i `"$PSScriptRoot\Next.msi`"
 Ok 'it runs again after the update' (Up $V); $a = @(Apps); Ok 'still listed once, as the newer one' ($a.Count -eq 1 -and $a[0].DisplayVersion -eq '99.0.0')
 Ok 'one Desk only' (@(Get-Process Desk -ErrorAction SilentlyContinue).Count -eq 1)
 Ok 'is taken off' ((Msi "/x `"$PSScriptRoot\Next.msi`" /qn /l*v `"$PSScriptRoot\msi.log`"") -eq 0)
-Ok 'nothing is left behind' (-not (Test-Path "$dir\Desk.exe") -and -not (Test-Path $lnk) -and -not (Get-ItemProperty $run).Desk -and @(Apps).Count -eq 0 -and @(Get-Process Desk -ErrorAction SilentlyContinue).Count -eq 0)
+Ok 'nothing is left behind' (-not (Test-Path "$dir\Desk.exe") -and -not (Test-Path $lnk) -and -not (Get-ItemProperty $run -ErrorAction SilentlyContinue).Desk -and @(Apps).Count -eq 0 -and @(Get-Process Desk -ErrorAction SilentlyContinue).Count -eq 0)
 Write-Host 'The .msi is good on Windows.'
