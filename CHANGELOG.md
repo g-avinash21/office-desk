@@ -4,6 +4,14 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### Only what the work needs on each screen
+- Purchases (GSTR-2B) now shows two parts only: GSTR-2B to Tally, and Letters to suppliers. The letters open by themselves once Tally is read in full and a supplier has to be written to.
+- The other parts (reconciliation, mistakes in Tally, ITC for GSTR-3B, ITC flag check, 180-day follow-up, by supplier, ITC register, settings, ledgers) wait under a "More" button in the headline. Tick one to show it; the tick is kept in this browser. A step of the month that leads to a hidden part still opens it, a red dot on "More" says mistakes were found, and a bill flagged "ineligible for ITC" shows by itself.
+- The same on GSTR-3B against books, 3B against GSTR-1, Not in 2A, Bank reconciliation, Statement to Tally, Suspense, Batch entry, Outstandings, Client deadlines, Health check and AI approvals.
+- Result tables no longer show empty: they come up when there is a result.
+- On a narrow window or a phone, the clock no longer sits on top of the tabs.
+- Nothing is removed. No change to calculations, to what is read from Tally or to posting.
+
 ### Fixes, PDF tools and example data
 - Fixed: on Statement to Tally, the Tally bank balance was read with the wrong sign. The opening and closing check, and the check before and after a push, said "does not match" when the two agreed.
 - Fixed: on GSTR-1 against sales, the sales read from Tally had the wrong sign. Every normal bill was listed as a "minus sale", and the month totals for B2C and for PDF returns showed a false difference. The bill by bill matching was right.

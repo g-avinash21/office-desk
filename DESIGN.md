@@ -8,6 +8,7 @@ Chosen by the owner after many options and drawn in Google Stitch. All rules sit
 - **Tables:** gridlines on all sides, on every screen except Home.
 - **Home:** white boxes on #F3F5F7, no gridlines. Chart colours: sales #0095C8, purchases #D6006C, then #6D3BD1, #00A08A, #F0641E, #2F62D9. Checked for colour blindness.
 - **Bottom bar:** presses buttons that are already on the screen; it has no action of its own. No keyboard shortcuts except Ctrl+K.
+- **More:** a screen shows only the parts its work needs; the rest wait under "More" in the headline (`more43` block, list `M`). Add a new side section to that list instead of stacking it on the screen. Result tables stay hidden until there is a result (list `W`).
 - Nothing recorded means nothing shown: never a guessed "Done".
 
 (Older notes below are kept for history.)
