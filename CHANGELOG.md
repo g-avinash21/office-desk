@@ -4,6 +4,16 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### GSTR-2A / 2B, letters to suppliers, and Office Desk Auto
+- Fixed: the portal's GSTR-2A file calls the bill date and credit notes by other names than the 2B (idt, cdn, nt_dt). They were not read, so letters printed "Not known" as the date and 2A credit notes were lost. The portal's invoice value is read too, so a bill that also has exempt items is no longer shown as "differs".
+- Fixed: when Tally was off, busy or sent nothing, every bill looked new ("Push 315 bills", "No letters needed"). Until Tally is read in full the screen now says so, and nothing can be pushed or written.
+- New: a bill in the 2A but not in the 2B is checked for the supplier's filing. Filed after the cut-off: "Filed late: next 2B", no letter (Rule 60(7) CGST Rules, 2017). Not filed: letter.
+- Fixed: fully exempt bills no longer count as "Supplier not filed" and get no letter. A bill is never listed twice.
+- Fixed: an invoice is never matched with a purchase return (Debit Note) of the same number, and purchase returns are no longer counted as bills to move to next month.
+- Reminders: "Second Reminder" only after the reply date in the earlier letter is over. The signature stays on the page with its letter.
+- Office Desk Auto now opens Office Desk at http://127.0.0.1:9190/ instead of as a file, so Chrome does not ask to "Allow" the connection each time. Saved settings and the letter log move over once, by themselves. Needs the new Office Desk Auto download once.
+- The "Year mismatch" bar no longer shows when the company's books cover the year chosen.
+
 ### Double check by a second method
 - The GST Abstract (sales, purchases, exempt, output tax and ITC on the bills, every month) is worked out a second time by SQLite (sql.js, MIT), built into the page. So is the profit in Financial statements. Nothing more is read from Tally and it takes about a second.
 - If the two workings differ by more than ₹1, the month and the figure are named and the working is marked to be checked before filing. No figure is ever changed.

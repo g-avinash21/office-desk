@@ -27,17 +27,21 @@ if errorlevel 1 (
 )
 rem ---- 1b. Latest version: when online, fetch Office_Desk.html from the website into this folder (the copy in use is kept as Office_Desk_old.html) ----
 powershell -NoProfile -Command "try{ $u='https://g-avinash21.github.io/office-desk/Office_Desk.html'; $d='%~dp0Office_Desk.html'; $t=Join-Path $env:TEMP 'od_latest.html'; [Net.ServicePointManager]::SecurityProtocol='Tls12'; Invoke-WebRequest -UseBasicParsing -TimeoutSec 25 -Uri $u -OutFile $t; if((Get-Item $t).Length -gt 1000000 -and (Select-String -Path $t -Pattern 'Concept by Avinash G' -SimpleMatch -Quiet)){ if(!(Test-Path $d) -or (Get-FileHash $t).Hash -ne (Get-FileHash $d).Hash){ if(Test-Path $d){ Copy-Item $d '%~dp0Office_Desk_old.html' -Force }; Move-Item $t $d -Force; Write-Host '  Office Desk updated to the latest version.' } else { Remove-Item $t -Force; Write-Host '  Office Desk is up to date.' } } else { Remove-Item $t -Force -ErrorAction SilentlyContinue; Write-Host '  Download looked wrong: opening the copy in this folder.' } } catch { Write-Host '  Offline or website not reachable: opening the copy in this folder.' }"
-rem ---- 2. Open Office Desk if the HTML sits next to this file or one folder up ----
+rem ---- 2. Find Office Desk next to this file or one folder up; the bridge below opens it at http://127.0.0.1:%BPORT%/ ----
+rem    (opened as a file, Chrome asks to "Allow" the connection every time and forgets the answer; from this address it never asks)
 rem    the newest copy, so an older download (Office_Desk (1).html, a test copy) never opens instead
-for /f "usebackq delims=" %%F in (`powershell -NoProfile -Command "Get-ChildItem -Path '%~dp0*Office_Desk*.html','%~dp0..\*Office_Desk*.html' -File -ErrorAction SilentlyContinue | Sort-Object {$_.Name -match 'test|mock|review|backup|old'}, {-$_.LastWriteTime.Ticks} | Select-Object -First 1 -ExpandProperty FullName"`) do ( start "" "%%F" & goto bridge )
-for %%F in ("%~dp0*Tally_Desk*.html" "%~dp0..\*Tally_Desk*.html") do if exist "%%~F" ( start "" "%%~F" & goto bridge )
+for /f "usebackq delims=" %%F in (`powershell -NoProfile -Command "Get-ChildItem -Path '%~dp0*Office_Desk*.html','%~dp0..\*Office_Desk*.html' -File -ErrorAction SilentlyContinue | Sort-Object {$_.Name -match 'test|mock|review|backup|old'}, {-$_.LastWriteTime.Ticks} | Select-Object -First 1 -ExpandProperty FullName"`) do ( set "ODHTML=%%F" & goto bridge )
+for %%F in ("%~dp0*Tally_Desk*.html" "%~dp0..\*Tally_Desk*.html") do if exist "%%~F" ( set "ODHTML=%%~F" & goto bridge )
 :bridge
+set "ODOPEN=1"
 echo.
 echo  Keep this window open while you use Office Desk. It reconnects by itself; Ctrl+C to stop.
 echo  TallyPrime setting (once): F1 Help ^> Settings ^> Connectivity ^> Client/Server: TallyPrime acts as Both or Server, port %TPORT%.
 echo.
 :loop
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText('%~f0'); iex $t.Substring($t.LastIndexOf('#'+'##BRIDGE###'))"
+if errorlevel 5 goto :eof
+set "ODOPEN="
 echo  Bridge stopped - restarting in 3 seconds (close this window to quit)...
 timeout /t 3 >nul
 goto loop
@@ -88,12 +92,40 @@ if ($ImportFile) {
 # Clicking inside this window must never pause the bridge (Windows "Select" / QuickEdit mode freezes it)
 try { Add-Type -Namespace TD -Name Con -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr GetStdHandle(int h); [DllImport("kernel32.dll")] public static extern bool GetConsoleMode(IntPtr h, out uint m); [DllImport("kernel32.dll")] public static extern bool SetConsoleMode(IntPtr h, uint m);'
       $h = [TD.Con]::GetStdHandle(-10); $m = 0; [void][TD.Con]::GetConsoleMode($h, [ref]$m); [void][TD.Con]::SetConsoleMode($h, (($m -band (-bnot 0x40)) -bor 0x80)) } catch {}
+$Page = [string]$env:ODHTML; $base = "http://127.0.0.1:$Port"
+$markDir = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Office Desk'; $mark = Join-Path $markDir 'moved.txt'; $token = [Guid]::NewGuid().ToString('N')
+# The first time only: Office Desk's saved settings (rules, letter log, ITC choices) were kept by the browser for the FILE.
+# A small page opened as a file reads them and hands them to the new address on this same PC. Nothing leaves the computer.
+$sendPage = @'
+<!DOCTYPE html><meta charset="utf-8"><title>Office Desk</title><body style="font:16px Segoe UI,Arial;padding:40px">Moving your saved Office Desk settings to the new address...<script>
+(async () => { const base = 'ODBASE', go = h => location.replace(base + h);
+  try { const o = {}, re = /^(od_|td_|tallydesk|opentally_)/; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (re.test(k)) o[k] = localStorage.getItem(k); }
+    if (!Object.keys(o).length) return go('/move#ODTOKEN');
+    const pack = async x => { const b = new Uint8Array(await new Response(new Blob([JSON.stringify(x)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_'); };
+    let z = await pack(o); while (z.length > 1900000) { const big = Object.keys(o).sort((a, b) => o[b].length - o[a].length)[0]; delete o[big]; z = await pack(o); }
+    go('/move#ODTOKEN.' + z); } catch (e) { go('/move#ODTOKEN'); } })();
+</script>
+'@
+$takePage = @'
+<!DOCTYPE html><meta charset="utf-8"><title>Office Desk</title><body style="font:16px Segoe UI,Arial;padding:40px">Opening Office Desk...<script>
+(async () => { try { const [t, z] = location.hash.slice(1).split('.'); history.replaceState(null, '', '/move');
+    const r = await fetch('/api/moved?t=' + encodeURIComponent(t || ''), { method: 'POST' });
+    if (r.ok && z) { const b = Uint8Array.from(atob(z.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), o = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+      Object.keys(o).forEach(k => { if (localStorage.getItem(k) === null) { try { localStorage.setItem(k, o[k]); } catch (e) {} } }); } } catch (e) {} location.replace('/'); })();
+</script>
+'@
+function Open-Desk { if (-not $Page -or -not (Test-Path -LiteralPath $Page)) { return }
+  if (Test-Path -LiteralPath $mark) { Start-Process "$base/"; return }
+  $m = Join-Path $env:TEMP 'Office_Desk_move.html'; [IO.File]::WriteAllText($m, $sendPage.Replace('ODBASE', $base).Replace('ODTOKEN', $token), (New-Object Text.UTF8Encoding $false)); Start-Process $m }
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://127.0.0.1:$Port/")
 try { $listener.Start() } catch {
-  Write-Host "Office Desk Auto is already running in another window (port $Port is taken). Close the extra window - only one is needed." -ForegroundColor Yellow
+  $up = ''; try { $up = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 "$base/api/ping").Content } catch {}
+  if ($up -match '"page":true') { Write-Host "Office Desk Auto is already running: opening Office Desk. This extra window closes by itself." -ForegroundColor Green; Start-Process "$base/"; Start-Sleep -Seconds 3; exit 5 }
+  Write-Host "Office Desk Auto is already running in another window (port $Port is taken). Close the OTHER window; this one then takes over by itself." -ForegroundColor Yellow
   Start-Sleep -Seconds 15; exit 1 }
 Write-Host "Office Desk bridge running on http://127.0.0.1:$Port  ->  TallyPrime $tally   (Ctrl+C to stop)" -ForegroundColor Green
+if ($env:ODOPEN) { Write-Host "Office Desk opens at $base/  (bookmark this address; it works while this window is open)" -ForegroundColor Green; try { Open-Desk } catch { Write-Host "Open $base/ in Chrome." -ForegroundColor Yellow } }
 while ($listener.IsListening) {
   $ctx = $listener.GetContext(); $req = $ctx.Request; $res = $ctx.Response
   # Only this file (Origin: null) or localhost pages may use the bridge: websites cannot write to your Tally
@@ -103,7 +135,7 @@ while ($listener.IsListening) {
   $res.Headers.Add('Access-Control-Allow-Headers', 'Content-Type, X-Tally-Port')
   $res.Headers.Add('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
   if ($allowed) { $res.Headers.Add('Access-Control-Allow-Private-Network', 'true') }
-  $code = 200; $ctype = 'application/json'; $out = ''
+  $code = 200; $ctype = 'application/json'; $out = ''; $raw = $null
   try {
     $path = $req.Url.AbsolutePath
     if (-not $allowed) { $code = 403; $out = '{"error":"origin not allowed"}' }
@@ -116,7 +148,14 @@ while ($listener.IsListening) {
       Write-Host ("[{0}] Forwarded voucher XML to Tally" -f (Get-Date -Format 'HH:mm:ss'))
       if ($sw.Elapsed.TotalSeconds -gt 10) { Write-Host ("  Tally took {0:N0} s to answer: it was busy, not stuck." -f $sw.Elapsed.TotalSeconds) -ForegroundColor Yellow }
     }
-    elseif ($path -eq '/api/ping') { $out = '{"ok":true}' }
+    elseif ($path -eq '/api/ping') { $out = if ($Page -and (Test-Path -LiteralPath $Page)) { '{"ok":true,"page":true}' } else { '{"ok":true}' } }
+    elseif (($path -eq '/' -or $path -eq '/index.html' -or $path -eq '/Office_Desk.html') -and $req.HttpMethod -eq 'GET') {
+      if ($Page -and (Test-Path -LiteralPath $Page)) { $raw = [IO.File]::ReadAllBytes($Page); $ctype = 'text/html; charset=utf-8'; $res.Headers.Add('Cache-Control', 'no-cache') }
+      else { $code = 404; $ctype = 'text/html; charset=utf-8'; $out = 'Office_Desk.html was not found next to Office Desk Auto.bat.' } }
+    elseif ($path -eq '/move' -and $req.HttpMethod -eq 'GET') { $out = $takePage; $ctype = 'text/html; charset=utf-8' }
+    elseif ($path -eq '/api/moved' -and $req.HttpMethod -eq 'POST') {
+      # only the page this window opened knows the one-time word: no website can put settings into Office Desk
+      if ($token -and $req.QueryString['t'] -eq $token) { $token = ''; [void](New-Item -ItemType Directory -Force -Path $markDir); [IO.File]::WriteAllText($mark, (Get-Date -Format 's')); $out = '{"ok":true}' } else { $code = 403; $out = '{"error":"not allowed"}' } }
     elseif ($path -eq '/api/status') {
       # same Tally port as /api/tally (the page names it when several TallyPrime instances run)
       $tp = $TallyPort; $hp = $req.Headers['X-Tally-Port']; if ($hp -match '^90\d\d$') { $tp = [int]$hp }
@@ -130,7 +169,7 @@ while ($listener.IsListening) {
   } catch {
     $code = 502; $out = (@{ error = [string]$_.Exception.Message } | ConvertTo-Json -Compress)
   }
-  $buf = [Text.Encoding]::UTF8.GetBytes($out)
+  if ($raw) { $buf = $raw } else { $buf = [Text.Encoding]::UTF8.GetBytes($out) }
   $res.StatusCode = $code; $res.ContentType = $ctype; $res.ContentLength64 = $buf.Length
   # the page may have given up (timeout / closed tab): never let that stop the bridge
   try { $res.OutputStream.Write($buf, 0, $buf.Length); $res.Close() } catch { try { $res.Abort() } catch {} }
