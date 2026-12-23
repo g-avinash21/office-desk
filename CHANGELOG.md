@@ -4,6 +4,17 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### Tested on five real companies: figures corrected
+- Fixed: the main group of every ledger was read as "Primary". Because of this, sales and purchase bills with no GST were shown as taxable when the ledger name does not say exempt, the months said "bills ₹0.00, NOT TALLIED", and the staff-mistake checks stayed silent. All three now work.
+- Fixed: Balance Sheet. The profit of the year was counted twice (Tally's "Profit & Loss A/c" already includes it), and stock kept as stock items was left out. When Tally's own opening balances do not agree, the amount and the reason are stated.
+- Fixed: payments such as LIC, medical and income tax under Capital Account were given a share of profit. They are drawings. Shares now add up to exactly 100%.
+- Fixed: balances were read with only an end date, so a sales or expense ledger could show a few days in place of the year. Both dates are now always sent.
+- Fixed: Tally's period was not put back after a read. It is now sent as a report with typed dates, the only kind that moves the period.
+- Fixed: a GST set-off entry with a round-off, interest or late fee line was counted as fresh input credit.
+- Fixed: a Credit Note entered against a purchase ledger reduced the output tax. The ledger now decides, and the entry is listed so its type can be corrected (s.34 CGST Act). Same for a Debit Note against a sales ledger.
+- Fixed: reverse charge on an IGST ledger is IGST (s.5(3) IGST Act), not CGST and SGST.
+- Home: a client with no sales or purchases (a doctor, a consultant) shows income, expenses and net profit. The overdraft used is shown under the bank balance. A gross loss says to check the stock.
+
 ### GST Abstract: CGST must equal SGST
 - New guard: for every month, CGST and SGST in Tally are compared, both ways, for output tax and for ITC. If they differ by more than ₹1, the check names the ledger and the vouchers (s.9(1) of the CGST Act and of the State GST Act). A line below the heading of the Excel says which months.
 - Such a gap is no longer explained as "ITC lost: move it to expense". It is a wrong entry or a wrong tax head, to be corrected.

@@ -365,3 +365,34 @@ test('Guard: CGST and SGST must be equal, both ways, and the check names the led
   assert.match(out[0].detail, /SGST is ₹566\.48 more.*"SGT TDS".*Journal 1 of 20250430/); assert.match(out[1].what, /output tax/); assert.match(out[1].detail, /CGST is ₹50\.00 more/); assert.match(out[2].detail, /Check the GST ledgers/);
   assert.ok(HTML.indexOf("cat: 'CGST and SGST not equal'") < HTML.indexOf("cat: 'ITC lost (time limit)'"), 'an unequal half is never called lost ITC');
 });
+
+// ---- faults seen on five real companies, 23 Dec 2026 ----
+test('Main groups: Tally\'s "Primary" is the top, not a group, so a sales ledger is under Sales Accounts', () => {
+  const box = sandbox(['tdPrimary'], { state: {} }); box.state = { ledgers: [{ name: 'Sales', parent: 'Sales Accounts' }, { name: 'Shop', parent: 'Local' }], groupParent: { 'sales accounts': 'primary', local: 'purchase accounts', 'purchase accounts': '' } };
+  assert.equal(box.tdPrimary('Sales'), 'sales accounts'); assert.equal(box.tdPrimary('Shop'), 'purchase accounts');
+  assert.ok(HTML.includes("toLowerCase().replace(/^\\W*primary$/, '')"), 'the word Primary is taken off when the groups are read');
+});
+
+test('Credit and debit notes: the ledger decides output or input tax, not the voucher type', () => {
+  const G = { Sales: 'sales accounts', Purchase: 'purchase accounts', Party: 'current liabilities' }, box = sandbox(['gaSaleSide'], {}); box.tdPrimary = n => G[n] || '';
+  assert.equal(box.gaSaleSide('Credit Note', ['Party', 'Purchase']), false); assert.equal(box.gaSaleSide('Debit Note', ['Party', 'Sales']), true);
+  assert.equal(box.gaSaleSide('Credit Note', ['Party', 'Sales']), true); assert.equal(box.gaSaleSide('Debit Note', ['Party', 'Purchase']), false); assert.equal(box.gaSaleSide('Journal', ['Party']), false);
+});
+
+test('Reverse charge on an IGST ledger is IGST, else CGST and SGST', () => {
+  const box = sandbox(['gaRcmAdd'], {}); box.odFix = n => n; box.gaNameRate = () => ({ r: null }); const o = { rcTx: 0, rcIg: 0, rcCg: 0, rcSg: 0 };
+  box.gaRcmAdd(o, 'Freight Charges-IGST RCM', 1000); box.gaRcmAdd(o, 'Shop Rent RCM', 1000); assert.deepEqual({ ...o }, { rcTx: 2000, rcIg: 50, rcCg: 90, rcSg: 90 });
+});
+
+test('Balances are asked with both dates, and the period is put back with a report', () => {
+  const box = sandbox(['odTypedDates'], {}), MM = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; box.odPerYmd = s => { const m = String(s).match(/(\d+)-(\w{3})-(\d{4})/); return m[3] + String(MM.indexOf(m[2]) + 1).padStart(2, '0') + m[1].padStart(2, '0'); }; box.spIso = () => '2026-12-23'; box.tdFyR = () => ({ s: '2026-04-01', e: '2027-03-31' });
+  const q = (f, sv) => `<ENVELOPE><HEADER><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDFetch</ID></HEADER><STATICVARIABLES>${sv}</STATICVARIABLES><COLLECTION><TYPE>Ledger</TYPE><FETCH>${f}</FETCH></COLLECTION></ENVELOPE>`;
+  const a = box.odTypedDates(q('Name,ClosingBalance', '<SVTODATE>20260331</SVTODATE>')); assert.match(a, /<SVTODATE TYPE="Date">31-Mar-2026</); assert.match(a, /<SVFROMDATE TYPE="Date">1-Apr-2025</);
+  const b = box.odTypedDates(q('Name,ClosingBalance', '')); assert.match(b, /1-Apr-2026/); assert.match(b, /23-Dec-2026/); assert.ok(!/SVFROMDATE/.test(box.odTypedDates(q('Name,Parent', ''))));
+  assert.match(HTML, /<TYPE>Data<\/TYPE><ID>ODPerFY<\/ID>/);
+});
+
+test('Statements: personal payments under Capital Account are drawings, not one more partner', () => {
+  const box = sandbox(['vfsPersonal'], {}); assert.ok(box.vfsPersonal({ name: 'Lic', cy: 93514, py: 0 })); assert.ok(box.vfsPersonal({ name: 'Income Tax Paid', cy: 199721, py: 0 }));
+  assert.ok(!box.vfsPersonal({ name: 'Capital', cy: -15220912, py: -15220912 })); assert.ok(!box.vfsPersonal({ name: 'Partner A', cy: 500, py: 0 }));
+});

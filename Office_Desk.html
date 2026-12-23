@@ -5014,7 +5014,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.23 · Updated on 23-12-2026 12:59 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.23 · Updated on 23-12-2026 16:41 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -9491,10 +9491,12 @@ const vfsKey = () => 'td_vfs_' + (ix$('vfsEntity').value.trim().toLowerCase() ||
 function vfsLoadSaved() { try { const s = JSON.parse(localStorage.getItem(vfsKey()) || '{}'); vfs.map = s.map || {}; vfs.n3 = s.n3 || {}; vfs.n11 = s.n11 || {}; } catch (e) { vfs.map = {}; } }
 function vfsSave() { try { localStorage.setItem(vfsKey(), JSON.stringify({ map: vfs.map, n3: vfs.n3, n11: vfs.n11 })); } catch (e) {} }
 
+// personal payments kept under Capital Account (LIC, medical, income tax paid, house property tax…): drawings of the owner, not one more owner
+const vfsPersonal = l => l.cy > 0 && !(l.py < 0) && /\blic\b|insurance|mediclaim|medical|income\s*tax|advance\s*tax|self\s*assess|property\s*tax|house|personal|school|college|tuition|donation|\bppf\b|\bnps\b|jewel|travel|family/i.test(l.name) && !/capital/i.test(l.name);
 function vfsAuto(l) {
   const n = l.name.toLowerCase(), p = (l.primary || l.group || '').toLowerCase(), g = (l.chain || l.group || '').toLowerCase(), b = l.cy || l.py;
   const kw = re => re.test(n);
-  if (/capital account/.test(p) && !/reserves/.test(p + ' ' + g)) return b > 0 && kw(/draw|withdraw/) ? 'DRAW' : 'C3';
+  if (/capital account/.test(p) && !/reserves/.test(p + ' ' + g)) return b > 0 && (kw(/draw|withdraw/) || vfsPersonal(l)) ? 'DRAW' : 'C3';
   if (/reserves/.test(p + ' ' + g) || /profit\s*&\s*loss/.test(n)) return 'R4';
   if (/bank od|overdraft/.test(p) || /bank od|overdraft/.test(g)) return 'B5S';
   if (/loans \(liability\)|secured loans|unsecured loans/.test(p + ' ' + g)) return kw(/\bod\b|\bcc\b|overdraft|cash credit/) ? 'B5S' : 'B5L';
@@ -9532,9 +9534,9 @@ function vfsPrimary(groups, g) { let cur = g, guard = 0; while (groups[cur] && g
 function vfsChain(groups, g) { const out = []; let cur = g; while (cur && cur !== 'Primary' && out.length < 20 && !out.includes(cur)) { out.push(cur); cur = groups[cur]; } return out.join(' > '); }
 function vfsSetTb(map) {
   vfs.tb = Object.values(map).filter(l => Math.abs(l.cy) > 0.004 || Math.abs(l.py) > 0.004).sort((a, b) => a.name.localeCompare(b.name));
-  vfsLoadSaved(); vfsAutoMap(false);
+  vfsLoadSaved(); vfs.tb.forEach(l => { if (vfs.map[l.name] === 'C3' && !vfs.n3[l.name] && vfsPersonal(l)) vfs.map[l.name] = 'DRAW'; }); vfsAutoMap(false);
   const cy = vfs.tb.reduce((s, l) => s + l.cy, 0), py = vfs.tb.reduce((s, l) => s + l.py, 0);
-  ix$('vfsTbInfo').textContent = `${vfs.tb.length} ledgers · TB net CY ₹${fmt(cy)} · PY ₹${fmt(py)} (non-zero = opening stock / difference)`;
+  ix$('vfsTbInfo').textContent = `${vfs.tb.length} ledgers ${vfs.why ? ' · ' + vfs.why : ''}`;
 }
 async function vfsFetch() {
   const cyEnd = tdIsoDate(ix$('vfsCyEnd').value), pyEnd = tdIsoDate(ix$('vfsPyEnd').value);
@@ -9544,6 +9546,19 @@ async function vfsFetch() {
     const groups = {}; gdoc.querySelectorAll('GROUP').forEach(g => { groups[(g.getAttribute('NAME') || g.querySelector('NAME')?.textContent || '').trim()] = (g.querySelector('PARENT')?.textContent || '').trim(); });
     const pull = async to => { const d = await tdCollection('Ledger', 'Name,Parent,ClosingBalance', null, to); return [...d.querySelectorAll('LEDGER')].map(l => ({ name: (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(), group: (l.querySelector('PARENT')?.textContent || '').trim(), bal: -(parseFloat(l.querySelector('CLOSINGBALANCE')?.textContent || '0') || 0) })); };
     const [cy, py] = [await pull(cyEnd), await pull(pyEnd)];
+    // Tally's "Profit & Loss A/c" already holds the profit of the year and the change in stock. The statement works out the profit itself,
+    // so only the surplus brought forward is taken from that ledger; otherwise the profit is counted twice and nothing tallies.
+    const sC = tdFyStart(cyEnd), sP = tdFyStart(pyEnd), isPL = l => /^profit\s*(&|and)\s*loss\s*a\/?c$/i.test(l.name) && /primary$/i.test(l.group || 'primary');
+    const surplus = async (a, b) => { const d = await tdCollection('Ledger', 'Name,Parent,OpeningBalance', a, b), x = [...d.querySelectorAll('LEDGER')].find(l => isPL({ name: (l.getAttribute('NAME') || '').trim(), group: (l.querySelector('PARENT')?.textContent || '').trim() })); return x ? -(parseFloat(x.querySelector('OPENINGBALANCE')?.textContent || '0') || 0) : 0; };
+    if (cy.some(isPL)) { const a = await surplus(sC, cyEnd), b = await surplus(sP, pyEnd); cy.filter(isPL).forEach(l => { l.bal = a; }); py.filter(isPL).forEach(l => { l.bal = b; }); }
+    // Stock as Tally values it in the Profit & Loss (stock items or typed): the closing stock is an asset, the opening stock is last year's
+    const stock = async (a, b) => { const g = gaParsePL(await sendTallyXml(`<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>Profit and Loss</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${a.replace(/-/g, '')}</SVFROMDATE><SVTODATE>${b.replace(/-/g, '')}</SVTODATE><EXPLODEFLAG>No</EXPLODEFLAG></STATICVARIABLES></DESC></BODY></ENVELOPE>`)).groups || {}, f = re => tdR2(-(Object.entries(g).find(([k]) => re.test(k)) || [0, 0])[1]); return { o: f(/^opening stock$/i), c: f(/closing stock$/i) }; };
+    const K = await stock(sC, cyEnd), K0 = await stock(sP, pyEnd), inStock = l => /stock-in-hand/i.test(l.group) || /stock-in-hand/i.test(vfsChain(groups, l.group)), sum = L => tdR2(L.filter(inStock).reduce((t, l) => t + l.bal, 0));
+    const typed = { cy: sum(cy), py: sum(py), n: cy.filter(inStock).filter(l => l.bal).map(l => l.name) }; vfs.why = ''; let books = ''; try { const D = await tdCollection('Company', 'Name,BooksFrom'), x = [...D.querySelectorAll('COMPANY')].find(c => (c.getAttribute('NAME') || '') === (TDK.company || state.company)) || D.querySelector('COMPANY'); books = tdIso((x?.querySelector('BOOKSFROM')?.textContent || '').trim()); } catch (e) {}
+    const o0 = vfs.invOpPy = books && pyEnd < books ? K.o : K0.o; // last year is not in this company: only its closing stock is known, so no change in stock is shown for it
+    if (Math.abs(typed.cy - K.c) > 1 || Math.abs(typed.py - K.o) > 1) { [cy, py].forEach(L => L.filter(inStock).forEach(l => { l.bal = 0; })); if (K.c || K.o) { const n = 'Stock, as valued in Tally'; cy.push({ name: n, group: 'Stock-in-Hand', bal: K.c }); py.push({ name: n, group: 'Stock-in-Hand', bal: K.o }); }
+      if (typed.n.length && Math.abs(typed.cy - K.o) > 1 && Math.abs(typed.cy - K.c) > 1) vfs.why = `The ledger "${typed.n[0]}" holds ₹${fmt(typed.cy)}, but the opening stock in Tally's Profit & Loss (from the stock items) is ₹${fmt(K.o)}.`; }
+    { const gap = tdR2(py.reduce((t, l) => t + (inStock(l) ? 0 : l.bal), 0) + o0); if (Math.abs(gap) > 1) vfs.why = `The opening balances in Tally do not agree by ₹${fmt(Math.abs(gap))} ("Difference in opening balances"). ${vfs.why}`.trim(); }
     const m = {};
     cy.forEach(l => { m[l.name] = { name: l.name, group: l.group, primary: vfsPrimary(groups, l.group), chain: vfsChain(groups, l.group), cy: tdR2(l.bal), py: 0 }; });
     py.forEach(l => { (m[l.name] = m[l.name] || { name: l.name, group: l.group, primary: vfsPrimary(groups, l.group), chain: vfsChain(groups, l.group), cy: 0, py: 0 }).py = tdR2(l.bal); });
@@ -9552,7 +9567,7 @@ async function vfsFetch() {
     toast(`Trial balance fetched: ${Object.keys(m).length} ledgers for CY and PY.`, 'ok');
   } catch (e) { toast('Bridge offline: paste the TB as CSV instead. ' + e.message, 'warn'); }
 }
-function vfsImportCsv() {
+function vfsImportCsv() { vfs.why = ''; vfs.invOpPy = 0;
   const rows = ixRows(ix$('vfsCsv').value); if (!rows.length) return toast('Paste the trial balance first.', 'warn');
   const m = {};
   rows.forEach((c, k) => { if ((k === 0 && ixHeader(c)) || !c[0]) return; m[c[0]] = { name: c[0], group: c[1] || '', primary: c[1] || '', cy: ixN(c[2]), py: ixN(c[3]) }; });
@@ -9586,7 +9601,7 @@ function vfsTotals(y) {
 }
 const vfsSum = (t, codes) => tdR2(codes.reduce((s, c) => s + t[c], 0));
 function vfsCompute(y) {
-  const t = vfsTotals(y), invOpen = y === 'cy' ? ixN(ix$('vfsInvPy').value) || vfsTotals('py').IN15 : ixN(ix$('vfsInvOpPy').value), invManual = ixN(ix$(y === 'cy' ? 'vfsInvCy' : 'vfsInvPy').value);
+  const t = vfsTotals(y), invOpen = y === 'cy' ? ixN(ix$('vfsInvPy').value) || vfsTotals('py').IN15 : ixN(ix$('vfsInvOpPy').value) || vfs.invOpPy || 0, invManual = ixN(ix$(y === 'cy' ? 'vfsInvCy' : 'vfsInvPy').value);
   const inv = invManual || t.IN15, tax = ixN(ix$(y === 'cy' ? 'vfsTaxCy' : 'vfsTaxPy').value);
   const p = { rev: vfsSum(t, ['RV19S', 'RV19V', 'RV19O']), oi: t.OI20, pur: t.CG21P, chg: tdR2(invOpen - inv), emp: t.EB22, fin: vfsSum(t, ['FC23', 'FC23P']), dep: t.DA24, oth: vfsSum(t, ['OE25D', 'OE25']), exc: t.EXC, prem: t.PREM, taxc: tdR2(t.TAXC + tax), dtax: t.TAXD };
   p.ti = tdR2(p.rev + p.oi); p.te = tdR2(p.pur + p.chg + p.emp + p.fin + p.dep + p.oth); p.pbe = tdR2(p.ti - p.te); p.pbr = tdR2(p.pbe - p.exc); p.pbt = tdR2(p.pbr - p.prem); p.pat = tdR2(p.pbt - p.taxc - p.dtax);
@@ -9602,19 +9617,19 @@ function vfsCompute(y) {
 // Note 3: one row per owner ledger mapped C3
 function vfsN3Rows() {
   const owners = vfs.tb.filter(l => vfs.map[l.name] === 'C3'); if (!owners.length) return [];
-  const cy = vfsTotals('cy'), cyP = vfsComputeProfitOnly('cy'), n = owners.length;
-  return owners.map(l => {
-    const s = vfs.n3[l.name] || {}, ratio = s.ratio ?? tdR2(100 / n);
+  const cy = vfsTotals('cy'), cyP = vfsComputeProfitOnly('cy'), n = owners.length, each = tdR2(100 / n), R = owners.map((l, i) => (vfs.n3[l.name] || {}).ratio ?? (i === n - 1 && !owners.some(o => (vfs.n3[o.name] || {}).ratio != null) ? tdR2(100 - each * (n - 1)) : each)), whole = Math.abs(R.reduce((a, b) => a + b, 0) - 100) < 0.005; let given = 0;
+  return owners.map((l, i) => {
+    const s = vfs.n3[l.name] || {}, ratio = R[i];
     // remuneration and interest are normally credited to capital in Tally, so they sit inside the book balance
     const open = s.open ?? -l.py, rem = s.rem ?? tdR2(cy.PREM * ratio / 100), int = s.int ?? tdR2(cy.FC23P * ratio / 100);
     const net = tdR2(-l.cy - open - rem - int), intro = s.intro ?? (net > 0 ? net : 0), wd = s.wd ?? (net < 0 ? -net : 0);
-    const share = tdR2(cyP * ratio / 100), close = tdR2(open + intro + rem + int - wd + share);
+    const share = whole && i === n - 1 ? tdR2(cyP - given) : tdR2(cyP * ratio / 100); given = tdR2(given + share); const close = tdR2(open + intro + rem + int - wd + share);
     return { name: l.name, ratio, open, intro, rem, int, wd, share, close };
   });
 }
 function vfsN3Unalloc() { return tdR2(-vfs.tb.filter(l => vfs.map[l.name] === 'DRAW').reduce((s, l) => s + l.cy, 0)); }
 function vfsComputeProfitOnly(y) {
-  const t = vfsTotals(y), invOpen = y === 'cy' ? ixN(ix$('vfsInvPy').value) || vfsTotals('py').IN15 : ixN(ix$('vfsInvOpPy').value), inv = ixN(ix$(y === 'cy' ? 'vfsInvCy' : 'vfsInvPy').value) || t.IN15;
+  const t = vfsTotals(y), invOpen = y === 'cy' ? ixN(ix$('vfsInvPy').value) || vfsTotals('py').IN15 : ixN(ix$('vfsInvOpPy').value) || vfs.invOpPy || 0, inv = ixN(ix$(y === 'cy' ? 'vfsInvCy' : 'vfsInvPy').value) || t.IN15;
   const tax = ixN(ix$(y === 'cy' ? 'vfsTaxCy' : 'vfsTaxPy').value);
   return tdR2(vfsSum(t, ['RV19S', 'RV19V', 'RV19O', 'OI20']) - (t.CG21P + invOpen - inv + t.EB22 + t.FC23 + t.FC23P + t.DA24 + t.OE25D + t.OE25) - t.EXC - t.PREM - t.TAXC - tax - t.TAXD);
 }
@@ -9693,7 +9708,7 @@ function vfsNoteLines() {
     codes.forEach(c => { const g = leds.filter(l => vfs.map[l.name] === c); if (!g.length) return; const s = (n === 6 ? cy.DTA6 > cy.DTL6 : VFS_BY[c][3] === 'A' || VFS_BY[c][3] === 'E') ? 1 : -1; /* note 6 is shown net, on the side the Balance Sheet shows it */
       L.push([`  ${VFS_BY[c][1]}`, '', '', '', 'h2']); g.forEach(l => L.push([`      ${l.name}`, '', tdR2(s * l.cy), tdR2(s * l.py), 'l'])); });
     if (n === 15 && !leds.length) L.push(['      Closing inventory (per stock summary)', '', ixN(ix$('vfsInvCy').value), ixN(ix$('vfsInvPy').value), 'l']);
-    if (n === 21) { const iC = ixN(ix$('vfsInvCy').value) || cy.IN15, iP = ixN(ix$('vfsInvPy').value) || py.IN15; L.push(['      Opening inventory', '', iP, ixN(ix$('vfsInvOpPy').value), 'l']); L.push(['      Less: closing inventory', '', -iC, -iP, 'l']); }
+    if (n === 21) { const iC = ixN(ix$('vfsInvCy').value) || cy.IN15, iP = ixN(ix$('vfsInvPy').value) || py.IN15; L.push(['      Opening inventory', '', iP, ixN(ix$('vfsInvOpPy').value) || vfs.invOpPy || 0, 'l']); L.push(['      Less: closing inventory', '', -iC, -iP, 'l']); }
     const toCap = ix$('vfsProfitTo').value === 'C3';
     if ((n === 3 && toCap) || (n === 4 && !toCap)) L.push(['      Add: profit / (loss) for the year', '', vfsComputeProfitOnly('cy'), vfsComputeProfitOnly('py'), 'l']);
     if (n === 8) { const tc = ixN(ix$('vfsTaxCy').value), tp = ixN(ix$('vfsTaxPy').value); if (tc || tp) L.push(['      Provision for tax', '', tc, tp, 'l']); }
@@ -9704,7 +9719,7 @@ function vfsNoteLines() {
 // a Balance Sheet that does not tally says so on the statement, in the PDF and in the Excel, with the ledgers that have no place in the format
 function vfsGapText() { if (!vfs.tb.length) return ''; const C = vfsCompute('cy').b, P = vfsCompute('py').b, dc = tdR2(C.tel - C.ta), dp = tdR2(P.tel - P.ta), un = vfs.tb.filter(l => !vfs.map[l.name] && (Math.abs(l.cy) > 0.5 || Math.abs(l.py) > 0.5)); if (Math.abs(dc) <= 1 && Math.abs(dp) <= 1 && !un.length) return '';
   const side = l => `${l.name} (₹${fmt(Math.abs(l.cy || l.py))} ${(l.cy || l.py) < 0 ? 'Cr' : 'Dr'})`, D = [Math.abs(dc) > 1 ? `this year by ₹${fmt(Math.abs(dc))}` : '', Math.abs(dp) > 1 ? `last year by ₹${fmt(Math.abs(dp))}` : ''].filter(Boolean);
-  return `${D.length ? `DRAFT: the Balance Sheet does not tally, ${D.join(' and ')}.` : 'DRAFT: some ledgers are left out.'}${un.length ? ` Not in the statement, because no note is chosen for ${un.length === 1 ? 'it' : 'them'}: ${un.slice(0, 5).map(side).join(', ')}${un.length > 5 ? ` and ${un.length - 5} more` : ''}.` : ''} Choose the note under "Change the inputs"${un.some(l => /suspense/i.test(l.name)) ? ', or clear Suspense in Tally first' : ''}.`; }
+  return `${D.length ? `DRAFT: the Balance Sheet does not tally, ${D.join(' and ')}.` : 'DRAFT: some ledgers are left out.'}${un.length ? ` Not in the statement, because no note is chosen for ${un.length === 1 ? 'it' : 'them'}: ${un.slice(0, 5).map(side).join(', ')}${un.length > 5 ? ` and ${un.length - 5} more` : ''}.` : ''}${vfs.why ? ' ' + vfs.why : ''}${un.length ? ` Choose the note under "Change the inputs"${un.some(l => /suspense/i.test(l.name)) ? ', or clear Suspense in Tally first' : ''}.` : ''}`; }
 function vfsShow(view, btn) {
   vfs.view = view;
   if (btn) { ix$('vfsView').querySelectorAll('button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
@@ -12192,7 +12207,7 @@ function tdConnState(why) {
 async function tdTallyRaw(xml, port) { if (window.tdQueueRun && !tdTallyRaw.inQ) return window.tdQueueRun(async () => { tdTallyRaw.inQ = true; try { return await tdTallyRaw(xml, port); } finally { tdTallyRaw.inQ = false; } });
   const bridge = (ix$('bridgeUrl').value || 'http://127.0.0.1:9190').replace(/\/$/, '');
   const h = { 'Content-Type': 'application/xml' }; if (port && port !== '9000') h['X-Tally-Port'] = port;
-  const r = await _tdFetch(`${bridge}/api/tally`, { method: 'POST', headers: h, body: xml }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text();
+  const r = await _tdFetch(`${bridge}/api/tally`, { method: 'POST', headers: h, body: odTypedDates(xml) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text();
 }
 const TD_COS_XML = '<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDCompanies</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDCompanies" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name,StartingFrom,BooksFrom</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>';
 const TD_CUR_XML = '<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Function</TYPE><ID>$$String</ID></HEADER><BODY><DESC><FUNCPARAMLIST><PARAM>##SVCurrentCompany</PARAM></FUNCPARAMLIST></DESC></BODY></ENVELOPE>';
@@ -12601,7 +12616,7 @@ brsRun = function () {
 
 // ---- group hierarchy: a debtor under "Bengaluru Route 3" (under Sundry Debtors) is still a debtor ----
 state.groupParent = state.groupParent || {};
-async function tdLoadGroups() { try { const d = await tdCollection('Group', 'Name,Parent'); const m = {}; d.querySelectorAll('GROUP').forEach(g => { const n = g.getAttribute('NAME') || (g.querySelector('NAME')?.textContent || '').trim(); if (n) m[n.toLowerCase()] = (g.querySelector('PARENT')?.textContent || '').trim().toLowerCase(); }); state.groupParent = m; } catch (e) {} }
+async function tdLoadGroups() { try { const d = await tdCollection('Group', 'Name,Parent'); const m = {}; d.querySelectorAll('GROUP').forEach(g => { const n = g.getAttribute('NAME') || (g.querySelector('NAME')?.textContent || '').trim(); if (n) m[n.toLowerCase()] = (g.querySelector('PARENT')?.textContent || '').trim().toLowerCase().replace(/^\W*primary$/, ''); }); state.groupParent = m; } /* Tally gives "Primary" (after a hidden character) as the parent of a main group: the main group is the top, not the word */ catch (e) {} }
 function tdUnder(ledger, re) {
   const l = (state.ledgers || []).find(x => x.name.toLowerCase() === String(ledger).toLowerCase()); let g = l ? (l.parent || '').toLowerCase() : '';
   for (let i = 0; g && i < 12; i++) { if (re.test(g)) return true; g = state.groupParent[g] || ''; }
@@ -14968,7 +14983,7 @@ async function tdLoadDutyHeads() {
 }
 function tdPrimary(name) { // top group: "Bengaluru Route 3" → "sundry debtors"
   const l = (state.ledgers || []).find(x => x.name.toLowerCase() === String(name).toLowerCase()); let g = l ? (l.parent || '').toLowerCase() : '', top = g;
-  for (let i = 0; g && i < 12; i++) { top = g; g = state.groupParent[g] || ''; if (g === top) break; }
+  for (let i = 0; g && i < 12; i++) { top = g; g = state.groupParent[g] || ''; if (g === top || g === 'primary') break; }
   return top;
 }
 const tdInTally = n => { if (!(state.tallyNames && state.tallyNames.size)) return false; const k = String(n || '').trim().toLowerCase(); if (state.tallyNames.has(k)) return true; const w = k.replace(/\s+/g, ''); for (const t of state.tallyNames) if (t.replace(/\s+/g, '') === w) return true; return false; };
@@ -15496,7 +15511,7 @@ function gaFromPL(pl) {
   pl.ledgers.forEach(l => { const g = l.grp.toLowerCase();
     if (/sales/.test(g)) { add('S', l.name, l.v); o.sL[l.name] = tdR2((o.sL[l.name] || 0) + l.v); }
     else if (/purchase/.test(g)) { purLed++; add('P', l.name, -l.v); }
-    else if (/expenses/.test(g) && /\brcm\b|reverse/i.test(odFix(l.name))) { const v = -l.v, r = rateOf(l.name) || (/fr[ie]+ght|transport|gta|lorry/i.test(l.name) ? 5 : 18); o.rcTx += v; o.rcCg += v * r / 200; o.rcSg += v * r / 200; } });
+    else if (/expenses/.test(g) && /\brcm\b|reverse/i.test(odFix(l.name))) gaRcmAdd(o, l.name, -l.v); });
   if (!purLed) { const k = Object.keys(pl.groups).find(k => /purchase/i.test(k)); if (k) o.pur = Math.abs(pl.groups[k]); }
   Object.keys(o).forEach(k => { if (typeof o[k] === 'number') o[k] = tdR2(o[k]); });
   [o.rateS, o.rateP].forEach(R => Object.values(R).forEach(q => { q.tx = tdR2(q.tx); q.tax = tdR2(q.tax); }));
@@ -15561,7 +15576,7 @@ function gaFromPL(pl) {
               const a = v.ents.filter(e => e.l.toLowerCase() === L.n.toLowerCase()).reduce((t, e) => t + e.a, 0); if (!a) return;
               if (!v.ents.some(e => !names.has(e.l.toLowerCase()) && !isTaxN(e.l) && !isMoney(e.l))) return; // set-off / payment of cess: not a bill
               const k = gaMi(v.date.slice(5, 7)), r = C[k] = C[k] || { o: 0, i: 0 }, ret = /credit\s*note|sales?\s*return|debit\s*note|purchase\s*return|rejection/i.test(v.type);
-              const side = isIn(L.n) ? 'i' : isOutN(L.n) ? 'o' : (ret ? (/debit\s*note|purchase\s*return|rejections?\s*out/i.test(v.type) ? 'i' : 'o') : (a > 0 ? 'o' : 'i'));
+              const side = isIn(L.n) ? 'i' : isOutN(L.n) ? 'o' : (ret ? (gaSaleSide(v.type, v.ents.map(e => e.l)) ? 'o' : 'i') : (a > 0 ? 'o' : 'i'));
               if (side === 'o') r.o += a; else r.i -= a; }); // credit = output cess (debit on a credit note lowers it); debit = input cess
             } } catch (e) { if (ga.abort) throw e; readOk = false; Object.keys(C).forEach(k => delete C[k]); } } // named as not read; no half figure is used
       if (readOk && Object.keys(C).length) Object.keys(B).forEach(k => { const o = B[k], r = C[k] || { o: 0, i: 0 }; o.ce = tdR2(r.o); o.itCe = tdR2(r.i); o.ceSrc = 'cess ledger bills'; }); // what was posted, for every month
@@ -15888,7 +15903,7 @@ function tdRulesExport() {
 // company scan across TallyPrime instances (ports 9000-9003) also works without the bridge
 (() => { const _r = tdTallyRaw; tdTallyRaw = async function (xml, port) {
   if (!TDK.direct) { try { return await _r.apply(this, arguments); } catch (e) { if (!/fetch|network|Failed/i.test(e.message)) throw e; } }
-  const r = await _tdFetch(`http://127.0.0.1:${port || '9000'}`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: xml, cache: 'no-store' }); const t = await r.text(); if (!/<ENVELOPE|<RESULT/i.test(t)) throw new Error('not Tally'); TDK.direct = true; return t; }; })();
+  const r = await _tdFetch(`http://127.0.0.1:${port || '9000'}`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: odTypedDates(xml), cache: 'no-store' }); const t = await r.text(); if (!/<ENVELOPE|<RESULT/i.test(t)) throw new Error('not Tally'); TDK.direct = true; return t; }; })();
 
 // ---- pattern rules (regex, Dr/Cr side) from rules files and client learnings; used only when the ledger exists in this Tally ----
 const tdRx = { load: () => { try { return JSON.parse(localStorage.getItem('td_mb_rx') || '[]'); } catch (e) { return []; } }, save: a => localStorage.setItem('td_mb_rx', JSON.stringify(a)) };
@@ -16693,10 +16708,10 @@ async function dshRead() {
     const ply = gaParsePL(await sendTallyXml(env('Profit and Loss', F.s, end, '<EXPLODEFLAG>Yes</EXPLODEFLAG>'))), Y = dshPL(ply);
     const exp = ply.ledgers.filter(l => /^indirect expenses$/i.test(l.grp)).map(l => ({ n: l.name, v: Math.abs(l.v) })).filter(l => l.v > 0).sort((a, b) => b.v - a.v);
     const gs = async g => { dshStatus(`Reading ${g}…`, true); await tdSleep(150); try { return gaParseGS(await sendTallyXml(env('Group Summary', F.s, end, `<GROUPNAME>${escXml(g)}</GROUPNAME><EXPLODEFLAG>No</EXPLODEFLAG>`))); } catch (e) { return []; } };
-    const CA = await gs('Current Assets'), CL = await gs('Current Liabilities'), DR = await gs('Sundry Debtors'), CRd = await gs('Sundry Creditors'), BK = await gs('Bank Accounts');
+    const CA = await gs('Current Assets'), CL = await gs('Current Liabilities'), DR = await gs('Sundry Debtors'), CRd = await gs('Sundry Creditors'), BK = await gs('Bank Accounts'), OD = await gs('Bank OD A/c'), odv = tdR2(-OD.reduce((s, l) => s + l.v, 0));
     const pick = (L, re) => L.filter(l => re.test(l.name)).reduce((s, l) => s + l.v, 0);
     const D = { co: state.company || '', fy: F.label, y0, end, at: new Date().toISOString(), M, Y, exp,
-      rec: pick(CA, /^sundry debtors/i), pay: -pick(CL, /^sundry creditors/i), cash: pick(CA, /^cash/i), bank: pick(CA, /^bank accounts/i), stock: pick(CA, /^stock/i),
+      rec: pick(CA, /^sundry debtors/i), pay: -pick(CL, /^sundry creditors/i), cash: pick(CA, /^cash/i), bank: pick(CA, /^bank accounts/i), od: odv, stock: pick(CA, /^stock/i),
       ca: CA.reduce((s, l) => s + l.v, 0), cl: -CL.reduce((s, l) => s + l.v, 0),
       dr: DR.filter(l => l.v > 0).sort((a, b) => b.v - a.v).map(l => ({ n: l.name, v: l.v })),
       cr: CRd.filter(l => l.v < 0).sort((a, b) => a.v - b.v).map(l => ({ n: l.name, v: -l.v })),
@@ -19972,6 +19987,8 @@ function gaSlip(S, ents, b, hd, isRc) { const base = ents.filter(e => /sales|pur
   const P = { i: 0, c: 0, s: 0, z: 0 }, X = { i: 0, l: 0 }; let un = false, v = 0; ents.forEach(e => { const h = hd(e.n); if (h) P[h] += e.a; });
   base.forEach(e => { v += e.a; if (odExempt(e.n)) return; const r = gaNameRate(e.n).r; if (r == null) { un = true; return; } const t = e.a * r / 100; if (/\bigst\b|inter\s*-?state/i.test(odFix(e.n))) X.i += t; else X.l += t; });
   const A = Math.abs, loc = P.c + P.s, post = P.i + loc, exp = X.i + X.l, tol = Math.max(5, A(exp) * 0.003), led = [...new Set(base.map(e => e.n))].slice(0, 3).join(' + '), side = /sales/i.test(tdPrimary(base[0].n) || '') ? 'sales' : 'purchases', put = (w, t) => S.push({ ...b, w, t, side, led, v: tdR2(A(v)), p: tdR2(A(post)), x: tdR2(A(exp)) }), zero = /export|\bsez\b|\blut\b/i.test(led);
+  if (A(post) > 1 && /credit\s*note/i.test(b.vt) && side === 'purchases' && !ents.some(e => /sales/i.test(tdPrimary(e.n) || ''))) put('Credit Note used for a purchase', `GST ${fmt(A(post))} is counted as input tax, by its ledger. More payable to a supplier is a Purchase entry against the supplier's invoice or debit note (s.16(2)(a), s.34(3) CGST Act); a purchase return is a Debit Note`);
+  if (A(post) > 1 && /debit\s*note/i.test(b.vt) && side === 'sales' && !ents.some(e => /purchase/i.test(tdPrimary(e.n) || ''))) put(v > 0 ? 'Debit Note used for a sale' : 'Debit Note used for a sales return', `GST ${fmt(A(post))} is counted as output tax, by its ledger. ${v > 0 ? 'It belongs in GSTR-1 as a debit note' : 'A sales return is a Credit Note'} (s.34 CGST Act)`);
   if (A(P.c - P.s) > 1) return put('CGST and SGST are not equal', `CGST ${fmt(A(P.c))}, SGST ${fmt(A(P.s))}`);
   if (un) return; if (A(exp) < 1 && A(post) > 1) return put('GST charged on an exempt ledger', `GST ${fmt(A(post))}: is it the wrong ledger?`);
   if (A(exp) > 5 && A(post) < 1) return zero ? 0 : put('Taxable ledger but no GST on the bill', `should be about ${fmt(A(exp))}, or the ledger should be the exempt one`);
@@ -19985,8 +20002,14 @@ function gaSlipChecks(S, names) { const G = {}, dt = d => tdD(tdIso(d)); (S || [
 const gaDraft = () => !Object.keys(ga.books || {}).length ? '' : (ga.notRead || []).length ? `NOT READ: ${ga.notRead.slice(0, 3).join(', ')}` : (ga.untied || []).length ? `NOT TALLIED: ${ga.untied.slice(0, 2).join('; ')}` : ga.tallyStuck || ga.booksErr ? 'THE READING FROM TALLY DID NOT FINISH' : '';
 const gaCheckNote = d => `Check before filing: ${String(d).replace(/^NOT READ:/, 'not read from Tally:').replace(/^NOT TALLIED:/, 'bills and Profit & Loss differ:').replace(/^THE READING FROM TALLY DID NOT FINISH$/, 'the reading from Tally did not finish')}. Fetch the books again.`; // the title stays clean, the reason stands on its own line
 const gaAllChecks = () => (ga.checks || []).concat(Object.keys(ga.books || {}).length ? gaHalfChecks(ga.books).concat(ga.slipChk || []) : []);
+// reverse charge on an expense ledger with RCM in its name: IGST when the ledger is the inter-State one, else CGST + SGST (s.5(3) IGST Act, s.9(3) CGST Act)
+function gaRcmAdd(o, name, v) { const r = gaNameRate(name).r || (/fr[ie]+ght|transport|gta|lorry/i.test(name) ? 5 : 18); o.rcTx += v; if (/\bigst\b|inter\s*-?state/i.test(odFix(name))) o.rcIg += v * r / 100; else { o.rcCg += v * r / 200; o.rcSg += v * r / 200; } }
+// Output or input? The ledger decides, not the voucher type: a Credit Note entered against a purchase ledger is input tax, and a
+// Debit Note entered against a sales ledger is output tax, whatever type the staff picked. Without such a ledger, the type.
+function gaSaleSide(vt, names) { const has = re => names.some(n => { const g = tdPrimary(n) || ''; return re.test(g) || (!g && re.source === 'sales' && /\bsales?\b/i.test(n)); }), S = has(/sales/), P = has(/purchase/);
+  if (S !== P) return S; return /sale|credit\s*note/i.test(vt) || (!/purchase|debit\s*note/i.test(vt) && S); }
 async function gaGstLedMonth(a, b, k, noRate) {
-  const out = { i: 0, c: 0, s: 0, z: 0 }, it = { i: 0, c: 0, s: 0, z: 0 }, rit = { i: 0, c: 0, s: 0 }, rc = { i: 0, c: 0, s: 0, tx: 0, n: 0 }, nog = { S: 0, P: 0, names: new Set() }, slips = [], half = [], val = { S: 0, P: 0 }, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const out = { i: 0, c: 0, s: 0, z: 0 }, it = { i: 0, c: 0, s: 0, z: 0 }, rit = { i: 0, c: 0, s: 0 }, rc = { i: 0, c: 0, s: 0, tx: 0, n: 0 }, nog = { S: 0, P: 0, names: new Set() }, slips = [], half = [], val = { S: 0, P: 0, R: {} }, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   let nV = 0, t0 = 0; ga.step = ga.step || 8; const d0 = new Date(a + 'T00:00:00Z'), last = new Date(b + 'T00:00:00Z').getUTCDate(), y = d0.getUTCFullYear(), m = d0.getUTCMonth();
   const kids = (el, tag) => [...el.children].filter(c => c.tagName.toUpperCase() === tag), kid = (el, tag) => (kids(el, tag)[0]?.textContent || '').trim();
   const iso = d => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, ymd = d => `${y}${String(m + 1).padStart(2, '0')}${String(d).padStart(2, '0')}`, H = state.ledHead || {};
@@ -19994,19 +20017,19 @@ async function gaGstLedMonth(a, b, k, noRate) {
     return /igst|integrated/i.test(n) ? 'i' : /cgst|central/i.test(n) ? 'c' : /sgst|utgst|state tax/i.test(n) ? 's' : ''; };
   const PG = {}; (state.ledgers || []).forEach(l => { PG[l.name.toLowerCase()] = String(l.parent || '').toLowerCase(); }); const memo = {}, isRc = n => /\brcm\b|reverse\s*charge/i.test(odFix(n)) && gaTaxLed(n, PG) && /gst|central|state|integrated/i.test(n);
   const hd = n => n in memo ? memo[n] : memo[n] = head(n) || (((H[n.toLowerCase()] === 'z') || /\bcess\b/i.test(odFix(n))) && gaTaxLed(n, PG) && !/kerala flood|krishi|swachh|education|health|apmc|mandi|rmc|market\s*cess/i.test(n) ? 'z' : ''); // GST cess, not market cess
-  const taxish = n => !!hd(n) || isRc(n) || (/\bgst\b|\bitc\b|input tax|output tax|payable|electronic|set\s*-?off|liabilit/i.test(n) && !/pur|sale/i.test(n));
-  const money = n => /bank|cash/i.test(tdPrimary(n) || '') || /\bbank\b|^cash$/i.test(n);
+  const taxish = n => !!hd(n) || isRc(n) || (/\bg\s*s\s*t\b|\bitc\b|input tax|output tax|payable|electronic|set\s*-?off|liabilit/i.test(n) && !/pur|sale/i.test(n));
+  const money = n => tdUnder(n, /^(bank accounts|bank od a\/c|bank occ a\/c|cash-in-hand)$/) || /\bbank\b|^cash$/i.test(n);
   for (let d1 = 1, d2; d1 <= last; d1 = d2 + 1) { d2 = Math.min(d1 + ga.step - 1, last);
     ga.status(`Reading the GST, cess and RCM posted on the bills of ${GA_MON[k]} ${d1}–${d2} (${k + 1} of 12)…`);
     const doc = await gaSure(`the GST ledgers of ${GA_MON[k]}`, () => { t0 = Date.now(); return tdCollection('Voucher', 'Date,VoucherTypeName,VoucherNumber,PartyLedgerName,IsCancelled,IsOptional,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount', iso(d1), iso(d2)); }), ms = Date.now() - t0; ga.step = ms < 3500 ? Math.min(31, ga.step * 2) : ms > 9000 ? Math.max(4, Math.ceil(ga.step / 2)) : ga.step; // bigger steps while Tally answers quickly, smaller when it is slow
     doc.querySelectorAll('VOUCHER').forEach(v => { if (v.children.length) nV++; const dt = kid(v, 'DATE'); if (dt && (dt < ymd(d1) || dt > ymd(d2))) return;
       if (/^yes$/i.test(kid(v, 'ISCANCELLED')) || /^yes$/i.test(kid(v, 'ISOPTIONAL'))) return;
       const ents = kids(v, 'ALLLEDGERENTRIES.LIST').map(e => ({ n: kid(e, 'LEDGERNAME'), a: parseFloat(kid(e, 'AMOUNT')) || 0 })).filter(e => e.n && e.a);
-      let bal = 0; { ents.forEach(e => { bal += e.a; const g = tdPrimary(e.n) || ''; if (/sales/i.test(g)) val.S += e.a; else if (/purchase/i.test(g)) val.P -= e.a; }); if (Math.abs(bal) > 0.5) { if (/purchase|debit\s*note/i.test(kid(v, 'VOUCHERTYPENAME'))) val.P += bal; else val.S -= bal; } } // for the tie-out; the value of an item invoice sits in its item lines, which is what the ledger lines leave open
+      let bal = 0; { ents.forEach(e => { bal += e.a; const g = tdPrimary(e.n) || ''; if (/sales/i.test(g)) val.S += e.a; else if (/purchase/i.test(g)) val.P -= e.a; else if (/expenses/i.test(g) && /\brcm\b|reverse/i.test(odFix(e.n))) val.R[e.n] = (val.R[e.n] || 0) - e.a; }); if (Math.abs(bal) > 0.5) { if (/purchase|debit\s*note/i.test(kid(v, 'VOUCHERTYPENAME'))) val.P += bal; else val.S -= bal; } } // for the tie-out; the value of an item invoice sits in its item lines, which is what the ledger lines leave open
       gaSlip(slips, ents, { d: dt, no: kid(v, 'VOUCHERNUMBER'), party: kid(v, 'PARTYLEDGERNAME'), vt: kid(v, 'VOUCHERTYPENAME') }, hd, isRc);
       if (noRate && noRate.size && !ents.some(e => hd(e.n) || isRc(e.n) || /\brcm\b|reverse\s*charge/i.test(e.n))) ents.forEach(e => { if (!noRate.has(e.n)) return; const g = tdPrimary(e.n) || ''; if (/sales/i.test(g)) { nog.S += e.a; nog.names.add(e.n); } else if (/purchase/i.test(g)) { nog.P -= e.a; nog.names.add(e.n); } }); // no rate in the name and no GST on the bill: exempt / nil, however the ledger is spelt
-      if (!ents.some(e => hd(e.n) || isRc(e.n)) || (Math.abs(bal) <= 0.5 && ents.every(e => taxish(e.n) || money(e.n)))) return; // set-off / payment: adds up without a value; a cash bill with stock items does not
-      const vt = kid(v, 'VOUCHERTYPENAME'), sale = /sale|credit\s*note/i.test(vt) || (!/purchase|debit\s*note/i.test(vt) && ents.some(e => { const g = tdPrimary(e.n) || ''; return /sales/i.test(g) || (!g && /\bsales?\b/i.test(e.n)); })); // by the ledger's group: a supplier called "... Sales Corporation" is not a sale
+      if (!ents.some(e => hd(e.n) || isRc(e.n)) || (Math.abs(bal) <= 0.5 && ents.every(e => taxish(e.n) || money(e.n) || /round(ed|ing)?\s*-?\s*off|\binterest\b|late\s*fee|penalt/i.test(odFix(e.n))))) return; // set-off / payment, also with a round-off, interest or late fee line: adds up without a value; a cash bill with stock items does not
+      const vt = kid(v, 'VOUCHERTYPENAME'), sale = gaSaleSide(vt, ents.map(e => e.n)); // by the ledger's group: a supplier called "... Sales Corporation" is not a sale
       const rcv = !sale && ents.some(e => /\brcm\b|reverse\s*charge/i.test(e.n)); // RCM credit posted to the ordinary input ledger
       ents.forEach(e => { const h = hd(e.n); if (!h) return; if (sale) out[h] += e.a; else { it[h] -= e.a; if (rcv && h !== 'z') rit[h] -= e.a; } });
       gaHalfOf(half, ents, hd, sale, { d: dt, no: kid(v, 'VOUCHERNUMBER'), vt, party: kid(v, 'PARTYLEDGERNAME') });
@@ -20040,6 +20063,7 @@ async function gaGstFromLedgers(B, months, y0, keepRates) {
     const { out, it, rit, rc, nV, nog, slips, val, half } = await gaGstLedMonth(s.toISOString().slice(0, 10), e.toISOString().slice(0, 10), k, noR), o = B[k] || (B[k] = {});
     { const S = tdR2((+o.tx || 0) + (+o.ex || 0)), P = tdR2((+o.pur || 0) + (+o.exIn || 0)), a = tdR2(val.S), c = tdR2(val.P); tS += S; tP += P; if (nV || S || P) { if (Math.abs(S - a) > 1) tie.push(`${GA_MON[k]} sales: Profit & Loss ₹${fmt(S)}, bills ₹${fmt(a)}`); if (Math.abs(P - c) > 1) tie.push(`${GA_MON[k]} purchases: Profit & Loss ₹${fmt(P)}, bills ₹${fmt(c)}`); } } // tie-out: every bill read = Tally's own Profit & Loss
     slips.forEach(x => SL.push({ ...x, k }));
+    { const q = { rcTx: 0, rcIg: 0, rcCg: 0, rcSg: 0 }; Object.entries(val.R).forEach(([n, v]) => gaRcmAdd(q, n, v)); if (nV && o.rcSrc !== 'RCM tax ledgers' && Math.abs(q.rcTx - (+o.rcTx || 0)) > 1) Object.keys(q).forEach(h => { o[h] = tdR2(q[h]); }); } // an RCM expense ledger inside a group the office made is not listed in the Profit & Loss: the bills have it
     if (nog.S) { o.tx = tdR2((+o.tx || 0) - nog.S); o.ex = tdR2((+o.ex || 0) + nog.S); } if (nog.P) { o.pur = tdR2((+o.pur || 0) - nog.P); o.exIn = tdR2((+o.exIn || 0) + nog.P); } nog.names.forEach(n => exNames.add(n));
     if (!nV) { if ((+o.tx || 0) + (+o.ex || 0) + (+o.pur || 0) > 1) { ga.notRead = [...new Set([...(ga.notRead || []), `GST of ${GA_MON[k]} (Tally sent no vouchers though the Profit & Loss has sales or purchases)`])]; ga.noRetry = true; } continue; } // an empty answer is never shown as nil GST
     if (rc.n) { rcAny = 1; Object.assign(o, { rcTx: tdR2(rc.tx), rcIg: tdR2(rc.i), rcCg: tdR2(rc.c), rcSg: tdR2(rc.s), rcSrc: 'RCM tax ledgers' }); } done.push([o, out.z, it.z, rc.n]); zAny += Math.abs(out.z) + Math.abs(it.z);
@@ -21431,10 +21455,12 @@ function odPerFy(to) { // the financial year (April–March) of the dates just r
   const d = odPerYmd(to || ODP.to); if (!d) { const F = tdFyR(); return { s: F.s.replace(/-/g, ''), e: F.e.replace(/-/g, '') }; }
   const y = +d.slice(4, 6) >= 4 ? +d.slice(0, 4) : +d.slice(0, 4) - 1; return { s: `${y}0401`, e: `${y + 1}0331` }; }
 function odPerSeen(x) { try { const s = String(x || ''), f = (s.match(/<SVFROMDATE[^>]*>([^<]*)</i) || [])[1], t = (s.match(/<SVTODATE[^>]*>([^<]*)</i) || [])[1];
-  if (!f && !t) return; if (/<ID>ODPerFY<\/ID>/.test(s)) return; const F = odPerFy(t || f); ODP.to = t || f;
+  if (!f && !t) return; if (!/<ID>(TDFlatV|GSTR3B Returns)<\/ID>/.test(s)) return; /* only these move it */ const F = odPerFy(t || f); ODP.to = t || f;
   if (odPerYmd(f) === F.s && odPerYmd(t) === F.e) return; clearTimeout(ODP.t); ODP.t = setTimeout(odPerRestore, 2000); } catch (e) {} }
 async function odPerRestore() { if (ODP.busy) return; ODP.busy = true; try { const F = odPerFy();
-  const x = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>ODPerFY</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${F.s}</SVFROMDATE><SVTODATE>${F.e}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="ODPerFY" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+  // Tally's period moves only with a REPORT that carries typed dates; a list request, typed or not, leaves it where it was (seen on five real companies)
+  const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], D = q => `${+q.slice(6)}-${M[+q.slice(4, 6) - 1]}-${q.slice(0, 4)}`;
+  const x = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>ODPerFY</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>XML (Data Interchange)</SVEXPORTFORMAT><SVFROMDATE TYPE="Date">${D(F.s)}</SVFROMDATE><SVTODATE TYPE="Date">${D(F.e)}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE><REPORT NAME="ODPerFY"><FORMS>ODPerF</FORMS></REPORT><FORM NAME="ODPerF"><PARTS>ODPerP</PARTS></FORM><PART NAME="ODPerP"><LINES>ODPerL</LINES><REPEAT>ODPerL : ODPerC</REPEAT><SCROLLED>Vertical</SCROLLED></PART><LINE NAME="ODPerL"><FIELDS>ODPerN</FIELDS></LINE><FIELD NAME="ODPerN"><SET>$Name</SET><XMLTAG>PN</XMLTAG></FIELD><COLLECTION NAME="ODPerC"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
   await (typeof tdTallyRaw === 'function' ? tdTallyRaw(x) : sendTallyXml(x)); } catch (e) {} finally { ODP.busy = false; } }
 (() => { const f = window.fetch; if (typeof f !== 'function') return; // every request to Tally goes out through fetch (the bridge or Tally's port)
   window.fetch = function (u, o) { try { const b = o && o.body; if (typeof b === 'string' && /<SVFROMDATE/i.test(b)) odPerSeen(b); } catch (e) {} return f.apply(this, arguments); }; })();
@@ -26506,6 +26532,11 @@ function odTypedDates(b) {
   if (!/<TALLYREQUEST>\s*Export/i.test(b) || !(/<TYPE>\s*Collection\s*<\/TYPE>/i.test(b) || /<ID>(TDFlatV|GSTR3B Returns)<\/ID>/.test(b))) return b;
   const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   let x = b.replace(/<(SVFROMDATE|SVTODATE)>\s*(\d{4})(\d\d)(\d\d)\s*<\/\1>/g, (m, t, y, mo, d) => `<${t} TYPE="Date">${+d}-${M[+mo - 1]}-${y}</${t}>`);
+  // Balances are always asked with both dates. With only an end date (or none) Tally keeps the start its last read left behind,
+  // and a sales or expense ledger then shows that stretch only: seen on real books, one week in place of the year.
+  if (/<TYPE>\s*(Ledger|Group|Bills?)\s*<\/TYPE>/i.test(x) && /<FETCH>[^<]*(Balance|TBal)/i.test(x) && !/<SVFROMDATE/.test(x)) {
+    const t = (x.match(/<SVTODATE[^>]*>([^<]*)/) || [])[1], iso = t ? odPerYmd(t) : '', now = spIso(new Date()), y = iso ? +iso.slice(0, 4) - (iso.slice(4) < '0401' ? 1 : 0) : +tdFyR().s.slice(0, 4), D = q => `${+q.slice(8)}-${M[+q.slice(5, 7) - 1]}-${q.slice(0, 4)}`;
+    x = x.replace('</STATICVARIABLES>', `<SVFROMDATE TYPE="Date">1-Apr-${y}</SVFROMDATE>${t ? '' : `<SVTODATE TYPE="Date">${D(now)}</SVTODATE>`}</STATICVARIABLES>`); }
   if (!/<SV(FROM|TO)DATE/.test(x)) { // a voucher list with only a date filter: the same two dates as the period, so Tally does not walk through the whole company
     const f = x.match(/>\$Date &gt;= \$\$Date:"(\d{1,2}-[A-Z][a-z]{2}-\d{4})" AND \$Date &lt;= \$\$Date:"(\d{1,2}-[A-Z][a-z]{2}-\d{4})"<\/SYSTEM>/);
     if (f && /<TYPE>\s*Vouchers?\b/.test(x)) x = x.replace('</STATICVARIABLES>', `<SVFROMDATE TYPE="Date">${f[1]}</SVFROMDATE><SVTODATE TYPE="Date">${f[2]}</SVTODATE></STATICVARIABLES>`); }
@@ -27444,22 +27475,24 @@ html.dark #odMoreP{background:#23282E;color:#E9ECEF}html.dark #odMoreP label:hov
   // bills to receive by age: noted only when Outstandings has read the bills of this company from Tally (never from the sample)
   if (typeof duesFetchFromTally === 'function') { const _d = duesFetchFromTally; duesFetchFromTally = async function () { const was = state.duesRows, c0 = co(), r = await _d.apply(this, arguments);
     try { if (state.duesRows !== was && c0 && co() === c0) { const t = spIso(new Date()), a = [0, 0, 0, 0]; state.duesRows.forEach(x => { const d = Math.max(0, Math.floor((new Date(t) - new Date(x.date)) / 864e5)); a[d > 90 ? 3 : d > 60 ? 2 : d > 30 ? 1 : 0] += +x.pending || 0; }); const A = mcGet(AGE_K); A[c0] = { at: t, a: a.map(tdR2) }; mcSet(AGE_K, A); } } catch (e) { console.warn(e); } return r; }; }
-  function bars(D) { const M = D.M, W = 470, HH = 178, L = 52, B = HH - 22, v = M.flatMap(m => [m.S, m.P]), mx = Math.max(...v, 1), mn = Math.min(...v, 0), u = big(mx), raw = (mx - mn) / 2.4, p10 = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(x => x * p10).find(x => x >= raw) || raw, y = q => 8 + (mx - q) / (mx - mn || 1) * (B - 8), n = Math.max(M.length, 6), bw = (W - L) / n, b = Math.min(20, bw / 2 - 4); let o = '';
+  // no sales and no purchases, but income: a doctor, a consultant… shown as income and expenses
+  const prof = D => !D.Y.S && !D.Y.P && (D.Y.II + D.Y.DI > 0), inc = m => tdR2((m.II || 0) + (m.DI || 0)), xp = m => tdR2((m.IE || 0) + (m.DE || 0));
+  function bars(D) { const pf = prof(D), M = pf ? D.M.map(m => ({ S: inc(m), P: xp(m) })) : D.M, W = 470, HH = 178, L = 52, B = HH - 22, v = M.flatMap(m => [m.S, m.P]), mx = Math.max(...v, 1), mn = Math.min(...v, 0), u = big(mx), raw = (mx - mn) / 2.4, p10 = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(x => x * p10).find(x => x >= raw) || raw, y = q => 8 + (mx - q) / (mx - mn || 1) * (B - 8), n = Math.max(M.length, 6), bw = (W - L) / n, b = Math.min(20, bw / 2 - 4); let o = '';
     for (let t = Math.ceil(mn / st) * st; t <= mx + 1; t += st) o += `<text x="${L - 8}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end">${Math.abs(t) < 1 ? '0' : '₹' + (u[0] === 1 ? Math.round(t).toLocaleString('en-IN') : +(t / u[0]).toFixed(2) + u[1])}</text>`;
-    M.forEach((m, i) => { const x = L + i * bw + bw / 2, mo = dshMon(i, D.y0); o += `<g class="hot"><title>${mo}: sales ${rs2(m.S)}, purchases ${rs2(m.P)}</title><rect x="${(x - bw / 2).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${B}" fill="transparent"/>` + [[m.S, C.s], [m.P, C.p]].map(([q, c], k) => { const t = y(Math.max(q, 0)), h = Math.abs(y(q) - y(0)); return h < .3 ? '' : `<rect x="${(x - b - 1 + k * (b + 2)).toFixed(1)}" y="${t.toFixed(1)}" width="${b.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${c}"/>`; }).join('') + `</g><text x="${x.toFixed(1)}" y="${HH - 5}" text-anchor="middle">${mo.slice(0, 3)}</text>`; });
-    return `<svg viewBox="0 0 ${W} ${HH}" width="100%" role="img" aria-label="Sales and purchases month by month">${o}</svg>`; }
+    M.forEach((m, i) => { const x = L + i * bw + bw / 2, mo = dshMon(i, D.y0); o += `<g class="hot"><title>${mo}: ${pf ? 'income' : 'sales'} ${rs2(m.S)}, ${pf ? 'expenses' : 'purchases'} ${rs2(m.P)}</title><rect x="${(x - bw / 2).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${B}" fill="transparent"/>` + [[m.S, C.s], [m.P, C.p]].map(([q, c], k) => { const t = y(Math.max(q, 0)), h = Math.abs(y(q) - y(0)); return h < .3 ? '' : `<rect x="${(x - b - 1 + k * (b + 2)).toFixed(1)}" y="${t.toFixed(1)}" width="${b.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${c}"/>`; }).join('') + `</g><text x="${x.toFixed(1)}" y="${HH - 5}" text-anchor="middle">${mo.slice(0, 3)}</text>`; });
+    return `<svg viewBox="0 0 ${W} ${HH}" width="100%" role="img" aria-label="${pf ? 'Income and expenses' : 'Sales and purchases'} month by month">${o}</svg>`; }
   function ring(D) { const E = D.exp || [], tot = E.reduce((s, l) => s + l.v, 0); if (!(tot > 0)) return '<p class="h4-none">No indirect expense in the books yet.</p>'; const u = big(tot), top = E.slice(0, E.length > 6 ? 5 : 6), rest = tdR2(tot - top.reduce((s, l) => s + l.v, 0)), S = rest > .5 ? [...top, { n: 'All others', v: rest, o: 1 }] : top; let a = -Math.PI / 2, o = ''; const p = (q, z) => `${(78 + q * Math.cos(z)).toFixed(2)} ${(78 + q * Math.sin(z)).toFixed(2)}`, col = (s, i) => s.o ? RING[5] : RING[i];
     if (S.length === 1) o = `<circle cx="78" cy="78" r="62.5" fill="none" stroke="${RING[0]}" stroke-width="27"/>`; else S.forEach((s, i) => { const w = s.v / tot * 2 * Math.PI, b = a + w, g = Math.min(.018, w / 4), L = w > Math.PI ? 1 : 0; o += `<path class="hot" fill="${col(s, i)}" d="M${p(76, a + g)}A76 76 0 ${L} 1 ${p(76, b - g)}L${p(49, b - g)}A49 49 0 ${L} 0 ${p(49, a + g)}Z"><title>${H(s.n)}: ${rs2(s.v)}, ${(s.v / tot * 100).toFixed(1)}%</title></path>`; a = b; });
     return `<div class="h4-exp"><svg width="156" height="156" viewBox="0 0 156 156" role="img" aria-label="Main expenses">${o}<text class="c" x="78" y="82" text-anchor="middle">${sh(tot, u)}</text><text x="78" y="99" text-anchor="middle">in all</text></svg><ul>${S.map((s, i) => `<li title="${H(s.n)}: ${rs2(s.v)}"><i style="background:${col(s, i)}"></i><span>${H(s.n)}</span><b>${sh(s.v, u)}</b></li>`).join('')}</ul></div>`; }
   function hbars(L, cols, lw) { const W = 400, r = 42, mx = Math.max(...L.map(x => x[1]), 1), u = big(mx), sc = (W - lw - 86) / mx; return `<svg viewBox="0 0 ${W} ${r * L.length}" width="100%" role="img" aria-label="Amounts to receive">${L.map(([n, v], i) => `<g class="hot"><title>${H(n)}: ${rs2(v)}</title><text class="k" x="0" y="${i * r + 25}">${H(n.length * 7.2 > lw ? n.slice(0, Math.floor(lw / 7.6)) + '…' : n)}</text><rect x="${lw}" y="${i * r + 10}" width="${Math.max(1.5, v * sc).toFixed(1)}" height="21" rx="3" fill="${cols[i % cols.length]}"/><text class="v" x="${(lw + v * sc + 7).toFixed(1)}" y="${i * r + 25}">${sh(v, u)}</text></g>`).join('')}</svg>`; }
-  function dash(D) { const Y = D.Y, A = mcGet(AGE_K)[D.co], noSt = !Y.CS && !Y.OS && !Y.COS, F = [['Sales', Y.S, C.s], ['Purchases', Y.P, C.p], ['Gross profit', Y.gp, C.gp, noSt ? 'No stock in the books: this is sales less purchases and direct expenses.' : ''], ['To receive', D.rec, C.r], ['To pay', D.pay, C.y], ['Bank balance', D.bank, C.b, D.bank < 0 ? 'Overdrawn as per books' : '']];
-    return `<div class="h4-figs">${F.map(([n, v, c, t]) => `<div class="h4-fig" title="${H(n + ': ' + rs2(v) + (t ? '. ' + t : ''))}"><span>${n}</span><b>${rs(v)}</b><i style="background:${c}"></i></div>`).join('')}</div>
-    <div class="h4-charts"><div><div class="h4-ch"><h3>Sales and purchases</h3><span><i style="background:${C.s}"></i>Sales<i style="background:${C.p}"></i>Purchases</span></div>${bars(D)}</div>
+  function dash(D) { const Y = D.Y, A = mcGet(AGE_K)[D.co], noSt = !Y.CS && !Y.OS && !Y.COS, pf = prof(D), odL = D.od > 0.5 ? D.od : 0, F = [...(pf ? [['Income', inc(Y), C.s], ['Expenses', xp(Y), C.p], ['Net profit', Y.np, C.gp]] : [['Sales', Y.S, C.s], ['Purchases', Y.P, C.p], ['Gross profit', Y.gp, C.gp, noSt ? 'No stock in the books: this is sales less purchases and direct expenses.' : Y.gp < 0 ? 'Opening stock ' + rs(Y.OS) + ', closing stock ' + rs(Y.CS) + ' as in Tally' : '', Y.gp < 0 && !noSt ? 'Check the stock in Tally' : '']]), ['To receive', D.rec, C.r], ['To pay', D.pay, C.y], ['Bank balance', D.bank, C.b, D.bank < 0 ? 'Overdrawn as per books' : '', odL ? 'Overdraft used ' + rs(odL) : '']];
+    return `<div class="h4-figs">${F.map(([n, v, c, t, q]) => `<div class="h4-fig" title="${H(n + ': ' + rs2(v) + (t ? '. ' + t : ''))}"><span>${n}</span><b>${rs(v)}</b>${q ? `<small style="display:block;font-size:12px;line-height:1.3;color:var(--rv-muted)">${H(q)}</small>` : ''}<i style="background:${c}"></i></div>`).join('')}</div>
+    <div class="h4-charts"><div><div class="h4-ch"><h3>${pf ? 'Income and expenses' : 'Sales and purchases'}</h3><span><i style="background:${C.s}"></i>${pf ? 'Income' : 'Sales'}<i style="background:${C.p}"></i>${pf ? 'Expenses' : 'Purchases'}</span></div>${bars(D)}</div>
     <div><div class="h4-ch"><h3>Main expenses</h3></div>${ring(D)}</div>
     <div>${A ? `<div class="h4-ch"><h3>To receive, by age</h3><span>as on ${tdD(A.at)}</span></div>${hbars([['0 to 30 days', A.a[0]], ['31 to 60', A.a[1]], ['61 to 90', A.a[2]], ['Over 90', A.a[3]]], AGEC, 92)}` : `<div class="h4-ch"><h3>To receive, largest first</h3></div>${(D.dr || []).length ? hbars(D.dr.slice(0, 4).map(x => [x.n, x.v]), [C.r], 128) + '<button type="button" class="h4-link" onclick="showTab(\'dues\')">Open Outstandings to see it by age</button>' : '<p class="h4-none">Nothing to receive in the books.</p>'}`}</div></div>
     <details class="h4-more" ontoggle="odHomeMore(this)"><summary>Net profit, ratios, top parties and a month in detail</summary><div class="h4-old"></div></details>`; }
   window.odHomeMore = d => { const h = d.querySelector('.h4-old'); if (!d.open || h.firstChild || !dsh.D) return; h.innerHTML = db2Html(dsh.D); DB2.sel = null; db2Chart(); db2Party(); if (typeof dshCount === 'function') dshCount(); };
-  const _r = dshRender; dshRender = function () { const r = _r.apply(this, arguments), D = dsh.D, b = ix$('dshBody'); try { if (D && b && !dshHidden()) { b.innerHTML = dash(D); const e = new Date(D.end + 'T00:00:00').toLocaleString('en-IN', { month: 'long' }), u = big(Math.max(D.Y.S, D.Y.P, 1))[2]; ix$('dshTitleSub').textContent = `${D.co}, ${D.fy}, April${e === 'April' ? '' : ' to ' + e}. Read on ${tdD(D.at.slice(0, 10))}.${u ? ' ' + u + '.' : ''}`; dshStatus(''); } } catch (e) { console.warn('Home', e); } return r; };
+  const _r = dshRender; dshRender = function () { const r = _r.apply(this, arguments), D = dsh.D, b = ix$('dshBody'); try { if (D && b && !dshHidden()) { b.innerHTML = dash(D); const e = new Date(D.end + 'T00:00:00').toLocaleString('en-IN', { month: 'long' }), u = big(Math.max(D.Y.S, D.Y.P, D.Y.II, D.Y.IE, 1))[2]; ix$('dshTitleSub').textContent = `${D.co}, ${D.fy}, April${e === 'April' ? '' : ' to ' + e}. Read on ${tdD(D.at.slice(0, 10))}.${u ? ' ' + u + '.' : ''}`; dshStatus(''); } } catch (e) { console.warn('Home', e); } return r; };
 
   // ----- the month strip and the seven boxes -----
   const DO = { bank: () => 'Tally the bank', s2b: () => 'Load the GSTR-2B', reco: () => 'Check with Tally', enter: n => n ? `Enter ${n} bill${n > 1 ? 's' : ''}` : 'Enter the bills', jv: n => n ? `Settle ${n} not in 2B` : 'Settle bills not in 2B', letters: n => n ? `Send ${n} letter${n > 1 ? 's' : ''}` : 'Send the letters', filed: () => 'File the GSTR-3B', books: () => 'Compare 3B with books' };
