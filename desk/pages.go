@@ -142,7 +142,21 @@ func stamp(d *desk) string {
 	if len(m) == 0 {
 		return ""
 	}
-	return string(m[len(m)-1][1])
+	return indian(string(m[len(m)-1][1]))
+}
+
+// indian: "23 Dec 2026" as 23-12-2026; the time, when given, is left off
+func indian(s string) string {
+	f := regexp.MustCompile(`^(\d{1,2})[- ]([0-9A-Za-z]+)[- ](\d{4})`).FindStringSubmatch(s)
+	if f == nil {
+		return s
+	}
+	for _, l := range []string{"2-1-2006", "2-Jan-2006", "2-January-2006"} {
+		if t, err := time.Parse(l, f[1]+"-"+f[2]+"-"+f[3]); err == nil {
+			return t.Format("02-01-2006")
+		}
+	}
+	return f[0]
 }
 
 var stamps sync.Map

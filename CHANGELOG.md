@@ -7,6 +7,8 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 ### Desk 1.2.0: Desk.msi
 - New: Desk.msi installs Desk with one double click, for this Windows user, without an administrator. It is listed in Windows under Installed apps and is removed there. Made by GitHub with the WiX Toolset 5 and tried on Windows: install, a newer one over it while it runs, and removal.
 - "Update Desk" uses Desk.msi when Desk was installed with it.
+- New look of the first screen, after the owner's Google Stitch design, with the tools' own icons. New Desk icon: four books, one for each tool, on a desk.
+- The first time, one line says what to do.
 
 ### Bill numbers with a year in them
 - Fixed: to compare bill numbers without their year, the end of SI-26/27-3275 ("27-3275") was taken for a year, so every bill of such a supplier looked like one bill. "Entered twice" then listed bills that were all different, and a new bill could be shown as already in Tally. Only a real financial year is taken off now (26/27, 2026-27, 2627).

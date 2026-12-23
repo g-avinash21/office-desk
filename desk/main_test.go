@@ -157,3 +157,17 @@ func TestFingerprint(t *testing.T) {
 		t.Fatal("a changed file must not pass")
 	}
 }
+
+func TestDates(t *testing.T) {
+	for a, b := range map[string]string{"23 Dec 2026": "23-12-2026", "23-12-2026 19:26": "23-12-2026", "4 December 2026": "04-12-2026"} {
+		if indian(a) != b {
+			t.Fatal(a, indian(a))
+		}
+	}
+	os.Setenv("DESK_DIR", t.TempDir())
+	for i := range desks {
+		if s := stamp(&desks[i]); len(s) != 10 {
+			t.Fatal(desks[i].Name, s)
+		}
+	}
+}

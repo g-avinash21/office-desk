@@ -3,15 +3,16 @@ $ErrorActionPreference = 'Stop'; $b = 'http://127.0.0.1:9190'; $V = $args[0]
 function Ok($what, $yes) { if (-not $yes) { throw "FAILED: $what" }; Write-Host "ok   $what" }
 function Msi($a) { $p = Start-Process msiexec.exe -ArgumentList $a -PassThru -Wait; if ($p.ExitCode) { Get-Content "$PSScriptRoot\msi.log" -Tail 60 | Write-Host }; $p.ExitCode }
 function Up($v) { for ($i = 0; $i -lt 60; $i++) { try { $r = Invoke-RestMethod "$b/api/ping" -TimeoutSec 2; if ($r.desk -eq $v) { return $true } } catch {}; Start-Sleep -Milliseconds 500 }; $false }
-function Apps { @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'Desk' }) }
+function Apps { @('HKCU', 'HKLM' | ForEach-Object { Get-ItemProperty "${_}:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue } | Where-Object { $_.DisplayName -eq 'Desk' }) } # Windows keeps the list in either place
 $dir = Join-Path $env:LOCALAPPDATA 'Desk'; $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Desk.lnk'; $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 Copy-Item "$PSScriptRoot\..\Office Desk Auto.bat" (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')
 Ok 'installs' ((Msi "/i `"$PSScriptRoot\Desk.msi`" /qn /l*v `"$PSScriptRoot\msi.log`"") -eq 0)
 Ok 'opens by itself after installing' (Up $V)
 Ok 'program, icons and start with Windows' ((Test-Path "$dir\Desk.exe") -and (Test-Path $lnk) -and (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Desk.lnk')) -and (Get-ItemProperty $run).Desk -like '*Desk\Desk.exe" --background')
-foreach ($k in 'HKCU:\Software', 'HKCU:\Software\WOW6432Node', 'HKLM:\Software', 'HKLM:\Software\WOW6432Node') { Get-ItemProperty "$k\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Desk*' } | ForEach-Object { Write-Host ('     ok   entry: ' + $k + ' | ' + $_.DisplayName + ' | ' + $_.DisplayVersion + ' | ' + $_.PSChildName) } }
-Select-String -Path "$PSScriptRoot\msi.log" -Pattern 'ALLUSERS|MSIINSTALLPERUSER|RegisterProduct|REMOVE =|FindRelated|success or error' | Select-Object -Last 14 | ForEach-Object { Write-Host ('     ok   log: ' + $_.Line) }
 $a = @(Apps); Ok 'listed once in Installed apps' ($a.Count -eq 1 -and $a[0].DisplayVersion -eq $V)
+$w = New-Object -ComObject WindowsInstaller.Installer; $as = $w.GetType().InvokeMember('ProductInfo', 'GetProperty', $null, $w, @($a[0].PSChildName, 'AssignmentType'))
+Ok 'for this Windows user only, no administrator needed' ($as -eq '0')
+Ok 'with its own icon' (Test-Path $a[0].DisplayIcon)
 for ($i = 0; $i -lt 40 -and (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')); $i++) { Start-Sleep -Milliseconds 500 }
 Ok 'the old .bat file went to the Recycle Bin' (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')))
 $s = Invoke-RestMethod "$b/desk/status" -Headers @{ Origin = $b } -TimeoutSec 90; Ok 'the screen knows it is installed' ($s.kept -and $s.msi)

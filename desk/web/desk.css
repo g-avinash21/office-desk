@@ -1,0 +1,14 @@
+@font-face{font-family:Manrope;font-weight:400 500;src:url(/web/manrope-500.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:600;src:url(/web/manrope-600.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:700;src:url(/web/manrope-700.woff2) format('woff2')}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#F3F5F7;color:#1B1F24;font:500 14px/20px Manrope,'Segoe UI',Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+::selection{background:#F7C81E;color:#17120C}
+header.bar{background:#2A2F36;color:#fff;height:56px;padding:0 40px;display:flex;align-items:center;justify-content:space-between;flex:none}
+header.bar>span{display:flex;align-items:center;gap:12px}header.bar img{width:28px;height:28px}header.bar b{font-size:19px;letter-spacing:-.2px}
+.dot{width:10px;height:10px;border-radius:50%;background:#8B939D;flex:none}.on .dot{background:#35B36B}.off .dot{background:#F7C81E}
+footer.end{height:48px;padding:0 40px;border-top:1px solid #C5CBD1;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#565D66;flex:none;font-variant-numeric:tabular-nums}
+button{font:600 14px/20px Manrope,'Segoe UI',Arial,sans-serif;padding:8px 16px;border-radius:6px;border:1px solid #C5CBD1;background:#fff;color:#1B1F24;cursor:pointer;white-space:nowrap;transition:background-color .1s ease-out}
+button:hover{background:#EDF1FA}button.y{background:#F7C81E;border-color:#F7C81E;color:#17120C}button.y:hover{background:#EFC113}button:disabled{opacity:.6;cursor:default}
+a:focus-visible,button:focus-visible{outline:2px solid #1B1F24;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

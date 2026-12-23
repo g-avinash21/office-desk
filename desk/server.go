@@ -178,10 +178,10 @@ func front(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slug, rest, _ := strings.Cut(p, "/")
-	if slug == "web" && regexp.MustCompile(`^[a-z0-9-]+\.(svg|ico|woff2)$`).MatchString(rest) {
+	if slug == "web" && regexp.MustCompile(`^[a-z0-9-]+\.(svg|ico|woff2|css)$`).MatchString(rest) {
 		if b, err := files.ReadFile("web/" + rest); err == nil {
-			w.Header().Set("Content-Type", map[string]string{"svg": "image/svg+xml", "ico": "image/x-icon", "woff2": "font/woff2"}[rest[strings.LastIndex(rest, ".")+1:]])
-			w.Header().Set("Cache-Control", "max-age=86400")
+			w.Header().Set("Content-Type", map[string]string{"svg": "image/svg+xml", "ico": "image/x-icon", "woff2": "font/woff2", "css": "text/css; charset=utf-8"}[rest[strings.LastIndex(rest, ".")+1:]])
+			w.Header().Set("Cache-Control", "no-cache")
 			w.Write(b)
 			return
 		}

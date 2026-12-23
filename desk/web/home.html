@@ -1,62 +1,54 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Desk</title><link rel="icon" type="image/svg+xml" href="/web/desk.svg">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Desk</title><link rel="icon" type="image/svg+xml" href="/web/desk.svg"><link rel="stylesheet" href="/web/desk.css">
 <style>
-@font-face{font-family:Manrope;font-weight:500;src:url(/web/manrope-500.woff2) format('woff2')}
-@font-face{font-family:Manrope;font-weight:600;src:url(/web/manrope-600.woff2) format('woff2')}
-@font-face{font-family:Manrope;font-weight:700;src:url(/web/manrope-700.woff2) format('woff2')}
-*{box-sizing:border-box}
-body{margin:0;background:#F3F5F7;color:#1B1F24;font:500 14px/1.5 Manrope,'Segoe UI',Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-header{background:#2A2F36;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 32px}
-header img{width:32px;height:32px}
-header b{font-size:18px;font-weight:700}
-#tally{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:600}
-#tally i{width:9px;height:9px;border-radius:50%;background:#8B939D;flex:none}
-#tally.on i{background:#3DD68C}#tally.off i{background:#F7C81E}
-main{width:100%;max-width:1120px;margin:0 auto;padding:36px 32px;flex:1}
+main{flex:1;width:100%;max-width:1160px;margin:0 auto;padding:24px 40px;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.top{display:flex;flex-direction:column;gap:16px}
+#note{margin:0;background:#FEF6D8;border:1px solid #C5CBD1;border-radius:6px;padding:8px 24px;min-height:54px;display:none;align-items:center;justify-content:space-between;gap:16px;font-weight:600}#note.show{display:flex}
 .desks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.desks a{display:grid;grid-template-columns:60px 1fr;gap:4px 18px;align-items:center;background:#fff;border:1px solid #C5CBD1;border-radius:6px;padding:24px;color:inherit;text-decoration:none}
-.desks a:hover{border-color:#2A2F36;background:#FFFDF3}
-.desks img{width:60px;height:60px;grid-row:1/4}
-.desks b{font-size:19px;font-weight:700}
-.desks small{font-size:12.5px;color:#565D66}
-.pc{margin-top:28px;background:#fff;border:1px solid #C5CBD1;border-radius:6px}
-.pc div{display:flex;align-items:center;gap:20px;padding:14px 20px}
-.pc div+div{border-top:1px solid #E1E5E9}
-.pc p{margin:0;flex:1}.pc p b{display:block;font-weight:700}.pc p span{color:#565D66;font-size:13px}
-button{font:600 14px Manrope,'Segoe UI',Arial,sans-serif;height:36px;padding:0 16px;border-radius:6px;border:1px solid #AEB5BD;background:#fff;color:#1B1F24;cursor:pointer;white-space:nowrap;min-width:128px}
-[hidden]{display:none!important}button:hover{border-color:#2A2F36}button.y{background:#F7C81E;border-color:#F7C81E;color:#17120C}button:disabled{opacity:.55;cursor:default}
-a:focus-visible,button:focus-visible{outline:3px solid #1B5A94;outline-offset:2px}
-#note{margin:0 0 16px;background:#FEF6D8;border:1px solid #E5C95A;border-radius:6px;padding:12px 16px;display:none}#note.show{display:block}
-footer{color:#565D66;font-size:12.5px;padding:0 32px 20px;max-width:1120px;width:100%;margin:0 auto;display:flex;justify-content:space-between}
-@media(max-width:760px){.desks{grid-template-columns:1fr}.pc div{flex-wrap:wrap}}
+.desks a{display:flex;align-items:flex-start;gap:24px;background:#fff;border:1px solid #C5CBD1;border-radius:6px;padding:28px 32px;min-height:144px;color:inherit;text-decoration:none;transition:background-color .1s ease-out}
+.desks a:hover{background:#EDF1FA}
+.desks img{width:52px;height:52px;flex:none}
+.desks span{display:flex;flex-direction:column;align-self:stretch}
+.desks b{font-size:19px;line-height:26px;letter-spacing:-.2px}
+.desks i{font-style:normal;color:#565D66;margin-top:4px;text-wrap:pretty}
+.desks small{margin-top:auto;padding-top:12px;font-size:12px;line-height:16px;color:#565D66;font-variant-numeric:tabular-nums}
+.pc h2{font-size:15px;line-height:22px;margin:0 0 8px;color:#565D66}
+.pc ul{margin:0;padding:0;list-style:none;background:#fff;border:1px solid #C5CBD1;border-radius:6px}
+.pc li{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 24px;min-height:69px}
+.pc li+li{border-top:1px solid #C5CBD1}
+.pc li b{display:block;font-weight:600;margin-bottom:4px}.pc li span{color:#565D66}
+.pc button{flex:none;min-width:104px}
+@media(max-width:820px){.desks{grid-template-columns:1fr}}
+@media(max-height:860px){main{gap:16px;padding-top:16px;padding-bottom:16px}.desks a{padding:20px 28px;min-height:120px}.pc li{padding:8px 24px;min-height:60px}}
 </style></head><body>
-<header><img src="/web/desk.svg" alt=""><b>Desk</b><span id="tally" role="status"><i></i><span>Looking for Tally…</span></span></header>
+<header class="bar"><span><img src="/web/desk.svg" alt=""><b>Desk</b></span><span id="tally" role="status"><i class="dot"></i><span>Looking for Tally…</span></span></header>
 <main>
-<p id="note" role="status"></p>
-<nav class="desks" id="desks" aria-label="Desks"></nav>
-<section class="pc" aria-label="This PC">
-<div><p><b>Desk on this PC</b><span id="keepT">Icon on the Desktop, starts with Windows. The old Office, Tally, Fin and ITC Desk .bat files go to the Recycle Bin.</span></p><button id="keep" class="y">Keep it</button></div>
-<div><p><b>Bring my saved data</b><span>Clients, settings and letter logs you saved on the website. Chrome asks once: click Allow. The website keeps its copy.</span></p><button id="bring">Bring it</button></div>
-<div><p><b>New versions</b><span id="upT">Desk looks for newer pages by itself when this PC is online.</span></p><button id="up">Look now</button></div>
-<div><p><b>Close Desk</b><span>Stops the connection to Tally. Closing this window alone leaves it running near the clock.</span></p><button id="quit">Close</button></div>
-</section>
+<div class="top"><p id="note" role="status"></p>
+<nav class="desks" id="desks" aria-label="Desks"></nav></div>
+<section class="pc" aria-labelledby="pcH"><h2 id="pcH">This PC</h2><ul>
+<li><div><b>Keep Desk on this PC</b><span id="keepT">Icon on the Desktop, starts with Windows. The old .bat files go to the Recycle Bin.</span></div><button id="keep" class="y">Keep it</button></li>
+<li><div><b>Bring my saved data</b><span>Clients, settings and letter logs you saved on the website. The website keeps its copy. Click Allow when Chrome asks.</span></div><button id="bring">Bring it</button></li>
+<li><div><b>New versions</b><span id="upT">Desk looks for newer pages by itself when this PC is online.</span></div><button id="up">Look now</button></li>
+<li><div><b>Close Desk</b><span>Stops the connection to Tally. Closing only this window leaves Desk running near the clock.</span></div><button id="quit">Close</button></li>
+</ul></section>
 </main>
-<footer><span>Concept by Avinash G</span><span id="ver"></span></footer>
+<footer class="end"><span>Concept by Avinash G</span><span id="ver"></span></footer>
 <script>
 const $ = i => document.getElementById(i), post = p => fetch(p, { method: 'POST' }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'It did not work'); return j; });
 const note = t => { $('note').textContent = t; $('note').classList.toggle('show', !!t); };
 async function load() { const s = await (await fetch('/desk/status')).json(), box = $('desks'); box.textContent = '';
-  s.desks.forEach(d => { const a = document.createElement('a'); a.href = '/' + d.slug + '/'; const im = new Image(); im.src = '/web/' + d.slug + '.svg'; im.alt = ''; const b = document.createElement('b'), t = document.createElement('span'), u = document.createElement('small'); b.textContent = d.name; t.textContent = d.what; u.textContent = d.stamp ? 'Updated ' + d.stamp : ''; a.append(im, b, t, u); box.append(a); });
+  s.desks.forEach(d => { const a = document.createElement('a'); a.href = '/' + d.slug + '/'; const im = new Image(); im.src = '/web/' + d.slug + '.svg'; im.alt = ''; const w = document.createElement('span'), b = document.createElement('b'), t = document.createElement('i'), u = document.createElement('small'); b.textContent = d.name; t.textContent = d.what; u.textContent = d.stamp ? 'Updated ' + d.stamp : ''; w.append(b, t, u); a.append(im, w); box.append(a); });
   $('ver').textContent = 'Version ' + s.version; keptShow(s.kept); if (s.msi) { $('keep').hidden = true; $('keepT').textContent = 'Installed: icon on the Desktop, starts with Windows. To remove it: Windows Settings, Apps, Installed apps, Desk.'; }
   if (s.away && s.away.length && !$('note').classList.contains('show')) note('Desk is installed. The old files are in the Recycle Bin: ' + [...new Set(s.away)].join(', ') + '.');
-  if (s.latest && s.latest !== s.version && s.latest.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0) > s.version.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0)) { const n = $('note'); n.textContent = 'Desk ' + s.latest + ' is out. '; const a = document.createElement('button'); a.className = 'y'; a.textContent = 'Update Desk'; a.style.marginLeft = '10px'; a.onclick = async () => { a.disabled = true; a.textContent = 'Updating…'; try { await post('/desk/self'); note('Desk is starting again…'); for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 1000)); try { const p = await (await fetch('/api/ping', { cache: 'no-store' })).json(); if (p.desk && p.desk !== s.version) return location.reload(); } catch (x) {} } note('Close this window and open Desk from its icon.'); } catch (x) { note('Desk was not updated: ' + x.message); } }; n.append(a); n.classList.add('show'); } }
-function keptShow(k) { $('keep').textContent = k ? 'Take it off' : 'Keep it'; $('keep').classList.toggle('y', !k); $('keep').dataset.on = k ? '0' : '1'; $('keepT').textContent = k ? 'Desk starts with Windows and has an icon on the Desktop.' : 'Icon on the Desktop, starts with Windows. The old Office, Tally, Fin and ITC Desk .bat files go to the Recycle Bin.'; }
+  if (s.latest && s.latest !== s.version && s.latest.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0) > s.version.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0)) { const n = $('note'); n.textContent = 'Desk ' + s.latest + ' is out. '; const a = document.createElement('button'); a.className = 'y'; a.textContent = 'Update Desk'; a.onclick = async () => { a.disabled = true; a.textContent = 'Updating…'; try { await post('/desk/self'); note('Desk is starting again…'); for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 1000)); try { const p = await (await fetch('/api/ping', { cache: 'no-store' })).json(); if (p.desk && p.desk !== s.version) return location.reload(); } catch (x) {} } note('Close this window and open Desk from its icon.'); } catch (x) { note('Desk was not updated: ' + x.message); } }; n.append(a); n.classList.add('show'); } }
+function keptShow(k) { $('keep').textContent = k ? 'Take it off' : 'Keep it'; $('keep').classList.toggle('y', !k); $('keep').dataset.on = k ? '0' : '1'; $('keepT').textContent = k ? 'Desk starts with Windows and has an icon on the Desktop.' : 'Icon on the Desktop, starts with Windows. The old .bat files go to the Recycle Bin.'; }
 async function tally() { let t = { on: false }; try { t = await (await fetch('/desk/tally')).json(); } catch (e) { $('tally').className = 'off'; $('tally').lastElementChild.textContent = 'Desk is closed. Open it again from its icon.'; return; }
   $('tally').className = t.on ? 'on' : 'off'; $('tally').lastElementChild.textContent = t.on ? (t.company ? 'Tally: ' + t.company : 'Tally is open, no company selected') : 'TallyPrime is not open'; }
 $('keep').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const r = await post('/desk/keep?on=' + b.dataset.on); keptShow(r.kept); note(r.away && r.away.length ? 'Kept on this PC. The old files are in the Recycle Bin: ' + [...new Set(r.away)].join(', ') + '.' : ''); if (r.kept && !(r.away && r.away.length)) note('Kept on this PC. No old Desk .bat files were found.'); } catch (x) { note(x.message); } b.disabled = false; };
 $('bring').onclick = () => { location.href = 'https://g-avinash21.github.io/office-desk/#to-desk'; };
 $('up').onclick = async e => { const b = e.currentTarget; b.disabled = true; $('upT').textContent = 'Looking…'; try { const r = await post('/desk/update'); $('upT').textContent = r.n ? r.n + (r.n === 1 ? ' desk was updated.' : ' desks were updated.') : r.error ? 'Could not reach the website. The desks on this PC keep working.' : 'All four desks are the latest.'; await load(); } catch (x) { $('upT').textContent = x.message; } b.disabled = false; };
-$('quit').onclick = async () => { try { await post('/api/quit'); } catch (x) {} document.querySelector('main').innerHTML = '<p id="note" class="show" style="display:block">Desk is closed. You can close this window. Open it again from its icon.</p>'; $('tally').className = ''; $('tally').lastElementChild.textContent = ''; clearInterval(tm); };
+$('quit').onclick = async () => { try { await post('/api/quit'); } catch (x) {} document.querySelector('main').innerHTML = '<p id="note" class="show">Desk is closed. You can close this window. Open it again from its icon.</p>'; $('tally').className = ''; $('tally').lastElementChild.textContent = ''; clearInterval(tm); };
 { const m = location.hash.match(/^#moved=(\d+)$/); if (m) { note(+m[1] ? 'Your saved data is here now: ' + m[1] + ' items.' : 'Nothing new to bring: this PC already has everything.'); history.replaceState(null, '', '/'); } }
-load(); tally(); const tm = setInterval(() => { if (!document.hidden) tally(); }, 20000);
+const first = !localStorage.length && !$('note').classList.contains('show'); // nothing saved here yet
+load().then(() => { if (first && !$('note').classList.contains('show')) note($('keep').hidden || $('keep').dataset.on === '0' ? 'New here? Click Bring it to get your saved data from the website.' : 'New here? Click Keep it once, then Bring my saved data.'); }); tally(); const tm = setInterval(() => { if (!document.hidden) tally(); }, 20000);
 </script></body></html>
