@@ -79,9 +79,10 @@ func listen() net.Listener {
 }
 
 func main() {
-	background := false
+	background, fresh := false, false
 	for _, a := range os.Args[1:] {
 		background = background || a == "--background"
+		fresh = fresh || a == "--installed" // just put on this PC by Desk.msi
 	}
 	if me, err := os.Executable(); err == nil {
 		os.Remove(me + ".old")
@@ -109,6 +110,9 @@ func main() {
 	}()
 	if !background {
 		openWindow(own() + "/")
+	}
+	if fresh {
+		go func() { putAway = oldDesks("tidy") }()
 	}
 	runTray() // until Close
 	srv.Close()

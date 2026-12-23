@@ -403,7 +403,7 @@ func home(w http.ResponseWriter, r *http.Request) {
 			l = append(l, map[string]any{"slug": d.Slug, "name": d.Name, "what": d.What, "stamp": stampOf(d)})
 		}
 		v, _ := latest.Load().(string)
-		sendJSON(w, 200, map[string]any{"version": version, "latest": v, "desks": l, "kept": kept()})
+		sendJSON(w, 200, map[string]any{"version": version, "latest": v, "desks": l, "kept": kept(), "msi": installed(), "away": putAway})
 	case "/desk/tally":
 		c, err := company("9000", 8*time.Second)
 		sendJSON(w, 200, map[string]any{"on": err == nil, "company": c})

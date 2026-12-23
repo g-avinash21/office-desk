@@ -245,22 +245,26 @@ func fetch(u string, max int64) ([]byte, error) {
 
 // updateSelf: one press on "Update Desk". The file must match the fingerprint published beside it by the GitHub build.
 func updateSelf() error {
-	sum, err := fetch(release+"Desk.exe.sha256", 200)
+	name, start, put := "Desk.exe", "MZ", swapExe
+	if installed() {
+		name, start, put = "Desk.msi", "\xD0\xCF\x11\xE0", runInstaller
+	}
+	sum, err := fetch(release+name+".sha256", 200)
 	if err != nil {
 		return err
 	}
-	b, err := fetch(release+"Desk.exe", 200<<20)
+	b, err := fetch(release+name, 200<<20)
 	if err != nil {
 		return err
 	}
-	if !matches(b, string(sum)) {
-		return errors.New("the new Desk.exe did not come through whole. The present one stays; try again")
+	if !matches(b, start, string(sum)) {
+		return errors.New("the new Desk did not come through whole. The present one stays; try again")
 	}
-	return swapExe(b) // the new one asks this one to close
+	return put(b)
 }
 
-func matches(b []byte, sum string) bool {
+func matches(b []byte, start, sum string) bool {
 	h := sha256.Sum256(b)
 	f := strings.Fields(sum)
-	return len(f) > 0 && len(b) > 1<<20 && string(b[:2]) == "MZ" && strings.EqualFold(f[0], hex.EncodeToString(h[:]))
+	return len(f) > 0 && len(b) > 1<<20 && strings.HasPrefix(string(b[:8]), start) && strings.EqualFold(f[0], hex.EncodeToString(h[:]))
 }

@@ -153,7 +153,7 @@ func TestFingerprint(t *testing.T) {
 	b := append([]byte("MZ"), make([]byte, 2<<20)...)
 	h := sha256.Sum256(b)
 	s := hex.EncodeToString(h[:]) + " *Desk.exe"
-	if !matches(b, s) || matches(append(b, 1), s) || matches(b[:len(b)-1], s) || matches(b, "") {
+	if !matches(b, "MZ", s) || matches(append(b, 1), "MZ", s) || matches(b[:len(b)-1], "MZ", s) || matches(b, "PK", s) || matches(b, "MZ", "") {
 		t.Fatal("a changed file must not pass")
 	}
 }

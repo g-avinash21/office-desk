@@ -67,6 +67,27 @@ func oldDesks(do string) (moved []string) {
 	return
 }
 
+// installed: put on this PC by Desk.msi
+func installed() bool {
+	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Desk`, registry.QUERY_VALUE)
+	if err != nil {
+		return false
+	}
+	defer k.Close()
+	_, _, err = k.GetStringValue("msi")
+	me, e := os.Executable()
+	return err == nil && e == nil && strings.EqualFold(me, home0())
+}
+
+// runInstaller: Windows puts the new Desk.msi over this one, closes this one and starts the new one.
+func runInstaller(b []byte) error {
+	f := filepath.Join(os.TempDir(), "Desk.msi")
+	if err := os.WriteFile(f, b, 0o644); err != nil {
+		return err
+	}
+	return exec.Command("msiexec.exe", "/i", f, "/passive", "DESKUPDATE=1").Start()
+}
+
 // swapExe puts a new Desk.exe in the place of the running one and starts it; the running one closes.
 func swapExe(b []byte) error {
 	me, err := os.Executable()
