@@ -260,7 +260,8 @@ func TestLight(t *testing.T) {
 		b := bytes.Replace(out, []byte(lazyJS), nil, 1)
 		b = src.ReplaceAllFunc(b, func(m []byte) []byte { return append([]byte("<script>"), get(src.FindSubmatch(m)[1])...) })
 		b = part.ReplaceAllFunc(b, func(m []byte) []byte { return append([]byte(">"), get(part.FindSubmatch(m)[1])...) })
-		if !bytes.Equal(b, bytes.ReplaceAll(p, []byte("\r\n"), []byte("\n"))) && !bytes.Equal(b, p) {
+		lf := func(x []byte) []byte { return bytes.ReplaceAll(x, []byte("\r\n"), []byte("\n")) } // a browser reads both the same
+		if !bytes.Equal(lf(b), lf(p)) {
 			t.Fatal(d.Name, "is not the same page", len(b), len(p))
 		}
 		t.Log(d.Name, len(p), "->", len(out), len(libs), "parts")
