@@ -22,24 +22,14 @@ jobs:
           go run github.com/tc-hib/go-winres@v0.3.3 make --in winres.json --arch amd64 --product-version "$V.0" --file-version "$V.0"
           CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$V -X main.buildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)" -o Desk.exe .
           ls -l Desk.exe; sha256sum Desk.exe | tee Desk.exe.sha256
-      - name: Make Desk.msi
-        run: |
-          dotnet tool install --global wix --version 5.0.2
-          export PATH="$PATH:$USERPROFILE/.dotnet/tools:$HOME/.dotnet/tools"
-          wix extension add --global WixToolset.Util.wixext/5.0.2
-          wix build desk.wxs -arch x64 -ext WixToolset.Util.wixext -d "V=$V" -o Desk.msi
-          wix build desk.wxs -arch x64 -ext WixToolset.Util.wixext -d "V=99.0.0" -o Next.msi
-          ls -l *.msi; sha256sum Desk.msi | tee Desk.msi.sha256
       - name: Try it on Windows
         shell: powershell
-        run: |
-          ./smoke.ps1
-          ./smoke-msi.ps1 $env:V
+        run: ./smoke.ps1
       - uses: actions/upload-artifact@v4
-        with: { name: Desk, path: 'desk/Desk.*' }
+        with: { name: Desk, path: desk/Desk.exe }
       - name: Publish, once for each version
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           if gh release view "desk-v$V" >/dev/null 2>&1; then echo "desk-v$V is already out"; exit 0; fi
-          printf 'Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk in one program for Windows 10 and 11. Built from `desk/` and tested on Windows by GitHub.\n\nFirst opening: Windows may show "Windows protected your PC". Click More info, then Run anyway.\n\n**Desk.msi** installs it (recommended). Desk.exe runs without installing.\n\nSHA-256\nDesk.msi: `%s`\nDesk.exe: `%s`\n' "$(cut -d' ' -f1 Desk.msi.sha256)" "$(cut -d' ' -f1 Desk.exe.sha256)" > notes.md
-          gh release create "desk-v$V" Desk.msi Desk.msi.sha256 Desk.exe Desk.exe.sha256 --title "Desk $V" --notes-file notes.md --target "$GITHUB_SHA"
+          printf 'Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk in one program for Windows 10 and 11. Built from `desk/` and tested on Windows by GitHub.\n\nFirst opening: Windows may show "Windows protected your PC". Click More info, then Run anyway.\n\nSHA-256: `%s`\n' "$(cut -d' ' -f1 Desk.exe.sha256)" > notes.md
+          gh release create "desk-v$V" Desk.exe Desk.exe.sha256 --title "Desk $V" --notes-file notes.md --target "$GITHUB_SHA"
