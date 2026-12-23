@@ -7,3 +7,6 @@ msi.log
 notes.md
 rsrc_*.syso
 Desk
+store/out/
+*.msix
+*.pfx

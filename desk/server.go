@@ -407,7 +407,10 @@ func home(w http.ResponseWriter, r *http.Request) {
 			l = append(l, map[string]any{"slug": d.Slug, "name": d.Name, "what": d.What, "stamp": stampOf(d)})
 		}
 		v, _ := latest.Load().(string)
-		sendJSON(w, 200, map[string]any{"version": version, "latest": v, "desks": l, "kept": kept(), "msi": installed(), "start": atStart(), "away": putAway})
+		if store() {
+			v = ""
+		}
+		sendJSON(w, 200, map[string]any{"version": version, "latest": v, "desks": l, "kept": kept(), "msi": installed(), "start": atStart(), "store": store(), "away": putAway})
 	case "/desk/tally":
 		if l := lineOf("9000"); len(l.turn) > 0 { // a reading is going on: no extra question, the name last seen is shown
 			l.mu.Lock()
@@ -454,6 +457,13 @@ func home(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		sendJSON(w, 200, map[string]any{"start": atStart(), "kept": kept()})
+	case "/desk/tidy": // Desk Setup: the old launchers in the usual places go to the Recycle Bin
+		if r.Method != "POST" {
+			http.NotFound(w, r)
+			return
+		}
+		l := oldDesks("tidy")
+		sendJSON(w, 200, map[string]any{"away": len(l)})
 	case "/desk/old": // look for old .bat files on this PC
 		if r.Method != "POST" {
 			http.NotFound(w, r)

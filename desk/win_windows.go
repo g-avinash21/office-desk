@@ -6,7 +6,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"syscall"
+	"unsafe"
 
 	"fyne.io/systray"
 	"golang.org/x/sys/windows"
@@ -67,8 +69,18 @@ func oldDesks(do string) (moved []string) {
 	return
 }
 
-// installed: put on this PC by Desk.msi
+// store: this Desk came from the Microsoft Store. The Store installs, updates and removes it.
+var store = sync.OnceValue(func() bool {
+	var n uint32
+	r, _, _ := windows.NewLazySystemDLL("kernel32.dll").NewProc("GetCurrentPackageFullName").Call(uintptr(unsafe.Pointer(&n)), 0)
+	return r == 122 // a name is there; without a package Windows answers 15700
+})
+
+// installed: put on this PC by Desk.msi or by the Store
 func installed() bool {
+	if store() {
+		return true
+	}
 	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Desk`, registry.QUERY_VALUE)
 	if err != nil {
 		return false
@@ -141,6 +153,9 @@ func regText(path, name string) string {
 func atStart() bool { return regText(runKey, "Desk") != "" }
 
 func setStart(on bool) error {
+	if store() {
+		return nil
+	}
 	k, _, err := registry.CreateKey(registry.CURRENT_USER, runKey, registry.SET_VALUE)
 	if err != nil {
 		return err
