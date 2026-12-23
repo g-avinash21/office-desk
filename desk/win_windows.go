@@ -52,6 +52,46 @@ func openWindow(u string) {
 	windows.ShellExecute(0, v, p, nil, nil, windows.SW_SHOWNORMAL)
 }
 
+// oldDesks closes the old .bat launchers ("stop"), or also puts them away ("tidy"). It returns the files moved to the Recycle Bin.
+func oldDesks(do string) (moved []string) {
+	b, _ := files.ReadFile("web/old.ps1")
+	c := exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "Invoke-Expression $env:DESK_PS")
+	c.Env = append(os.Environ(), "DESK_PS="+string(b), "DESK_DO="+do)
+	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	out, _ := c.Output()
+	for _, l := range strings.Split(string(out), "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			moved = append(moved, l)
+		}
+	}
+	return
+}
+
+// swapExe puts a new Desk.exe in the place of the running one and starts it; the running one closes.
+func swapExe(b []byte) error {
+	me, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if err = os.WriteFile(me+".new", b, 0o755); err != nil {
+		return err
+	}
+	os.Remove(me + ".old")
+	if err = os.Rename(me, me+".old"); err != nil { // Windows lets a running program be renamed, not overwritten
+		return err
+	}
+	if err = os.Rename(me+".new", me); err != nil {
+		os.Rename(me+".old", me)
+		return err
+	}
+	if to := home0(); !strings.EqualFold(me, to) && kept() {
+		os.Remove(to + ".old")
+		os.Rename(to, to+".old")
+		copyFile(me, to)
+	}
+	return exec.Command(me, "--background").Start()
+}
+
 func home0() string { return filepath.Join(dataDir(), "Desk.exe") }
 
 func kept() bool {
@@ -95,12 +135,14 @@ func keep(on bool) error {
 	if err = k.SetStringValue("Desk", `"`+to+`" --background`); err != nil {
 		return err
 	}
-	// Desk replaces the background "Office Desk Auto": two of them must not start together
-	os.Remove(filepath.Join(folder(windows.FOLDERID_Startup), "Office Desk Auto.lnk"))
 	c := exec.Command("powershell.exe", "-NoProfile", "-Command", "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:DESK_LNK); $s.TargetPath=$env:DESK_EXE; $s.WorkingDirectory=Split-Path $env:DESK_EXE; $s.Description='Desk'; $s.Save()")
 	c.Env = append(os.Environ(), "DESK_LNK="+icon, "DESK_EXE="+to)
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-	return c.Run()
+	if err = c.Run(); err != nil {
+		return err
+	}
+	putAway = oldDesks("tidy")
+	return nil
 }
 
 func copyFile(a, b string) error {

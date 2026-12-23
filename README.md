@@ -14,7 +14,7 @@ Offline, single-file workbench for a CA office on TallyPrime: bank statements to
 - It answers only this PC (`127.0.0.1:9190`). Other websites are refused. Tally data is not sent anywhere.
 - When online it takes newer pages of the four desks from this website. Nothing is sent.
 - It is not signed with a paid certificate, so Windows may show "Windows protected your PC": More info, Run anyway. The source is in `desk/`; GitHub builds the file, tests it on Windows and prints its SHA-256 on the [release page](https://github.com/g-avinash21/office-desk/releases).
-- "Keep it" on its screen copies it to `%LOCALAPPDATA%\Desk`, adds a Desktop icon and starts it with Windows, for this Windows user only. "Take it off" undoes this.
+- "Keep it" on its screen copies it to `%LOCALAPPDATA%\Desk`, adds a Desktop icon and starts it with Windows, for this Windows user only. It also moves the old Office, Tally, Fin and ITC Desk .bat files to the Recycle Bin. "Take it off" undoes this.
 
 ## How it connects to TallyPrime
 

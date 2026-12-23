@@ -5014,7 +5014,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.23 · Updated on 23-12-2026 20:17 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.23 · Updated on 23-12-2026 20:25 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -18662,12 +18662,12 @@ const p2Heads = ents => { const LB = (P2.led && P2.led.byName) || {}, H = { ig: 
   (ents || []).forEach(e => { const n = e.l.toLowerCase(), l = LB[n], nm = /pur|sale|expense|charges|rcm|reverse/.test(n) ? '' : /igst|integrated/.test(n) ? 'ig' : /cgst|central/.test(n) ? 'cg' : /sgst|utgst|state tax/.test(n) ? 'sg' : '', k = (l && l.duty && p2Head(l)) || nm; if (k) H[k] = tdR2(H[k] + Math.abs(e.a)); else if (l && l.pur) H.tx = tdR2(H.tx + Math.abs(e.a)); }); return H; };
 const p2NoGst = v => { const h = v && v.ents && v.ents.length ? p2Heads(v.ents) : v && P2.dHead && P2.dHead[(v.vno || '') + '|' + v.vd + '|' + String(v.vt || '').toLowerCase()]; return !!(h && h.n && !(h.ig || h.cg || h.sg || h.ce)); };
 function p2MarkBooks() {
-  const B0 = (P2.hist && P2.hist.bills) || [], isRet = p2IsRet, maps = [false, true].map(ret => { const byNo = {}, byAmt = [], B = B0.filter(v => isRet(v) === ret);
+  const B0 = (P2.hist && P2.hist.bills) || [], isRet = p2IsRet, maps = [false, true].map(ret => { const byNo = {}, byFy = {}, byAmt = [], B = B0.filter(v => isRet(v) === ret);
   B.forEach(v => { if (v.gst) { byNo[v.gst + '|' + p2Loose(v.no)] = v; if (v.vno) byNo[v.gst + '|' + p2Loose(v.vno)] = byNo[v.gst + '|' + p2Loose(v.vno)] || v; }
-    const fy = x => p2Loose(String(x || '').replace(/[\/-]?\s*(fy)?\s*\d{2}(\d{2})?\s*-\s*\d{2}(\d{2})?\s*$/i, '')); if (v.gst && v.no) byNo[v.gst + '|' + fy(v.no)] = byNo[v.gst + '|' + fy(v.no)] || v; // 3623/2026-27 = 3623
-    const t = Math.abs((v.ents.find(e => e.l === v.party) || { a: 0 }).a) || v.amt || 0; byAmt.push({ v, t }); }); return { byNo, byAmt }; });
-  P2.inv.forEach(o => { if (o.st === 'dup') return; const { byNo, byAmt } = maps[o.kind === 'CN' ? 1 : 0]; // a purchase return in Tally is the supplier's credit note, never his invoice if (o.st === 'tally' || o.st === 'sent') { const was = o.st; o.st = 'ready'; o.tick = true; o.why = was === 'sent' && window.tdPushRefused ? `Pushed, but Tally did not take it: ${window.tdPushRefused.lines.join(' · ') || 'no reason given'}` : ''; }
-    const hit = byNo[o.g + '|' + p2Loose(o.no)] || byNo[o.g + '|' + p2Loose(String(o.no).replace(/[\/-]?\s*(fy)?\s*\d{2}(\d{2})?\s*-\s*\d{2}(\d{2})?\s*$/i, ''))];
+    const fy = p2Fy; if (v.gst && v.no) (byFy[v.gst + '|' + fy(v.no)] = byFy[v.gst + '|' + fy(v.no)] || []).push(v); // 3623/2026-27 = 3623
+    const t = Math.abs((v.ents.find(e => e.l === v.party) || { a: 0 }).a) || v.amt || 0; byAmt.push({ v, t }); }); return { byNo, byFy, byAmt }; });
+  P2.inv.forEach(o => { if (o.st === 'dup') return; const { byNo, byFy, byAmt } = maps[o.kind === 'CN' ? 1 : 0]; // a purchase return in Tally is the supplier's credit note, never his invoice if (o.st === 'tally' || o.st === 'sent') { const was = o.st; o.st = 'ready'; o.tick = true; o.why = was === 'sent' && window.tdPushRefused ? `Pushed, but Tally did not take it: ${window.tdPushRefused.lines.join(' · ') || 'no reason given'}` : ''; }
+    const hit = byNo[o.g + '|' + p2Loose(o.no)] || (byFy[o.g + '|' + p2Fy(o.no)] || []).find(v => !p2FyClash(v.no, v.d, o.no, o.d));
     if (hit) { o.st = 'tally'; o.tick = false; o.hitV = hit; o.how = 'GSTIN + bill no.'; o.why = `In Tally: ${hit.vt} ${hit.vno} dated ${tdD(hit.vd)} (${hit.party})`; return; }
     const pg = p2Party(o).n.toLowerCase(), near = byAmt.find(x => (x.v.gst === o.g || x.v.party.toLowerCase() === pg) && x.t > 0 && Math.abs(x.t - (o.rc ? o.tx : o.tot)) <= 1 && Math.min(Math.abs((new Date(x.v.d) - new Date(o.d)) / 864e5), Math.abs((new Date(x.v.vd) - new Date(o.d)) / 864e5)) <= 60);
     if (near && o.st === 'ready') { o.st = 'check'; o.tick = false; o.why = `Probably in Tally under another number: ${near.v.vt} ${near.v.vno} (ref ${near.v.no || '–'}) dated ${tdD(near.v.vd)}, same amount`; } });
@@ -19937,10 +19937,10 @@ function p2FromRec(r, file, i) {
 // "Already in Tally" also when the Tally party ledger has no GSTIN: same party ledger + same bill no. (3623/2026-27 = 3623),
 // or same party ledger + same amount within ₹1 (rounding) and a date within 60 days. Wrong company guard.
 (() => { const _m = p2MarkBooks; p2MarkBooks = function () { const r = _m.apply(this, arguments);
-  const B = (P2.hist && P2.hist.bills) || [], fy = x => p2Loose(String(x || '').replace(/[\/-]?\s*(fy)?\s*\d{2}(\d{2})?\s*-\s*\d{2}(\d{2})?\s*$/i, ''));
+  const B = (P2.hist && P2.hist.bills) || [], fy = p2Fy;
   P2.inv.forEach(o => { if (o.st !== 'ready' && o.st !== 'check') return; if (o.st === 'check' && !/Probably in Tally/.test(o.why || '')) return;
     const pn = (p2Party(o).n || '').toLowerCase(), mine = B.filter(v => p2KindOk(v, o) && (v.party || '').toLowerCase() === pn); if (!mine.length) return;
-    const hit = mine.find(v => [v.no, v.vno].some(x => x && (p2Loose(x) === p2Loose(o.no) || fy(x) === fy(o.no))));
+    const hit = mine.find(v => [v.no, v.vno].some(x => x && p2Same(x, v.d, o.no, o.d)));
     if (hit) { o.st = 'tally'; o.tick = false; o.hitV = hit; o.how = 'party ledger + bill no. (the ledger has no GSTIN)'; o.why = `In Tally: ${hit.vt} ${hit.vno} dated ${tdD(hit.vd)} (${hit.party})`; return; }
     if (o.st === 'ready') { const amt = o.rc ? o.tx : o.tot, near = mine.find(v => { const t = Math.abs((v.ents.find(e => e.l === v.party) || { a: 0 }).a) || v.amt || 0;
         return t > 0 && Math.abs(t - amt) <= 1 && Math.abs((new Date(v.d) - new Date(o.d)) / 864e5) <= 60; });
@@ -20147,7 +20147,14 @@ async function gaGstFromLedgers(B, months, y0, keepRates) {
 const P2W = { srcOf: {}, extra: [], claimNow: [], follow: [] };
 const p2Mon = per => { const m = String(per || '').match(/^(\d{2})(\d{4})$/); return m ? new Date(+m[2], +m[1] - 1, 1) : null; };
 const p2MonMemo = {}, p2MonTxt = d => { if (!d) return ''; const k = d.getFullYear() * 12 + d.getMonth(); return p2MonMemo[k] || (p2MonMemo[k] = d.toLocaleString('en-GB', { month: 'short', year: 'numeric' })); }; // the browser's own date label is slow: worked out once per month, it was 12 of 41 seconds of a 2B check
-const p2Fy = x => p2Loose(String(x || '').replace(/[\/-]?\s*(fy)?\s*\d{2}(\d{2})?\s*-\s*\d{2}(\d{2})?\s*$/i, ''));
+// the bill number without its financial year. Only a real year goes (26/27, 2026-27, 2627): the old rule took any "12-3456" at the end for
+// a year, so SI-26/27-3275 and SI-26/27-3275's neighbours all became "SI-26" and looked like one bill (23 Dec 2026)
+const p2Fy = x => { const t = String(x || '').replace(/\bF\.?\s*Y\.?\s*(?=\d)/i, ''), k = p2Loose(grFyOut(t)); return k || p2Loose(x); };
+// the same number in another year is another bill (SRM/25-26/304 and SRM/26-27/304): both years when both are written, else the bill dates
+const p2FyClash = (a, da, b, db) => { const y = r6FyOf(a), z = r6FyOf(b); if (y && z) return y !== z; return !!(da && db) && Math.abs(new Date(da) - new Date(db)) > 200 * 864e5; };
+const p2Same = (a, da, b, db) => p2Loose(a) === p2Loose(b) || (p2Fy(a) === p2Fy(b) && !p2FyClash(a, da, b, db));
+const p2RegKey = x => { const n = x.no || x.vno, d = String(x.d || x.vd || ''), y = r6FyOf(n) || (/^\d{4}-\d\d/.test(d) ? String((+d.slice(5, 7) >= 4 ? +d.slice(0, 4) : +d.slice(0, 4) - 1) % 100) : ''); return x.g + '|' + p2Fy(n) + (y ? '#' + y : ''); };
+const p2NoSet = L => { const M = {}; L.forEach(o => { const k = o.g + '|' + p2Fy(o.no); (M[k] = M[k] || []).push(o); }); return { has: (g, no, d) => (M[g + '|' + p2Fy(no)] || []).some(o => p2Same(o.no, o.d, no, d)) }; };
 function p2Period() { // return month: from the 2B / 2A file, else the month most invoices fall in
   if (P2.period) return P2.period; const c = {}; P2.inv.filter(o => o.d).forEach(o => { const k = o.d.slice(5, 7) + o.d.slice(0, 4); c[k] = (c[k] || 0) + 1; });
   return (Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [''])[0]; }
@@ -20166,11 +20173,11 @@ const P2R_KEY = 'od_itc_later_v1', p2RegGet = () => { try { return JSON.parse(lo
 
 // the month's rules on top of the usual duplicate check
 (() => { const _d = p2Dedupe; p2Dedupe = function () { const r = _d.apply(this, arguments), I = P2.inv, has2B = I.some(o => o.src === '2B'), S = p2Stage();
-  const in2B = new Set(I.filter(o => o.src === '2B').map(o => o.g + '|' + p2Fy(o.no)));
-  const in2A = new Set(I.filter(o => o.src === '2A').map(o => o.g + '|' + p2Fy(o.no)));
-  if (has2B) I.forEach(o => { if (o.src === '2B' && o.st === 'dup' && in2A.has(o.g + '|' + p2Fy(o.no)) && I.filter(x => x.src === '2B' && x.g === o.g && p2Fy(x.no) === p2Fy(o.no)).length === 1) { o.st = 'ready'; o.tick = true; o.why = ''; } }); // a 2B bill that is also in the 2A is not a duplicate
+  const in2B = p2NoSet(I.filter(o => o.src === '2B'));
+  const in2A = p2NoSet(I.filter(o => o.src === '2A'));
+  if (has2B) I.forEach(o => { if (o.src === '2B' && o.st === 'dup' && in2A.has(o.g, o.no, o.d) && I.filter(x => x.src === '2B' && x.g === o.g && p2Same(x.no, x.d, o.no, o.d)).length === 1) { o.st = 'ready'; o.tick = true; o.why = ''; } }); // a 2B bill that is also in the 2A is not a duplicate
   I.forEach(o => { o.follow = false; if (o.src !== '2A' || o.st === 'tally' || o.st === 'sent') return;
-    if (has2B) { if (in2B.has(o.g + '|' + p2Fy(o.no))) { o.st = 'dup'; o.tick = false; o.why = 'Same bill is in the GSTR-2B (taken from there)'; return; }
+    if (has2B) { if (in2B.has(o.g, o.no, o.d)) { o.st = 'dup'; o.tick = false; o.why = 'Same bill is in the GSTR-2B (taken from there)'; return; }
       o.st = 'check'; o.tick = false; o.follow = true; o.why = 'In 2A but not in 2B: no ITC this month (s.16(2)(aa) CGST Act). Not imported; vendor follow-up'; return; }
     if (S.after11 && o.st === 'ready') { o.st = 'check'; o.tick = false; o.why = `After the 11th (${tdD(spIso(S.d11))}) the 2A is not imported: load the GSTR-2B (ready on the 14th)`; } });
   return r; }; })();
@@ -20183,12 +20190,13 @@ const P2R_KEY = 'od_itc_later_v1', p2RegGet = () => { try { return JSON.parse(lo
   P2W.inMon = B.filter(v => inMon(v.vd) && /purchase/i.test(v.vt)).length;
   B.forEach(v => { if (!inMon(v.vd) || !/purchase/i.test(v.vt)) return; const g = v.gst || pName[(v.party || '').toLowerCase()] || ''; if (!g) return; // no GSTIN: exempt / unregistered bill, left alone
     const amt = Math.abs((v.ents.find(e => e.l === v.party) || { a: 0 }).a) || v.amt || 0, L = byG[g] || [];
-    const hit = L.some(o => [v.no, v.vno].some(x => x && (p2Loose(x) === p2Loose(o.no) || p2Fy(x) === p2Fy(o.no))) || (amt > 0 && (Math.abs(amt - (o.rc ? o.tx : o.tot)) <= 1 || (o.v && Math.abs(amt - o.v) <= 1)) && !B.some(w => w !== v && w.gst === g && [w.no, w.vno].some(x => x && (p2Loose(x) === p2Loose(o.no) || p2Fy(x) === p2Fy(o.no))))));
+    const hit = L.some(o => [v.no, v.vno].some(x => x && p2Same(x, v.d, o.no, o.d)) || (amt > 0 && (Math.abs(amt - (o.rc ? o.tx : o.tot)) <= 1 || (o.v && Math.abs(amt - o.v) <= 1)) && !B.some(w => w !== v && w.gst === g && [w.no, w.vno].some(x => x && p2Same(x, w.d, o.no, o.d)))));
     if (!hit && p2NoGst(v)) { P2W.exempt = (P2W.exempt || 0) + 1; return; } // no GST on it: no ITC to lose, no letter
     if (!hit) P2W.extra.push({ g, party: v.party, vno: v.vno, no: v.no, vd: v.vd, d: v.d, amt: tdR2(amt), tax: tdR2(Math.abs((v.ents || []).filter(e => /igst|cgst|sgst|utgst/i.test(e.l) && !/pur|sale|expense|charges|rcm|reverse/i.test(e.l)).reduce((s, e) => s + (+e.a || 0), 0))) || (P2.dGst && P2.dGst[v.vno + '|' + v.vd]) || 0 }); });
   const me = (P2.gstin || '') || 'co:' + (state.company || ''), R = p2RegGet(), reg = R[me] = R[me] || {}, mon = p2Period();
-  P2W.extra.forEach(x => { if (x.tax > 0) x.taxRead = true; const k = x.g + '|' + p2Fy(x.no || x.vno); reg[k] = reg[k] || { ...x, from: mon }; });
-  Object.entries(reg).forEach(([k, x]) => { if (x.claimed || x.from === mon) return; const o = two.find(o => o.g + '|' + p2Fy(o.no) === k);
+  Object.entries(reg).forEach(([k, x]) => { const nk = x && x.g ? p2RegKey(x) : k; if (nk !== k) { delete reg[k]; if (!reg[nk]) reg[nk] = x; } }); // bills kept under the old, too short number
+  P2W.extra.forEach(x => { if (x.tax > 0) x.taxRead = true; const k = p2RegKey(x); reg[k] = reg[k] || { ...x, from: mon }; });
+  Object.entries(reg).forEach(([k, x]) => { if (x.claimed || x.from === mon) return; const o = two.find(o => o.g === x.g && p2Same(o.no, o.d, x.no || x.vno, x.d));
     if (o && !(o.ca && o.ca.k === 'na') && o.itcav !== 'N') { x.claimed = mon; x.claimTax = tdR2(o.parts.reduce((s, p) => s + p.ig + p.cg + p.sg, 0)); P2W.claimNow.push({ ...x, tax: x.claimTax }); } });
   p2RegSet(R); return r; }; })();
 
@@ -20233,9 +20241,9 @@ function p2LetterRows() { const mon = p2Period(), rows = [];
   // bills the office has already entered but dated into a later month because they were not in the 2B (e.g. a 5-Nov bill
   // posted on 1-Dec): still in Tally, still in neither the 2A nor the 2B, so they get a letter too (Dec 2026)
   try { const S = typeof p2Stage === 'function' ? p2Stage() : null, M = S && S.M; if (M) { const mEnd = spIso(new Date(M.getFullYear(), M.getMonth() + 1, 0)), lo = x => p2Loose(String(x || ''));
-      const two = P2.inv.filter(o => o.src === '2B' || o.src === '2A'), inv = new Set(two.map(o => o.g + '|' + lo(o.no))), invF = new Set(two.map(o => o.g + '|' + p2Fy(o.no)));
+      const two = P2.inv.filter(o => o.src === '2B' || o.src === '2A'), inv = new Set(two.map(o => o.g + '|' + lo(o.no))), invF = p2NoSet(two);
       ((P2.hist && P2.hist.bills) || []).forEach(v => { if (!/purchase/i.test(v.vt || '') || !v.gst || !v.vd || v.vd <= mEnd || !v.d || v.d > mEnd || p2NoGst(v)) return;
-        const no = v.no || v.vno; if (!no || inv.has(v.gst + '|' + lo(no)) || invF.has(v.gst + '|' + p2Fy(no))) return;
+        const no = v.no || v.vno; if (!no || inv.has(v.gst + '|' + lo(no)) || invF.has(v.gst, no, v.d)) return;
         const k = v.gst + '|' + grCore(String(no)); if (seen.has(k)) return; seen.add(k);
         const hq = v.ents && v.ents.length ? p2Heads(v.ents) : null, gt = hq ? tdR2(hq.ig + hq.cg + hq.sg) : P2.dGst && P2.dGst[v.vno + '|' + v.vd]; rows.push({ bucket: 'BOOKS_ONLY', ctin: v.gst, tradeName: v.party, rawDocNo: no, docDate: v.d, booksTax: gt || 0, portalTax: 0, diffTax: gt || 0, val: v.amt || (P2.dVal && P2.dVal[v.vno + '|' + v.vd]) || null, taxUnk: !(gt > 0), vchDate: v.vd }); }); } } catch (e) { console.warn('letters: later-dated bills', e); }
   ((P2R.out && P2R.out.rows) || []).filter(r => r.bucket === 'BOOKS_ONLY' && r.docType !== 'CN').forEach(r => { const k = (r.ctin || r.tradeName) + '|' + grCore(String(r.rawDocNo || '').split(' / ')[0]);
@@ -21106,11 +21114,11 @@ function odOrdReset(tab, box) { let r = box.querySelector(':scope > .od-ord-rese
 // Bills entered as a Journal (or any voucher type other than Purchase) are found too, when the party ledger and the
 // bill no. agree, so they are not offered for pushing a second time.
 (() => { const _m = p2MarkBooks; p2MarkBooks = function () { const r = _m.apply(this, arguments), A = (P2.hist && P2.hist.all) || [], LB = (P2.led || {}).byName || {};
-  const fy = x => p2Loose(String(x || '').replace(/[\/-]?\s*(fy)?\s*\d{2}(\d{2})?\s*-\s*\d{2}(\d{2})?\s*$/i, ''));
+  const fy = p2Fy;
   const other = A.filter(v => !/purchase|debit\s*note|payment|receipt|sales|contra|credit\s*note/i.test(v.vt || '') && v.party);
   P2.inv.forEach(o => { if (o.st !== 'ready' || o.src === '2A') return; const pn = (p2Party(o).n || '').toLowerCase();
     const hit = other.find(v => { const g = v.pg || (LB[(v.party || '').toLowerCase()] || {}).g || ''; if (!(g === o.g || (pn && v.party.toLowerCase() === pn))) return false;
-      return [v.no, v.vno].some(x => x && (p2Loose(x) === p2Loose(o.no) || fy(x) === fy(o.no))); });
+      return [v.no, v.vno].some(x => x && p2Same(x, v.d, o.no, o.d)); });
     if (hit) { o.st = 'tally'; o.tick = false; o.hitV = hit; o.how = `${hit.vt} voucher, party ledger + bill no.`; o.why = `In Tally: ${hit.vt} ${hit.vno} dated ${tdD(hit.vd)} (${hit.party})`; } });
   return r; }; })();
 // the reason shown for a bill found in Tally
@@ -22118,9 +22126,11 @@ function tmCo() { return (P2.gstin || '').slice(0, 2); }
 function tmFind() { const out = [], B = ((P2.hist && P2.hist.bills) || []).filter(v => /purchase|debit\s*note/i.test(v.vt || '')), LB = (P2.led && P2.led.byName) || {}, st = g => (typeof p2StateOf === 'function' ? p2StateOf(g) : '') || g.slice(0, 2);
   const vtag = v => `${v.vt} ${v.vno} of ${tdD(v.vd)}`;
   // 1. the same supplier bill entered twice
-  const G = {}; B.forEach(v => { const k = String(v.no || '').trim() ? p2Fy(v.no) : ''; if (!k) return; const id = (v.gst || v.pg || (v.party || '').toLowerCase()) + '|' + k + '|' + (/debit/i.test(v.vt) ? 'dn' : 'p'); (G[id] = G[id] || []).push(v); });
-  Object.values(G).filter(L => L.length > 1).forEach(L => out.push({ t: 'dup', party: L[0].party, g: L[0].gst || L[0].pg || '', v: L[0], no: L[0].no, vd: L.map(v => v.vd || '').sort().pop(), // the latest entry: usually the extra one
-    msg: `Supplier bill ${L[0].no} is in Tally ${L.length} times: ${L.map(vtag).join(', ')}.`, fix: `Open the Day Book, keep one entry, delete the other${L.length > 2 ? 's' : ''}. Otherwise the ITC is counted twice.` }));
+  const G = {}; B.forEach(v => { const k = String(v.no || '').trim() ? p2Fy(v.no) : ''; if (!k) return; const id = (v.gst || v.pg || (v.party || '').toLowerCase()) + '|' + p2RegKey({ ...v, g: '' }) + '|' + (/debit/i.test(v.vt) ? 'dn' : 'p'); (G[id] = G[id] || []).push(v); });
+  Object.values(G).filter(L => L.length > 1).forEach(L => { const am = v => tdR2(Math.abs(+v.amt || 0)), same = L.every(v => Math.abs(am(v) - am(L[0])) <= 1), days = Math.max(...L.map(v => +new Date(v.d || v.vd))) - Math.min(...L.map(v => +new Date(v.d || v.vd)));
+    if (!same && days > 7 * 864e5) return; // other amounts and other bill dates: not one bill, whatever the number looks like
+    out.push({ t: 'dup', party: L[0].party, g: L[0].gst || L[0].pg || '', v: L[0], no: L[0].no, vd: L.map(v => v.vd || '').sort().pop(), // the latest entry: usually the extra one
+    msg: `Supplier bill ${L[0].no} is in Tally ${L.length} times: ${L.map(v => vtag(v) + ' (₹' + fmt(am(v)) + ')').join(', ')}.`, fix: same ? `Same amount each time. Compare with the supplier's bill first; if it is one bill, keep one entry and delete the other${L.length > 2 ? 's' : ''}. Otherwise the ITC is counted twice.` : `The amounts differ: one bill may have been entered in parts, which is right. Compare the total with the supplier's bill; delete only an entry that is extra.` }); });
   // 2. supplier bill no. empty (Tally cannot match it to the 2B)
   B.filter(v => !String(v.no || '').trim() && (v.gst || v.pg)).forEach(v => out.push({ t: 'noref', party: v.party, g: v.gst || v.pg, v, no: '',
     msg: `${vtag(v)} has no supplier bill no.`, fix: `Open the voucher and fill "Supplier Invoice No." and its date from the bill. Without it Tally and the 2B cannot be matched.` }));
@@ -22674,7 +22684,7 @@ function grFyFind(x) { x = String(x || '').toUpperCase(); const ok = (a, b) => +
   const yr = m => (m[0].length === 4 && ok(m[0].slice(0, 2), m[0].slice(2))) || (m[0].length === 8 && /^20\d{2}20\d{2}$/.test(m[0]) && ok(m[0].slice(2, 4), m[0].slice(6)));
   // only as its own piece: the last figures after a / or - (INV-152/2627), or a piece followed by a / or - and a bill no. of 2+ figures (SB/2627/045)
   const run = groups.filter((m, k) => { if (!yr(m)) return false; const before = x[m.index - 1] || '', after = x[m.index + m[0].length] || '';
-    if (k === groups.length - 1) return /[-\/\s]/.test(before) || /[A-Z]/.test(before);
+    if (k === groups.length - 1) return /[-\/\s]/.test(before) || (/[A-Z]/.test(before) && !groups.some((q, j) => j !== k && yr(q)));
     return /[-\/\s]/.test(after) && groups.slice(k + 1).some(g => g[0].length >= 2); });
   if (!run.length || run.length === groups.length) return null; const m = run[run.length - 1]; return { i: m.index, n: m[0].length, y: m[0].length === 4 ? m[0].slice(0, 2) : m[0].slice(2, 4) }; }
 function grFyOut(x) { x = String(x || '').toUpperCase(); const f = grFyFind(x); return f ? x.slice(0, f.i) + ' ' + x.slice(f.i + f.n) : x; }

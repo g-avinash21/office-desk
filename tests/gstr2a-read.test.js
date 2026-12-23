@@ -23,3 +23,10 @@ test('the 2B check asks Tally for its days only, leaves sales behind, and is pro
   assert.match(s2.odTypedDates(x), /<SVFROMDATE TYPE="Date">1-Nov-2026<\/SVFROMDATE><SVTODATE TYPE="Date">30-Nov-2026/); });
 test('Office Desk Auto: permanent install, and only our own site may ask for a hand-over word', () => {
   assert.ok(bat.includes('###SETUP###')); assert.ok(bat.includes("$origin -eq 'https://g-avinash21.github.io') { $token")); assert.ok(/api\/quit[^\n]*if \(\$origin\) \{ \$code = 403/.test(bat)); });
+test('bill numbers: only a real financial year is taken off, and another year is another bill', () => {
+  const s3 = { ...sb }; vm.createContext(s3); const one = n => { const a = html.indexOf(`function ${n}(`), nl = html.indexOf('\n', a); return n === 'grFyOut' ? html.slice(a, nl) : fn(n); };
+  const a = html.indexOf('function grFyFind('), z = html.indexOf('function grFyOut('); vm.runInContext([line('const p2Norm = '), line('const p2Loose = '), html.slice(a, z), one('grFyOut'), line('const r6FyOf = '), line('const p2Fy = '), line('const p2FyClash = '), line('const p2Same = ')].join('\n'), s3);
+  const { p2Fy, p2Same } = s3, d = '2026-11-05';
+  assert.notStrictEqual(p2Fy('SI-26/27-3275'), p2Fy('SI-26/27-4474')); assert.ok(!p2Same('SI-26/27-3275', d, 'SI-26/27-4474', d));
+  assert.ok(p2Same('3623/2026-27', d, '3623', d)); assert.ok(p2Same('INV-152/2627', d, 'INV-152', d)); assert.ok(p2Same('INV/26-27/045', d, 'INV/045', d));
+  assert.ok(!p2Same('SRM/25-26/304', '2025-09-30', 'SRM/26-27/304', '2026-04-08')); assert.ok(!p2Same('KR2526B2B2122', '2025-06-14', 'KR2526B2B2627', '2025-06-30')); assert.ok(!p2Same('A/12-3456', d, 'A/12-9999', d)); });

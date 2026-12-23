@@ -20,6 +20,8 @@ import (
 	"unicode/utf16"
 )
 
+var putAway []string // old .bat files moved to the Recycle Bin by "Keep it"
+
 var (
 	version   = "dev"
 	buildTime = "2026-12-23T00:00:00Z"
@@ -425,7 +427,18 @@ func home(w http.ResponseWriter, r *http.Request) {
 			sendJSON(w, 500, map[string]any{"error": err.Error()})
 			return
 		}
-		sendJSON(w, 200, map[string]any{"kept": kept()})
+		sendJSON(w, 200, map[string]any{"kept": kept(), "away": putAway})
+		putAway = nil
+	case "/desk/self":
+		if r.Method != "POST" {
+			http.NotFound(w, r)
+			return
+		}
+		if err := updateSelf(); err != nil {
+			sendJSON(w, 500, map[string]any{"error": err.Error()})
+			return
+		}
+		sendJSON(w, 200, map[string]any{"ok": true})
 	default:
 		http.NotFound(w, r)
 	}

@@ -4,6 +4,15 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### Bill numbers with a year in them
+- Fixed: to compare bill numbers without their year, the end of SI-26/27-3275 ("27-3275") was taken for a year, so every bill of such a supplier looked like one bill. "Entered twice" then listed bills that were all different, and a new bill could be shown as already in Tally. Only a real financial year is taken off now (26/27, 2026-27, 2627).
+- The same number in another financial year is another bill (25-26/304 and 26-27/304).
+- "Entered twice" shows each amount. When the amounts differ it says that one bill may have been entered in parts, and it asks to compare with the supplier's bill before anything is deleted.
+
+### Desk.exe 1.1.0
+- Closes the old .bat launchers by itself, also the hidden one of Fin Desk. "Keep it" moves the old Office, Tally, Fin and ITC Desk .bat files to the Recycle Bin. No other .bat file is touched; the GSTR-9 Desk helper stays, it is still needed for the GST portal.
+- "Update Desk": a newer Desk.exe is put in with one press, after its fingerprint is checked.
+
 ### Desk.exe: all four desks in one Windows program
 - New: Desk.exe holds Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk with the Tally connection inside. It takes the place of Office Desk Auto and the ITC Desk launcher. The GSTR-9 Desk helper for the GST portal stays separate.
 - One request at a time goes to Tally, whichever desk asks. ITC Desk keeps its own rules: reads only, and new Journal vouchers.

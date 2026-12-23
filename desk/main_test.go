@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -70,7 +72,7 @@ func TestPages(t *testing.T) {
 
 func TestGuards(t *testing.T) {
 	s, q := serve(t)
-	for _, p := range []string{"/api/tally", "/itc-link/push", "/desk/keep?on=1", "/api/quit", "/api/handover"} {
+	for _, p := range []string{"/api/tally", "/itc-link/push", "/desk/keep?on=1", "/desk/self", "/api/quit", "/api/handover"} {
 		if c, _ := q("POST", p, "https://evil.example", jv); c != 403 {
 			t.Fatal(p, c)
 		}
@@ -144,5 +146,14 @@ func TestTally(t *testing.T) {
 	}
 	if c, b := q("POST", "/itc-link/push", own(), jv); c != 200 || string(b) != jv {
 		t.Fatal(c)
+	}
+}
+
+func TestFingerprint(t *testing.T) {
+	b := append([]byte("MZ"), make([]byte, 2<<20)...)
+	h := sha256.Sum256(b)
+	s := hex.EncodeToString(h[:]) + " *Desk.exe"
+	if !matches(b, s) || matches(append(b, 1), s) || matches(b[:len(b)-1], s) || matches(b, "") {
+		t.Fatal("a changed file must not pass")
 	}
 }

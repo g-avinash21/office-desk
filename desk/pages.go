@@ -3,8 +3,11 @@ package main
 import (
 	"bytes"
 	"compress/gzip"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -224,4 +227,40 @@ func updatePages() (n int, err error) {
 		r.Body.Close()
 	}
 	return n, err
+}
+
+const release = "https://github.com/g-avinash21/office-desk/releases/latest/download/"
+
+func fetch(u string, max int64) ([]byte, error) {
+	r, err := (&http.Client{Timeout: 5 * time.Minute}).Get(u)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Body.Close()
+	if r.StatusCode != 200 {
+		return nil, fmt.Errorf("the website answered %d", r.StatusCode)
+	}
+	return io.ReadAll(io.LimitReader(r.Body, max))
+}
+
+// updateSelf: one press on "Update Desk". The file must match the fingerprint published beside it by the GitHub build.
+func updateSelf() error {
+	sum, err := fetch(release+"Desk.exe.sha256", 200)
+	if err != nil {
+		return err
+	}
+	b, err := fetch(release+"Desk.exe", 200<<20)
+	if err != nil {
+		return err
+	}
+	if !matches(b, string(sum)) {
+		return errors.New("the new Desk.exe did not come through whole. The present one stays; try again")
+	}
+	return swapExe(b) // the new one asks this one to close
+}
+
+func matches(b []byte, sum string) bool {
+	h := sha256.Sum256(b)
+	f := strings.Fields(sum)
+	return len(f) > 0 && len(b) > 1<<20 && string(b[:2]) == "MZ" && strings.EqualFold(f[0], hex.EncodeToString(h[:]))
 }

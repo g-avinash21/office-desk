@@ -40,6 +40,7 @@ func num(v string) (n int) {
 
 // listen takes the address. An older Desk or the background "Office Desk Auto" gives way; the old black window has to be closed by hand.
 func listen() net.Listener {
+	closed := false
 	for try := 0; ; try++ {
 		l, err := net.Listen("tcp", addr)
 		if err == nil {
@@ -58,6 +59,14 @@ func listen() net.Listener {
 				continue
 			}
 		}
+		if ok && !closed { // the old .bat launchers, with or without a window
+			closed, try = true, 0
+			oldDesks("stop")
+		}
+		if closed && try < 16 {
+			time.Sleep(500 * time.Millisecond)
+			continue
+		}
 		m := "Another program is using the address Desk needs (" + addr + ").\n\nClose it, then press OK."
 		if ok {
 			m = "The old Office Desk window (black) is still open.\n\nClose it, then press OK."
@@ -65,7 +74,7 @@ func listen() net.Listener {
 		if !askRetry(m) {
 			os.Exit(1)
 		}
-		try = 0
+		try, closed = 0, false
 	}
 }
 
@@ -73,6 +82,9 @@ func main() {
 	background := false
 	for _, a := range os.Args[1:] {
 		background = background || a == "--background"
+	}
+	if me, err := os.Executable(); err == nil {
+		os.Remove(me + ".old")
 	}
 	l := listen()
 	if l == nil {
