@@ -10,8 +10,19 @@ echo  Office Desk Auto - connects Office Desk (the HTML file) to TallyPrime on t
 echo  One file, nothing to install (the bridge is built into this .bat). Concept by Avinash G.
 echo.
 if /i "%~1"=="doctor" goto doctor
-if /i "%~1"=="install" goto install
 if /i "%~1"=="uninstall" goto uninstall
+set "DEST=%LOCALAPPDATA%\Office Desk"
+if /i "%~1"=="install" goto install
+rem ---- Once only: offer to make it permanent ----
+if exist "%DEST%\bridge.ps1" goto run
+echo  Make Office Desk permanent on this PC?
+echo    Y = it starts by itself with Windows, hidden: no black window, no .bat to click, no question from Chrome.
+echo        You get an "Office Desk" icon on the Desktop. To remove it later: "Remove Office Desk.bat" in the same folder.
+echo    N = run it only now, in this window, as before.
+choice /c YN /n /m "  Press Y or N: "
+if errorlevel 2 goto run
+goto install
+:run
 
 rem ---- 1. TallyPrime: start it if it is not running ----
 tasklist /fi "imagename eq tally.exe" | find /i "tally.exe" >nul
@@ -56,17 +67,49 @@ pause
 goto :eof
 
 :install
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Startup')+'\Office Desk Auto.lnk'); $s.TargetPath='%~f0'; $s.WorkingDirectory='%~dp0'; $s.WindowStyle=7; $s.Save()"
-echo  Added to Windows startup: the bridge now starts minimised when you log in.
-pause
+set "SELF=%~f0"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ODDO='install'; $t=[IO.File]::ReadAllText('%~f0'); $a=$t.LastIndexOf('#'+'##SETUP###'); $b=$t.LastIndexOf('#'+'##BRIDGE###'); iex $t.Substring($a,$b-$a)"
+if errorlevel 1 pause
+timeout /t 10 >nul
 goto :eof
 
 :uninstall
-del "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Office Desk Auto.lnk" 2>nul
-del "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Tally Desk Auto.lnk" 2>nul
-echo  Removed from Windows startup.
+set "SELF=%~f0"
+set "DEST=%LOCALAPPDATA%\Office Desk"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ODDO='remove'; $t=[IO.File]::ReadAllText('%~f0'); $a=$t.LastIndexOf('#'+'##SETUP###'); $b=$t.LastIndexOf('#'+'##BRIDGE###'); iex $t.Substring($a,$b-$a)"
 pause
 goto :eof
+
+###SETUP###
+# Permanent install for this Windows user only: files in %LOCALAPPDATA%\Office Desk, a start-up shortcut and a Desktop icon. No administrator needed.
+$dest = $env:DEST; $port = $env:BPORT; $here = Split-Path -Parent $env:SELF
+$startLnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Office Desk Auto.lnk'; $deskUrl = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk.url'
+if ($ODDO -eq 'remove') {
+  try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 4 -Method Post "http://127.0.0.1:$port/api/quit" | Out-Null } catch {}
+  foreach ($f in @($startLnk, $deskUrl, (Join-Path $dest 'bridge.ps1'), (Join-Path $dest 'start.ps1'))) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
+  Write-Host '  Removed: Office Desk no longer starts with Windows.' }
+else {
+  [void](New-Item -ItemType Directory -Force -Path $dest); $html = Join-Path $dest 'Office_Desk.html'
+  $src = @((Join-Path $here 'Office_Desk.html'), (Join-Path (Split-Path -Parent $here) 'Office_Desk.html')) | Where-Object { Test-Path -LiteralPath $_ } | Sort-Object { - (Get-Item -LiteralPath $_).LastWriteTime.Ticks } | Select-Object -First 1
+  if ($src -and ($src -ne $html)) { Copy-Item -LiteralPath $src $html -Force }
+  if (-not (Test-Path -LiteralPath $html)) { try { [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest -UseBasicParsing -TimeoutSec 90 -Uri 'https://g-avinash21.github.io/office-desk/Office_Desk.html' -OutFile $html } catch {} }
+  if (-not (Test-Path -LiteralPath $html)) { Write-Host '  Office_Desk.html was not found and could not be downloaded. Nothing was changed.' -ForegroundColor Yellow; exit 1 }
+  $bom = New-Object Text.UTF8Encoding $true
+  [IO.File]::WriteAllText((Join-Path $dest 'bridge.ps1'), $t.Substring($b), $bom)
+  if ($env:SELF -ne (Join-Path $dest 'Office Desk Auto.bat')) { Copy-Item -LiteralPath $env:SELF (Join-Path $dest 'Office Desk Auto.bat') -Force }
+  $start = @'
+param([string]$open = '')
+$env:BPORT = 'ODBPORT'; $env:TPORT = 'ODTPORT'; $env:ODHTML = Join-Path $PSScriptRoot 'Office_Desk.html'; $env:ODOPEN = $open; $env:ODFRESH = '1'
+while ($true) { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'bridge.ps1'); if ($LASTEXITCODE -eq 5) { exit }; $env:ODOPEN = if ($LASTEXITCODE -eq 1) { $open } else { '' }; Start-Sleep -Seconds 3 }
+'@
+  $sp = Join-Path $dest 'start.ps1'; [IO.File]::WriteAllText($sp, $start.Replace('ODBPORT', $port).Replace('ODTPORT', $env:TPORT), $bom)
+  $arg = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $sp + '"'
+  $s = (New-Object -ComObject WScript.Shell).CreateShortcut($startLnk); $s.TargetPath = 'powershell.exe'; $s.Arguments = $arg; $s.WorkingDirectory = $dest; $s.WindowStyle = 7; $s.Save()
+  [IO.File]::WriteAllText($deskUrl, "[InternetShortcut]`r`nURL=http://127.0.0.1:$port/`r`n")
+  [IO.File]::WriteAllText((Join-Path $dest 'Remove Office Desk.bat'), "@call `"%~dp0Office Desk Auto.bat`" uninstall`r`n")
+  Start-Process powershell.exe -WindowStyle Hidden -ArgumentList ($arg + ' -open 1')
+  Write-Host ''; Write-Host '  Done. Office Desk opens in a few seconds. From now on use the "Office Desk" icon on the Desktop.' -ForegroundColor Green
+  Write-Host '  If another black Office Desk window is open, close it now.' -ForegroundColor Yellow }
 
 ###BRIDGE###
 # Office Desk local bridge - Concept by Avinash G
@@ -126,6 +169,7 @@ try { $listener.Start() } catch {
   Start-Sleep -Seconds 15; exit 1 }
 Write-Host "Office Desk bridge running on http://127.0.0.1:$Port  ->  TallyPrime $tally   (Ctrl+C to stop)" -ForegroundColor Green
 if ($env:ODOPEN) { Write-Host "Office Desk opens at $base/  (bookmark this address; it works while this window is open)" -ForegroundColor Green; try { Open-Desk } catch { Write-Host "Open $base/ in Chrome." -ForegroundColor Yellow } }
+$looked = [DateTime]::MinValue; $quit = $false
 while ($listener.IsListening) {
   $ctx = $listener.GetContext(); $req = $ctx.Request; $res = $ctx.Response
   # Only this file (Origin: null) or localhost pages may use the bridge: websites cannot write to your Tally
@@ -152,6 +196,8 @@ while ($listener.IsListening) {
     elseif (($path -eq '/' -or $path -eq '/index.html' -or $path -eq '/Office_Desk.html') -and $req.HttpMethod -eq 'GET') {
       if ($Page -and (Test-Path -LiteralPath $Page)) { $raw = [IO.File]::ReadAllBytes($Page); $ctype = 'text/html; charset=utf-8'; $res.Headers.Add('Cache-Control', 'no-cache') }
       else { $code = 404; $ctype = 'text/html; charset=utf-8'; $out = 'Office_Desk.html was not found next to Office Desk Auto.bat.' } }
+    elseif ($path -eq '/api/token' -and $req.HttpMethod -eq 'POST') { if ($origin -eq 'https://g-avinash21.github.io') { $token = [Guid]::NewGuid().ToString('N'); $out = '{"t":"' + $token + '"}' } else { $code = 403; $out = '{"error":"not allowed"}' } }
+    elseif ($path -eq '/api/quit' -and $req.HttpMethod -eq 'POST') { if ($origin) { $code = 403; $out = '{"error":"not allowed"}' } else { $out = '{"ok":true}'; $quit = $true } } # only a program on this PC, never a page
     elseif ($path -eq '/move' -and $req.HttpMethod -eq 'GET') { $out = $takePage; $ctype = 'text/html; charset=utf-8' }
     elseif ($path -eq '/api/moved' -and $req.HttpMethod -eq 'POST') {
       # only the page this window opened knows the one-time word: no website can put settings into Office Desk
@@ -173,4 +219,11 @@ while ($listener.IsListening) {
   $res.StatusCode = $code; $res.ContentType = $ctype; $res.ContentLength64 = $buf.Length
   # the page may have given up (timeout / closed tab): never let that stop the bridge
   try { $res.OutputStream.Write($buf, 0, $buf.Length); $res.Close() } catch { try { $res.Abort() } catch {} }
+  if ($quit) { $listener.Stop(); exit 5 }
+  # installed copy: after giving the page, look (at most every 4 hours) for a newer version; the next opening shows it
+  if ($env:ODFRESH -and $raw -and ((Get-Date) - $looked).TotalHours -ge 4) { $looked = Get-Date
+    try { [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $site = 'https://g-avinash21.github.io/office-desk/'; $vf = Join-Path (Split-Path -Parent $Page) 'version.txt'
+      $new = ([string](Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -Uri ($site + 'VERSION.txt')).Content).Trim(); $old = if (Test-Path -LiteralPath $vf) { [IO.File]::ReadAllText($vf).Trim() } else { '' }
+      if ($new -and $new -ne $old) { $tmp = $Page + '.new'; Invoke-WebRequest -UseBasicParsing -TimeoutSec 40 -Uri ($site + 'Office_Desk.html') -OutFile $tmp
+        if ((Get-Item -LiteralPath $tmp).Length -gt 1000000 -and [IO.File]::ReadAllText($tmp).Contains('Concept by Avinash G')) { Move-Item -LiteralPath $tmp $Page -Force; [IO.File]::WriteAllText($vf, $new) } else { Remove-Item -LiteralPath $tmp -Force } } } catch {} }
 }

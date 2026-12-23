@@ -5014,7 +5014,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.23 · Updated on 23-12-2026 18:23 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.23 · Updated on 23-12-2026 19:26 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -5337,7 +5337,7 @@ async function connectTally(silent = false) {
   try {
     const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>AllLedgers</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="AllLedgers"><TYPE>Ledger</TYPE><FETCH>NAME,PARENT,CLOSINGBALANCE,PARTYGSTIN,OPENINGBALANCE</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
     const text = await sendTallyXml(xml);
-    const doc = new DOMParser().parseFromString(text, 'text/xml');
+    const doc = new DOMParser().parseFromString(String(text).replace(/&#(?:[0-8]|1[0-9]|2[0-9]|3[01]);|[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ''), 'text/xml'); // Tally marks "Primary" with a hidden character that no reader accepts: with it the list stopped at the first ledger
     const comp = doc.querySelector('SVCURRENTCOMPANY')?.textContent || 'TallyPrime Active Co.';
     const nodes = Array.from(doc.querySelectorAll('LEDGER'));
     if (nodes.length > 0) {
@@ -18476,6 +18476,8 @@ async function p2ReadTally() {
   P2.led = { all: L, byName: Object.fromEntries(L.map(l => [l.n.toLowerCase(), l])), byG, byVch: (P2.led && P2.led.byVch) || {} };
 }
 const p2Head = l => { const s = (l.h + ' ' + l.n).toLowerCase(); return /cess/.test(s) ? 'ce' : /integrated|igst/.test(s) ? 'ig' : /central|cgst/.test(s) ? 'cg' : /state|sgst|utgst/.test(s) ? 'sg' : ''; };
+// progress while Tally is read, without drawing the whole page again each time
+function p2Tick(pc) { try { const m = document.querySelector('#p2uMain .p2u-live'); if (m) m.textContent = P2.msg || ''; document.querySelectorAll('.p2u-stat small').forEach(x => { if (/^reading Tally/.test(x.textContent)) x.textContent = pc === '' ? 'reading Tally… almost done' : `reading Tally… ${pc}%`; }); } catch (e) {} }
 async function p2ReadBooks() { // purchase bills in Tally from the first invoice month to two months after the last (bills are often entered late)
   const ds = P2.inv.map(o => o.d).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d || '')).sort(), today = spIso(new Date());
   if (!ds.length) { const M = p2Mon(p2Period()); if (!M) throw new Error('the bill dates could not be read from the file, so the months to read in Tally are not known'); ds.push(spIso(M)); } // never skipped in silence: an unread Tally made every bill look new
@@ -18497,8 +18499,33 @@ async function p2ReadBooks() { // purchase bills in Tally from the first invoice
   const weeks = async (a, z, fast) => { let w = a; while (w <= z) { const we = ixAddDays(w, 6) < z ? ixAddDays(w, 6) : z;
       P2.msg = `Checking ${co} for bills already entered: ${tdD(w)} to ${tdD(we)}…`; p2Render();
       take(fast ? await slim(w, we, 60000) : await full(w, we)); w = ixAddDays(we, 1); await new Promise(r => setTimeout(r, 400)); } };
+  // Quick way (Dec 2026): the flat report also used by the GST Abstract (method of tally-database-loader, MIT), a week at a
+  // time WITH the ledger lines: on real books a week took 0.1 to 2 seconds. It is believed only when it is complete: every
+  // voucher adds up to nil and the purchase ledgers in it add up to Tally's own Purchase Accounts total. Otherwise the old way is used.
+  const s0 = s, alt = typeof tdfAlt === 'function' ? await (TDF_C.at = 0, tdfAlt()) : '', memo = alt ? `p2books|${alt}|${TDK.port || ''}|${s0}|${end}` : '';
+  P2.readBy = ''; P2.readT0 = Date.now(); let done = false;
+  if (typeof tdfXml === 'function' && P2.quickOff !== co) { try {
+    const kept = memo && typeof odcGet === 'function' ? await odcGet(memo) : null; // nothing changed in Tally since (its own change counter): the same bills
+    if (kept && kept.x && Array.isArray(kept.x)) { V.push(...kept.x.map(v => ({ ...v }))); done = true; P2.readBy = 'kept'; }
+    else { const P = tdfPlan('Date,VoucherNumber,Reference,ReferenceDate,VoucherTypeName,PartyLedgerName,PartyGSTIN,IsCancelled,IsOptional,IsPostDated,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount'), all = Math.max(1, ixDays(s0, end));
+      for (const more of [TDF_PUR, '']) { V.length = 0; let w = s0; // second round only when the totals do not agree: a purchase ledger used in a payment or sales voucher
+      while (w <= end) { const we = ixAddDays(w, 6) < end ? ixAddDays(w, 6) : end; P2.msg = `Reading ${co}: ${tdD(w)} to ${tdD(we)}…`; p2Tick(Math.round(ixDays(s0, w) / all * 100));
+        const t = String(await sendTallyXml(tdfXml(P, w, we, more)) || ''); if (/<LINEERROR>|Unknown (Function|Method|Field|Collection)|Error in TDL/i.test(t)) throw new Error('quick: refused');
+        const rows = tdfParse(t, P), bad = tdfSane(rows, P, w, we); if (bad) throw new Error('quick: ' + bad);
+        rows.forEach(q => { const f = q.f; if (f.ISCANCELLED === 'Yes' || f.ISOPTIONAL === 'Yes') return; const party = f.PARTYLEDGERNAME || '', ents = q.ents.map(e => ({ l: e['ALLLEDGERENTRIES.LEDGERNAME'] || '', a: parseFloat(String(e['ALLLEDGERENTRIES.AMOUNT'] || '0').replace(/,/g, '')) || 0 })).filter(e => e.l);
+          const pa = Math.abs(tdR2(ents.filter(e => e.l === party).reduce((x, e) => x + e.a, 0))) || ents.reduce((m, e) => Math.max(m, Math.abs(e.a)), 0);
+          V.push({ vt: f.VOUCHERTYPENAME || '', no: f.REFERENCE || f.VOUCHERNUMBER || '', vno: f.VOUCHERNUMBER || '', d: tdIso(f.REFERENCEDATE || f.DATE), vd: tdIso(f.DATE), party, pg: (f.PARTYGSTIN || '').toUpperCase(), ents, amt: tdR2(pa), pd: f.ISPOSTDATED === 'Yes' }); });
+        w = ixAddDays(we, 1); }
+      // proof: Tally's own total of the purchase ledgers for the same dates
+      const LQ = P2.led.byName, got = tdR2(V.filter(v => !v.pd).reduce((x, v) => x + v.ents.reduce((y, e) => y + ((LQ[e.l.toLowerCase()] || {}).pur ? e.a : 0), 0), 0));
+      const g = String(await sendTallyXml(`<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>Group Summary</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${s0.replace(/-/g, '')}</SVFROMDATE><SVTODATE>${end.replace(/-/g, '')}</SVTODATE><GROUPNAME>Purchase Accounts</GROUPNAME></STATICVARIABLES></DESC></BODY></ENVELOPE>`) || '');
+      const own = tdR2(gaParseGS(g).reduce((x, l) => x + l.v, 0)); P2.proof = { got: Math.abs(got), own: Math.abs(own) };
+      if (more && Math.abs(Math.abs(got) - Math.abs(own)) > 1) continue;
+      if (Math.abs(Math.abs(got) - Math.abs(own)) > 1) throw new Error(`quick: purchases read ₹${fmt(Math.abs(got))}, Tally's total ₹${fmt(Math.abs(own))}`);
+      done = true; P2.readBy = 'quick'; if (memo && V.length) { TDF_C.at = 0; if (await tdfAlt() === alt) odcPut(memo, V); } break; } } }
+    catch (e) { V.length = 0; done = false; if (/not connected|not answering|did not answer|failed to fetch|abort/i.test(e.message)) throw e; P2.quickOff = co; P2.quickWhy = e.message; console.warn('2B check, quick read:', e.message); } }
   let fastOk = P2.fastBooks !== false;
-  while (s <= end) { const y = +s.slice(0, 4), m = +s.slice(5, 7), last0 = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10), to = last0 < end ? last0 : end;
+  while (!done && s <= end) { const y = +s.slice(0, 4), m = +s.slice(5, 7), last0 = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10), to = last0 < end ? last0 : end;
     P2.msg = `Checking ${co} for bills already entered: ${tdD(s)} to ${tdD(to)}…`; p2Render();
     if (fastOk) { try { const doc = await slim(s, to, 30000); if (doc.querySelectorAll('VOUCHER').length) take(doc); else await weeks(s, to, false); }
       catch (e) { if (e.message === 'filter') { fastOk = false; P2.fastBooks = false; await weeks(s, to, false); }
@@ -18519,7 +18546,7 @@ async function p2ReadBooks() { // purchase bills in Tally from the first invoice
     const k = (/debit\s*note/i.test(v.vt) ? 'D' : '') + (inter ? 'I' : 'L') + r; cnt(lr.all, k, pe[0].l); if (gst) cnt(lr.party, gst + '|' + k, pe[0].l);
     te.forEach(e => cnt(lr.tax, p2Head(LB[e.l.toLowerCase()]) + '|' + r, e.l)); });
   // Tally sent no purchase bill at all: is that true? The purchase ledgers' own total decides. An unread Tally is never taken as an empty one.
-  if (!bills.length) { P2.msg = `Tally sent no purchase bill: checking the purchase ledgers of ${co}…`; p2Render(); let tot = 0;
+  if (P2.readBy !== 'quick' && P2.readBy !== 'kept' && !bills.length) { P2.msg = `Tally sent no purchase bill: checking the purchase ledgers of ${co}…`; p2Render(); let tot = 0;
     try { const x = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>Group Summary</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${(ds[0].slice(0, 8) + '01').replace(/-/g, '')}</SVFROMDATE><SVTODATE>${end.replace(/-/g, '')}</SVTODATE><GROUPNAME>Purchase Accounts</GROUPNAME></STATICVARIABLES></DESC></BODY></ENVELOPE>`; tot = gaParseGS(await sendTallyXml(x)).reduce((t, l) => t + Math.abs(l.v), 0); }
     catch (e) { throw new Error('Tally sent no purchase bill and did not answer the second question'); }
     if (tot > 1) throw new Error(`Tally shows purchases of ₹${fmt(tot)} from ${tdD(ds[0].slice(0, 8) + '01')} to ${tdD(end)} but sent no bill`); }
@@ -18528,15 +18555,21 @@ async function p2ReadBooks() { // purchase bills in Tally from the first invoice
 async function p2VchGstins() {
   const L = P2.led, need = () => [...new Set(P2.inv.map(o => o.g))].filter(g => !(L.byG[g] || []).length && !L.byVch[g]);
   (P2.hist ? P2.hist.bills : []).forEach(v => { if (v.pg && v.party && !L.byVch[v.pg] && L.byName[v.party.toLowerCase()] && !L.byName[v.party.toLowerCase()].debt) L.byVch[v.pg] = v.party; });
-  if (!need().length) return; const F = tdFyR(), today = spIso(new Date()), end = F.e < today ? F.e : today, ds = P2.inv.map(o => o.d).sort();
+  if (!need().length) return;
+  // suppliers looked for earlier and not found: not looked for again until something changes in Tally
+  const alt = typeof tdfAlt === 'function' ? await tdfAlt() : '', memo = alt ? `p2gst|${alt}|${TDK.port || ''}` : '', was = memo && typeof odcGet === 'function' ? await odcGet(memo) : null, none = new Set((was && was.x && was.x.none) || []);
+  if (was && was.x) { Object.entries(was.x.by || {}).forEach(([g, n]) => { if (!L.byVch[g] && L.byName[String(n).toLowerCase()]) L.byVch[g] = n; }); if (need().every(g => none.has(g))) return; }
+  let whole = true; const F = tdFyR(), today = spIso(new Date()), end = F.e < today ? F.e : today, ds = P2.inv.map(o => o.d).sort();
   let e = ds.length && ds[ds.length - 1] < end ? ds[ds.length - 1] : end; const t0 = Date.now();
   for (let i = 0; i < 15 && need().length && Date.now() - t0 < 120000; i++) { // newest month first, back to the start of last year at most
-    const s = e.slice(0, 8) + '01'; P2.msg = `Finding the Tally ledger of ${need().length} supplier(s) from the GSTIN on earlier bills: ${tdD(s)} to ${tdD(e)}…`; p2Render();
+    const s = e.slice(0, 8) + '01'; P2.msg = `Finding the Tally ledger of ${need().length} supplier(s) from the GSTIN on earlier bills: ${tdD(s)} to ${tdD(e)}…`; p2Tick('');
     try { const d = await Promise.race([tdCollection('Voucher', 'PartyLedgerName,PartyGSTIN', s, e), new Promise((_, j) => setTimeout(() => j(new Error('slow')), 45000))]);
       d.querySelectorAll('VOUCHER').forEach(v => { const g = (v.querySelector('PARTYGSTIN')?.textContent || '').trim().toUpperCase(), n = (v.querySelector('PARTYLEDGERNAME')?.textContent || '').trim(), l = n && L.byName[n.toLowerCase()];
-        if (g && l && !l.debt && !L.byVch[g]) L.byVch[g] = l.n; }); } catch (err) { break; }
+        if (g && l && !l.debt && !L.byVch[g]) L.byVch[g] = l.n; }); } catch (err) { whole = false; break; }
     const pm = new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, 0)); e = pm.toISOString().slice(0, 10); if (e < ixAddDays(F.s, -366)) break;
-    await new Promise(r => setTimeout(r, 250)); }
+    await new Promise(r => setTimeout(r, 60)); }
+  if (Date.now() - t0 >= 120000) whole = false;
+  if (memo && whole && typeof odcPut === 'function') odcPut(memo, { by: { ...L.byVch }, none: [...new Set([...none, ...need()])] });
 }
 const p2Top = m => m ? Object.entries(m).sort((a, b) => b[1] - a[1])[0][0] : '';
 
@@ -18600,8 +18633,8 @@ async function p2Check(force) {
   const co0 = TDK.company || state.company || ''; if (P2.dCo !== co0) { P2.dGst = {}; P2.dHead = {}; P2.dVal = {}; P2.dCo = co0; } // GST read for another company's vouchers is never reused (21 Dec 2026)
   P2.busy = true; P2.err = ''; P2.msg = 'Reading ledgers from Tally…'; p2Render();
   try { await p2ReadTally(); await p2ReadBooks(); await p2VchGstins(); try { await p2DeferGst(); } catch (e) {} if (p2Key() !== key) { P2.checked = ''; P2.msg = 'New bills were loaded during the check: checking again…'; setTimeout(() => p2Check(true), 500); return; } P2.checked = key; p2MarkBooks();
-    const n = P2.inv.filter(o => o.st === 'tally').length; P2.msg = `Checked ${TDK.company || state.company || 'Tally'}: ${n} invoice(s) already entered, ${P2.inv.filter(o => o.tick).length} ready to push.`; }
-  catch (e) { P2.err = 'Could not check Tally for bills already entered (' + e.message + '). Nothing will be pushed until this check works. Keep Tally open and free, then load the file again to retry.'; P2.checked = ''; }
+    const n = P2.inv.filter(o => o.st === 'tally').length; P2.msg = `Checked ${TDK.company || state.company || 'Tally'}: ${n} invoice(s) already entered, ${P2.inv.filter(o => o.tick).length} ready to push.${P2.readBy === 'kept' ? ' Nothing changed in Tally since the last check.' : P2.readBy === 'quick' ? ` Read in ${Math.max(1, Math.round((Date.now() - P2.readT0) / 1000))} s; purchases tally with Tally's own total ₹${fmt(P2.proof.own)}.` : ''}`; }
+  catch (e) { P2.quickOff = ''; P2.err = 'Could not check Tally for bills already entered (' + e.message + '). Nothing will be pushed until this check works. Keep Tally open and free, then load the file again to retry.'; P2.checked = ''; }
   finally { P2.busy = false; p2Render(); }
 }
 // GST of the bills dated into a later month (Dec 2026): one small read per such date, purchase vouchers only, with their
@@ -18611,7 +18644,7 @@ async function p2DeferGst() { P2.dGst = P2.dGst || {}; P2.dVal = P2.dVal || {}; 
   // the month's own bills that are not in the 2B are read too (Dec 2026): without their GST lines a fully exempt bill (rice, milk, vegetables) looked like a supplier who had not filed
   const mBeg = spIso(M), in2 = new Set(); P2.inv.forEach(o => { if (o.src === '2A') return; in2.add(o.g + '|' + p2Loose(o.no)); in2.add(o.g + '|' + p2Fy(o.no)); });
   const miss = v => v.vd >= mBeg && v.vd <= mEnd && ![v.no, v.vno].some(n => n && (in2.has(v.gst + '|' + p2Loose(n)) || in2.has(v.gst + '|' + p2Fy(n)))), t0 = Date.now(), seenH = new Set();
-  const ds = [...new Set(P2.hist.bills.filter(v => /purchase/i.test(v.vt || '') && v.gst && ((v.vd > mEnd && v.d && v.d <= mEnd) || miss(v)) && !((v.vno + '|' + v.vd) in P2.dGst && (v.amt || (v.vno + '|' + v.vd) in (P2.dVal || {})))).map(v => v.vd))].sort().slice(0, 45); if (!ds.length) return;
+  const ds = [...new Set(P2.hist.bills.filter(v => /purchase/i.test(v.vt || '') && v.gst && ((v.vd > mEnd && v.d && v.d <= mEnd) || miss(v)) && !(v.ents && v.ents.length) && !((v.vno + '|' + v.vd) in P2.dGst && (v.amt || (v.vno + '|' + v.vd) in (P2.dVal || {})))).map(v => v.vd))].sort().slice(0, 45); if (!ds.length) return;
   const M3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], TD = iso => { const [y, m, d] = iso.split('-'); return `${+d}-${M3[+m - 1]}-${y}`; };
   for (const d of ds) { if (Date.now() - t0 > 120000) break; /* never keeps Tally busy for long: what is not read stays "not known" */ P2.msg = `Reading the GST of bills entered on ${tdD(d)}…`; p2Render();
     const xml = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDDefGst</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="TDDefGst" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>Date,VoucherNumber,VoucherTypeName,AllLedgerEntries.LedgerName,AllLedgerEntries.Amount,LedgerEntries.LedgerName,LedgerEntries.Amount</FETCH><FILTER>TDDefGstIn</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="TDDefGstIn">$Date = $$Date:"${TD(d)}" AND $$IsPurchase:$VoucherTypeName</SYSTEM></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
@@ -18625,7 +18658,9 @@ async function p2DeferGst() { P2.dGst = P2.dGst || {}; P2.dVal = P2.dVal || {}; 
     await new Promise(r => setTimeout(r, 400)); } }
 // a purchase bill whose ledger lines were read and carry no GST at all: exempt or nil-rated. It is never in the 2B's ITC, so nobody is asked about it
 const p2IsRet = v => /debit\s*note|purchase\s*return|rejections?\s*out/i.test((v && v.vt) || ''), p2KindOk = (v, o) => p2IsRet(v) === (o.kind === 'CN'); // a purchase return in Tally is the supplier's credit note, never his invoice
-const p2NoGst = v => { const h = v && P2.dHead && P2.dHead[(v.vno || '') + '|' + v.vd + '|' + String(v.vt || '').toLowerCase()]; return !!(h && h.n && !(h.ig || h.cg || h.sg || h.ce)); };
+const p2Heads = ents => { const LB = (P2.led && P2.led.byName) || {}, H = { ig: 0, cg: 0, sg: 0, ce: 0, tx: 0, n: (ents || []).length };
+  (ents || []).forEach(e => { const n = e.l.toLowerCase(), l = LB[n], nm = /pur|sale|expense|charges|rcm|reverse/.test(n) ? '' : /igst|integrated/.test(n) ? 'ig' : /cgst|central/.test(n) ? 'cg' : /sgst|utgst|state tax/.test(n) ? 'sg' : '', k = (l && l.duty && p2Head(l)) || nm; if (k) H[k] = tdR2(H[k] + Math.abs(e.a)); else if (l && l.pur) H.tx = tdR2(H.tx + Math.abs(e.a)); }); return H; };
+const p2NoGst = v => { const h = v && v.ents && v.ents.length ? p2Heads(v.ents) : v && P2.dHead && P2.dHead[(v.vno || '') + '|' + v.vd + '|' + String(v.vt || '').toLowerCase()]; return !!(h && h.n && !(h.ig || h.cg || h.sg || h.ce)); };
 function p2MarkBooks() {
   const B0 = (P2.hist && P2.hist.bills) || [], isRet = p2IsRet, maps = [false, true].map(ret => { const byNo = {}, byAmt = [], B = B0.filter(v => isRet(v) === ret);
   B.forEach(v => { if (v.gst) { byNo[v.gst + '|' + p2Loose(v.no)] = v; if (v.vno) byNo[v.gst + '|' + p2Loose(v.vno)] = byNo[v.gst + '|' + p2Loose(v.vno)] || v; }
@@ -18751,7 +18786,9 @@ function tdfPlan(fetch) { // null when a field is asked for that this report doe
   for (const f of F) { if (TDF_V[f]) V.push(f); else if (TDF_E[f]) E.push(f); else return null; }
   if (!V.includes('DATE')) V.unshift('DATE'); return { V, E };
 }
-function tdfXml(P, from, to) {
+// leaves sales, receipts, payments, contras and credit notes in Tally: only what can be a purchase bill comes over (on real books a week fell from 4.6 s to 0.1 s)
+const TDF_PUR = ' AND NOT ($$IsSales:$VoucherTypeName OR $$IsReceipt:$VoucherTypeName OR $$IsPayment:$VoucherTypeName OR $$IsContra:$VoucherTypeName OR $$IsCreditNote:$VoucherTypeName)';
+function tdfXml(P, from, to, more) {
   const vf = P.V.map((f, i) => `<FIELD NAME="TDFv${i}"><SET>${escXml(tdfExpr(TDF_V[f][0], TDF_V[f][1]))}</SET><XMLTAG>V${String(i).padStart(2, '0')}</XMLTAG></FIELD>`).join('');
   const ef = P.E.map((f, i) => `<FIELD NAME="TDFe${i}"><SET>${escXml(tdfExpr(TDF_E[f][0], TDF_E[f][1]))}</SET><XMLTAG>E${String(i).padStart(2, '0')}</XMLTAG></FIELD>`).join('');
   const fetch = [...new Set(P.V.map(f => TDF_V[f][1]).concat(P.E.length ? ['AllLedgerEntries'] : []))].join(',');
@@ -18761,7 +18798,7 @@ function tdfXml(P, from, to) {
     + `<LINE NAME="TDFlatL1"><FIELDS>TDFvs,${P.V.map((_, i) => 'TDFv' + i).join(',')}</FIELDS>${P.E.length ? '<EXPLODE>TDFlatP2</EXPLODE>' : ''}</LINE>`
     + (P.E.length ? `<PART NAME="TDFlatP2"><LINES>TDFlatL2</LINES><REPEAT>TDFlatL2 : AllLedgerEntries</REPEAT><SCROLLED>Vertical</SCROLLED></PART><LINE NAME="TDFlatL2"><FIELDS>${P.E.map((_, i) => 'TDFe' + i).join(',')}</FIELDS></LINE>` : '')
     + `<FIELD NAME="TDFvs"><SET>"1"</SET><XMLTAG>VS</XMLTAG></FIELD>${vf}${ef}`
-    + `<COLLECTION NAME="TDFlatC"><TYPE>Voucher</TYPE><FETCH>${fetch}</FETCH>${tdDateFilter('TDFlatIn', from, to)[0]}</COLLECTION>${tdDateFilter('TDFlatIn', from, to)[1]}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+    + `<COLLECTION NAME="TDFlatC"><TYPE>Voucher</TYPE><FETCH>${fetch}</FETCH>${tdDateFilter('TDFlatIn', from, to)[0]}</COLLECTION>${tdDateFilter('TDFlatIn', from, to)[1].split('</SYSTEM>').join((more || '') + '</SYSTEM>')}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
 }
 const tdfUn = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#\d+;/g, '').replace(/&amp;/g, '&').replace(/ñ/g, '').trim();
 function tdfParse(text, P) { // flat rows → the same VOUCHER document the old way gives
@@ -20109,7 +20146,7 @@ async function gaGstFromLedgers(B, months, y0, keepRates) {
 //  Exempt / unregistered bills the client gives are entered as usual and never listed (no supplier GSTIN).
 const P2W = { srcOf: {}, extra: [], claimNow: [], follow: [] };
 const p2Mon = per => { const m = String(per || '').match(/^(\d{2})(\d{4})$/); return m ? new Date(+m[2], +m[1] - 1, 1) : null; };
-const p2MonTxt = d => d ? d.toLocaleString('en-GB', { month: 'short', year: 'numeric' }) : '';
+const p2MonMemo = {}, p2MonTxt = d => { if (!d) return ''; const k = d.getFullYear() * 12 + d.getMonth(); return p2MonMemo[k] || (p2MonMemo[k] = d.toLocaleString('en-GB', { month: 'short', year: 'numeric' })); }; // the browser's own date label is slow: worked out once per month, it was 12 of 41 seconds of a 2B check
 const p2Fy = x => p2Loose(String(x || '').replace(/[\/-]?\s*(fy)?\s*\d{2}(\d{2})?\s*-\s*\d{2}(\d{2})?\s*$/i, ''));
 function p2Period() { // return month: from the 2B / 2A file, else the month most invoices fall in
   if (P2.period) return P2.period; const c = {}; P2.inv.filter(o => o.d).forEach(o => { const k = o.d.slice(5, 7) + o.d.slice(0, 4); c[k] = (c[k] || 0) + 1; });
@@ -20200,7 +20237,7 @@ function p2LetterRows() { const mon = p2Period(), rows = [];
       ((P2.hist && P2.hist.bills) || []).forEach(v => { if (!/purchase/i.test(v.vt || '') || !v.gst || !v.vd || v.vd <= mEnd || !v.d || v.d > mEnd || p2NoGst(v)) return;
         const no = v.no || v.vno; if (!no || inv.has(v.gst + '|' + lo(no)) || invF.has(v.gst + '|' + p2Fy(no))) return;
         const k = v.gst + '|' + grCore(String(no)); if (seen.has(k)) return; seen.add(k);
-        const gt = P2.dGst && P2.dGst[v.vno + '|' + v.vd]; rows.push({ bucket: 'BOOKS_ONLY', ctin: v.gst, tradeName: v.party, rawDocNo: no, docDate: v.d, booksTax: gt || 0, portalTax: 0, diffTax: gt || 0, val: v.amt || (P2.dVal && P2.dVal[v.vno + '|' + v.vd]) || null, taxUnk: !(gt > 0), vchDate: v.vd }); }); } } catch (e) { console.warn('letters: later-dated bills', e); }
+        const hq = v.ents && v.ents.length ? p2Heads(v.ents) : null, gt = hq ? tdR2(hq.ig + hq.cg + hq.sg) : P2.dGst && P2.dGst[v.vno + '|' + v.vd]; rows.push({ bucket: 'BOOKS_ONLY', ctin: v.gst, tradeName: v.party, rawDocNo: no, docDate: v.d, booksTax: gt || 0, portalTax: 0, diffTax: gt || 0, val: v.amt || (P2.dVal && P2.dVal[v.vno + '|' + v.vd]) || null, taxUnk: !(gt > 0), vchDate: v.vd }); }); } } catch (e) { console.warn('letters: later-dated bills', e); }
   ((P2R.out && P2R.out.rows) || []).filter(r => r.bucket === 'BOOKS_ONLY' && r.docType !== 'CN').forEach(r => { const k = (r.ctin || r.tradeName) + '|' + grCore(String(r.rawDocNo || '').split(' / ')[0]);
     if (seen.has(k) || in2A.has(k)) return; seen.add(k); rows.push({ ...r, rawDocNo: String(r.rawDocNo || '').split(' / ')[0], booksTax: +r.booksTax || 0, portalTax: 0, diffTax: Math.abs(+r.booksTax || +r.diffTax || 0), val: r.val != null ? r.val : (r.basis && r.basis.amt) || null, taxUnk: !(+r.booksTax > 0) }); });
   return rows; }
@@ -20539,7 +20576,7 @@ function p2uHtml() {
     if (r.it && (r.it.k === 'ok' || r.it.k === 'blk')) return `<button type="button" class="p2u-b" onclick="p2iDecide('${r.g}','')">Undo ${r.it.k === 'ok' ? 'allowed' : 'blocked'}</button>`;
     if (['notfiled', 'follow'].includes(r.st)) return p2uLetReady() ? `<button type="button" class="p2u-b" onclick="try{LK.sel.p2='${tdH(String(r.g || r.nm || '')).replace(/'/g, '&#39;')}';lkRender('p2')}catch(e){};p2uOpen('p2uLet')">Letter</button>` : `<button type="button" class="p2u-b" disabled title="Letters open after Tally is read completely">Letter</button>`; return ''; };
   const pill = st => { const x = st === 'enter' && !p2uLetReady() ? ['Not checked', ''] : P2U_ST[st] || [st, '']; return `<span class="p2u-pill ${x[1]}"><i></i>${x[0]}</span>`; };
-  const extra = [P2W.claimNow && P2W.claimNow.length ? `${P2W.claimNow.length} bill(s) kept for later are in this 2B: claim their ITC now` : '', !P2.checked ? (!state.live ? 'Tally is not connected: open Tally and Office Desk Auto to check and push' : P2.busy ? tdH(P2.msg || 'Checking Tally for bills already entered…') : P2.err ? `<span style="color:var(--destructive,#dc2626)">${tdH(P2.err)}</span> <button type="button" class="p2u-b" onclick="P2.err='';p2Check(true)">Check again</button>` : `Tally has not been checked yet. <button type="button" class="p2u-b" onclick="p2Check(true)">Check Tally now</button>`) : ''].filter(Boolean);
+  const extra = [P2W.claimNow && P2W.claimNow.length ? `${P2W.claimNow.length} bill(s) kept for later are in this 2B: claim their ITC now` : '', !P2.checked ? (!state.live ? 'Tally is not connected: open Tally and Office Desk Auto to check and push' : P2.busy ? `<span class="p2u-live">${tdH(P2.msg || 'Checking Tally for bills already entered…')}</span>` : P2.err ? `<span style="color:var(--destructive,#dc2626)">${tdH(P2.err)}</span> <button type="button" class="p2u-b" onclick="P2.err='';p2Check(true)">Check again</button>` : `Tally has not been checked yet. <button type="button" class="p2u-b" onclick="p2Check(true)">Check Tally now</button>`) : ''].filter(Boolean);
   return `<div class="p2u-head"><div><h1>GSTR-2B → Tally</h1><p>${tdH(co)} · ${mon} · ${P2.files.map(f => tdH(f.name || f)).join(', ')}</p></div>
       <div class="p2u-tools"><label class="p2u-b">Load file<input type="file" multiple accept=".csv,.txt,.json,.xlsx,.zip" style="display:none" onchange="p2Load(this.files);this.value=''"></label></div></div>
     <div class="p2u-stats">${card('ITC you can claim', money(S.claim), S.no ? `${money(S.all)} in the 2B less ${money(S.no)} no ITC` : 'as per the 2B', 'all')}${!p2uLetReady() ? ['To enter in Tally', 'Supplier not filed', 'Matched'].map(t => card(t, '–', P2.busy ? 'reading Tally…' : 'after Tally is read', 'all')).join('') : `${card('To enter in Tally', S.toEnter, S.toEnter ? `${S.enter} ticked · ${money(S.enterAmt)}` : 'all entered', 'enter')}${card('Supplier not filed', S.nf.length, S.nf.length ? `ITC at risk ${money(S.nfAmt)}${S.late ? ` · ${S.late} more filed late` : ''}` : S.late ? `${S.late} filed late: next 2B` : 'nothing pending', 'todo')}${card('Matched', S.ok, `${S.chk} to check`, 'ok')}`}</div>
@@ -25337,7 +25374,7 @@ function tdSideCounts() { const nav = ix$('tdNav8'); if (!nav || nav.dataset.cnt
   let q = 0; const all = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; boxes().forEach(place); }); };
   document.addEventListener('change', all, true); document.addEventListener('click', () => setTimeout(all, 0), true);
   window.addEventListener('resize', all);
-  const go = () => { all(); new MutationObserver(ms => { if (ms.some(m => !(m.target.classList && m.target.classList.contains('od-slide')))) boxes().forEach(place); })
+  const go = () => { all(); new MutationObserver(ms => { if (ms.some(m => !(m.target.classList && m.target.classList.contains('od-slide')))) all(); /* once per frame, not once per change */ })
     .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'checked', 'style'] }); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
@@ -26559,6 +26596,27 @@ function atShow() { const t = ix$('atType').value, per = t === 'ind' || t === 'h
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 0)) : setTimeout(go, 0); })();
 
 
+// ===== Office Desk on this PC (Dec 2026) =====
+// On the website Chrome guards every connection to a program on the PC and may ask each time. Office Desk Auto serves the same
+// page from the PC itself (http://127.0.0.1:9190/), where nothing is asked. The website offers to go there and takes the saved
+// settings and letter log along, straight to this PC; nothing goes over the internet.
+(() => {
+  if (location.protocol !== 'https:' || document.querySelector('meta[name="od-copy"]')) return; const K = 'od_local_later'; let shown = false;
+  const base = () => ((ix$('bridgeUrl') || {}).value || 'http://127.0.0.1:9190').replace(/\/$/, '');
+  window.odGoLocal = async btn => { if (btn) btn.disabled = true; try {
+      const t = (await (await fetch(base() + '/api/token', { method: 'POST' })).json()).t, o = odStoreDump(); delete o[K];
+      const pack = async x => { const b = new Uint8Array(await new Response(new Blob([JSON.stringify(x)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let q = ''; for (let i = 0; i < b.length; i += 8192) q += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(q).replace(/\+/g, '-').replace(/\//g, '_'); };
+      let z = await pack(o); while (z.length > 1900000) { const big = Object.keys(o).sort((a, b) => o[b].length - o[a].length)[0]; delete o[big]; z = await pack(o); }
+      location.href = `${base()}/move#${t}.${z}`; } catch (e) { location.href = base() + '/'; } };
+  window.odLocalLater = () => { try { localStorage.setItem(K, String(Date.now())); } catch (e) {} const x = ix$('odLocalBar'); if (x) x.remove(); };
+  const look = async () => { if (shown || !state.live) return; shown = true; try { if (Date.now() - (+localStorage.getItem(K) || 0) < 7 * 864e5) return; } catch (e) {}
+    let page = false; try { page = !!(await (await fetch(base() + '/api/ping', { cache: 'no-store' })).json()).page; } catch (e) { return; }
+    const el = document.createElement('div'); el.id = 'odLocalBar'; el.className = 'td-fybar'; const top = document.querySelector('header.topbar'); (top || document.body.firstChild).after(el);
+    el.innerHTML = page ? `<span class="td-fybar-ico">!</span><span><b>Office Desk runs on this PC.</b> Open it there and Chrome never asks to connect to Tally. Your settings and letter log go along.</span><button class="btn sm primary" onclick="odGoLocal(this)">Open it there</button><button class="btn sm" onclick="odLocalLater()">Later</button>`
+      : `<span class="td-fybar-ico">!</span><span><b>Office Desk Auto on this PC is an old version.</b> The new one starts by itself with Windows and Chrome never asks to connect again. Close the black window, then run the new one once.</span><a class="btn sm primary" href="https://g-avinash21.github.io/office-desk/Office_Desk_Auto.zip">Download</a><button class="btn sm" onclick="odLocalLater()">Later</button>`; };
+  setInterval(look, 3000);
+})();
+
 // ===== Dates Tally really follows (22 Dec 2026) =====
 // For lists of vouchers and ledgers TallyPrime follows the period only when it is sent as a typed date
 // (<SVFROMDATE TYPE="Date">1-May-2026</SVFROMDATE>). A plain 20260501 is ignored and Tally answers for whatever period its
@@ -26575,7 +26633,7 @@ function odTypedDates(b) {
     const t = (x.match(/<SVTODATE[^>]*>([^<]*)/) || [])[1], iso = t ? odPerYmd(t) : '', now = spIso(new Date()), y = iso ? +iso.slice(0, 4) - (iso.slice(4) < '0401' ? 1 : 0) : +tdFyR().s.slice(0, 4), D = q => `${+q.slice(8)}-${M[+q.slice(5, 7) - 1]}-${q.slice(0, 4)}`;
     x = x.replace('</STATICVARIABLES>', `<SVFROMDATE TYPE="Date">1-Apr-${y}</SVFROMDATE>${t ? '' : `<SVTODATE TYPE="Date">${D(now)}</SVTODATE>`}</STATICVARIABLES>`); }
   if (!/<SV(FROM|TO)DATE/.test(x)) { // a voucher list with only a date filter: the same two dates as the period, so Tally does not walk through the whole company
-    const f = x.match(/>\$Date &gt;= \$\$Date:"(\d{1,2}-[A-Z][a-z]{2}-\d{4})" AND \$Date &lt;= \$\$Date:"(\d{1,2}-[A-Z][a-z]{2}-\d{4})"<\/SYSTEM>/);
+    const one = x.match(/>\$Date = \$\$Date:"(\d{1,2}-[A-Z][a-z]{2}-\d{4})"(?:<\/SYSTEM>| AND )/), f = one ? [one[0], one[1], one[1]] : x.match(/>\$Date &gt;= \$\$Date:"(\d{1,2}-[A-Z][a-z]{2}-\d{4})" AND \$Date &lt;= \$\$Date:"(\d{1,2}-[A-Z][a-z]{2}-\d{4})"(?:<\/SYSTEM>| AND )/);
     if (f && /<TYPE>\s*Vouchers?\b/.test(x)) x = x.replace('</STATICVARIABLES>', `<SVFROMDATE TYPE="Date">${f[1]}</SVFROMDATE><SVTODATE TYPE="Date">${f[2]}</SVTODATE></STATICVARIABLES>`); }
   return x;
 }

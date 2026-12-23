@@ -16,3 +16,10 @@ test('an invoice is never matched with a purchase return', () => {
   assert.strictEqual(sb.p2KindOk({ vt: 'Debit Note' }, { kind: 'CN' }), true); });
 test('Office Desk Auto serves the page itself, on this computer only', () => {
   assert.ok(bat.includes('$listener.Prefixes.Add("http://127.0.0.1:$Port/")')); assert.ok(bat.includes('"page":true')); assert.ok(!/start "" "%%~?F"/.test(bat)); });
+test('the 2B check asks Tally for its days only, leaves sales behind, and is proved by the purchase total', () => {
+  const f = fn('p2ReadBooks'); assert.ok(f.includes('for (const more of [TDF_PUR')); assert.ok(f.includes('Purchase Accounts')); assert.ok(f.includes('P2.quickOff = co'));
+  const s2 = { ...sb, odPerYmd: x => x, spIso: d => '2026-12-23', tdFyR: () => ({ s: '2026-04-01' }) }; vm.createContext(s2); vm.runInContext(fn('odTypedDates'), s2);
+  const x = '<TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><STATICVARIABLES></STATICVARIABLES><TYPE>Voucher</TYPE><SYSTEM>$Date &gt;= $$Date:"1-Nov-2026" AND $Date &lt;= $$Date:"30-Nov-2026" AND NOT ($$IsSales:$VoucherTypeName)</SYSTEM>';
+  assert.match(s2.odTypedDates(x), /<SVFROMDATE TYPE="Date">1-Nov-2026<\/SVFROMDATE><SVTODATE TYPE="Date">30-Nov-2026/); });
+test('Office Desk Auto: permanent install, and only our own site may ask for a hand-over word', () => {
+  assert.ok(bat.includes('###SETUP###')); assert.ok(bat.includes("$origin -eq 'https://g-avinash21.github.io') { $token")); assert.ok(/api\/quit[^\n]*if \(\$origin\) \{ \$code = 403/.test(bat)); });

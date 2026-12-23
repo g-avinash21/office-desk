@@ -4,6 +4,16 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### 2B check: right answer and much faster; Office Desk Auto becomes permanent
+- Fixed: the 2B check asked Tally for bills without saying the period. Tally then answered for whatever dates its own screen was on: no bills at all, or no answer for a long time. This was the real cause of "Push to Tally" for every bill. Every such request now carries its dates.
+- Faster: the check uses the light report of the GST Abstract (method of tally-database-loader, MIT), leaves sales, receipts and payments in Tally, and reads the GST lines in the same go instead of day by day. On real books one week of 613 vouchers went from 4.6 to 0.1 seconds.
+- Proved: the purchases read must equal Tally's own Purchase Accounts total for the same dates, within ₹1. If not, everything is read again without shortcuts. The message shows the total and the seconds taken.
+- If nothing has changed in Tally since the last check (its own change counter), the same bills are used at once.
+- The page is no longer drawn again after every step of the reading.
+- Fixed: when Tally answered before the page had finished loading, the ledger list could stop at the first ledger ("Live · 1").
+- Office Desk Auto can be made permanent (press Y once): it starts by itself with Windows, hidden, with an "Office Desk" icon on the Desktop, and keeps its page up to date. For this Windows user only; "Remove Office Desk.bat" takes it off.
+- The website offers "Open it there" when Office Desk runs on the PC, and takes the saved settings and letter log along.
+
 ### GSTR-2A / 2B, letters to suppliers, and Office Desk Auto
 - Fixed: the portal's GSTR-2A file calls the bill date and credit notes by other names than the 2B (idt, cdn, nt_dt). They were not read, so letters printed "Not known" as the date and 2A credit notes were lost. The portal's invoice value is read too, so a bill that also has exempt items is no longer shown as "differs".
 - Fixed: when Tally was off, busy or sent nothing, every bill looked new ("Push 315 bills", "No letters needed"). Until Tally is read in full the screen now says so, and nothing can be pushed or written.
