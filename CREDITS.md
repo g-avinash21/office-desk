@@ -48,6 +48,7 @@ working paper.
 ## Language (built in)
 
 - fastest-levenshtein v1.0.16 — Kasper Unn Weihe, https://github.com/ka-weihe/fastest-levenshtein (MIT). Counts how many letters two words differ by, to read misspelt GST words in ledger names.
+- sql.js v1.17.0 — sql.js authors, https://github.com/sql-js/sql.js (MIT); SQLite itself is in the public domain. Works out the GST abstract and the profit a second time, to double check them.
 - wink-nlp and wink-eng-lite-web-model — GRAYPE Systems Private Limited, https://github.com/winkjs/wink-nlp (MIT). Used by Office Desk Assist to split messages into sentences, find negation and read dates such as "15th December" or "next Monday". Carried gzipped inside the page and unpacked on first use. The intent model is trained inside the page on examples written for Office Desk.
 
 ## Checked with

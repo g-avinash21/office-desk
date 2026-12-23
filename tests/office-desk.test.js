@@ -396,3 +396,16 @@ test('Statements: personal payments under Capital Account are drawings, not one 
   const box = sandbox(['vfsPersonal'], {}); assert.ok(box.vfsPersonal({ name: 'Lic', cy: 93514, py: 0 })); assert.ok(box.vfsPersonal({ name: 'Income Tax Paid', cy: 199721, py: 0 }));
   assert.ok(!box.vfsPersonal({ name: 'Capital', cy: -15220912, py: -15220912 })); assert.ok(!box.vfsPersonal({ name: 'Partner A', cy: 500, py: 0 }));
 });
+
+test('Double check: SQLite adds the bills up again, and a wrong figure is named', async () => {
+  const zlib = require('node:zlib'), js = HTML.slice(HTML.indexOf("const TD_SQLJS_GZ"), HTML.indexOf('</script>', HTML.indexOf("const TD_SQLJS_GZ"))), un = n => zlib.gunzipSync(Buffer.from(js.match(new RegExp(n + " = '([^']+)'"))[1], 'base64'));
+  const m = { exports: {} }; new Function('module', 'exports', 'require', '__dirname', '__filename', un('TD_SQLJS_GZ').toString())(m, m.exports, require, __dirname, __filename); const SQL = await m.exports({ wasmBinary: un('TD_SQLWASM_GZ') });
+  const G = { 'sales accounts': 'primary', 'purchase accounts': '', 'duties & taxes': 'current liabilities', 'current liabilities': '', 'sundry debtors': 'current assets', 'current assets': '', 'bank accounts': 'current assets', 'indirect incomes': '' };
+  const a = HTML.indexOf('const odLev = '), box = sandbox(['tdR2'], { TextDecoder, Uint8Array, console }); vm.runInContext(HTML.slice(a, HTML.indexOf('// a tax / settlement ledger', a)).replace(/^const /gm, 'var '), box); vm.runInContext(js.slice(js.indexOf('const DBL = ')).replace(/^const /gm, 'var '), box);
+  box.DBL.SQL = SQL; box.GA_MON = ['April']; box.fmt = String; box.state = { ledHead: {}, groupParent: G, ledgers: [['Sales', 'Sales Accounts'], ['Purchase', 'Purchase Accounts'], ['CGST', 'Duties & Taxes'], ['SGST', 'Duties & Taxes'], ['Party', 'Sundry Debtors'], ['Bank', 'Bank Accounts'], ['Round Off', 'Indirect Incomes']].map(([name, parent]) => ({ name, parent })) };
+  const V = (t, E, live = true) => ({ d: '20250405', t, n: '1', id: '', live, E }), raw = () => [V('Sales', [['Party', '-118'], ['Sales', '100'], ['CGST', '9'], ['SGST', '9']]), V('Sales', [['Party', '-50'], ['Sales', '50']]), V('Sales', [['Party', '-70'], ['Sales', '70']], false),
+    V('Credit Note', [['Party', '236'], ['Purchase', '-200'], ['CGST', '-18'], ['SGST', '-18']]), V('Journal', [['CGST', '-7'], ['Bank', '6.5'], ['Round Off', '0.5']])];
+  const B = () => ({ 0: { tx: 100, ex: 50, pur: 200, exIn: 0, ig: 0, cg: 9, sg: 9, itB: { i: 0, c: 18, s: 18 } } });
+  box.DBL.raw = raw(); let d = await box.dblGst(B(), 2025, true); assert.equal(d.ok, true, JSON.stringify(d.diff)); assert.equal(d.vouchers, 5);
+  const w = B(); w[0].itB.c = 25; box.DBL.raw = raw(); d = await box.dblGst(w, 2025, true); assert.equal(d.ok, false); assert.equal(d.diff[0].what, 'ITC CGST on bills'); assert.equal(d.diff[0].b, 18);
+});

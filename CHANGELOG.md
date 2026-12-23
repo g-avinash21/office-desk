@@ -4,6 +4,11 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### Double check by a second method
+- The GST Abstract (sales, purchases, exempt, output tax and ITC on the bills, every month) is worked out a second time by SQLite (sql.js, MIT), built into the page. So is the profit in Financial statements. Nothing more is read from Tally and it takes about a second.
+- If the two workings differ by more than ₹1, the month and the figure are named and the working is marked to be checked before filing. No figure is ever changed.
+- It finds mistakes in the working. A wrong entry in Tally is the same in both, and still needs the other checks.
+
 ### Tested on five real companies: figures corrected
 - Fixed: the main group of every ledger was read as "Primary". Because of this, sales and purchase bills with no GST were shown as taxable when the ledger name does not say exempt, the months said "bills ₹0.00, NOT TALLIED", and the staff-mistake checks stayed silent. All three now work.
 - Fixed: Balance Sheet. The profit of the year was counted twice (Tally's "Profit & Loss A/c" already includes it), and stock kept as stock items was left out. When Tally's own opening balances do not agree, the amount and the reason are stated.
