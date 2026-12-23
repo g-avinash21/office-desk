@@ -9,7 +9,7 @@ Offline, single-file workbench for a CA office on TallyPrime: bank statements to
 
 ## Desk: all four desks in one program (Windows)
 
-[Download Desk.msi](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.msi) and open it: it installs for this Windows user (no administrator needed), adds an icon and moves the old Desk .bat files to the Recycle Bin. Remove it in Windows Settings, Apps. ([Desk.exe](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.exe) runs without installing.) Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk open from one screen and work offline. The connection to TallyPrime is inside: no .bat file, and Chrome does not ask to connect.
+[Download Desk Setup](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk-Setup.exe) and open it: it installs for this Windows user (no administrator needed), adds an icon and moves the old Desk .bat files to the Recycle Bin. Remove it in Windows Settings, Apps. ([Desk.msi](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.msi) is the same for those who install with Windows Installer; [Desk.exe](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.exe) runs without installing.) Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk open from one screen and work offline. The connection to TallyPrime is inside: no .bat file, and Chrome does not ask to connect.
 
 - It answers only this PC (`127.0.0.1:9190`). Other websites are refused. Tally data is not sent anywhere.
 - When online it takes newer pages of the four desks from this website. Nothing is sent.

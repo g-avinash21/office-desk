@@ -315,6 +315,9 @@ func fetch(u string, max int64) ([]byte, error) {
 // updateSelf: one press on "Update Desk". The file must match the fingerprint published beside it by the GitHub build.
 func updateSelf() error {
 	name, start, put := "Desk.exe", "MZ", swapExe
+	if store() {
+		return errors.New("the Microsoft Store updates this Desk")
+	}
 	if installed() {
 		name, start, put = "Desk.msi", "\xD0\xCF\x11\xE0", runInstaller
 	}

@@ -1,7 +1,7 @@
 name: Desk.exe
 on:
   push:
-    branches: [main, desk-msi]
+    branches: [main, desk-next]
     paths: ['desk/**', '.github/workflows/desk.yml']
   workflow_dispatch:
 permissions:
@@ -31,18 +31,27 @@ jobs:
           wix build desk.wxs -arch x64 -ext WixToolset.Util.wixext -ext WixToolset.UI.wixext -d "V=$V" -o Desk.msi
           wix build desk.wxs -arch x64 -ext WixToolset.Util.wixext -ext WixToolset.UI.wixext -d "V=99.0.0" -o Next.msi
           ls -l *.msi; sha256sum Desk.msi | tee Desk.msi.sha256
+      - name: Make Desk Setup and the Store package
+        run: |
+          cp Desk.msi web/office-desk.svg web/itc-desk.svg web/gstr-9-desk.svg web/fin-desk.svg web/manrope-500.woff2 web/manrope-600.woff2 web/manrope-700.woff2 setup/assets/
+          (cd setup && go run github.com/tc-hib/go-winres@v0.3.3 make --in winres.json --arch amd64 --product-version "$V.0" --file-version "$V.0" && GOFLAGS=-mod=mod go vet . && GOFLAGS=-mod=mod CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$V" -o ../Desk-Setup.exe . && GOFLAGS=-mod=mod CGO_ENABLED=0 go build -tags hook -ldflags "-H windowsgui -X main.version=$V" -o test.exe .)
+          sha256sum Desk-Setup.exe | tee Desk-Setup.exe.sha256
+          python store/make.py
+          KIT=$(ls -d "/c/Program Files (x86)/Windows Kits/10/bin/"10.*/x64/makeappx.exe | sort -V | tail -1); MSYS_NO_PATHCONV=1 "$KIT" pack /o /d store/out /p Desk.msix; ls -l Desk-Setup.exe Desk.msix
       - name: Try it on Windows
         shell: powershell
         run: |
+          ./smoke-setup.ps1 $env:V
+          ./smoke-store.ps1 $env:V
           ./smoke.ps1
           ./smoke-msi.ps1 $env:V
           ./smoke-ui.ps1
       - uses: actions/upload-artifact@v4
-        with: { name: Desk, path: 'desk/Desk.*' }
+        with: { name: Desk, path: 'desk/Desk*.*' }
       - name: Publish, once for each version
         if: github.ref == 'refs/heads/main'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           if gh release view "desk-v$V" >/dev/null 2>&1; then echo "desk-v$V is already out"; exit 0; fi
-          printf 'Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk in one program for Windows 10 and 11. Built from `desk/` and tested on Windows by GitHub.\n\nFirst opening: Windows may show "Windows protected your PC". Click More info, then Run anyway.\n\n**Desk.msi** installs it (recommended). Desk.exe runs without installing.\n\nSHA-256\nDesk.msi: `%s`\nDesk.exe: `%s`\n' "$(cut -d' ' -f1 Desk.msi.sha256)" "$(cut -d' ' -f1 Desk.exe.sha256)" > notes.md
-          gh release create "desk-v$V" Desk.msi Desk.msi.sha256 Desk.exe Desk.exe.sha256 --title "Desk $V" --notes-file notes.md --target "$GITHUB_SHA"
+          printf 'Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk in one program for Windows 10 and 11. Built from `desk/` and tested on Windows by GitHub.\n\nFirst opening: Windows may show "Windows protected your PC". Click More info, then Run anyway.\n\n**Desk-Setup.exe** installs it (recommended). Desk.msi is the same for offices that install by themselves; Desk.exe runs without installing.\n\nSHA-256\nDesk-Setup.exe: `%s`\nDesk.msi: `%s`\nDesk.exe: `%s`\n' "$(cut -d' ' -f1 Desk-Setup.exe.sha256)" "$(cut -d' ' -f1 Desk.msi.sha256)" "$(cut -d' ' -f1 Desk.exe.sha256)" > notes.md
+          gh release create "desk-v$V" Desk-Setup.exe Desk-Setup.exe.sha256 Desk.msix Desk.msi Desk.msi.sha256 Desk.exe Desk.exe.sha256 --title "Desk $V" --notes-file notes.md --target "$GITHUB_SHA"

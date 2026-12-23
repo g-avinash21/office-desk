@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Desk Setup</title>
+<style>
+@font-face{font-family:Manrope;font-weight:400 500;src:url(/web/manrope-500.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:600;src:url(/web/manrope-600.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:700;src:url(/web/manrope-700.woff2) format('woff2')}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#fff;color:#17211C;font:500 14px/20px Manrope,'Segoe UI',sans-serif;display:flex;flex-direction:column;user-select:none;cursor:default;-webkit-font-smoothing:antialiased}
+header{height:44px;flex:none;display:flex;justify-content:flex-end;align-items:center;gap:4px;padding:0 6px}
+header button{width:36px;height:36px;border:0;background:none;border-radius:8px;color:#51605A;display:grid;place-items:center}
+header button:hover{background:#F4F6F5;color:#17211C}
+main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+section{width:440px;display:flex;flex-direction:column;align-items:center;text-align:center}
+h1{margin:20px 0 0;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.3px}
+p{margin:8px 0 0;color:#51605A;font-variant-numeric:tabular-nums}
+.small{font-size:12px;line-height:16px;margin-top:16px}
+.main{width:100%;height:44px;border:0;border-radius:10px;background:#14593F;color:#fff;font:600 14px/20px Manrope,'Segoe UI',sans-serif;margin-top:28px;transition:background-color .1s}
+.main:hover{background:#104933}
+.text{height:44px;border:0;border-radius:10px;background:none;color:#51605A;font:600 14px/20px Manrope,'Segoe UI',sans-serif;padding:0 16px;white-space:nowrap}
+.text:hover{background:#F4F6F5;color:#17211C}
+.row{display:flex;gap:12px;width:100%;margin-top:24px}.row .main{margin:0;flex:1}
+button:focus-visible,label:has(input:focus-visible) i{outline:2px solid #17211C;outline-offset:2px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;margin-top:20px;font-size:12px;line-height:16px}
+.tools span{display:flex;flex-direction:column;align-items:center;gap:6px}.tools img{width:28px;height:28px}
+#install h1{font-size:28px;line-height:34px;margin-top:12px}#install h1+p{margin-top:4px}#install .main{margin-top:20px}
+.set{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:16px}
+label{display:flex;align-items:center;gap:10px;font-size:13px;width:fit-content}
+label input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{width:36px;height:20px;border-radius:10px;border:1px solid #CBD6D0;background:#F4F6F5;position:relative;transition:background-color .12s}
+.sw i::after{content:'';position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#51605A;transition:transform .12s,background-color .12s}
+.sw input:checked+i{background:#14593F;border-color:#14593F}.sw input:checked+i::after{transform:translateX(16px);background:#fff}
+.ck i{width:16px;height:16px;margin:0 10px;border-radius:4px;border:1px solid #CBD6D0;background:#fff;display:grid;place-items:center}
+.ck svg{visibility:hidden}.ck input:checked+i{background:#14593F;border-color:#14593F}.ck input:checked+i svg{visibility:visible}
+.why{width:100%;margin-top:20px;padding:12px 16px;border:1px solid #CBD6D0;border-radius:8px;background:#F4F6F5;color:#17211C;text-align:left;font-size:13px;overflow-wrap:anywhere;user-select:text}
+#wrong .icon{filter:grayscale(1);opacity:.5}
+footer{height:36px;flex:none;padding:0 20px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#51605A;font-variant-numeric:tabular-nums}
+#stack g{transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .2s}#stack g.up{transform:translate(0,-46px);opacity:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header id="bar"><button id="small" aria-label="Minimise" tabindex="-1"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M2 6h8"/></svg></button><button id="close" aria-label="Close" tabindex="-1"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M2.5 2.5l7 7m0-7l-7 7"/></svg></button></header>
+<main>
+<section id="install" hidden><span class="icon" data-s="88"></span><h1>Desk</h1><p>Four office tools in one program.</p>
+<div class="tools"><span><img src="/web/office-desk.svg" alt="">Office Desk</span><span><img src="/web/itc-desk.svg" alt="">ITC Desk</span><span><img src="/web/gstr-9-desk.svg" alt="">GSTR-9 Desk</span><span><img src="/web/fin-desk.svg" alt="">Fin Desk</span></div>
+<button class="main" data-go>Install</button>
+<div class="set"><label class="sw"><input type="checkbox" role="switch" id="start"><i></i>Start with Windows</label><label class="ck"><input type="checkbox" id="tidy" checked><i><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.75"><path d="M2.5 6.2L5 8.7l4.5-5.2"/></svg></i>Move my old .bat files to the Recycle Bin</label></div>
+<p class="small">No administrator password needed.</p></section>
+<section id="work" hidden><span id="stack" class="icon" data-s="160"></span><h1>Installing Desk</h1><p role="status">This takes a few seconds.</p></section>
+<section id="ready" hidden><span class="icon" data-s="120"></span><h1>Desk is ready</h1><p>Open it any time from the icon on your Desktop.</p><button class="main" data-open>Open Desk</button><p class="small" id="moved"></p></section>
+<section id="update" hidden><span class="icon" data-s="88"></span><h1>Update Desk</h1><p id="vers"></p><button class="main" data-go>Update</button><p class="small">Your clients, settings and letter logs stay as they are.</p></section>
+<section id="same" hidden><span class="icon" data-s="88"></span><h1 id="sameH">Desk is already on this PC</h1><p id="sameP"></p><div class="row"><button class="main" data-open>Open Desk</button><button class="text" data-go id="again">Install again</button></div></section>
+<section id="wrong" hidden><span class="icon" data-s="88"></span><h1>Desk was not installed</h1><p>Nothing on this PC was changed.</p><div class="why" id="why"></div><div class="row"><button class="main" data-go>Try again</button><button class="text" id="copy">Copy the reason</button></div></section>
+</main>
+<footer><span>Concept by Avinash G</span><span id="ver"></span></footer>
+<script>
+const $ = i => document.getElementById(i), send = o => window.chrome && chrome.webview ? chrome.webview.postMessage(JSON.stringify(o)) : console.log(JSON.stringify(o));
+// the icon: four ledgers, drawn from the bottom one up
+const L = [[17, 45.5, '#17120C'], [11, 34, '#3525CD'], [17, 22.5, '#8A1230'], [11, 11, '#F7C81E']];
+document.querySelectorAll('.icon').forEach(e => { const n = e.dataset.s; e.innerHTML = `<svg width="${n}" height="${n}" viewBox="0 0 64 64" aria-hidden="true" style="display:block"><rect x=".75" y=".75" width="62.5" height="62.5" rx="13.3" fill="#fff" stroke="#CBD6D0" stroke-width="1.5"/>${L.map(([x, y, c]) => `<g><rect x="${x - 1}" y="${y - .5}" width="36" height="8" rx="1.6" fill="${c}"/><rect x="${x + 4}" y="${y - .5}" width="2.6" height="8" fill="#fff"/></g>`).join('')}</svg>`; });
+let fresh = true, timers = [];
+function show(id) { document.querySelectorAll('section').forEach(s => { s.hidden = s.id !== id; }); $('close').disabled = id === 'work'; $('close').style.opacity = id === 'work' ? .35 : ''; const b = $(id).querySelector('.main'); if (b) b.focus({ focusVisible: false }); }
+function stack() { const g = [...$('stack').querySelectorAll('g')]; g.forEach(x => x.classList.add('up')); $('stack').getBoundingClientRect(); timers = g.slice(0, 3).map((x, i) => setTimeout(() => x.classList.remove('up'), 250 + i * 650)); } // the yellow one lands when Desk is in place
+function on(m) { if (m.version) $('ver').textContent = 'Version ' + m.version;
+  if (m.show === 'install') { fresh = true; show('install'); }
+  else if (m.show === 'update') { fresh = false; $('vers').textContent = `Version ${m.have} is on this PC. This is version ${m.version}.`; show('update'); }
+  else if (m.show === 'same' || m.show === 'newer') { fresh = false; const n = m.show === 'newer'; $('sameH').textContent = n ? 'A newer Desk is on this PC' : 'Desk is already on this PC'; $('sameP').textContent = n ? `Version ${m.have} is on this PC. This is version ${m.version}.` : `Version ${m.have}.`; $('again').hidden = n; show('same'); }
+  else if (m.show === 'ready') { $('moved').textContent = m.moved ? `${m.moved} old .bat ${m.moved === 1 ? 'file is' : 'files are'} in the Recycle Bin.` : ''; $('stack').querySelectorAll('g').forEach(x => x.classList.remove('up')); setTimeout(() => show('ready'), 700); }
+  else if (m.show === 'wrong') { timers.forEach(clearTimeout); $('why').textContent = 'Reason: ' + m.reason; show('wrong'); } }
+document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { show('work'); stack(); send({ do: 'install', fresh, start: $('start').checked, tidy: $('tidy').checked }); }; });
+document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => send({ do: 'open' }); });
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('why').textContent); } catch (e) { const r = document.createRange(); r.selectNodeContents($('why')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); } $('copy').textContent = 'Copied'; setTimeout(() => { $('copy').textContent = 'Copy the reason'; }, 1500); };
+$('close').onclick = () => send({ do: 'close' }); $('small').onclick = () => send({ do: 'small' });
+$('bar').onmousedown = e => { if (e.button === 0 && !e.target.closest('button')) send({ do: 'drag' }); };
+send({ do: 'hello' });
+</script></body></html>
