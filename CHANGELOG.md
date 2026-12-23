@@ -4,6 +4,15 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### GST Abstract: CGST must equal SGST
+- New guard: for every month, CGST and SGST in Tally are compared, both ways, for output tax and for ITC. If they differ by more than ₹1, the check names the ledger and the vouchers (s.9(1) of the CGST Act and of the State GST Act). A line below the heading of the Excel says which months.
+- Such a gap is no longer explained as "ITC lost: move it to expense". It is a wrong entry or a wrong tax head, to be corrected.
+
+### GST Abstract: GST TDS is not ITC, and a clean title
+- Fixed: a ledger such as "GST TDS" whose tax head in Tally is "State Cess" was counted as SGST input credit, because of the word "State". SGST then showed more than CGST. GST TDS / TCS (s.51 and s.52 CGST Act) is claimed in the electronic cash ledger, so it is no longer counted as ITC.
+- Fixed: the first month could say "bills ₹0.00, NOT TALLIED" when the ledger list had not yet come from Tally. The list is now read first.
+- The heading of the Excel files shows only the title. If something is still to be checked, it stands on its own line below: "Check before filing: ...".
+
 ### Financial statements: a gap is never silent
 - If the Balance Sheet does not tally, or a ledger such as Suspense has no note, the statement, the PDF and the Excel now say so in red, with the amount and the ledger names. Earlier this showed only in a check that folds away.
 

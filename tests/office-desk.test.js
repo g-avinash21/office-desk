@@ -337,3 +337,31 @@ test('GSTR-3B against books, With inventory: a sales or purchase ledger is a val
   assert.match(src, /if \(whole && it\.some\(i => i\.r != null\)\) it\.forEach/, 'item rates are used when the items add up to the ledger line');
   assert.match(src, /rateIn = n => odExempt\(n\) \? 0 : tdRateIn\(n\)/, 'an exempt ledger is exempt by its name');
 });
+
+test('GST TDS with the tax head "State Cess" is not SGST, and real GST ledgers keep their head', async () => {
+  const led = (n, p, tt, d) => ({ getAttribute: () => n, querySelector: t => ({ textContent: { PARENT: p, TAXTYPE: tt, GSTDUTYHEAD: d }[t] || '' }) });
+  const L = [led('GST TDS', 'Duties & Taxes', 'Others', 'State Cess'), led('GST TCS', 'Duties & Taxes', 'Others', 'State Tax'), led('SGST @ 9 %', 'Duties & Taxes', 'GST', 'SGST/UTGST'), led('Input SGST', 'Duties & Taxes', 'GST', 'State Tax'), led('CGST @ 9 %', 'Duties & Taxes', 'GST', 'CGST'), led('Igst @ 18%', 'Duties & Taxes', 'GST', 'IGST'), led('Cess', 'Duties & Taxes', 'GST', 'Cess'), led('GST PUR @ 18%', 'Purchase Accounts', 'Others', 'CGST')];
+  for (const ledgers of [[], L.map(l => ({ name: l.getAttribute(), parent: l.querySelector('PARENT').textContent }))]) {
+    const box = sandbox(['tdPrimary', 'tdLoadDutyHeads'], { state: { ledgers, groupParent: {} }, tdLedgerMap: {}, tdCollection: async () => ({ querySelectorAll: () => L }) });
+    await box.tdLoadDutyHeads();
+    assert.deepEqual({ ...box.state.ledHead }, { 'sgst @ 9 %': 's', 'input sgst': 's', 'cgst @ 9 %': 'c', 'igst @ 18%': 'i', cess: 'z' });
+  }
+});
+
+test('GST Abstract: the ledger list is read before the bills, and the title carries no DRAFT line', () => {
+  assert.match(grab('gaGstFromLedgers'), /^async function gaGstFromLedgers\([^)]*\) \{\s*await gaLedList0\(\);/);
+  assert.ok(!/DRAFT, DO NOT USE/.test(HTML));
+  const box = sandbox(['gaCheckNote']);
+  assert.equal(box.gaCheckNote('NOT READ: the bills'), 'Check before filing: not read from Tally: the bills. Fetch the books again.');
+});
+
+test('Guard: CGST and SGST must be equal, both ways, and the check names the ledger and the voucher', () => {
+  const box = sandbox(['gaHalfOf', 'gaHalfGap', 'gaHalfChecks'], { tdR2: n => Math.round(n * 100) / 100, fmt: n => (+n).toFixed(2), tdD: d => d, tdIso: d => d, GA_MON: ['April', 'May', 'June', 'July'] });
+  const hd = n => /cgst/i.test(n) ? 'c' : /sgst|sgt tds/i.test(n) ? 's' : '', b = { d: '20250430', no: '1', vt: 'Journal', party: 'Platform' }, run = (ents, sale) => { const H = []; box.gaHalfOf(H, ents, hd, sale, b); return H; };
+  assert.equal(run([{ n: 'CGST', a: -90 }, { n: 'SGST', a: -90.5 }], false).length, 0, 'rounding is left alone');
+  const h = run([{ n: 'SGT TDS', a: -566.48 }, { n: 'Platform', a: 566.48 }], false), c = run([{ n: 'CGST', a: 50 }, { n: 'Party', a: -50 }], true);
+  const out = box.gaHalfChecks({ 0: { itCg: 1000, itSg: 1566.48, cg: 10, sg: 10, half: h }, 1: { cg: 60, sg: 10, itCg: 5, itSg: 5, half: c }, 2: { cg: 5, sg: 5.9, itCg: 7, itSg: 7 }, 3: { itCg: 0, itSg: 20, cg: 0, sg: 0 } });
+  assert.equal(out.map(x => x.m).join(), 'April,May,July');
+  assert.match(out[0].detail, /SGST is ₹566\.48 more.*"SGT TDS".*Journal 1 of 20250430/); assert.match(out[1].what, /output tax/); assert.match(out[1].detail, /CGST is ₹50\.00 more/); assert.match(out[2].detail, /Check the GST ledgers/);
+  assert.ok(HTML.indexOf("cat: 'CGST and SGST not equal'") < HTML.indexOf("cat: 'ITC lost (time limit)'"), 'an unequal half is never called lost ITC');
+});
