@@ -44,6 +44,10 @@ The page also shows each supplier's totals with the ITC at risk, and the Excel h
 
 Matching: same supplier GSTIN (or same PAN for a branch), bill number with the year and prefixes taken off, GST within ₹1, dates within 5 days. A bill number may be off by **one character at most** (and only when the GST agrees). Two or more characters off, like H-227 and H-167, is shown as **"Possible pair"** and left unticked: two real bills of the same amount must not hide each other, or one is never entered and the other is never chased. A 9,400-invoice run takes about one second.
 
+## Try it with example data
+
+Open https://g-avinash21.github.io/office-desk/?demo, or use the link at the foot of the Guide. It loads a made-up company, so every screen has figures to look at and every button can be tried. It is off unless you open it that way. It cannot reach your Tally or the internet, and your saved settings are neither read nor changed.
+
 ## Files
 
 | File | What it is |

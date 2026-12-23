@@ -4,6 +4,15 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-23
 
+### Fixes, PDF tools and example data
+- Fixed: on Statement to Tally, the Tally bank balance was read with the wrong sign. The opening and closing check, and the check before and after a push, said "does not match" when the two agreed.
+- Fixed: on GSTR-1 against sales, the sales read from Tally had the wrong sign. Every normal bill was listed as a "minus sale", and the month totals for B2C and for PDF returns showed a false difference. The bill by bill matching was right.
+- Fixed: a long company name pushed the Auto Mode switch over the menu; messages could cover the yellow button; deleting every page of a PDF saved an empty file.
+- PDF tools redrawn from the owner's Stitch screen: tools in groups, the first page of each file as a picture, drag to put in order, settings for the chosen tool only, and a list of what will be saved.
+- Every switch and either/or choice now looks the same: two words in one box, with the filled part gliding across.
+- Screens change in one step. Earlier each part of a screen redrew itself on its own timer. The highlight of the menu and tabs glides to the new place.
+- Example data: a link at the foot of the Guide (or `?demo` at the end of the address) opens a made-up company in a new tab. Off by default. It cannot reach Tally or the internet, and does not read or change saved settings.
+
 ### New look on every screen (graphite bar, yellow buttons, full gridlines)
 - Built from the owner's Stitch designs. The menu sits in the dark bar, the screens of a section in one row below it, then one headline with the figures of the screen on its right.
 - Home: the month's eight steps, the business dashboard with colour charts (sales and purchases, main expenses, money to receive), and all screens in seven boxes. Every amount carries the ₹ sign.

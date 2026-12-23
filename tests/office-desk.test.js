@@ -73,7 +73,7 @@ test('supplier names: ALL-CAPS to normal case, short forms and codes kept', () =
   assert.equal(tcLine('NO.12, 3RD CROSS, MG ROAD, BANGALORE - 560058'), 'No.12, 3rd Cross, MG Road, Bangalore - 560058');
   assert.equal(tcLine('IGST PURCHASE @ 18 %'), 'IGST Purchase @ 18 %');
   assert.equal(tcLine('Riga Engineers'), 'Riga Engineers', 'mixed case is left alone');
-  assert.equal(tcLine('29AAHCS8995G1ZH'), '29AAHCS8995G1ZH');
+  assert.equal(tcLine('29AAECE2005E1Z5'), '29AAECE2005E1Z5');
 });
 
 test('ledger names in a push take Tally’s own spelling', () => {
@@ -139,7 +139,7 @@ test('settings backup keeps only Office Desk items', () => {
 // ---- 2B matching rules, run through the real engine taken out of the page ----
 const ENGINE = ['GrAppState', 'grFmtD', 'grSwapped', 'grFormatINR', 'grRound2', 'grSanitizeAmount', 'grNormalizeDocNo', 'grNormalizeDate', 'grIsValidGstin', 'canonicalizeRecord', 'assignSequenceOrdinals', 'grDaysBetween', 'computeRisk', 'tdD', 'grLev', 'grFyFind', 'grFyOut', 'grCore', 'grDigits', 'grNearBy', 'reconcileDatasets', 'grRepair', 'grMaybe'];
 function reco(bookNo, portalNo, { bookGst = 900, portalGst = 900, bookDate = '2026-07-03', portalDate = '2026-07-04' } = {}) {
-  const ctx = sandbox(ENGINE), g = '29AYSPN4925H1ZR';
+  const ctx = sandbox(ENGINE), g = '29AAHPH2008H1ZZ';
   const B = [{ id: 'B1', ctin: g, rawDocNo: bookNo, docDate: bookDate, taxableValue: bookGst / 0.18, igst: 0, cgst: bookGst / 2, sgst: bookGst / 2, cess: 0 }];
   const P = [{ id: 'P1', ctin: g, tradeName: 'Supplier', rawDocNo: portalNo, docDate: portalDate, taxableValue: portalGst / 0.18, igst: 0, cgst: portalGst / 2, sgst: portalGst / 2, cess: 0 }];
   const cfg = { activeGstin: '', period: '', periods: null, exactTol: 1, nearTol: 1, dateDriftDays: 5, filerType: 'MONTHLY', post14th: 'YES', reversalLedger: 'ITC Reversal', inputGstLedger: 'Input GST', evalDate: '2026-12-15' };
@@ -184,9 +184,9 @@ test('amounts in words (Indian system)', () => {
 
 test('wrong file guard: the month in a portal file name', () => {
   const { odPerFromName: p } = sandbox(['odPerFromName']);
-  assert.equal(p('returns_R2B_29AAVFN5206E1Z0_112026.json'), '112026');
-  assert.equal(p('B2B_112026_29AEUPN0036R1ZN_GSTR2B_15122026.xlsx'), '112026');
-  assert.equal(p('IMS_B2B_29AEUPN0036R1ZN_15122026.csv'), '', 'a download date is not a return month');
+  assert.equal(p('returns_R2B_29AAGFG2007G1ZP_112026.json'), '112026');
+  assert.equal(p('B2B_112026_29AABPB2002B1ZT_GSTR2B_15122026.xlsx'), '112026');
+  assert.equal(p('IMS_B2B_29AABPB2002B1ZT_15122026.csv'), '', 'a download date is not a return month');
   assert.ok(HTML.includes('it is for GSTIN ${x.gstin}') && HTML.includes('Clear first to load another month'), 'files of another client or month are refused');
 });
 
@@ -226,16 +226,16 @@ test('180 days without bill-wise details: payments settle the oldest bills first
 });
 
 test('2B push: Accounting Invoice, company GST registration and Place of Supply on the voucher', () => {
-  const sb = sandbox(['P2CR', 'p2CmpGstin', 'p2CmpState', 'p2GstFix'], { P2: { gstin: '29AAVFN5206E1Z0' }, p2StateOf: g => g.slice(0, 2) === '29' ? 'Karnataka' : '' });
+  const sb = sandbox(['P2CR', 'p2CmpGstin', 'p2CmpState', 'p2GstFix'], { P2: { gstin: '29AAGFG2007G1ZP' }, p2StateOf: g => g.slice(0, 2) === '29' ? 'Karnataka' : '' });
   const x = '<TALLYMESSAGE><VOUCHER VCHTYPE="Purchase" ACTION="Create" OBJVIEW="Accounting Voucher View"><DATE>20261102</DATE><PLACEOFSUPPLY>33</PLACEOFSUPPLY><ISINVOICE>No</ISINVOICE><PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><NARRATION>Inv 6252</NARRATION><ALLLEDGERENTRIES.LIST><LEDGERNAME>A</LEDGERNAME></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>';
   const y = sb.p2GstFix(x);
   assert.match(y, /OBJVIEW="Invoice Voucher View"/);
   assert.match(y, /<ISINVOICE>Yes<\/ISINVOICE><PERSISTEDVIEW>Invoice Voucher View<\/PERSISTEDVIEW>/);
-  assert.match(y, /<GSTREGISTRATION TAXTYPE="GST" TAXREGISTRATION="29AAVFN5206E1Z0">Karnataka Registration<\/GSTREGISTRATION><CMPGSTIN>29AAVFN5206E1Z0<\/CMPGSTIN><CMPGSTREGISTRATIONTYPE>Regular<\/CMPGSTREGISTRATIONTYPE><CMPGSTSTATE>Karnataka<\/CMPGSTSTATE><PLACEOFSUPPLY>Karnataka<\/PLACEOFSUPPLY>/);
+  assert.match(y, /<GSTREGISTRATION TAXTYPE="GST" TAXREGISTRATION="29AAGFG2007G1ZP">Karnataka Registration<\/GSTREGISTRATION><CMPGSTIN>29AAGFG2007G1ZP<\/CMPGSTIN><CMPGSTREGISTRATIONTYPE>Regular<\/CMPGSTREGISTRATIONTYPE><CMPGSTSTATE>Karnataka<\/CMPGSTSTATE><PLACEOFSUPPLY>Karnataka<\/PLACEOFSUPPLY>/);
   assert.equal((y.match(/PLACEOFSUPPLY>/g) || []).length, 2, 'only one Place of Supply');
   assert.match(y, /<LEDGERENTRIES\.LIST><LEDGERNAME>A<\/LEDGERNAME><\/LEDGERENTRIES\.LIST>/);
-  const z = sb.p2GstFix('<VOUCHER OBJVIEW="Accounting Voucher View"><PARTYLEDGERNAME>Thirumala Steel Traders</PARTYLEDGERNAME><PARTYGSTIN>29AATFT9529J1Z3</PARTYGSTIN><ISINVOICE>No</ISINVOICE><NARRATION>x</NARRATION></VOUCHER>');
-  assert.match(z, /<PARTYNAME>Thirumala Steel Traders<\/PARTYNAME><PARTYMAILINGNAME>Thirumala Steel Traders<\/PARTYMAILINGNAME>/, 'supplier on the voucher (Party Details)');
+  const z = sb.p2GstFix('<VOUCHER OBJVIEW="Accounting Voucher View"><PARTYLEDGERNAME>Sample Steel Traders</PARTYLEDGERNAME><PARTYGSTIN>29AAFFF2006F1ZU</PARTYGSTIN><ISINVOICE>No</ISINVOICE><NARRATION>x</NARRATION></VOUCHER>');
+  assert.match(z, /<PARTYNAME>Sample Steel Traders<\/PARTYNAME><PARTYMAILINGNAME>Sample Steel Traders<\/PARTYMAILINGNAME>/, 'supplier on the voucher (Party Details)');
   assert.match(z, /<COUNTRYOFRESIDENCE>India<\/COUNTRYOFRESIDENCE>/);
   assert.match(z, /<STATENAME>Karnataka<\/STATENAME>/);
 });
@@ -318,4 +318,15 @@ test('3B vs GSTR-1 vs books: a total that agrees does not hide a wrong head or a
   assert.match(run({ r1: o(100, 50, 0, 9), r3: o(150, 0, 0, 9), bk: o(100, 50, 0, 9) })[0], /books agree with GSTR-1, so GSTR-3B looks wrong/);
   assert.match(run({ r1: o(100, 0, 18, 0), r3: o(100, 0, 0, 9), bk: o(100, 0, 0, 9) })[0], /so GSTR-1 looks wrong/);
   assert.match(run({ r1: o(200, 0, 0, 18), r3: o(100, 0, 0, 9) })[0], /s\.50 CGST Act/);
+});
+
+test('Signs from Tally: a normal sale is plus, a credit note is minus, and a bank with money in it is plus', () => {
+  assert.match(HTML, /const tx = v\.ents\.filter\(e => cpCat\(e\.l\) === 'sales'\)/, 'sales are credits, and Tally sends credits as plus');
+  assert.ok(!/const tx = -v\.ents\.filter\(e => cpCat\(e\.l\) === 'sales'\)/.test(HTML));
+  assert.ok(!/return L \? (tdR2\()?-L\.v/.test(HTML), 'gaParseGS already gives a debit balance as plus');
+});
+test('Example data stays off unless the address asks for it', () => {
+  const at = HTML.indexOf('<script id="demoTally">'), head = HTML.slice(at, at + 200);
+  assert.ok(at > 0 && /if \(!\/\[\?&\]demo\\b\/\.test\(location\.search\)\) return;/.test(head));
+  assert.match(HTML.slice(HTML.indexOf('<script id="demoFill">'), HTML.indexOf('<script id="demoFill">') + 120), /if \(!window\.DEMO\) return;/);
 });
