@@ -4,6 +4,12 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### Desk 1.5.5: each action once on a screen
+- A download, a read or a push that the bottom bar offers is not shown a second time on the page. In the Passbook converter the choices (Excel, Tally XML) open above the bar.
+- Where the big drop box is on the screen there is no separate "Add files" button. It comes back when files are loaded.
+- Guide: the search and the link to the example data are at the top, not below the text, and the search works on the list of screens.
+- Downloads: Excel files have "Open" too, and XML files do not, as they are for importing in Tally. The folder chosen earlier gives way once to Downloads \ Office Desk; another can be chosen again.
+
 ### Desk 1.5.4: files go to Downloads \ Office Desk by themselves
 - Edge does not let a page use the Downloads folder itself ("contains system files"). Desk now makes the folder "Office Desk" inside Downloads and saves every file there, with a sub-folder for each client. Nothing has to be chosen, and a file is never written over.
 - "Open" in Downloads opens the saved file in Excel or the PDF reader, "Open folder" opens the folder. Desk writes and opens only inside this folder, and only for pages of this PC, never for a website.

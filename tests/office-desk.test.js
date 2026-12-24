@@ -533,3 +533,6 @@ test('months merged in a jumbled order are joined by the running balance; a miss
   assert.ok(!pdOrder({ rows: [...A, ...B, ...C], open: 1000 }).jumbled);
 });
 test('Downloads: Desk saves into its own folder, the browser only when Desk is not there; icon only on the bar', () => { assert.ok(HTML.includes("ask('where')")); assert.ok(HTML.includes('toDesk(blob, name, cl)')); assert.ok(!HTML.includes('${IC}<span>Downloads</span>')); });
+test('one place for each action: the bar offers it, the page does not repeat it, and no "Add files" beside a drop box', () => {
+  assert.ok(HTML.includes('const k = once(acts()),')); assert.ok(HTML.includes("if (box && t === 'add files') gone.add(b); else if (E.includes(b) || (t && W.has(t))) hide.add(b);")); assert.ok(!/SEE = n => [^,]*xml/.test(HTML)); assert.ok(/RUN = n => \/\\\.\(xlsx\?/.test(HTML));
+});
