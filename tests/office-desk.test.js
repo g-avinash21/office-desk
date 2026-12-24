@@ -522,3 +522,6 @@ test('a passbook that repeats entries: the same balance again is a repeat, a mov
   const Q = run([r('TEA', 50, 0, 950), r('TEA', 50, 0, 900)]); assert.equal(Q.rows.length, 2); assert.ok(!Q.rep);
   assert.equal(run([r('TEA', 50, 0, 950), r('REV', 0, 50, 1000), r('TEA', 50, 0, 950)]).rows.length, 3);
 });
+test('duplicates are deleted with the voucher date, one first and read back', () => {
+  const i = HTML.lastIndexOf('const delWays = ['), t = HTML.slice(i, i + 1400); assert.ok(i > 0); assert.equal((t.match(/ACTION="Delete"[^>]*><DATE>/g) || []).length, 3); assert.ok(HTML.includes('if (now.length === n0 - 1 && !now.some('));
+});

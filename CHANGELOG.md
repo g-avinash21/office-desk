@@ -4,6 +4,11 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### Bank reconciliation: deleting duplicates in Tally
+- Fixed: "Voucher does not exist!" when duplicates were deleted. The delete was sent without the voucher date. One entry now goes first and is read back from Tally; the rest follow only the way that worked, 25 at a time, and it stops at the first refusal and says why.
+- An entry posted two or three times is now found by the bank's own reference (UPI / UTR number), date, amount and narration. The copy already moved out of Suspense is the one that stays, and an entry whose reference is still open in the bank is never called a duplicate.
+- One loader with a count in place of one message for every batch.
+
 ### Desk 1.5.3
 - Carries the Office Desk page with the changes below. No change in how Desk itself works.
 

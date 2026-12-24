@@ -5016,7 +5016,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.24 · Updated on 24-12-2026 17:04 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.24 · Updated on 24-12-2026 17:34 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -5328,7 +5328,7 @@ async function sendTallyXml(xml) {
   // Report Tally's own import result (does not throw: some vouchers may already be created)
   const num = tag => { const m = text.match(new RegExp(`<${tag}>(\\d+)</${tag}>`)); return m ? parseInt(m[1], 10) : null; };
   const created = num('CREATED'), altered = num('ALTERED'), errors = num('ERRORS'), lineErr = (text.match(/<LINEERROR>([^<]+)/) || [])[1];
-  if (created !== null || errors !== null) toast(`Tally: ${created || 0} created, ${altered || 0} altered, ${errors || 0} error(s)${lineErr ? ': ' + lineErr : ''}`, errors ? 'bad' : 'ok');
+  const deleted = num('DELETED'); if ((created !== null || errors !== null) && !window.odQuiet) toast(`Tally: ${created || 0} created, ${altered || 0} altered, ${deleted ? deleted + ' deleted, ' : ''}${errors || 0} error(s)${lineErr ? ': ' + lineErr : ''}`, errors ? 'bad' : 'ok');
   return text;
 }
 
@@ -11247,6 +11247,12 @@ function brsRun() {
   const M = [], items = [];
   const pair = (b, t, how) => { b.used = t.used = true; M.push({ b, t: Array.isArray(t) ? t : [t], how }); };
   const byAmt = new Map(); T.forEach(t => { const k = brsPaise(t.amt); (byAmt.get(k) || byAmt.set(k, []).get(k)).push(t); });
+  // A0: the bank's own reference (UPI / UTR number) is in the Tally narration: that entry is this bank line. Of several copies the one already moved out of Suspense is kept.
+  const rf = x => x._rf || (x._rf = [...new Set((`${x.ref || ''} ${x.narr || ''}`.match(/\d{8,}/g) || []).filter(z => !/^0+$/.test(z)))]), share = (a, b) => rf(a).filter(z => rf(b).includes(z)).length, sus = t => /suspen/i.test(t.other || '') ? 1 : 0, nk = t => String(t.narr || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 60).toUpperCase();
+  B.forEach(b => { if (!rf(b).length) return; const c = (byAmt.get(brsPaise(b.amt)) || []).filter(t => !t.used && Math.abs(brsDays(t.date, b.date)) <= 3).map(t => ({ t, n: share(b, t), d: Math.abs(brsDays(t.date, b.date)) })).filter(x => x.n).sort((x, y) => y.n - x.n || x.d - y.d || sus(x.t) - sus(y.t) || x.t.j - y.t.j)[0]; if (c) pair(b, c.t, c.d ? 'Reference, date differs' : 'Same date'); });
+  // A1: the same entry posted again: same date, type, amount and narration as one that is matched, and the bank has no other line left for it
+  const dupes = [], copies = ref => { const K = new Map(); M.forEach(m => m.t.forEach(t => { const k = nk(t); if (k.length >= 10) K.set(`${t.date}|${t.type}|${brsPaise(t.amt)}|${k}`, t); })); T.forEach(t => { if (t.used || ref && !rf(t).length) return; const m = K.get(`${t.date}|${t.type}|${brsPaise(t.amt)}|${nk(t)}`); if (!m || ref && B.some(b => !b.used && brsPaise(b.amt) === brsPaise(t.amt) && share(b, t))) return; t.used = true; dupes.push([t, m]); }); };
+  copies(true);
   // A: same date, same amount · B: cheque / UTR reference · C: within the date window (nearest first)
   B.forEach(b => { const t = (byAmt.get(brsPaise(b.amt)) || []).find(t => !t.used && t.date === b.date); if (t) pair(b, t, 'Same date'); });
   B.filter(b => !b.used).forEach(b => {
@@ -11257,6 +11263,7 @@ function brsRun() {
     const c = (byAmt.get(brsPaise(b.amt)) || []).filter(t => !t.used && Math.abs(brsDays(t.date, b.date)) <= W).sort((x, y) => Math.abs(brsDays(x.date, b.date)) - Math.abs(brsDays(y.date, b.date)));
     if (c[0]) pair(b, c[0], `${Math.abs(brsDays(c[0].date, b.date))} day(s) apart`);
   });
+  copies(false);
   // D: one bank line = several Tally entries (or the reverse), same direction, ±3 days, up to 4 pieces
   const subset = (pool, target) => {
     const P = pool.slice(0, 14), tp = brsPaise(target);
@@ -11270,6 +11277,7 @@ function brsRun() {
   T.filter(t => !t.used).forEach(t => { const pool = B.filter(b => !b.used && Math.sign(t.amt) === Math.sign(b.amt) && Math.abs(brsDays(t.date, b.date)) <= 3); const s = subset(pool, t.amt); if (s) { t.used = true; s.forEach(b => b.used = true); M.push({ b: s[0], bs: s, t: [t], how: `1 Tally entry = ${s.length} bank lines` }); } });
   // ---- classify what is left ----
   const add = (kind, b, t, effect, note, act) => items.push({ kind, b, t, effect: tdR2(effect), note, act, sel: act === 'push' }); // duplicates are never pre-ticked for deletion (21 Dec 2026): a person confirms each one
+  dupes.forEach(([t, m]) => { add('Duplicate in Tally', null, t, t.amt, `Posted again: same date, amount and narration as ${m.type} ${m.vno || ''}, which stays`, 'delete'); items[items.length - 1].keep = m; });
   // bank debit + credit of the same amount close together (returns, reversals, failed transfers)
   const lb = () => B.filter(b => !b.used), lt = () => T.filter(t => !t.used);
   // same amount in and out is a reversal only when the bank says so or both lines carry one reference; two parties can have one amount (22 Dec 2026)
@@ -28741,6 +28749,27 @@ const bled = i => { if (i.led) return i.led; if (i._led === undefined) { const a
 // the passbook is read but nothing is compared yet: say what is in the way, with the button that solves it. Never a bare "next"
 B.rd = { st: '', at: 0, key: '' }; const bKey = () => [$('brsLedger').value.trim(), $('brsFrom').value, $('brsTo').value, brs.rows.length, state.live, String(TDK.company || state.company || '')].join('|');
 { const _f = brsFetchBooks; brsFetchBooks = async function () { const at = Date.now(), led = $('brsLedger').value.trim(); Object.assign(B.rd, { st: 'busy', at, key: bKey() }); rec(); try { return await _f.apply(this, arguments); } finally { if (B.rd.at === at) { const t = ($('brsBookInfo') || {}).textContent || ''; B.rd.st = /^Tally: /.test(t) ? 'err' : 'done'; B.rd.msg = t.replace(/^Tally: /, ''); if (led) B.rd.key = bKey(); } rec(); } }; }
+// Deleting entries in Tally. One entry goes first and is read back; the rest follow only the way that worked, 25 at a time, and it stops at the first refusal.
+// Without the date Tally answers "Voucher does not exist" even for the right ID.
+const delWays = [x => x.rid && `<VOUCHER REMOTEID="${escXml(x.rid)}" VCHTYPE="${escXml(x.type)}" ACTION="Delete"><DATE>${x.ymd}</DATE><VOUCHERTYPENAME>${escXml(x.type)}</VOUCHERTYPENAME></VOUCHER>`,
+  x => x.mid && `<VOUCHER DATE="${x.ymd}" TAGNAME="MASTER ID" TAGVALUE="${escXml(x.mid)}" VCHTYPE="${escXml(x.type)}" ACTION="Delete"><DATE>${x.ymd}</DATE><VOUCHERTYPENAME>${escXml(x.type)}</VOUCHERTYPENAME></VOUCHER>`,
+  x => x.rid && x.key && `<VOUCHER REMOTEID="${escXml(x.rid)}" VCHKEY="${escXml(x.key)}" VCHTYPE="${escXml(x.type)}" ACTION="Delete" OBJVIEW="Accounting Voucher View"><DATE>${x.ymd}</DATE><VOUCHERTYPENAME>${escXml(x.type)}</VOUCHERTYPENAME></VOUCHER>`];
+async function delRead(led, a, b) { const doc = await tdLedgerColl(led, TD_VCH_FETCH + ',MasterID', a, b); return [...doc.querySelectorAll('VOUCHER')].map(v => { const g = t => (v.querySelector(t)?.textContent || '').trim(), d = tdIso(g('DATE')); return { rid: v.getAttribute('REMOTEID') || g('REMOTEID'), key: v.getAttribute('VCHKEY') || '', mid: g('MASTERID'), date: d, ymd: String(d).replace(/-/g, ''), type: g('VOUCHERTYPENAME'), vno: g('VOUCHERNUMBER') }; }); }
+const delId = x => x.rid || `${x.type}|${x.vno}|${x.date}`;
+async function delRun(led, list, step) { const err = [], D = list.map(t => t.date).sort(), all = await delRead(led, D[0], D[D.length - 1]), by = new Map(all.map(x => [delId(x), x])), two = new Set(); { const c = new Set(); all.forEach(x => { const k = delId(x); if (c.has(k)) two.add(k); c.add(k); }); }
+  const Q = list.map(t => by.get(delId(t))).filter(x => x && !two.has(delId(x))), gone = list.length - Q.length; let done = 0, way = null; if (!Q.length) return { done, gone, left: 0, why: 'These entries are not in Tally any more.' };
+  const send = async L => { const z = String(await sendTallyXml(ixEnvelope(L.map(x => `<TALLYMESSAGE xmlns:UDF="TallyUDF">${x}</TALLYMESSAGE>`))) || ''), e = (z.match(/<LINEERROR>([^<]+)/) || [])[1]; if (e) err.push(e); return ibNum(z, 'DELETED'); };
+  const one = Q[0], n0 = all.filter(x => x.date === one.date).length;
+  for (const w of delWays) { const b = w(one); if (!b) continue; await send([b]); const now = await delRead(led, one.date, one.date); if (now.length === n0) continue; if (now.length === n0 - 1 && !now.some(x => delId(x) === delId(one))) { way = w; break; } return { done: 0, gone, left: Q.length, why: `Stopped: after deleting ${one.type} ${one.vno} Tally shows ${now.length} entries on ${tdD(one.date)} instead of ${n0 - 1}. Check that day in Tally.` }; }
+  if (!way) return { done, gone, left: Q.length, why: `Tally refused: ${err[err.length - 1] || 'no reason given'}` }; done = 1; step(done, Q.length);
+  for (let i = 1; i < Q.length; i += 25) { const P = Q.slice(i, i + 25), b = P.map(way).filter(Boolean), n = await send(b); done += n; step(done, Q.length); if (n < P.length) return { done, gone, left: Q.length - done, why: `Tally refused part of a batch: ${err[err.length - 1] || 'no reason given'}` }; await tdSleep(250); }
+  return { done, gone, left: Q.length - done, why: '' }; }
+brsDeleteDup = async function (push) { const sel = brs.items.filter(i => i.act === 'delete' && i.sel); if (!sel.length) return toast('Tick the duplicate lines to remove.', 'warn'); const led = $('brsLedger').value.trim();
+  if (!push) return downloadXML('brs_delete_duplicates.xml', ixEnvelope(sel.map(i => { const t = { ...i.t, ymd: String(i.t.date).replace(/-/g, '') }; return `<TALLYMESSAGE xmlns:UDF="TallyUDF">${delWays[0](t) || ''}</TALLYMESSAGE>`; })));
+  if (!state.live) return toast('Connect Tally first.', 'warn'); if (B.del) return toast('Entries are being deleted already.', 'warn'); const co = String(TDK.company || state.company || ''), net = tdR2(sel.reduce((t, i) => t + i.t.amt, 0));
+  if (!confirm(`Delete ${sel.length} duplicate ${sel.length === 1 ? 'entry' : 'entries'} of "${led}"${co ? ` in ${co}` : ''}?\n\nThe first copy of each entry stays. The bank balance in Tally changes by ₹${fmt(-net)}.\n\nTake a Tally backup first: this cannot be undone here.`)) return;
+  B.del = { n: 0, of: sel.length }; window.odQuiet = true; rec(); let r; try { r = await delRun(led, sel.map(i => i.t), (n, of) => { B.del = { n, of }; rec(); }); } catch (e) { r = { done: B.del.n, left: B.del.of - B.del.n, why: `Tally did not answer: ${e.message}` }; } finally { B.del = null; window.odQuiet = false; }
+  if (r.done) recordHistory('BRS delete duplicates', sel.slice(0, r.done).map(i => i.t.rid || i.t.vno), 0, 'DELETED'); toast(r.why ? `${r.done} of ${sel.length} deleted. ${r.why}` : `${r.done} duplicate ${r.done === 1 ? 'entry' : 'entries'} deleted in Tally.${r.gone ? ` ${r.gone} were not there any more.` : ''}`, r.why ? 'bad' : 'ok'); rec(); await brsFetchBooks(); };
 function why() { const box = (t, d, x) => `<div class="bk-why"><b>${t}</b>${d ? `<p>${d}</p>` : ''}${x || ''}</div>`, btn = (a, l, v) => `<button type="button" class="btn" data-a="${a}"${v == null ? '' : ` data-v="${H(v)}"`}>${l}</button>`, n = pl(brs.rows.length, 'entry', 'entries'), led = $('brsLedger').value.trim(), co = String(TDK.company || state.company || ''), nm = co && !/TallyPrime Active/i.test(co) ? H(co) : 'the company open in Tally', L = tdBankLedgers(), per = `${tdD(brs.from)} to ${tdD(brs.to)}`;
   if (!state.live) return box('Tally is not connected', `The passbook is read: ${n}, ${per}. Open TallyPrime with this client's company, then press the button.`, btn('bconn', 'Connect Tally'));
   if (B.rd.st === 'busy') return `<div class="bk-why bk-load" role="status"><i class="bk-spin" aria-hidden="true"></i><div><b>Reading Tally and comparing</b><p>${H(led || 'Finding the bank ledger')}, ${per}. The passbook has ${n}.</p><div class="bk-run" aria-hidden="true"><i></i></div><p class="a2-m">A month takes a few seconds, a full year of a busy bank up to a minute. <span id="bkSec"></span></p></div></div>`;
@@ -28752,6 +28781,7 @@ function why() { const box = (t, d, x) => `<div class="bk-why"><b>${t}</b>${d ? 
 setInterval(() => { const e = $('bkSec'); if (e && B.rd.st === 'busy') { const x = Math.round((Date.now() - B.rd.at) / 1000); e.textContent = x > 2 ? `${x} seconds so far.` : ''; } }, 500);
 setInterval(() => { const t = $('tab-brs'); if (!t || !t.classList.contains('active') || document.hidden || !(brs.rows || []).length || (brs.items || []).length || (brs.matches || []).length) return; rec(); const led = $('brsLedger').value.trim().toLowerCase(), k = bKey(); if (!state.live || B.rd.st === 'busy' || brs.booksRead || (typeof AR !== 'undefined' && AR.busy) || !tdBankLedgers().some(l => l.name.toLowerCase() === led)) { B.idle = 0; return; } if (B.tried === k || B.rd.key === k) return; if (!B.idle) B.idle = Date.now(); else if (Date.now() - B.idle > 3000) { B.tried = k; B.idle = 0; brsFetchBooks(); } }, 1000);
 function rec() { const M = $('bkBrM'); if (!M) return; const I = brs.items || [], ok = (I.length || (brs.matches || []).length) > 0;
+  if (B.del) { put(M, `<div class="bk-why bk-load" role="status"><i class="bk-spin" aria-hidden="true"></i><div><b>Deleting duplicates in Tally</b><p>${B.del.n.toLocaleString('en-IN')} of ${B.del.of.toLocaleString('en-IN')} deleted.</p><div class="bk-run" aria-hidden="true"><i></i></div><p class="a2-m">One entry goes first and is read back. Keep Tally open and do not press a key there.</p></div></div>`); return; }
   if (!ok) { put(M, brs.rows && brs.rows.length ? why() : `<button type="button" class="so-drop" data-a="badd"><b>Add the passbook</b><span>PDF, Excel, CSV or text. Any number of months and banks together.</span></button>`); return main(); }
   const S = B.brs, sum = k => tdR2(I.filter(i => i.kind === k).reduce((t, i) => t + i.effect, 0)), op = brs.bOpen != null && brs.sOpen != null ? tdR2(brs.bOpen - brs.sOpen) : 0, all = tdR2(I.reduce((t, i) => t + i.effect, 0) + op), a = sum('Issued, not yet presented'), b = sum('Deposited, not yet credited'), o = tdR2(all - a - b), kn = brs.sClose != null && brs.bClose != null, un = kn ? tdR2(brs.bClose - brs.sClose - all) : 0, sg = (l, v, c) => [v > 0 ? '-' : '+', l, rs(Math.abs(v)), c];
   const kinds = [...new Set(['Missing in Tally', 'Issued, not yet presented', 'Duplicate in Tally', 'Wrong side in Tally', 'Amount differs', ...I.map(i => i.kind)])], n = k => I.filter(i => i.kind === k).length; if (S.only && !n(S.only)) S.only = ''; const q = S.q.trim().toLowerCase(), V = I.map((x, k) => ({ x, k })).filter(({ x }) => (!S.only || x.kind === S.only) && (!q || `${x.b ? x.b.narr + ' ' + x.b.amt : ''} ${x.t ? `${x.t.other || ''} ${x.t.narr || ''} ${x.t.vno || ''} ${x.t.amt}` : ''}`.toLowerCase().includes(q))), can = V.filter(({ x }) => x.act === 'push' || x.act === 'delete'), pgr = pager('brs', V.length);
