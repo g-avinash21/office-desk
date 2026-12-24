@@ -22,7 +22,7 @@ $k = Invoke-RestMethod "$b/desk/status" -Headers @{ Origin = $b } -TimeoutSec 60
 Start-Sleep 2; $p = Start-Process "$PSScriptRoot\setup\test.exe" -PassThru; Connect
 Ok 'knows that Desk is there' (Until 'same' 20); Shot 'setup4'
 [void](Js "document.getElementById('again').click()"); Ok 'installs once more over a running Desk' (Until 'ready' 90)
-[void](Js "document.getElementById('close').click()"); Ok 'closes' ($p.WaitForExit(15000))
+try { [void](Js "document.getElementById('close').click()") } catch {} <# same here #>; Ok 'closes' ($p.WaitForExit(15000))
 $u = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'Desk' }
 Ok 'listed once' (@($u).Count -eq 1); $x = Start-Process msiexec.exe -ArgumentList "/x $($u.PSChildName) /qn" -PassThru -Wait; Ok 'taken off again' ($x.ExitCode -eq 0)
 Write-Host 'Desk Setup is good on Windows.'
