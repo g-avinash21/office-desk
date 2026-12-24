@@ -16,7 +16,7 @@ $h = (Get-Process -Id $p.Id).MainWindowTitle; Ok 'as a window of its own' ($h -e
 [void](Js "document.querySelector('#install [data-go]').click()"); Start-Sleep -Milliseconds 1300; Shot 'setup2'
 Ok 'installs' (Until 'ready' 90); Start-Sleep 1; Shot 'setup3'; Write-Host ('     ' + (Js "document.getElementById('moved').textContent"))
 Ok 'the old .bat file is in the Recycle Bin, and it says so' ((Js "document.getElementById('moved').textContent") -like '*old .bat*' -and -not (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')))
-[void](Js "document.querySelector('#ready [data-open]').click()"); Ok 'Open Desk closes the setup' ($p.WaitForExit(15000))
+try { [void](Js "document.querySelector('#ready [data-open]').click()") } catch {} <# it may close before it answers #>; Ok 'Open Desk closes the setup' ($p.WaitForExit(15000))
 $r = Invoke-RestMethod "$b/api/ping" -TimeoutSec 20; Ok 'Desk runs' ($r.desk -eq $V)
 $k = Invoke-RestMethod "$b/desk/status" -Headers @{ Origin = $b } -TimeoutSec 60; Ok 'installed, and it does not start with Windows' ($k.msi -and -not $k.start)
 Start-Sleep 2; $p = Start-Process "$PSScriptRoot\setup\test.exe" -PassThru; Connect
