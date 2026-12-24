@@ -525,3 +525,10 @@ test('a passbook that repeats entries: the same balance again is a repeat, a mov
 test('duplicates are deleted with the voucher date, one first and read back', () => {
   const i = HTML.lastIndexOf('const delWays = ['), t = HTML.slice(i, i + 1400); assert.ok(i > 0); assert.equal((t.match(/ACTION="Delete"[^>]*><DATE>/g) || []).length, 3); assert.ok(HTML.includes('if (now.length === n0 - 1 && !now.some('));
 });
+test('months merged in a jumbled order are joined by the running balance; a missing month stays a break', () => {
+  const { pdOrder } = sandbox(['tdR2', 'pdOrder']), M = (m, o, L) => { let b = o; return L.map((a, i) => { b += a; return { date: `2025-0${m}-0${i + 1}`, narr: 'X', wd: a < 0 ? -a : 0, dep: a > 0 ? a : 0, bal: b }; }); };
+  const A = M(4, 1000, [-100, 50, 0.5]), B = M(5, 950.5, [200, -30, 0.5]), C = M(6, 1121, [-20, 400, 0.5]);
+  const P = pdOrder({ rows: [...C, ...A, ...B], open: 1121, close: null }); assert.deepEqual([...P.rows.map(r => r.date.slice(5, 7))], ["04","04","04","05","05","05","06","06","06"]); assert.equal(P.open, 1000); assert.equal(P.verified, 9);
+  const D = M(4, 1000, [-100, 50, 5, 5, 5, 5, 5, 5, 5]), E = M(6, 2000, [-20, 40, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]).map((x, i) => ({ ...x, date: `2025-06-${String(i + 1).padStart(2, '0')}` })), Q = pdOrder({ rows: [...E, ...D], open: 2000, close: null }); assert.equal(Q.rows[0].date, '2025-04-01'); assert.equal(Q.verified, 20);
+  assert.ok(!pdOrder({ rows: [...A, ...B, ...C], open: 1000 }).jumbled);
+});

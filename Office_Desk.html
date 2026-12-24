@@ -5016,7 +5016,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.24 · Updated on 24-12-2026 17:34 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.24 · Updated on 24-12-2026 18:08 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -5247,25 +5247,25 @@ function parseDateToTally(dStr) {
 // ---------------- DETERMINISTIC FUZZY MATCHER ----------------
 const NOISE = /\b(upi|neft|imps|rtgs|ach|ecs|pos|atm|wdl|trf|transfer|payment|paid|recvd|cr|dr|okaxis|okicici|okhdfcbank|oksbi|ybl|ibl|axl|paytm|ref|no|txn|id|chq|cheque|pvt|ltd|private|limited|llp|ms|shri|sri|traders|enterprises)\b/gi;
 
+// Every bank line is compared with every ledger: what is known about a name is worked out once and kept (a year of a busy bank against 650 ledgers took minutes before).
+const NP_C = new Map(), NP_I = new Map();
 function normParty(str) {
-  return String(str || '').toLowerCase().replace(/[\/\-_.,@#:*()0-9]+/g, ' ').replace(NOISE, ' ').replace(/\s+/g, ' ').trim();
+  const k = String(str || ''), h = NP_C.get(k); if (h !== undefined) return h; if (NP_C.size > 40000) NP_C.clear();
+  const v = k.toLowerCase().replace(/[\/\-_.,@#:*()0-9]+/g, ' ').replace(NOISE, ' ').replace(/\s+/g, ' ').trim(); NP_C.set(k, v); return v;
 }
 function trigrams(s) {
   const p = `  ${s}  `, set = new Set();
   for (let i = 0; i < p.length - 2; i++) set.add(p.slice(i, i + 3));
   return set;
 }
+function npInfo(n) { let v = NP_I.get(n); if (v) return v; if (NP_I.size > 40000) NP_I.clear(); v = { w: new Set(n.split(' ')), t: trigrams(n) }; NP_I.set(n, v); return v; }
 function fuzzyScore(qRaw, cRaw) {
   const q = normParty(qRaw), c = normParty(cRaw);
   if (!q || !c) return 0;
   if (q === c) return 1.0;
   if (q.includes(c) || c.includes(q)) return 0.92;
-  const qt = new Set(q.split(' ')), ct = new Set(c.split(' '));
-  let inter = 0; qt.forEach(x => { if (ct.has(x)) inter++; });
-  const tokJ = inter / Math.max(1, new Set([...qt, ...ct]).size);
-  const tgQ = trigrams(q), tgC = trigrams(c);
-  let tgI = 0; tgQ.forEach(x => { if (tgC.has(x)) tgI++; });
-  const tgJ = tgI / Math.max(1, new Set([...tgQ, ...tgC]).size);
+  const a = npInfo(q), b = npInfo(c), both = (x, y) => { let n = 0; if (x.size > y.size) [x, y] = [y, x]; for (const z of x) if (y.has(z)) n++; return n; };
+  const inter = both(a.w, b.w), tokJ = inter / Math.max(1, a.w.size + b.w.size - inter), tgI = both(a.t, b.t), tgJ = tgI / Math.max(1, a.t.size + b.t.size - tgI);
   return Number((0.55 * tokJ + 0.45 * tgJ).toFixed(3));
 }
 
@@ -5302,11 +5302,11 @@ function resolveLedger(narration, debit, credit) {
   }
   const bankLed = (document.getElementById('bankLedgerName')?.value || '').trim().toLowerCase();
   let best = { ledger: 'Suspense A/c', score: 0 };
-  for (const l of state.ledgers) {
+  best = { ...ledMemo('rl|' + bankLed + '|' + normParty(narration), () => { let best = { ledger: 'Suspense A/c', score: 0 }; for (const l of state.ledgers) {
     if (l.name.toLowerCase() === bankLed || l.name === 'Suspense A/c' || l.parent === 'Duties & Taxes') continue;
     const sc = smartLedgerScore(narration, l.name);
     if (sc > best.score) best = { ledger: l.name, score: sc };
-  }
+  } return best; }) };
   return {
     ledger: best.score >= 0.35 ? best.ledger : 'Suspense A/c',
     vchType: flow,
@@ -8174,12 +8174,16 @@ function saveLedgerModal() {
   if (cb) cb(name);
 }
 
+// Long work in small steps: after every 40 ms the page may draw and take a click (it goes on at full speed also when the window is behind another)
+const odBreath = () => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
+async function odResolveAll(rows, step) { const out = []; let t = performance.now(); for (let i = 0; i < rows.length; i++) { const r = rows[i]; out.push(mbResolve(r.narr, r.wd, r.dep)); if (performance.now() - t > 40) { if (step) step(i + 1, rows.length); await odBreath(); t = performance.now(); } } return out; }
 // ---- Smart bank matching: pattern rules + Token/Trigram + Bitap ----
 function smartLedgerScore(narration, ledgerName) {
   const base = fuzzyScore(narration, ledgerName);
   const nl = normParty(ledgerName);
   if (nl.length < 4) return base;
-  const b = bitapApproxMatch(normParty(narration), nl, nl.length > 10 ? 2 : 1);
+  const nn = normParty(narration), k = nl.length > 10 ? 2 : 1; if (nl.length <= 31 && !nn.includes(nl)) { const a = fzCnt(nl), t = fzCnt(nn); let miss = 0; for (let i = 0; i < 28; i++) if (a[i] > t[i]) miss += a[i] - t[i]; if (miss > k) return base; } // more letters absent than the errors allowed: no match
+  const b = bitapApproxMatch(nn, nl, k);
   return Math.max(base, b.matched ? Number((b.score * 0.9).toFixed(3)) : 0);
 }
 function findLedgerBy(pred) { return state.ledgers.find(pred); }
@@ -9787,9 +9791,9 @@ const mbKeyword = narr => {
 const inTally = n => state.live && state.tallyNames ? state.tallyNames.has(String(n || '').toLowerCase()) : ledgerExists(n);
 function mbSnap(name, narr) {
   if (!name || inTally(name)) return { name, ok: inTally(name) };
-  const pool = state.ledgers.filter(l => (!state.live || !state.tallyNames || state.tallyNames.has(l.name.toLowerCase())) && !/bank accounts|bank od/i.test(l.parent || ''));
+  const { best, bs } = ledMemo('sn|' + name, () => { const pool = state.ledgers.filter(l => (!state.live || !state.tallyNames || state.tallyNames.has(l.name.toLowerCase())) && !/bank accounts|bank od/i.test(l.parent || ''));
   let best = null, bs = 0;
-  pool.forEach(l => { const sc = smartLedgerScore(name, l.name); if (sc > bs) { bs = sc; best = l.name; } });
+  pool.forEach(l => { const sc = smartLedgerScore(name, l.name); if (sc > bs) { bs = sc; best = l.name; } }); return { best, bs }; });
   return bs >= 0.72 ? { name: best, ok: true, score: bs } : { name, ok: false };
 }
 // a Cash-in-Hand ledger (by its group in Tally, or named Cash)
@@ -10486,7 +10490,7 @@ const PX = (() => {
       if (node.Type === '/Pages' || node.Kids) (doc.R(node.Kids) || []).forEach(k => walk(k, r, seen)); else pages.push({ node, res: r });
     };
     walk(doc.root && doc.root.Pages, null);
-    for (let p = 0; p < pages.length; p++) {
+    let t0 = performance.now(); for (let p = 0; p < pages.length; p++) { if (performance.now() - t0 > 40) { await odBreath(); t0 = performance.now(); } // a long file: the screen stays alive between pages
       let c = doc.R(pages[p].node.Contents); const list = Array.isArray(c) ? pages[p].node.Contents : [pages[p].node.Contents];
       let src = ''; for (const ref of (Array.isArray(c) ? c : list)) if (ref && ref.r !== undefined) src += latin(await doc.data(doc.objs[ref.r])) + '\n';
       await run(doc, src, pages[p].res, ID, out, p + 1, 0, cacheF);
@@ -10570,7 +10574,7 @@ function pdNoFoot(T) { let foot = false; return T.filter(t => { if (foot && PD_C
 function pdParse(L) {
   L = pdJoinDates(L.filter(l => !(l.fs > 30 && !/\d/.test(l.text)))); // a big word across the page is a watermark, not a narration
   pdSplitWide(L);
-  const rows = []; let tot = null, hdr = false, cols = null, open = null, close = null, last = null, lastLine = null, pend = [], frags = [];
+  const rows = []; const tots = []; let tot = null, hdr = false, cols = null, open = null, close = null, last = null, lastLine = null, pend = [], frags = [];
   const merge = (row, f) => { f.cells.forEach(c => { const a = pdAmt(c.s); if (a) row.amts.push({ ...a, mid: (c.x + c.x2) / 2, x: c.x, x2: c.x2 }); else row.sfx = c.s.toUpperCase()[0]; });
     row.amts.sort((x, y) => x.mid - y.mid); if (row.sfx && row.amts.length) { const bl = row.amts[row.amts.length - 1]; if (!bl.sfx) { bl.sfx = row.sfx; bl.neg = row.sfx === 'D'; } } };
   const place = (row, rl) => { // each wrapped fragment goes to the vertically nearer of the previous and the new transaction line
@@ -10593,7 +10597,7 @@ function pdParse(L) {
     const t = l.text, low = t.toLowerCase();
     if (/^[-=_\s]{12,}$/.test(t) || /^https?:\/\//i.test(t)) continue;
     if (/^page\s*total\b/i.test(t)) { flushPend(null); place(null, {}); foot = true; continue; }
-    { const g = t.match(/^(?:grand|transaction|statement)\s*total\b/i); if (g) { const z = (t.match(/(?:\d[\d,]*)\.\d{2}(?!\d)/g) || []).map(x => pdAmt(x)).filter(Boolean); if (z.length >= 2) { flushPend(null); tot = { a: z[0].v, b: z[1].v }; last = null; continue; } } }
+    { const g = t.match(/^(?:grand|transaction|statement)\s*total\b/i); if (g) { const z = (t.match(/(?:\d[\d,]*)\.\d{2}(?!\d)/g) || []).map(x => pdAmt(x)).filter(Boolean); if (z.length >= 2) { flushPend(null); tots.push([z[0].v, z[1].v]); tot = { a: z[0].v, b: z[1].v }; last = null; continue; } } }
     if (foot) { if (l.cells[0] && pdDate(l.cells[0].s)) foot = false; else if (!(/balance/.test(low) && /withdraw|debit/.test(low))) { if (last && PD_CONT.test(t)) last.narr = (last.narr + ' ' + t).trim(); continue; } }
     if (/balance|\bbal\b/.test(low) && /(withdraw|debit|\bdr\b|paid out)/.test(low) && /(deposit|credit|\bcr\b|paid in)/.test(low)) {
       flushPend(null);
@@ -10669,6 +10673,8 @@ function pdParse(L) {
     delete r.amts;
   });
   // the bank's own total of debits and credits proves that no entry was left out or counted twice
+  // months merged into one PDF print one total each: their sum is compared, or the last one when it runs on
+  if (tots.length > 1) { const S = [0, 1].map(k => tdR2(tots.reduce((t, x) => t + x[k], 0))), have = tdR2(rows.reduce((t, r) => t + (r.wd || 0) + (r.dep || 0), 0)); if (Math.abs(S[0] + S[1] - have) < Math.abs(tot.a + tot.b - have)) tot = { a: S[0], b: S[1] }; }
   if (tot) { const s = k => tdR2(rows.reduce((t, r) => t + (r[k] || 0), 0)), w = s('wd'), d = s('dep'), ok = (x, y) => Math.abs(x - y) < 0.011; tot = { wd: tot.a, dep: tot.b, ok: ok(w, tot.a) && ok(d, tot.b) || ok(w, tot.b) && ok(d, tot.a) }; }
   return { rows, open: open || 0, close, verified, cols: !!cols, tot };
 }
@@ -10691,7 +10697,7 @@ function pdPick(b) {
   ix$('pdLedger').value = saved || (b === 'Other Bank' || b === 'Other Co-operative Bank' ? '' : `${b} A/c`);
 }
 async function pdConvert() {
-  const f = ix$('pdFile').files[0]; if (!f) return toast('Choose the bank-generated PDF first.', 'warn');
+  const f = ix$('pdFile').files[0]; if (window.odPdBusy) return toast('The statement before this one is still being read. Choose this file again when it is done.', 'warn'); if (!f) return toast('Choose the bank-generated PDF first.', 'warn');
   ix$('pdStatus').innerHTML = '<span class="badge b-info">Reading PDF…</span>';
   try {
     const t0 = performance.now(), res = await tdPdfText(await f.arrayBuffer(), ix$('pdPass').value, m => { ix$('pdStatus').innerHTML = `<span class="badge b-info">OCR</span> ${escXml(m)} <small class="muted">(scanned statement: read on this computer, nothing is uploaded)</small>`; });
@@ -10711,7 +10717,8 @@ async function pdConvert() {
     const led = ix$('pdLedger').value.trim() || (pdBank === 'Other Bank' ? `Bank A/c${tail ? ' ending ' + tail : ''}` : `${pdBank} A/c`);
     if (!P.rows.length) throw new Error('No transactions recognised. Check the bank selection or send the layout for tuning.');
     const map = JSON.parse(localStorage.getItem('td_pd_bankledger') || '{}'); if (pdBank !== 'Other Bank') map[pdBank] = led; localStorage.setItem('td_pd_bankledger', JSON.stringify(map));
-    const rows = P.rows.map(r => { const m = mbResolve(r.narr, r.wd, r.dep); return { date: r.date, narr: r.narr, ref: r.ref, wd: r.wd, dep: r.dep, bal: r.bal, failed: r.failed || 0, ledger: m.ledger, type: m.vchType, score: m.score, src: m.src }; });
+    const say = (n, of) => { ix$('pdStatus').innerHTML = `<span class="badge b-info">Finding the ledgers</span> ${n.toLocaleString('en-IN')} of ${of.toLocaleString('en-IN')} entries`; if (window.odPdStep) odPdStep(n, of); }; say(0, P.rows.length); await odBreath();
+    const MR = await odResolveAll(P.rows, say), rows = P.rows.map((r, i) => { const m = MR[i]; return { date: r.date, narr: r.narr, ref: r.ref, wd: r.wd, dep: r.dep, bal: r.bal, failed: r.failed || 0, ledger: m.ledger, type: m.vchType, score: m.score, src: m.src }; });
     mbBanks[led] = { open: tdR2(P.open), rows, bank: pdBank, file: f.name }; mbCheck(); mbRender();
     const b = mbBanks[led], wd = rows.reduce((s, r) => s + r.wd, 0), dep = rows.reduce((s, r) => s + r.dep, 0);
     const closeOk = P.close === null || Math.abs(P.close - b.close) < 0.011;
@@ -10719,7 +10726,7 @@ async function pdConvert() {
     pdLast = led; b.od = b.close < 0 || rows.some(r => r.bal !== null && r.bal < 0); b.tot = P.tot || null;
     ix$('pdAcct').textContent = tail ? `A/c ending ${tail}${hit ? ' → matched Tally ledger "' + hit.name + '"' : ''}` : (hit ? `Matched Tally ledger "${hit.name}"` : (state.live ? 'No matching bank ledger in Tally: it will be created on push' : 'Offline: ledger names from learning and rules'));
     let trail = 0; for (let i = b.rows.length - 1; i >= 0 && b.rows[i].bal == null; i--) trail++; const tied = b.rows.length - b.gaps - trail, ocr = b.rows.some(r => /\[OCR: /.test(r.narr || '')), look = b.gaps || !closeOk || ocr || tied < rows.length || (P.tot && !P.tot.ok); // a line without a printed balance is proved by the next one that is
-    ix$('pdStatus').innerHTML = `<span class="badge ${look ? 'b-destructive' : 'b-success'}">${look ? 'Check: not fully tied' : 'Verified'}</span> ${res.pages ? res.pages + ' page(s)' : 'Read from the picture'}${res.encrypted ? ' · decrypted' : ''} · ${rows.length} transactions · ${tied}/${rows.length} rows tie to the running balance${P.tot ? P.tot.ok ? ' · agrees with the total printed by the bank' : ` · the bank's printed total is ₹${fmt(P.tot.wd)} out and ₹${fmt(P.tot.dep)} in: not the same` : ''}${res.same ? ` · ${res.same} repeated page(s) left out` : ''} · ${Math.round(performance.now() - t0)} ms`;
+    ix$('pdStatus').innerHTML = `<span class="badge ${look ? 'b-destructive' : 'b-success'}">${look ? 'Check: not fully tied' : 'Verified'}</span> ${res.pages ? res.pages + ' page(s)' : 'Read from the picture'}${res.encrypted ? ' · decrypted' : ''} · ${rows.length} transactions · ${tied}/${rows.length} rows tie to the running balance${P.tot ? P.tot.ok ? ' · agrees with the total printed by the bank' : ` · the bank's printed total is ₹${fmt(P.tot.wd)} out and ₹${fmt(P.tot.dep)} in: not the same` : ''}${res.same ? ` · ${res.same} repeated page(s) left out` : ''}${P.jumbled ? ` · ${P.jumbled} parts were not in date order: put in order by the running balance` : ''} · ${Math.round(performance.now() - t0)} ms`;
     ix$('pdSummary').innerHTML = [['Opening', b.open], ['Withdrawals', wd], ['Deposits', dep], ['Closing (computed)', b.close], ['Closing (statement)', P.close === null ? '–' : P.close]].map(([k, v]) => `<div class="m-stat"><div class="m-stat-label">${k}</div><div class="m-stat-val">${typeof v === 'number' ? '₹' + fmt(v) : v}</div></div>`).join('');
     pdRenderRows(); ix$('pdStep3').style.display = '';
     toast(`${rows.length} transactions read from ${f.name}.`, b.gaps ? 'warn' : 'ok');
@@ -10803,13 +10810,15 @@ const TL = (() => {
     const tk = B.tok[sc[0][0]], hit = T.some(x => !/^(DIR|AMT|CH):/.test(x) && tk[x]);
     return { ledger: sc[0][0], p: hit ? 1 / z : Math.min(0.5, 1 / z) };
   }
+  const DUPX = new WeakMap();
   function anomalies(bankName, r, all) {
     load(); const out = [], amt = r.wd || r.dep, kw = mbKeyword(r.narr);
     const p = B.prof[r.ledger];
     if (p && p.n >= 5) { const sd = Math.sqrt(p.s / (p.n - 1)) || 0.0001, z = (Math.log(Math.max(1, amt)) - p.m) / sd; if (Math.abs(z) > 3) out.push(['AMT', `Unusual amount for ${r.ledger} (${z > 0 ? 'high' : 'low'})`]); }
     if (/\bCASH\b|CSH DEP|BY CASH/i.test(r.narr) && r.dep >= 200000) out.push(['CASH', 'Cash deposit ≥ ₹2 lakh: check the source (s.186 [269ST]). The bank reports ₹10 lakh a year in savings or ₹50 lakh in current accounts (SFT: s.508 [285BA], Rule 237)']);
     if (/\b(CASH|ATM|SELF)\b/i.test(r.narr) && r.wd >= 1000000) out.push(['CASHW', 'Cash withdrawal ≥ ₹10 lakh: check TDS on cash, 393(3) Sl. 5 [194N]']);
-    const dup = all.find(x => x.r !== r && x.r.date === r.date && (x.r.wd || x.r.dep) === amt);
+    let ix = DUPX.get(all); if (!ix) { ix = new Map(); all.forEach(x => { const k = x.r.date + '|' + (x.r.wd || x.r.dep); (ix.get(k) || ix.set(k, []).get(k)).push(x); }); DUPX.set(all, ix); }
+    const dup = (ix.get(r.date + '|' + amt) || []).find(x => x.r !== r);
     if (dup) out.push(dup.b === bankName ? ['DUP', 'Same date & amount appears twice: duplicate?'] : ['CONTRA', `Same amount in ${dup.b}: inter-bank transfer (Contra)?`]);
     if (kw && B.docs >= 20 && !B.seen[kw] && amt >= 50000) out.push(['NEW', `New payee "${kw}" with a large amount`]);
     if (amt >= 100000 && amt % 50000 === 0 && !/salary|rent|loan|emi/i.test(r.narr)) out.push(['ROUND', 'Large round amount']);
@@ -11144,7 +11153,8 @@ async function tdBestSheet(buf) {
 // =====================================================================
 let brs = { rows: [], books: [], ledger: '', from: '', to: '', sOpen: null, sClose: null, bOpen: null, bClose: null, items: [], matches: [], tail: '' };
 const brsPaise = v => Math.round(Number(v) * 100);
-const brsDays = (a, b) => Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 86400000);
+const brsDn = new Map(), brsDayNo = d => { let v = brsDn.get(d); if (v === undefined) { if (brsDn.size > 20000) brsDn.clear(); v = Math.round(Date.parse(d + 'T00:00:00Z') / 86400000); brsDn.set(d, v); } return v; };
+const brsDays = (a, b) => brsDayNo(a) - brsDayNo(b);
 
 // ---- 1. Passbook: any number of files, merged in date order, overlapping months de-duplicated ----
 async function brsReadOne(file, pw) {
@@ -11273,8 +11283,10 @@ function brsRun() {
     }
     return null;
   };
-  B.filter(b => !b.used).forEach(b => { const pool = T.filter(t => !t.used && Math.sign(t.amt) === Math.sign(b.amt) && Math.abs(brsDays(t.date, b.date)) <= 3); const s = subset(pool, b.amt); if (s) { b.used = true; s.forEach(t => t.used = true); M.push({ b, t: s, how: `1 bank line = ${s.length} Tally entries` }); } });
-  T.filter(t => !t.used).forEach(t => { const pool = B.filter(b => !b.used && Math.sign(t.amt) === Math.sign(b.amt) && Math.abs(brsDays(t.date, b.date)) <= 3); const s = subset(pool, t.amt); if (s) { t.used = true; s.forEach(b => b.used = true); M.push({ b: s[0], bs: s, t: [t], how: `1 Tally entry = ${s.length} bank lines` }); } });
+  // only the entries of the days around are looked at, in the same order as in the full list
+  const byDay = (L, key) => { const m = new Map(); L.forEach((x, i) => { const d = brsDayNo(x.date); (m.get(d) || m.set(d, []).get(d)).push([i, x]); }); return (d, w) => { const a = [], c = brsDayNo(d); for (let k = c - w; k <= c + w; k++) { const g = m.get(k); if (g) for (const e of g) if (!e[1].used) a.push(e); } return a.sort((x, y) => x[0] - y[0]).map(e => e[1]); }; }, bNear = byDay(B), tNear = byDay(T);
+  B.filter(b => !b.used).forEach(b => { const pool = tNear(b.date, 3).filter(t => !t.used && Math.sign(t.amt) === Math.sign(b.amt) && Math.abs(brsDays(t.date, b.date)) <= 3); const s = subset(pool, b.amt); if (s) { b.used = true; s.forEach(t => t.used = true); M.push({ b, t: s, how: `1 bank line = ${s.length} Tally entries` }); } });
+  T.filter(t => !t.used).forEach(t => { const pool = bNear(t.date, 3).filter(b => !b.used && Math.sign(t.amt) === Math.sign(b.amt) && Math.abs(brsDays(t.date, b.date)) <= 3); const s = subset(pool, t.amt); if (s) { t.used = true; s.forEach(b => b.used = true); M.push({ b: s[0], bs: s, t: [t], how: `1 Tally entry = ${s.length} bank lines` }); } });
   // ---- classify what is left ----
   const add = (kind, b, t, effect, note, act) => items.push({ kind, b, t, effect: tdR2(effect), note, act, sel: act === 'push' }); // duplicates are never pre-ticked for deletion (21 Dec 2026): a person confirms each one
   dupes.forEach(([t, m]) => { add('Duplicate in Tally', null, t, t.amt, `Posted again: same date, amount and narration as ${m.type} ${m.vno || ''}, which stays`, 'delete'); items[items.length - 1].keep = m; });
@@ -11283,16 +11295,16 @@ function brsRun() {
   // same amount in and out is a reversal only when the bank says so or both lines carry one reference; two parties can have one amount (22 Dec 2026)
   const revW = /\b(REV|RVSL|REVERS\w*|RETURN\w*|RTN|RET|REFUND\w*|FAIL\w*|DECLIN\w*|BOUNCE\w*|DISHON\w*|REJECT\w*|RJCT|UNPAID|INSUFF\w*|CANCEL\w*)\b/i, refsOf = x => (`${x.ref || ''} ${x.narr || ''}`.match(/\d{6,}/g) || []).filter(z => !/^0+$/.test(z));
   const isRev = (a, b) => revW.test(`${a.narr || ''} ${b.narr || ''}`) || refsOf(a).some(z => refsOf(b).includes(z));
-  lb().forEach(b => { if (b.used) return; const o = lb().find(x => x !== b && !x.used && brsPaise(x.amt) === -brsPaise(b.amt) && Math.abs(brsDays(x.date, b.date)) <= 10 && isRev(b, x)); if (o) { b.used = o.used = true; add('Bank reversal pair', b, null, 0, `${tdD(b.date)} ₹${fmt(Math.abs(b.amt))} and its reversal on ${tdD(o.date)}: nets to nil, no entry needed`, ''); } });
-  lt().forEach(t => { if (t.used) return; const o = lt().find(x => x !== t && !x.used && brsPaise(x.amt) === -brsPaise(t.amt) && Math.abs(brsDays(x.date, t.date)) <= 10 && ((t.other && String(x.other || '').toLowerCase() === String(t.other).toLowerCase()) || isRev(t, x))); if (o) { t.used = o.used = true; add('Entry + reversal in Tally', null, t, 0, `${t.type} ${t.vno} and ${o.type} ${o.vno} cancel each other: bank shows neither`, ''); } });
+  lb().forEach(b => { if (b.used) return; const o = bNear(b.date, 10).find(x => x !== b && !x.used && brsPaise(x.amt) === -brsPaise(b.amt) && Math.abs(brsDays(x.date, b.date)) <= 10 && isRev(b, x)); if (o) { b.used = o.used = true; add('Bank reversal pair', b, null, 0, `${tdD(b.date)} ₹${fmt(Math.abs(b.amt))} and its reversal on ${tdD(o.date)}: nets to nil, no entry needed`, ''); } });
+  lt().forEach(t => { if (t.used) return; const o = tNear(t.date, 10).find(x => x !== t && !x.used && brsPaise(x.amt) === -brsPaise(t.amt) && Math.abs(brsDays(x.date, t.date)) <= 10 && ((t.other && String(x.other || '').toLowerCase() === String(t.other).toLowerCase()) || isRev(t, x))); if (o) { t.used = o.used = true; add('Entry + reversal in Tally', null, t, 0, `${t.type} ${t.vno} and ${o.type} ${o.vno} cancel each other: bank shows neither`, ''); } });
   // posted on the wrong side: Tally receipt where the bank shows a payment of the same amount (or vice versa)
-  lt().forEach(t => { const b = lb().find(b => brsPaise(b.amt) === -brsPaise(t.amt) && Math.abs(brsDays(t.date, b.date)) <= W); if (b) { b.used = t.used = true; add('Wrong side in Tally', b, t, t.amt - b.amt, `${t.type} ${t.vno || ''} entered as ${t.amt > 0 ? 'receipt' : 'payment'}; bank shows ${b.amt > 0 ? 'credit' : 'debit'}: difference is twice the amount`, 'review'); } });
+  lt().forEach(t => { const b = bNear(t.date, W).find(b => brsPaise(b.amt) === -brsPaise(t.amt) && Math.abs(brsDays(t.date, b.date)) <= W); if (b) { b.used = t.used = true; add('Wrong side in Tally', b, t, t.amt - b.amt, `${t.type} ${t.vno || ''} entered as ${t.amt > 0 ? 'receipt' : 'payment'}; bank shows ${b.amt > 0 ? 'credit' : 'debit'}: difference is twice the amount`, 'review'); } });
   // duplicate: a second Tally entry identical to one that is already matched (incl. inter-bank contra posted from both statements)
-  const matchedT = M.flatMap(m => m.t);
-  lt().forEach(t => { const d = matchedT.find(m => brsPaise(m.amt) === brsPaise(t.amt) && Math.abs(brsDays(m.date, t.date)) <= 3 && (m.contra && t.contra || (String(m.type || '') === String(t.type || '') && String(m.other || '').toLowerCase() === String(t.other || '').toLowerCase() && !/chq|cheque/i.test(`${t.narr || ''} ${t.type || ''}`)))); if (d) { t.used = true; add(t.contra && d.contra ? 'Contra entered twice' : 'Duplicate in Tally', null, t, t.amt, `Same amount as ${d.type} ${d.vno || ''} of ${tdD(d.date)}, which already matches the bank`, 'delete'); } });
+  const matchedT = M.flatMap(m => m.t), mAmt = new Map(); matchedT.forEach(m => { const k = brsPaise(m.amt); (mAmt.get(k) || mAmt.set(k, []).get(k)).push(m); });
+  lt().forEach(t => { const d = (mAmt.get(brsPaise(t.amt)) || []).find(m => brsPaise(m.amt) === brsPaise(t.amt) && Math.abs(brsDays(m.date, t.date)) <= 3 && (m.contra && t.contra || (String(m.type || '') === String(t.type || '') && String(m.other || '').toLowerCase() === String(t.other || '').toLowerCase() && !/chq|cheque/i.test(`${t.narr || ''} ${t.type || ''}`)))); if (d) { t.used = true; add(t.contra && d.contra ? 'Contra entered twice' : 'Duplicate in Tally', null, t, t.amt, `Same amount as ${d.type} ${d.vno || ''} of ${tdD(d.date)}, which already matches the bank`, 'delete'); } });
   // amount differs: same direction, close dates, small difference (typo / transposed digits / charges)
   lt().forEach(t => {
-    const c = lb().filter(b => Math.sign(b.amt) === Math.sign(t.amt) && Math.abs(brsDays(t.date, b.date)) <= 3 && Math.abs(b.amt - t.amt) <= Math.max(1000, Math.abs(b.amt) * 0.1)).sort((x, y) => Math.abs(x.amt - t.amt) - Math.abs(y.amt - t.amt))[0];
+    const c = bNear(t.date, 3).filter(b => Math.sign(b.amt) === Math.sign(t.amt) && Math.abs(brsDays(t.date, b.date)) <= 3 && Math.abs(b.amt - t.amt) <= Math.max(1000, Math.abs(b.amt) * 0.1)).sort((x, y) => Math.abs(x.amt - t.amt) - Math.abs(y.amt - t.amt))[0];
     if (c) { c.used = t.used = true; const d = tdR2(t.amt - c.amt), tr = brsPaise(d) % 900 === 0 ? ' (digits swapped?)' : ''; add('Amount differs', c, t, d, `Tally ₹${fmt(Math.abs(t.amt))} vs bank ₹${fmt(Math.abs(c.amt))}: difference ₹${fmt(Math.abs(d))}${tr}`, 'review'); }
   });
   const near = d => brsDays(to, d) <= 15;
@@ -12573,8 +12585,13 @@ brsRun = function () {
 // ---- group hierarchy: a debtor under "Bengaluru Route 3" (under Sundry Debtors) is still a debtor ----
 state.groupParent = state.groupParent || {};
 async function tdLoadGroups() { try { const d = await tdCollection('Group', 'Name,Parent'); const m = {}; d.querySelectorAll('GROUP').forEach(g => { const n = g.getAttribute('NAME') || (g.querySelector('NAME')?.textContent || '').trim(); if (n) m[n.toLowerCase()] = (g.querySelector('PARENT')?.textContent || '').trim().toLowerCase().replace(/^\W*primary$/, ''); }); state.groupParent = m; } /* Tally gives "Primary" (after a hidden character) as the parent of a main group: the main group is the top, not the word */ catch (e) {} }
+// the ledger list by name, and a mark that changes when any ledger, group or its parent changes: answers kept for one list are never used for another
+const LX = { at: 0, src: null, n: -1, by: new Map(), sig: '', memo: new Map() };
+function ledIx() { const L = state.ledgers || []; if (LX.at && LX.src === L && LX.n === L.length) return LX; LX.src = L; LX.n = L.length; LX.at = 1; setTimeout(() => { LX.at = 0; }, 0); const by = new Map(); let h = 7; const add = t => { for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) | 0; h = (Math.imul(h, 31) + 1) | 0; };
+  for (const l of L) { const k = String(l.name).toLowerCase(); if (!by.has(k)) by.set(k, l); add(String(l.name)); add(String(l.parent || '')); } const G = state.groupParent || {}; for (const g in G) { add(g); add(String(G[g])); } LX.by = by; const sig = `${L.length}|${h}|${state.live ? 1 : 0}|${state.tallyNames ? state.tallyNames.size : 0}`; if (sig !== LX.sig) { LX.sig = sig; LX.memo.clear(); } if (LX.memo.size > 60000) LX.memo.clear(); return LX; }
+function ledMemo(k, f) { const M = ledIx().memo; if (M.has(k)) return M.get(k); const v = f(); M.set(k, v); return v; }
 function tdUnder(ledger, re) {
-  const l = (state.ledgers || []).find(x => x.name.toLowerCase() === String(ledger).toLowerCase()); let g = l ? (l.parent || '').toLowerCase() : '';
+  const l = ledIx().by.get(String(ledger).toLowerCase()); let g = l ? (l.parent || '').toLowerCase() : '';
   for (let i = 0; g && i < 12; i++) { if (re.test(g)) return true; g = state.groupParent[g] || ''; }
   return false;
 }
@@ -13901,6 +13918,9 @@ function tdPartyMatch(narr, dep) {
   const p = typeof tdParseNarr === 'function' ? tdParseNarr(narr) : null;
   let name = (p && p.payer) || tdKbPayee(narr) || ''; if (p && p.aggregator) return null;
   name = name.replace(/\b(MR|MRS|MS|M\/S|SRI|SHRI|SMT)\b\.?/gi, ' ').replace(/\s+/g, ' ').trim(); if (name.replace(/[^A-Za-z]/g, '').length < 4) return null;
+  const kept = ledMemo('pm|' + (dep > 0 ? 1 : 0) + '|' + name, () => tdPartyBest(name, dep)); return kept && { ...kept };
+}
+function tdPartyBest(name, dep) {
   const grp = dep > 0 ? /^sundry debtors$/ : /^sundry creditors$/, alt = dep > 0 ? /^sundry creditors$/ : /^sundry debtors$/;
   const pool = (state.ledgers || []).filter(l => typeof tdUnder === 'function' ? tdUnder(l.name, grp) || tdUnder(l.name, alt) : /sundry/i.test(l.parent || ''));
   if (!pool.length) return null;
@@ -16005,7 +16025,8 @@ function tdRulesExport() {
 
 // ---- pattern rules (regex, Dr/Cr side) from rules files and client learnings; used only when the ledger exists in this Tally ----
 const tdRx = { load: () => { try { return JSON.parse(localStorage.getItem('td_mb_rx') || '[]'); } catch (e) { return []; } }, save: a => localStorage.setItem('td_mb_rx', JSON.stringify(a)) };
-function tdRxLedger(head) { // a generic head ("Cash (Contra)", "Bank Charges (reversal)") → the client's own ledger, never invented
+function tdRxLedger(head) { return ledMemo('rx|' + head, () => tdRxLedger0(head)); }
+function tdRxLedger0(head) { // a generic head ("Cash (Contra)", "Bank Charges (reversal)") → the client's own ledger, never invented
   const L = state.ledgers || [], h = String(head).replace(/\(.*?\)/g, '').trim().toLowerCase(); if (!h || /^</.test(h)) return null;
   const ex = L.find(l => l.name.toLowerCase() === h); if (ex) return ex.name;
   if (typeof fuzzyScore === 'function') { const b = L.map(l => [l.name, fuzzyScore(l.name, h)]).sort((a, c) => c[1] - a[1])[0]; if (b && b[1] >= 0.88) return b[0]; }
@@ -18900,12 +18921,14 @@ const IFSC_DATA = {"b":{"AACX":"Akhand Anand Co.op Bank","ABBL":"AB Bank","ABCX"
 // 2. BANK NAME FROM IFSC (razorpay/ifsc data, offline): shown under bank-statement narrations that carry an IFSC.
 // =====================================================================
 const FZ = { on: typeof Fuse === 'function' && typeof Fuse.match === 'function' };
-function fzScore(a, b) {
+const FZ_C = new Map(); function fzCnt(s) { let v = FZ_C.get(s); if (v) return v; if (FZ_C.size > 40000) FZ_C.clear(); v = new Uint8Array(28); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); v[c >= 97 && c <= 122 ? c - 97 : c === 32 ? 26 : 27]++; } FZ_C.set(s, v); return v; }
+function fzScore(a, b, floor = 0) {
   if (!FZ.on) return 0; const q = typeof normParty === 'function' ? normParty(a) : String(a || '').toLowerCase(), c = typeof normParty === 'function' ? normParty(b) : String(b || '').toLowerCase();
   if (!q || !c) return 0; const [p, t] = c.length <= q.length ? [c, q] : [q, c]; if (p.replace(/\s/g, '').length < 8) return 0;
+  { const P = p.slice(0, 32), a = fzCnt(P), b = fzCnt(t); let miss = 0; for (let i = 0; i < 28; i++) if (a[i] > b[i]) miss += a[i] - b[i]; if (miss / P.length > 0.4 || +(0.85 * (1 - miss / P.length)).toFixed(3) <= floor) return 0; } // a letter that is not there at all is one error: too many of them and Fuse need not look
   try { const r = Fuse.match(p.slice(0, 32), t, { ignoreLocation: true, threshold: 0.4 }); return r && r.isMatch ? +(0.85 * (1 - r.score)).toFixed(3) : 0; } catch (e) { return 0; }
 }
-if (typeof fuzzyScore === 'function') fuzzyScore = (() => { const inner = fuzzyScore; return function (a, b) { const s = inner(a, b); return s >= 0.85 ? s : Math.max(s, fzScore(a, b)); }; })();
+if (typeof fuzzyScore === 'function') fuzzyScore = (() => { const inner = fuzzyScore; return function (a, b) { const s = inner(a, b); return s >= 0.85 ? s : Math.max(s, fzScore(a, b, s)); }; })();
 
 const IFSC_RE = /\b([A-Z]{4})0([A-Z0-9]{6})\b/;
 function ifscBank(code) {
@@ -25269,7 +25292,7 @@ input.od-led.od-led-bad{border-color:#dc2626!important;box-shadow:0 0 0 2px rgba
 // goes to the Suspense ledger, with the suggestion kept in the reason. Checked against the ledgers last synced from Tally.
 (() => { if (typeof mbResolve !== 'function') return; const _m = mbResolve;
   mbResolve = function () { const r = _m.apply(this, arguments); try { const L = state.ledgers || []; if (!L.length || !r || !r.ledger) return r;
-      if (L.some(l => l.name.toLowerCase() === String(r.ledger).toLowerCase())) return r;
+      if (ledIx().by.has(String(r.ledger).toLowerCase())) return r;
       const su = (typeof tdSuspense === 'function' && tdSuspense()) || (L.find(l => /suspen[cs]/i.test(l.name)) || {}).name || 'Suspense A/c';
       if (String(r.ledger).toLowerCase() === String(su).toLowerCase()) return r;
       return { ...r, ledger: su, vchType: r.vchType === 'Contra' ? (arguments[2] > 0 ? 'Receipt' : 'Payment') : r.vchType, score: Math.min(r.score || 0, 0.4), src: `Not in Tally (${r.ledger})` }; } catch (e) { return r; } }; })();
@@ -28723,9 +28746,12 @@ const isIn = r => !!r._in, own = r => !!(r.ibAuto || r.pairSkip), need = r => !S
 const WHY = { Manual: 'Chosen by you', Learned: 'Same as you chose before', 'AI-learn': 'Like earlier entries', Rule: 'By your rule', 'Party name': 'Name found in the narration', 'Common narration': 'Usual bank wording', 'AI meaning': 'By the meaning of the narration', 'Inter-bank': 'Between own banks', Engine: 'Matched from the narration' };
 function why(r, i) { if (r.pairSkip) return `<span class="a2-m">${H(r.ibNote || 'Posted from the other bank')}</span>`; if (isIn(r)) return '<span class="a2-g">Already in Tally</span>'; if (r.gap || r.failed || (r.flags || []).length) return tlFlagsHtml(pdLast, i, r, 'pdRenderRows()'); if (r.ibNote) return `<span class="${r.ibAuto ? 'a2-m' : 'a2-a'}">${H(r.ibNote)}</span>`;
   if (need(r)) return '<span class="a2-a">No match found</span>'; if (SUS.test(r.ledger)) return '<span class="a2-a">Not known: goes to Suspense</span>'; const w = WHY[r.src] || (/^Smart: /.test(r.src || '') ? r.src.slice(7) : r.src || ''); return r.score < 0.75 ? `<span class="a2-a">${H(w)}, not sure: check</span>` : `<span class="a2-m">${H(w)}</span>`; }
+window.odPdDraw = () => { try { pdf(); } catch (e) {} };
+window.odPdStep = (n, of) => { const Z = window.odPdBusy; if (Z) { Z.n = n; Z.of = of; } const t = $('bkZt'), e = $('bkZn'); if (t) t.textContent = 'Finding the ledger of each entry'; if (e) e.textContent = `${n.toLocaleString('en-IN')} of ${of.toLocaleString('en-IN')} entries done.`; };
 function pdf() { const b = cur(), F = $('bkPdF'); if (!F) return; const K = Object.keys(mbBanks);
   put(F, K.map(k => { const x = mbBanks[k], E = typeof pdEnds === 'function' ? pdEnds(k) : null, g = x.rows.findIndex(r => r.gap), cd = x.stmtClose != null && x.rows[x.rows.length - 1].bal != null && Math.abs(x.stmtClose - x.close) > 0.011, known = x.rows.some(r => r.bal !== null && r.bal !== undefined); return `<div class="bk-f${k === pdLast ? ' on' : ''}" data-a="bank" data-v="${H(k)}"><button type="button" class="n" data-a="bank" data-v="${H(k)}"><b>${H(k)}</b><em>${pl(x.rows.length, 'entry', 'entries')}</em></button><span>${E ? `${tdD(E.first)} to ${tdD(E.last)}` : ''}<button type="button" class="so-lnk" data-a="drop" data-v="${H(k)}">Remove</button></span><span class="${g >= 0 || cd ? 'a2-d' : known ? 'a2-g' : 'a2-m'}">${g >= 0 ? `Balance breaks at row ${g + 1}${x.gaps > 1 ? `, ${x.gaps} breaks` : ''}` : cd ? 'Closing balance differs' : known ? 'Balance agrees' : 'No balance in this file'}</span></div>`; }).join('') || '<p class="so-note">PDF, photo, scan, Excel, CSV or text. Read on this computer only.</p>');
-  const M = $('bkPdM'); if (!b || !b.rows || !b.rows.length) { put(M, `<button type="button" class="so-drop" data-a="add"><b>Add the bank statement</b><span>PDF, photo, scan, Excel, CSV or text. Drop it here or choose it.</span></button>`); put($('bkPdC'), '<p class="so-note">The checks come when a statement is read.</p>'); return main(); }
+  const M = $('bkPdM'), Z = window.odPdBusy; if (Z) { put(M, `<div class="bk-why bk-load" role="status"><i class="bk-spin" aria-hidden="true"></i><div><b id="bkZt">Reading the statement</b><p>${H(Z.name)}</p><div class="bk-run" aria-hidden="true"><i></i></div><p class="a2-m" id="bkZn">A year of a busy bank takes a few seconds.</p></div></div>`); return main(); }
+  if (!b || !b.rows || !b.rows.length) { put(M, `<button type="button" class="so-drop" data-a="add"><b>Add the bank statement</b><span>PDF, photo, scan, Excel, CSV or text. Drop it here or choose it.</span></button>`); put($('bkPdC'), '<p class="so-note">The checks come when a statement is read.</p>'); return main(); }
   const R = b.rows.map((r, i) => ({ r, i })).filter(({ r }) => inP(b, r)), S = B.pdf, q = S.q.trim().toLowerCase(), T = { all: () => true, need: r => need(r) && !isIn(r) && !r.pairSkip, look: r => look(r) && !isIn(r), sus: r => SUS.test(r.ledger || '') && !isIn(r), own, in: isIn }, n = k => R.filter(({ r }) => T[k](r)).length; if (!T[S.only] || (S.only !== 'all' && !n(S.only))) S.only = 'all';
   const V = R.filter(({ r }) => T[S.only](r) && (!q || `${r.narr} ${r.ref || ''} ${r.ledger} ${r.wd || r.dep} ${fmt(r.wd || r.dep || 0)}`.toLowerCase().includes(q))), known = b.open != null && b.rows.some(r => r.bal != null); let open = b.open; for (const r of b.rows) if (b.from && r.date < b.from && r.bal != null) open = r.bal;
   const wd = tdR2(R.reduce((t, x) => t + x.r.wd, 0)), dp = tdR2(R.reduce((t, x) => t + x.r.dep, 0)), cl = tdR2(open - wd + dp), pgr = pager('pdf', V.length), can = R.filter(({ r }) => !isIn(r) && !r.pairSkip && !r.failed), ledOk = l => (state.ledgers || []).some(x => x.name.toLowerCase() === String(l).toLowerCase());
@@ -29127,8 +29153,24 @@ function pdRepeats(P) { const R = P && P.rows; if (!R || P.card || R.length < 2)
   if (!rep) return P; let b = P.open == null ? null : +P.open, v = 0; K.forEach(r => { if (r.bal != null) { if (b == null || r.failed || Math.abs(tdR2(b - r.wd + r.dep) - r.bal) < 0.011) v++; b = +r.bal; } else if (b != null) b = tdR2(b - r.wd + r.dep); });
   const T = P.tot, w = tdR2(K.reduce((t, r) => t + (+r.wd || 0), 0)), d = tdR2(K.reduce((t, r) => t + (+r.dep || 0), 0)), near = (x, y) => Math.abs(x - y) < 0.011;
   return { ...P, rows: K, verified: v, rep, tot: T ? { ...T, ok: near(w, T.wd) && near(d, T.dep) || near(w, T.dep) && near(d, T.wd) } : T }; }
+// ---- months merged in a jumbled order ----
+// The balance jumps where one part ends and another begins. Each unbroken part is kept as it is; the parts are joined so that the closing balance of one is the opening balance of the
+// next, from the earliest date. It is done only when fewer jumps are left. A month that is not in the file still shows as a jump.
+function pdOrder(P) { const R = P && P.rows; if (!R || P.card || R.length < 4 || R.some(r => !r.date)) return P; const amt = r => tdR2((+r.wd || 0) + (+r.dep || 0)), eq = (x, y) => x != null && y != null && Math.abs(x - y) < 0.011;
+  const S = []; let cur = null, run = null; R.forEach(r => { const o = r.bal == null ? null : tdR2(r.bal + (+r.wd || 0) - (+r.dep || 0)), alt = r.bal == null || r.failed ? null : tdR2(r.bal - (+r.wd || 0) + (+r.dep || 0));
+    if (!cur || (r.bal != null && run != null && !eq(run, o) && !eq(run, alt))) { cur = { rows: [], o, alt, a: r.date, z: r.date }; S.push(cur); run = null; }
+    cur.rows.push(r); if (r.date > cur.z) cur.z = r.date; if (r.date < cur.a) cur.a = r.date; run = r.bal != null ? +r.bal : run == null ? null : tdR2(run - (+r.wd || 0) + (+r.dep || 0)); cur.c = run; });
+  if (S.length < 2 || S.length > 2000) return P; const jumps = L => L.slice(1).filter((x, i) => !eq(L[i].c, x.o) && !eq(L[i].c, x.alt)).length, back = L => L.slice(1).filter((x, i) => x.a < L[i].z).length;
+  if (!back(S) || S.length > R.length / 3) return P; // dates already in order, or a paper whose balance never runs on (a loan account): left as printed
+  const left = new Set(S), byO = new Map(), put = (v, x) => { if (v != null) (byO.get(v.toFixed(2)) || byO.set(v.toFixed(2), []).get(v.toFixed(2))).push(x); }; S.forEach(x => { put(x.o, x); put(x.alt, x); }); const byDate = S.slice().sort((x, y) => x.a.localeCompare(y.a) || x.z.localeCompare(y.z)); let di = 0; const closes = new Set(S.map(x => x.c == null ? '' : x.c.toFixed(2)));
+  const next = prev => { if (prev && prev.c != null) { const c = (byO.get(prev.c.toFixed(2)) || []).filter(x => left.has(x) && x.a >= prev.z).sort((x, y) => x.a.localeCompare(y.a))[0]; if (c) return c; } while (di < byDate.length && !left.has(byDate[di])) di++; const f = byDate[di]; if (!f) return null; const same = byDate.slice(di, di + 40).filter(x => left.has(x) && x.a === f.a); return same.find(x => x.o != null && !closes.has(x.o.toFixed(2))) || f; };
+  const O = []; for (let x = next(null); x; x = next(O[O.length - 1])) { left.delete(x); O.push(x); } if (O.length !== S.length || O.every((x, i) => x === S[i])) return P; const j0 = jumps(S), j1 = jumps(O); if (j1 > j0 || (j1 === j0 && back(O) >= back(S))) return P;
+  O.forEach((x, i) => { const pr = i ? O[i - 1].c : null, f = x.rows[0]; if (pr != null && !eq(pr, x.o) && eq(pr, x.alt)) { const w = f.wd; x.rows[0] = { ...f, wd: f.dep || 0, dep: w || 0 }; } });
+  const rows = O.flatMap(x => x.rows), open = O[0].o != null ? O[0].o : P.open; let b = open, v = 0; rows.forEach(r => { if (r.bal != null) { if (b == null || r.failed || eq(tdR2(b - r.wd + r.dep), r.bal)) v++; b = +r.bal; } else if (b != null) b = tdR2(b - r.wd + r.dep); });
+  if (v < rows.length * 0.95) return P;
+  return { ...P, rows, open: open == null ? 0 : open, close: P.close != null && S.some(x => eq(x.c, P.close)) ? b : P.close, verified: v, jumbled: S.length }; }
 { const say = P => { if (P && P.rep) toast(`${P.rep} ${P.rep === 1 ? 'entry is' : 'entries are'} printed again in this passbook with the same date, amount and balance. ${P.rep === 1 ? 'It is' : 'They are'} counted once.`, 'info'); return P; };
-  const _p = pdParse; pdParse = function () { return say(pdRepeats(_p.apply(this, arguments))); }; const _s = tdSheetParse; tdSheetParse = function () { return say(pdRepeats(_s.apply(this, arguments))); }; }
+  const _p = pdParse; pdParse = function () { return say(pdOrder(pdRepeats(_p.apply(this, arguments)))); }; const _s = tdSheetParse; tdSheetParse = function () { return say(pdOrder(pdRepeats(_s.apply(this, arguments)))); }; }
 (() => {
 'use strict';
 const $ = ix$, PIC = /\.(jpe?g|png|webp|bmp|gif|avif)$/i, OKF = '.pdf,.xlsx,.xls,.csv,.txt,.jpg,.jpeg,.png,.webp,.bmp', dig = s => String(s || '').replace(/\D/g, '');
@@ -29138,21 +29180,21 @@ async function photos(inp) { const F = [...(inp.files || [])], I = F.filter(f =>
 /* the ledger in Tally for an account: its number first, then the only ledger with the bank's name */
 function ledgerFor(bank, tail) { const L = state.ledgers.filter(l => /bank accounts|bank od/i.test(l.parent || '')), t = dig(tail), n = t.length >= 3 ? L.filter(l => dig(l.name).endsWith(t)) : []; if (n.length === 1) return n[0].name;
   if (!bank) return ''; const c = L.filter(l => smartLedgerScore(bank, l.name) >= 0.6 && !(t.length >= 3 && dig(l.name).length >= 4)); return c.length === 1 ? c[0].name : ''; }
-function take(A) { // { bank, tail, open, rows, name }: one account into Statement to Tally, joined with what is there
+async function take(A) { // { bank, tail, open, rows, name }: one account into Statement to Tally, joined with what is there
   const t = dig(A.tail), had = t.length >= 3 && Object.keys(mbBanks).find(k => mbBanks[k].tail === t); let led = had || ledgerFor(A.bank, t) || `${A.bank || 'Bank'} A/c${t ? ' ending ' + t : ''}`;
-  const rows = A.rows.map(r => { const m = mbResolve(r.narr, r.wd, r.dep); return { date: r.date, narr: r.narr, ref: r.ref || '', wd: +r.wd || 0, dep: +r.dep || 0, bal: r.bal == null || r.bal === '' ? null : +r.bal, failed: r.failed || 0, ledger: m.ledger, type: m.vchType, score: m.score, src: m.src }; });
+  const MR = await odResolveAll(A.rows, window.odPdStep), rows = A.rows.map((r, i) => { const m = MR[i]; return { date: r.date, narr: r.narr, ref: r.ref || '', wd: +r.wd || 0, dep: +r.dep || 0, bal: r.bal == null || r.bal === '' ? null : +r.bal, failed: r.failed || 0, ledger: m.ledger, type: m.vchType, score: m.score, src: m.src }; });
   let e = { open: tdR2(A.open || 0), rows, bank: A.bank || '', file: A.name, tail: t }; const old = mbBanks[led]; if (old && old.tail && t && old.tail !== t) { led = `${A.bank || 'Bank'} A/c ending ${t}`; } else if (old && window.odPdJoin) { e = odPdJoin(old, e).e; e.tail = old.tail || t; }
   const F = tdFyR(), out = e.rows.filter(x => x.date < F.s || x.date > F.e).length; if (out && out < e.rows.length) { e.from = e.rows[0].date > F.s ? e.rows[0].date : F.s; const z = e.rows[e.rows.length - 1].date; e.to = z < F.e ? z : F.e; }
   mbBanks[led] = e; return led; }
 const draw = () => { mbCheck(); try { mbRender(); } catch (e) {} pdRenderRows(); };
 /* every account of a PDF, not only the first */
 let seg = null; { const _p = pdParse; pdParse = function () { const P = _p.apply(this, arguments); if (P && P.segments) seg = P; return P; }; }
-{ const _c = pdConvert; pdConvert = async function () { seg = null; const r = await _c.apply(this, arguments); try { const S = seg, main = pdLast; seg = null; if (S && main && mbBanks[main]) { mbBanks[main].tail = mbBanks[main].tail || dig(S.acctTail); const f = ($('pdFile').files[0] || {}).name || mbBanks[main].file, more = S.segments.filter(x => x.tail !== S.segUsed && x.P.rows.length); more.forEach(x => take({ bank: '', tail: x.tail, open: x.P.open, rows: x.P.rows, name: f })); if (more.length) { pdLast = main; draw(); } } } catch (e) { console.warn('accounts', e); } return r; }; }
+{ const _c = pdConvert; pdConvert = async function () { if (window.odPdBusy) return _c.apply(this, arguments); seg = null; const f0 = ($('pdFile').files || [])[0]; let r; try { const go = _c.apply(this, arguments); window.odPdBusy = f0 ? { name: f0.name, n: 0, of: 0 } : null; if (window.odPdDraw) odPdDraw(); r = await go; } finally { window.odPdBusy = null; if (window.odPdDraw) odPdDraw(); } try { const S = seg, main = pdLast; seg = null; if (S && main && mbBanks[main]) { mbBanks[main].tail = mbBanks[main].tail || dig(S.acctTail); const f = ($('pdFile').files[0] || {}).name || mbBanks[main].file, more = S.segments.filter(x => x.tail !== S.segUsed && x.P.rows.length); for (const x of more) await take({ bank: '', tail: x.tail, open: x.P.open, rows: x.P.rows, name: f }); if (more.length) { pdLast = main; draw(); } } } catch (e) { console.warn('accounts', e); } return r; }; }
 /* a new file finds its own bank and ledger. What the file before it used is not carried over, unless another ledger was picked by hand for it */
 { const _f = pdFileChosen; pdFileChosen = async function (inp) { if (!(await photos(inp))) return; const L = $('pdLedger'); if (L && Object.keys(mbBanks).length && (!L.value || mbBanks[L.value] || !L.dataset.manual)) { L.value = ''; delete L.dataset.manual; pdBank = 'Other Bank'; } return _f.apply(this, arguments); }; }
 { const _b = brsLoadStatement; brsLoadStatement = async function () { const i = $('brsFiles'); if (i && !(await photos(i))) return; return _b.apply(this, arguments); }; }
 /* the converter hands over an account that was checked, and corrected, there */
-window.odPbToTally = () => { const PB = odPb, A = PB.acc[PB.cur]; if (!A || odSolo()) return; const R = A.rows.filter(r => !r.failed || r.failed === true), bad = A.rows.filter(r => /^(bad|gap|ocr)$/.test(r.st)).length; const led = take({ bank: A.bank, tail: A.tail, open: A.open, rows: R.filter(r => !r.failed), name: A.parts.map(p => p.name).join(' + ') }); pdLast = led; $('pdLedger').value = led; draw(); showTab('pdf');
+window.odPbToTally = async () => { if (window.odPdBusy) return; const PB = odPb, A = PB.acc[PB.cur]; if (!A || odSolo()) return; const R = A.rows.filter(r => !r.failed || r.failed === true), bad = A.rows.filter(r => /^(bad|gap|ocr)$/.test(r.st)).length; window.odPdBusy = { name: A.parts.map(p => p.name).join(' + '), n: 0, of: R.length }; showTab('pdf'); let led; try { led = await take({ bank: A.bank, tail: A.tail, open: A.open, rows: R.filter(r => !r.failed), name: A.parts.map(p => p.name).join(' + ') }); } finally { window.odPdBusy = null; } pdLast = led; $('pdLedger').value = led; draw(); showTab('pdf');
   toast(bad ? `${bad} ${bad === 1 ? 'entry' : 'entries'} did not agree with the balance. Check ${bad === 1 ? 'it' : 'them'} against the passbook before entering in Tally.` : `${R.length.toLocaleString('en-IN')} entries brought in.`, bad ? 'warn' : 'ok'); };
 const btn = () => { const s = $('tab-pbc'), d = $('pbDlB'); if (!s || !d) return; let b = $('pbToT'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'pbToT'; b.className = 'btn'; b.textContent = 'Take to Statement to Tally'; b.onclick = () => odPbToTally(); const h = d.closest('.so-dm') || d.parentElement; h.after(b); } b.hidden = odSolo() || !odPb.acc.length || !!odPb.loan; };
 const go = () => { ['pdFile', 'brsFiles'].forEach(i => { const e = $(i); if (e) e.accept = OKF; }); setInterval(() => { const t = $('tab-pbc'); if (t && t.classList.contains('active')) btn(); }, 600); };
@@ -29188,6 +29230,8 @@ html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
 html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .dl-0{display:grid!important;justify-items:center!important;gap:6px!important;text-align:center!important;padding:72px 32px!important;color:var(--rv-muted)!important}
 html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .dl-0 svg{width:32px!important;height:32px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .dl-0 b{color:var(--rv-ink)!important;font-weight:600!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .dl-0 span{max-width:36ch!important}
 html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .dl-e{display:flex!important;align-items:center!important;gap:8px!important;padding:12px 20px!important;border-top:1px solid var(--rv-border)!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .dl-e small{margin-right:auto!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .dl-b{width:auto!important;display:inline-flex!important;align-items:center!important;gap:8px!important;padding:0 10px!important;white-space:nowrap!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .dl-b span{font-size:13.5px!important;font-weight:500!important;line-height:1!important}
+@media (max-width:1500px){html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .dl-b span{display:none!important}}
 </style>
 <script id="dlzip">/* client-zip v2.6.0, Touffy, https://github.com/Touffy/client-zip (MIT): writes the "All as ZIP" file */
 const dlZip = (() => {var n=n=>new DataView(new ArrayBuffer(n)),e=n=>new Uint8Array(n.buffer||n),t=n=>(new TextEncoder).encode(String(n)),o=n=>Math.min(4294967295,Number(n)),r=n=>Math.min(65535,Number(n));function i(n,o,r){void 0===o||o instanceof Date||(o=new Date(o));const i=void 0!==n;if(r||(r=i?436:509),n instanceof File)return{isFile:i,t:o||new Date(n.lastModified),bytes:n.stream(),mode:r};if(n instanceof Response)return{isFile:i,t:o||new Date(n.headers.get("Last-Modified")||Date.now()),bytes:n.body,mode:r};if(void 0===o)o=new Date;else if(isNaN(o))throw new Error("Invalid modification date.");if(!i)return{isFile:i,t:o,mode:r};if("string"==typeof n)return{isFile:i,t:o,bytes:t(n),mode:r};if(n instanceof Blob)return{isFile:i,t:o,bytes:n.stream(),mode:r};if(n instanceof Uint8Array||n instanceof ReadableStream)return{isFile:i,t:o,bytes:n,mode:r};if(n instanceof ArrayBuffer||ArrayBuffer.isView(n))return{isFile:i,t:o,bytes:e(n),mode:r};if(Symbol.asyncIterator in n)return{isFile:i,t:o,bytes:f(n[Symbol.asyncIterator]()),mode:r};throw new TypeError("Unsupported input format.")}function f(n,e=n){return new ReadableStream({async pull(e){let t=0;for(;e.desiredSize>t;){const o=await n.next();if(!o.value){e.close();break}{const n=a(o.value);e.enqueue(n),t+=n.byteLength}}},async cancel(n){await(e.throw?.(n))}})}function a(n){return"string"==typeof n?t(n):n instanceof Uint8Array?n:e(n)}function s(n,o,r){let[i,f]=function(n){return n?n instanceof Uint8Array?[n,1]:ArrayBuffer.isView(n)||n instanceof ArrayBuffer?[e(n),1]:[t(n),0]:[void 0,0]}(o);if(n instanceof File)return{o:l(i||t(n.name)),i:BigInt(n.size),u:f};if(n instanceof Response){const e=n.headers.get("content-disposition"),o=e&&e.match(/;\s*filename\*?\s*=\s*(?:UTF-\d+''|)["']?([^;"'\r\n]*)["']?(?:;|$)/i),a=o&&o[1]||n.url&&new URL(n.url).pathname.split("/").findLast(Boolean),s=a&&decodeURIComponent(a),u=r||+n.headers.get("content-length");return{o:l(i||t(s)),i:BigInt(u),u:f}}return i=l(i,void 0!==n||void 0!==r),"string"==typeof n?{o:i,i:BigInt(t(n).length),u:f}:n instanceof Blob?{o:i,i:BigInt(n.size),u:f}:n instanceof ArrayBuffer||ArrayBuffer.isView(n)?{o:i,i:BigInt(n.byteLength),u:f}:{o:i,i:d(n,r),u:f}}function u(n,e){return void 0!==e&&e>-1?1:n instanceof Response?n.headers.has("content-length")&&!n.headers.has("content-encoding"):void 0===n||n instanceof File||n instanceof Blob||"string"==typeof n||n instanceof ArrayBuffer||ArrayBuffer.isView(n)}function d(n,e){return e>-1?BigInt(e):n?void 0:0n}function l(n,e=1){if(!n||n.every(c=>47===c))throw new Error("The file must have a name.");if(e)for(;47===n[n.length-1];)n=n.subarray(0,-1);else 47!==n[n.length-1]&&(n=new Uint8Array([...n,47]));return n}var y=new Uint32Array(256);for(let n=0;n<256;++n){let e=n;for(let n=0;n<8;++n)e=e>>>1^(1&e&&3988292384);y[n]=e}function w(n,e=0){e^=-1;for(let t=0,o=n.length;t<o;t++)e=e>>>8^y[255&e^n[t]];return(-1^e)>>>0}function p(n,e,t=0){const o=n.getSeconds()>>1|n.getMinutes()<<5|n.getHours()<<11,r=n.getDate()|n.getMonth()+1<<5|n.getFullYear()-1980<<9;e.setUint16(t,o,1),e.setUint16(t+2,r,1)}function B({o:n,u:e},t){return 8*(!e||(t??function(n){try{g.decode(n)}catch{return 0}return 1}(n)))}var g=new TextDecoder("utf8",{fatal:1});function b(t,o=0,r=0){const i=n(30);return i.setUint32(0,1347093252),i.setUint32(4,(t.l??45)<<24|2048|o),r&&i.setUint16(8,8,1),p(t.t,i,10),i.setUint16(26,t.o.length,1),e(i)}async function*I(n){let{bytes:e}=n;if("then"in e&&(e=await e),e instanceof Uint8Array)yield e,n.m=w(e,0),n.i=BigInt(e.length);else{n.i=0n;const t=e.getReader();for(;;){const{value:e,done:o}=await t.read();if(o)break;n.m=w(e,n.m),n.i+=BigInt(e.length),yield e}}}async function*v(n){let{bytes:e}=n;"then"in e&&(e=await e);const t=e instanceof Uint8Array?new ReadableStream({start(n){n.enqueue(e),n.close()}}):e;n.m=0,n.i=0n,n.p=0n;const o=t.pipeThrough(new TransformStream({transform(e,t){n.m=w(e,n.m),n.i+=BigInt(e.length),t.enqueue(e)}})).pipeThrough(new CompressionStream("deflate-raw")).getReader();try{for(;;){const{value:e,done:t}=await o.read();if(t)break;n.p+=BigInt(e.length),yield e}}finally{o.cancel().catch(()=>{})}}function h(t,r){const i=n(16+(r?8:0));i.setUint32(0,1347094280),i.setUint32(4,t.isFile?t.m:0,1);const f=t.p??t.i;return r?(i.setBigUint64(8,f,1),i.setBigUint64(16,t.i,1)):(i.setUint32(8,o(f),1),i.setUint32(12,o(t.i),1)),e(i)}function S(t,r,i=0,f=0,a=0){const s=n(46);s.setUint32(0,1347092738);const u=f?45:t.l??45;s.setUint32(4,755171328|u<<8),s.setUint16(8,2048|i),a&&s.setUint16(10,8,1),p(t.t,s,12),s.setUint32(16,t.isFile?t.m:0,1);const d=!!(16&f);return s.setUint32(20,d?4294967295:o(t.p??t.i),1),s.setUint32(24,d?4294967295:o(t.i),1),s.setUint16(28,t.o.length,1),s.setUint16(30,f,1),s.setUint16(40,t.mode|(t.isFile?32768:16384),1),s.setUint32(42,d?4294967295:o(r),1),e(s)}function A(t,o,r){const i=n(r);return i.setUint16(0,1,1),i.setUint16(2,r-4,1),16&r&&(i.setBigUint64(4,t.i,1),i.setBigUint64(12,t.p??t.i,1)),i.setBigUint64(r-8,o,1),e(i)}function D(n){return(n instanceof Blob?n.type:n instanceof Response?n.headers.get("content-type"):"string"==typeof n?"text/plain":"")||""}var x=/(?!)/,F=/(?:)/;function R(n,e){return e.lastIndex=0,n instanceof File||n instanceof Response?e.test(D(n)):void 0===n.input?0:"boolean"==typeof n.compress?n.compress:e.test(D(n.input))}function U(n){return n instanceof File||n instanceof Response?[[n],[n]]:[[n.input,n.name,n.size],[n.input,n.lastModified,n.mode]]}var N=n=>function(n){let e=BigInt(22),t=0n,o=0;for(const r of n){if(!r.o)throw new Error("Every file must have a non-empty name.");if(void 0===r.i)throw new Error(`Missing size for file "${(new TextDecoder).decode(r.o)}".`);const n=r.i>=0xffffffffn,i=t>=0xffffffffn;t+=BigInt(46+r.o.length+(n&&8))+r.i,e+=BigInt(r.o.length+46+(12*i|28*n)),o||=n}return(o||t>=0xffffffffn)&&(e+=BigInt(76)),e+t}(function*(n){for(const e of n)yield s(...U(e)[0])}(n));function E(n,e={}){const t={"Content-Type":"application/zip","Content-Disposition":"attachment"};return("bigint"==typeof e.length||Number.isInteger(e.length))&&e.length>0&&(t["Content-Length"]=String(e.length)),e.metadata&&(t["Content-Length"]=String(N(e.metadata))),new Response(z(n,e),{headers:t})}function z(t,a={}){const d=function(n){return n instanceof RegExp?n:Array.isArray(n)?n.length?new RegExp(n.map(n=>`(?:${"string"==typeof n?`^${n.trim().replace(/[.*+?^${}()|[\]\\/]/g,c=>"*"===c?"[^;]*":"\\"+c)}\\s*(?:;|$)`:n.source})`).join("|"),"i"):x:n?F:x}(a.compress);if(d!==x){if(a.length||a.metadata)throw new Error("The length of a compressed archive can't be predicted.");new CompressionStream("deflate-raw")}const l=function(n,e){const t=n[Symbol.iterator in n?Symbol.iterator:Symbol.asyncIterator]();return{async next(){const n=await t.next();if(n.done)return n;const[o,r]=U(n.value);return{done:0,value:Object.assign(i(...r),s(...o),{B:u(o[0],o[2]),I:!!e&&R(n.value,e)})}},throw:t.throw?.bind(t),[Symbol.asyncIterator](){return this}}}(t,a.length||a.metadata?void 0:d);return f(async function*(t,i){const f=[];let a=0n,s=0n,u=0;for await(const n of t){const e=B(n,i.buffersAreUTF8),t=!!n.I;n.l=n.B&&n.i<4292870144n?20:45,yield b(n,e,t),yield new Uint8Array(n.o),n.isFile&&(yield*t?v(n):I(n));const o=n.p??n.i,r=n.i>=0xffffffffn||o>=0xffffffffn,d=12*(a>=0xffffffffn)|28*r;yield h(n,r),f.push(S(n,a,e,d,t)),f.push(n.o),d&&f.push(A(n,a,d)),r&&(a+=8n),s++,a+=BigInt(46+n.o.length)+o,u||=r}let d=0n;for(const n of f)yield n,d+=BigInt(n.length);if(u||a>=0xffffffffn){const t=n(76);t.setUint32(0,1347094022),t.setBigUint64(4,BigInt(44),1),t.setUint32(12,755182848),t.setBigUint64(24,s,1),t.setBigUint64(32,s,1),t.setBigUint64(40,d,1),t.setBigUint64(48,a,1),t.setUint32(56,1347094023),t.setBigUint64(64,a+d,1),t.setUint32(72,1,1),yield e(t)}const l=n(22);l.setUint32(0,1347093766),l.setUint16(8,r(s),1),l.setUint16(10,r(s),1),l.setUint32(12,o(d),1),l.setUint32(16,o(a),1),yield e(l)}(l,a),l)}return{downloadZip:E};})();</script>
@@ -29240,7 +29284,7 @@ const dlSize = n => n < 1000 ? `${n} B` : n < 1e6 ? `${Math.round(n / 1000)} KB`
   const shown = () => { const c = client(); return mine && c && !solo() ? L.filter(r => r.co === c) : L; };
   const P = document.createElement('aside'); P.id = 'dlPan'; P.className = 'dl'; P.hidden = true; P.setAttribute('aria-label', 'Downloads');
   const B = document.createElement('button'); B.type = 'button'; B.id = 'dlBtn'; B.className = 'icon-btn dl-b'; B.title = 'Downloads: the files made here'; B.setAttribute('aria-expanded', 'false'); B.setAttribute('aria-controls', 'dlPan');
-  function draw() { B.innerHTML = `${IC}${fresh ? `<i>${fresh > 9 ? '9+' : fresh}</i>` : ''}`; B.setAttribute('aria-label', fresh ? `Downloads, ${fresh} new` : 'Downloads'); B.classList.toggle('on', open); B.classList.toggle('go', busy > 0); B.setAttribute('aria-expanded', open); P.hidden = !open; if (!open) return;
+  function draw() { B.innerHTML = `${IC}<span>Downloads</span>${fresh ? `<i>${fresh > 9 ? '9+' : fresh}</i>` : ''}`; B.setAttribute('aria-label', fresh ? `Downloads, ${fresh} new` : 'Downloads'); B.classList.toggle('on', open); B.classList.toggle('go', busy > 0); B.setAttribute('aria-expanded', open); P.hidden = !open; if (!open) return;
     const V = shown(), so = solo(), c = client(), can = !so && 'showDirectoryPicker' in window, K = V.filter(r => r.kept), top = P.querySelector('.dl-l') ? P.querySelector('.dl-l').scrollTop : 0; let g = '';
     P.innerHTML = `<div class="dl-h"><h2>Downloads</h2>${c && L.some(r => r.co !== c) ? `<div class="dl-s" role="group" aria-label="Files of"><button type="button" data-a="all" aria-pressed="${!mine}">All clients</button><button type="button" data-a="mine" aria-pressed="${mine}">This client</button></div>` : ''}<button type="button" class="dl-x" data-a="close" aria-label="Close downloads">${X}</button></div>
 ${can ? `<div class="dl-f"><div><b>${dir ? esc(dir.name) + (byCl ? ' \\ client name' : '') : "Browser's Downloads folder"}</b><small>${dir ? perm === 'granted' ? 'New files are saved here.' : 'Press Allow once, and new files are saved here again.' : 'Choose a folder, and each client gets its own sub-folder.'}</small></div>${dir && perm !== 'granted' ? '<button type="button" class="btn sm primary" data-a="allow">Allow</button>' : ''}<button type="button" class="btn sm" data-a="pick">${dir ? 'Change' : 'Choose folder'}</button>${dir ? `<label><input type="checkbox" data-a="bycl" ${byCl ? 'checked' : ''}> Sub-folder for each client</label><button type="button" class="dl-t" data-a="nodir">Use the browser's folder</button>` : ''}</div>` : ''}

@@ -4,6 +4,15 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### Downloads
+- The Downloads button on the top bar carries its name, so it is easier to find.
+
+### Big statements no longer freeze the screen
+- Fixed: a statement of 7,618 entries froze Statement to Tally for minutes. Every narration was compared with every ledger from scratch. The work is now done once and kept, in small steps with a count on the screen. The ledgers chosen are the same as before (checked on 1,409 real narrations).
+- Fixed: Bank reconciliation took a minute when hardly anything matched. It looks only at the days around each entry, with the same rules and the same answers.
+- New: months merged in a jumbled order are put in date order by the running balance, and the screen says so. A month that is not in the file still shows as a break in the balance.
+- Months merged into one PDF print one total each: their sum is now used for the check.
+
 ### Bank reconciliation: deleting duplicates in Tally
 - Fixed: "Voucher does not exist!" when duplicates were deleted. The delete was sent without the voucher date. One entry now goes first and is read back from Tally; the rest follow only the way that worked, 25 at a time, and it stops at the first refusal and says why.
 - An entry posted two or three times is now found by the bank's own reference (UPI / UTR number), date, amount and narration. The copy already moved out of Suspense is the one that stays, and an entry whose reference is still open in the bank is never called a duplicate.
