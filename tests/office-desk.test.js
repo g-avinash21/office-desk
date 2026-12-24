@@ -486,3 +486,9 @@ test('Statement to Tally: entries already in Tally are counted, not just seen, a
   assert.equal(JSON.stringify([...S].sort()), '[0,3]', 'one of the two equal debits is still to enter; a payment a day away is not the same entry');
   assert.ok(HTML.includes('filter(r => !r.off)'), 'a line without its tick is not posted'); assert.ok(HTML.includes('// only the ticked receipts'));
 });
+test('ITC for GSTR-3B: each bill in one line of Table 4, credit notes in minus, office-rule bills left out', () => {
+  const { gkTable4 } = sandbox(['tdR2', 'gkTable4']), b = (cg, x = {}) => ({ src: '2B', st: 'ready', kind: 'INV', parts: [{ ig: 0, cg, sg: cg, ce: 0 }], ...x }), i = k => ({ itc: { k } });
+  const T = gkTable4([b(100), b(10, { kind: 'CN' }), b(5, i('no')), b(7, i('blk')), b(3, i('chk')), b(9, i('na')), b(11, { rc: true }), b(13, { dt2: 'ISD' }), b(50, { st: 'dup' }), b(60, { src: '2A' })]);
+  assert.equal(T.a5[1].cg, 100, '100 less credit note 10, with the blocked 7 and the doubtful 3'); assert.equal(T.blk[1].cg, 7); assert.equal(T.no[1].cg, 5); assert.equal(T.na[1].cg, 9); assert.equal(T.rc[1].cg, 11); assert.equal(T.isd[1].cg, 13); assert.equal(T.net[1].cg, 106);
+  assert.ok(HTML.includes("const only2A = () =>"), 'a 2A loaded alone is listed on "This month"');
+});

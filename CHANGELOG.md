@@ -4,6 +4,18 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### GST: new layout
+- The whole section is redrawn after the owner's Google Stitch design. Menu: Purchases & ITC, Sales, GSTR-3B, Year close, 2B with an Excel register. Purchases & ITC has one row: This month, April to date, 180 days, Letters, Client bills, ITC for 3B, 2A Excel. Reading, matching, checks and posting work as before.
+- GSTR-3B: one screen with three views, With Tally, With GSTR-1 and With GSTR-2B. Press a red figure to see why it differs.
+- Sales: every invoice in one table with GSTR-1 and Tally side by side, the difference and what to do; totals month by month.
+- Client bills: any cell can be corrected in the table and is checked again at once. A bill can be typed in.
+- ITC for 3B (new): Table 4 head by head with the bills behind each figure, ITC still waiting with its last date, the least cash to pay, and an Excel.
+- Settings: books, voucher date, differences allowed, names on which no ITC is taken, and letters, in one panel.
+- This month: a GSTR-2A loaded alone (JSON or zip, before the 2B comes on the 14th) now lists its bills, what is in Tally and what is to be entered. The list was empty before. After the 11th the bills found only in the 2A are not ticked (office rule).
+- 2B with an Excel register says when the file is a 2A.
+- Clear now empties GSTR-1, 3B with GSTR-1, 2A Excel and Year close too.
+- On two real 2B files (351 and 387 bills) and one of 79 bills, every ITC figure is the same as before the change.
+
 ### Bank: new layout
 - Statement to Tally, Bank reconciliation and Suspense are redrawn after the owner's Google Stitch design: files and choices on the left, one table in the middle, checks and totals on the right, one yellow button. Titles, help paragraphs, numbered cards and "More" menus are gone. Reading, matching, learning and the checks before posting are the same.
 - Statement to Tally: tabs for Need a ledger, Suspense, Between own banks, Already in Tally and To check. Entries already in Tally are marked before posting (one light read of that bank's vouchers), and the button says how many will be entered. A line without its tick is not posted. Each line says why its ledger was chosen.

@@ -54,6 +54,12 @@ These apply to every change, whichever Claude model or plan is used.
 4. Rebuild `Office_Desk_Auto.zip` with the new `Office_Desk.html`.
 5. Tell the owner, wait for "yes", then commit and push. (The owner has said to publish without asking for fixes he requested; still fix everything found, then publish once.)
 
+## GST screens (24 Dec 2026)
+- Script `gst44` with style `gst44css`: layout only, made like the Bank screens. Roots `#gk-stage`, `#gk-itc3b`, `#gk-a2x`, `#gk-gabs`, `#gk-gret`, `#gk-gstr1`, `#gk-gyc`; "This month" sets the parts of `#p2uMain` in three columns after each `p2uPaint`. Old cards stay in the page, hidden, and open from "Also here". State is `window.GK`; bottom bar buttons are in `gkBar`.
+- `gkTable4` (plain function, tested) splits the 2B lines over Table 4 of GSTR-3B; its totals must always equal `caFig`.
+- A 2A without a 2B: `p2uRows` lists the 2A lines (`only2A`). With a 2B the list is of the 2B.
+- Settings (`#gkSet`) moves the existing boxes into one panel; do not make second copies of a setting.
+
 ## Bank screens (tabs pdf, brs, suspense, 24 Dec 2026)
 
 - Script `bnk44` with style `bnk44css` draws `#bk-pdf`, `#bk-brs`, `#bk-suspense`. It is the layout only: the old tables stay in the page, hidden and still drawn, and the boxes (ledger, period, switches, statement) are the same elements moved into the panels. Do not copy reading, matching or posting rules into it.
