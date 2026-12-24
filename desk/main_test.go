@@ -325,6 +325,9 @@ func TestNoFalseUpdate(t *testing.T) {
 
 func TestFiles(t *testing.T) {
 	_, q := serve(t)
+	d, opened, a, b := filepath.Join(t.TempDir(), "Downloads"), 0, downDir, openIt
+	downDir, openIt = func() string { return d }, func(string) { opened++ }
+	t.Cleanup(func() { downDir, openIt = a, b })
 	put := func(client, name, b string) (int, string) {
 		c, x := q("POST", "/desk/files/save?size="+strconv.Itoa(len(b))+"&client="+url.QueryEscape(client)+"&name="+url.QueryEscape(name), own(), b)
 		var r struct{ Rel string }
@@ -351,11 +354,14 @@ func TestFiles(t *testing.T) {
 	if c, _ := q("POST", "/desk/files/save?size=9&name=a.pdf", own(), "short"); c != 400 {
 		t.Fatal("cut file", c)
 	}
-	os.WriteFile(filepath.Join(downloads(), "secret.pdf"), []byte("x"), 0o600)
+	os.WriteFile(filepath.Join(downDir(), "secret.pdf"), []byte("x"), 0o600)
 	for r, want := range map[string]int{"": 200, "Alpha Traders 2025-26/GST A B.xlsx": 200, "../secret.pdf": 404, "/etc/passwd": 404, "gone.pdf": 404} {
 		if c, _ := q("POST", "/desk/files/open?rel="+url.QueryEscape(r), own(), ""); c != want {
 			t.Fatal(r, c)
 		}
+	}
+	if opened != 2 {
+		t.Fatal("opened", opened)
 	}
 	for _, o := range []string{"", siteOrigin, "https://evil.example"} {
 		if c, _ := q("POST", "/desk/files/save?size=1&name=a.pdf", o, "x"); c != 403 {

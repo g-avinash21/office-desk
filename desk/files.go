@@ -16,6 +16,8 @@ import (
 // write into Downloads itself; Desk makes the folder and writes there, and nowhere else. A file is never written over.
 const saveName = "Office Desk"
 
+var downDir, openIt = downloads, openPath // tests change them
+
 var (
 	badName  = regexp.MustCompile(`[\\/:*?"<>|\x00-\x1f\x7f]+`)
 	reserved = regexp.MustCompile(`(?i)^(con|prn|aux|nul|com\d|lpt\d)(\.|$)`)
@@ -37,7 +39,7 @@ func cleanName(s string) string {
 	return s
 }
 
-func saveRoot() string { return filepath.Join(downloads(), saveName) }
+func saveRoot() string { return filepath.Join(downDir(), saveName) }
 
 // saveFile writes b under a free name: "x.xlsx", "x (2).xlsx", ...
 func saveFile(client, name string, b []byte) (string, error) {
@@ -102,7 +104,7 @@ func deskFiles(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	switch strings.TrimPrefix(r.URL.Path, "/desk/files/") {
 	case "where":
-		sendJSON(w, 200, map[string]any{"ok": true, "folder": filepath.Base(downloads()) + ` \ ` + saveName})
+		sendJSON(w, 200, map[string]any{"ok": true, "folder": filepath.Base(downDir()) + ` \ ` + saveName})
 	case "save":
 		b, err := io.ReadAll(io.LimitReader(r.Body, 300<<20+1))
 		if n, e := strconv.Atoi(q.Get("size")); err != nil || e != nil || n != len(b) {
@@ -132,7 +134,7 @@ func deskFiles(w http.ResponseWriter, r *http.Request) {
 			no(w, "this kind of file is not opened from here")
 			return
 		}
-		openPath(p)
+		openIt(p)
 		sendJSON(w, 200, map[string]any{"ok": true})
 	default:
 		http.NotFound(w, r)
