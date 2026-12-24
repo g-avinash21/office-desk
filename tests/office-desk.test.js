@@ -474,3 +474,9 @@ test('180 days: unpaid part, ITC on it, oldest bills paid first, reverse charge 
 test('letters: a name with & stays as it is, and "not the ones listed below" is said only of bills not filed', () => {
   assert.ok(HTML.includes(".replace(/&amp;/g, '&')))")); assert.ok(HTML.includes("filed.length && !rows.some(r => /^(diff|f3)$/"));
 });
+test('GST abstract: a set-off entry is never read as a bill, however GST is spelt; notes show in the Excel; months stay in view', () => {
+  const m = HTML.match(/const taxish = n => .*?(\/\\bg.*?\/i)\.test/); assert.ok(m); const re = new Function('return ' + m[1])();
+  ['G.S.T  Paid', 'GST PAYABLE', 'G S T Input', 'Gst Paid', 'ITC Receivable'].forEach(n => assert.ok(re.test(n), n)); assert.ok(!re.test('Freight Charges'));
+  assert.ok(HTML.includes("e.n LIKE '%g.s.t%'"), 'the double check reads it the same way'); assert.ok(!HTML.includes('##,##0.00;&quot;-&quot;"/>'), 'text in an amount cell is shown, not turned into "-"');
+  assert.ok(HTML.includes('<pane xSplit="1" topLeftCell="B1" activePane="topRight" state="frozen"/>'));
+});

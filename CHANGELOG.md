@@ -4,6 +4,11 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### GST abstract Excel
+- The month column stays in view when the sheet is moved to the right.
+- Fixed: a year-end or monthly GST set-off entry with a ledger like "G.S.T  Paid" (with dots) was read as a purchase bill, so ITC of that month came out wrong, even in minus. Set-off entries are now known also by the ledger's group (Duties & Taxes).
+- Fixed: the warnings at the top of the sheet and the word "Fix" in the list of checks showed as "-".
+
 ### 2A / 2B, April to date (Auto only)
 - GST → Purchases & ITC → "2A / 2B, April to date" replaces "Not in 2A · 180 days". Layout after the owner's Google Stitch design.
 - Reconciliation: the GSTR-2A and 2B of all months together (JSON, Excel, CSV or zip) against every purchase bill in Tally, which is read by itself, a month at a time. Each bill shows Match, Differs, In 2A not in 2B, In neither or Not in Tally, the month of the 2B it came in, and what to do. Totals, a month-wise summary, and an Excel with formulas.
