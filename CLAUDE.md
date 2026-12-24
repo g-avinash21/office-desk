@@ -40,8 +40,11 @@ These apply to every change, whichever Claude model or plan is used.
 ## Standalone (`solo44`, `solo44css`, `soloGate`)
 
 - `soloGate` must stay the first script on the page: it refuses every request to Tally and its helper while Standalone is on.
-- A screen belongs in Standalone only if it does its job from files alone (list: `SOLO_SECTIONS`). Words about Tally there are changed by `WORDS`.
-- Passbook converter: the passbook is final. A balance that does not agree is shown, never corrected (`pbWalk`).
+- The owner wants Standalone kept bare: three tools (`SOLO_SECTIONS`), everything else in Auto only. Do not add screens there unless he asks.
+- The Auto | Standalone switch works in place (`odSoloSet`), without loading the page again. It is refused while entries are being posted (`window.tdImporting`).
+- Passbook converter: the passbook is final. A balance that does not agree is shown, never corrected (`pbWalk`). Only the user corrects an entry (`pbEdit`), and it is marked as corrected.
+- OCR (`/*ocr-full*/` in `TDOCR`): photo straightened, shadows evened, table found by the running balance (`solve`), a figure that does not fit is enlarged and read again. Anything not read but worked out carries `[OCR: ...: check]` and is shown in red, never as agreeing.
+- XML files for Tally are written in UTF-16 with a mark (`odXmlBlob`), and direct requests say `charset=utf-8`: otherwise Tally shows the rupee sign as other letters.
 
 ## After every change
 

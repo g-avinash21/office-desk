@@ -31,11 +31,13 @@ All four desks ask TallyPrime through one engine, one question at a time.
 
 ## Standalone: without TallyPrime
 
-Choose **Standalone** at the top. Only the tools that work on files stay, and TallyPrime is not asked for anything. Drop any file on Home and it opens in the right tool:
+Choose **Standalone** at the top. The page changes in place, only three tools stay, and TallyPrime is not asked for anything:
 
-- **Passbook converter:** statements of any bank into one Excel, every balance worked out again.
+- **Passbook converter:** bank statements (PDF, Excel, CSV, TXT), scans and photos of a passbook into one Excel or a Tally XML. Every balance is worked out again; press an entry to see its picture and correct it. Loan schedules, statements of EMIs and interest certificates give principal and interest by year.
 - **2B with purchase register:** the GSTR-2B against a register in Excel, from any software.
-- **PDF tools**, bank reconciliation with a bank book in Excel, GSTR-2A one line per invoice, GSTR-1 with GSTR-3B, advance tax, depreciation, MSME payments and financial statements.
+- **PDF tools:** merge, split, unlock, compress, number and stamp.
+
+Everything else is in Auto.
 
 ## How it connects to TallyPrime
 

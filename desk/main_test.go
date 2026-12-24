@@ -267,3 +267,56 @@ func TestLight(t *testing.T) {
 		t.Log(d.Name, len(p), "->", len(out), len(libs), "parts")
 	}
 }
+
+type answers func(*http.Request) (*http.Response, error)
+
+func (f answers) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestNoFalseUpdate(t *testing.T) {
+	t.Setenv("DESK_DIR", t.TempDir())
+	keepT, keepB := web.Transport, buildTime
+	defer func() { web.Transport, buildTime = keepT, keepB }()
+	buildTime = "2026-12-24T06:00:00Z"
+	pageMu.Lock()
+	state = map[string]string{}
+	pageMu.Unlock()
+	when, page := "Thu, 24 Dec 2026 09:00:00 GMT", map[string][]byte{}
+	for i := range desks {
+		p, err := rawPage(&desks[i])
+		if err != nil {
+			t.Skip("pages are not here")
+		}
+		page[desks[i].File] = p
+	}
+	web.Transport = answers(func(r *http.Request) (*http.Response, error) {
+		h, b, code := http.Header{}, []byte{}, 200
+		if r.URL.Host == "github.com" {
+			code = 302
+			h.Set("Location", "https://github.com/g-avinash21/office-desk/releases/tag/desk-v1.2.3")
+		} else {
+			h.Set("Last-Modified", when)
+			if r.Method == "GET" {
+				b = page[strings.TrimPrefix(r.URL.String(), site)]
+			}
+		}
+		return &http.Response{StatusCode: code, Header: h, Body: io.NopCloser(bytes.NewReader(b)), Request: r}, nil
+	})
+	if n, err := updatePages(); n != 0 || err != nil {
+		t.Fatalf("the same pages were counted as new: %d %v", n, err)
+	}
+	if v, _ := latest.Load().(string); v != "1.2.3" {
+		t.Fatalf("the released version was not read: %q", v)
+	}
+	d := &desks[0]
+	changed := append([]byte(nil), page[d.File]...)
+	page[d.File] = bytes.Replace(changed, []byte("</html>"), []byte(" </html>"), 1)
+	when = "Thu, 24 Dec 2026 09:30:00 GMT"
+	if n, _ := updatePages(); n != 1 {
+		t.Fatalf("a changed page was not taken: %d", n)
+	}
+	buildTime = "2026-12-24T10:00:00Z"
+	dropOld()
+	if _, err := os.Stat(filepath.Join(dataDir(), d.Slug+".html.gz")); err == nil {
+		t.Fatal("a page older than this Desk was kept")
+	}
+}

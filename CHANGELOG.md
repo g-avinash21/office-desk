@@ -4,6 +4,21 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### Passbook converter with full OCR, a bare Standalone, and the rupee sign in Tally
+- Standalone has only three tools now: Passbook converter, 2B with purchase register and PDF tools. The other screens are in Auto only. The box on its Home is removed.
+- The Auto | Standalone switch changes the page in place. Files already read stay.
+- Passbook converter reads photos (JPG, PNG) and scans. A photo that is tilted, sideways, upside down, in shadow or lying on a table is put right first. The balance column is found by the figures themselves, and a figure that does not fit is enlarged and read again. What could not be read is shown in red.
+- Press any entry to correct it, with its picture from the scan beside it. The balances are checked again at once, and the Excel says which entries were corrected.
+- Loan papers open in the converter: repayment schedule, statement of EMIs paid and interest certificate, with principal and interest by financial year, an Excel, and one journal for the year's interest.
+- One Download button with Excel and Tally XML (Payment and Receipt vouchers against Suspense). CSV is removed.
+- 2B with purchase register: several months can be loaded together, the months whose 2B is still missing are named, and each bill says in which month's 2B it is. Tally's own GSTR-3B voucher register can be loaded as it is.
+- Fixed: in some PDF statements without a printed opening balance the first entry was taken on the wrong side (paid as received). The column it is printed in now decides. In Auto too.
+- Fixed: the rupee sign in narrations came into Tally as other letters when Office Desk talked to Tally directly or when a downloaded XML was imported.
+
+### Desk 1.5.0
+- Carries this Office Desk inside.
+- Fixed: Desk said there was an update when there was none. The same page published again is not counted, "Desk x is out" shows only when its files are ready to download (and never in the Store version), and an open window offers only a page that is really newer, from Desk itself.
+
 ### Standalone: Office Desk without Tally
 - New: the switch at the top is now "Auto | Standalone" (it was "Auto | Manual"). Standalone keeps only the screens that work on files, and asks Tally for nothing at all while it is on. Layout after the owner's Google Stitch design.
 - Home in Standalone: drop any file. A bank statement, a GSTR-2B, a purchase register or an ordinary PDF opens in the right tool by itself.

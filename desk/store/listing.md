@@ -25,4 +25,4 @@ GST, ITC reversal, GSTR-9, GSTR-2B, CMA data, bank reconciliation, accounting
 ## Notes for certification
 - runFullTrust: Desk is a Win32 program. It serves its pages to this PC only (127.0.0.1:9190) and opens them in the user's browser window. It passes requests to TallyPrime on 127.0.0.1:9000 when that program is running. Without TallyPrime every tool opens and works with files.
 - To test: open Desk, choose any of the four tools. Fin Desk has sample clients on its first screen.
-- The app takes newer versions of its own four HTML pages from the publisher's website (g-avinash21.github.io). They do the same work; no other code is loaded.
+- The app takes newer versions of its own four HTML pages from the publisher's website (g-avinash21.github.io). They do the same work. Only one optional part is loaded from elsewhere, when the user turns on the matching model: its files from Hugging Face and jsDelivr.

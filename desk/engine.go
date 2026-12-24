@@ -1,6 +1,6 @@
 package main
 
-// The Tally engine: every question of the four desks to TallyPrime goes through here.
+// Desk Engine: every question of the four desks to TallyPrime goes through here.
 //
 //   - One question at a time for each Tally. The same question from two windows is asked once.
 //   - A question whose window was closed is dropped before it reaches Tally.

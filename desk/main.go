@@ -103,6 +103,7 @@ func main() {
 		}
 		return
 	}
+	dropOld()
 	srv := &http.Server{Handler: handler(), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		if err := srv.Serve(l); err != nil && err != http.ErrServerClosed {

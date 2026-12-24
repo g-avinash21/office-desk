@@ -272,6 +272,13 @@ func updatePages() (n int, err error) {
 			err = fmt.Errorf("%s: the new page did not come through whole; the present one stays", d.Name)
 			continue
 		}
+		if now, e := rawPage(d); e == nil && bytes.Equal(now, p) { // the website was published again with the same page: nothing is new
+			pageMu.Lock()
+			state[d.Slug] = lm
+			saveState()
+			pageMu.Unlock()
+			continue
+		}
 		f := filepath.Join(dataDir(), d.Slug+".html.gz")
 		if e = os.WriteFile(f+".new", gz(p), 0o644); e == nil {
 			e = os.Rename(f+".new", f)
@@ -286,16 +293,46 @@ func updatePages() (n int, err error) {
 		pageMu.Unlock()
 		n++
 	}
-	if r, e := web.Get(site + "office-desk/desk/VERSION"); e == nil {
-		if r.StatusCode == 200 {
-			b, _ := io.ReadAll(io.LimitReader(r.Body, 40))
-			if v := strings.TrimSpace(string(b)); regexp.MustCompile(`^\d+\.\d+\.\d+$`).MatchString(v) {
-				latest.Store(v)
-			}
-		}
-		r.Body.Close()
+	if v := released(); v != "" {
+		latest.Store(v)
 	}
 	return n, err
+}
+
+var tagRe = regexp.MustCompile(`/releases/tag/desk-v(\d+\.\d+\.\d+)$`)
+
+// released: the version whose files are really there to download. The number in the source is raised some minutes before that.
+func released() string {
+	c := *web
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	r, err := c.Get("https://github.com/g-avinash21/office-desk/releases/latest")
+	if err != nil {
+		return ""
+	}
+	r.Body.Close()
+	if m := tagRe.FindStringSubmatch(r.Header.Get("Location")); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
+// dropOld: a page kept from an earlier Desk gives way to the newer one that came inside this Desk.
+func dropOld() {
+	built, err := time.Parse(time.RFC3339, buildTime)
+	if err != nil {
+		return
+	}
+	pageMu.Lock()
+	defer pageMu.Unlock()
+	loadState()
+	for i := range desks {
+		s := desks[i].Slug
+		if t, e := http.ParseTime(state[s]); e == nil && t.Before(built) {
+			os.Remove(filepath.Join(dataDir(), s+".html.gz"))
+			delete(state, s)
+		}
+	}
+	saveState()
 }
 
 const release = "https://github.com/g-avinash21/office-desk/releases/latest/download/"

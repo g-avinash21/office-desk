@@ -433,3 +433,20 @@ test('Standalone: the first script on the page stops every question to Tally', (
   const js = HTML.slice(HTML.indexOf('<script id="soloGate">') + 22, HTML.indexOf('</script>')), run = on => { const asked = [], c = { localStorage: { getItem: () => on ? '1' : null }, location: { search: '', href: 'http://127.0.0.1:9190/office-desk/', port: '9190' }, URL, Promise, TypeError, Error, XMLHttpRequest: function () {}, String }; c.window = c; c.fetch = u => { asked.push(u); return Promise.resolve(); }; c.XMLHttpRequest.prototype.open = () => {}; vm.runInContext(js, vm.createContext(c)); ['http://127.0.0.1:9000/', '/api/tally', 'http://localhost:9190/api/ping', '/desk/status', 'https://g-avinash21.github.io/office-desk/VERSION.txt'].forEach(u => Promise.resolve(c.window.fetch(u)).catch(() => {})); return asked.length; };
   assert.equal(run(false), 5); assert.equal(run(true), 2);
 });
+
+test('Passbook converter: an amount the OCR took from the balance is never shown as agreeing, unless the user corrects it', () => {
+  const box = sandbox(['tdR2', 'pbWalk', 'pbProve'], {}); box.r2 = box.tdR2; const R = x => ({ wd: 10, dep: 0, bal: 90, src: 'a', ...x });
+  assert.equal(box.pbProve({ open: 100, rows: [R({ ocr: 'amount taken from the running balance: check' })] }).rows[0].st, 'ocr'); assert.equal(box.pbProve({ open: 100, rows: [R({ ocr: 'x', ed: true })] }).rows[0].st, 'ok');
+});
+
+test('XML files for Tally carry the UTF-16 mark, so the rupee sign arrives as it is', () => {
+  let got = null; const box = sandbox(['odXmlBlob'], { Blob: function (p) { got = p[0]; }, Uint8Array }); box.odXmlBlob('<A>\u20b9</A>'); assert.equal(got[0], 0xFF); assert.equal(got[1], 0xFE); assert.equal(Buffer.from(got.slice(2)).toString('utf16le'), '<A>\u20b9</A>');
+  assert.ok(!/headers: \{ 'Content-Type': 'text\/plain' \}/.test(HTML), 'direct requests name their charset');
+});
+
+test('Bank statement PDF: the first entry takes its side from the column it is printed in, not from a guess', () => {
+  const box = sandbox(['tdR2', 'pbFirst'], {}); box.r2 = box.tdR2; const c = (x2, s) => ({ x2, s }), L = [[90, '3,70,000.00', 240], [70, '17.70', 240], [50, '2,90,000.00', 305]].map(([y, s, x]) => ({ p: 1, y, text: s, cells: [c(x, s)] }));
+  const rows = () => [{ p: 1, y: 90, wd: 0, dep: 370000, bal: 3288.89 }, { p: 1, y: 70, wd: 17.7, dep: 0, bal: 3271.19 }, { p: 1, y: 50, wd: 0, dep: 290000, bal: 293271.19 }];
+  const P = box.pbFirst({ open: -366711.11, rows: rows() }, L); assert.equal(P.rows[0].wd, 370000); assert.equal(P.rows[0].dep, 0); assert.equal(P.open, 373288.89);
+  assert.ok(!box.pbFirst({ open: -366711.11, rows: rows() }, [...L, { p: 1, y: 200, text: 'Opening Balance -3,66,711.11', cells: [] }]).flipped, 'a printed opening balance is stronger');
+});
