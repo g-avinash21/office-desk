@@ -4,6 +4,9 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### Desk 1.5.1
+- Desk.msi, Desk-Setup.exe and Desk.exe carry the new Bank and GST screens below.
+
 ### GST: new layout
 - The whole section is redrawn after the owner's Google Stitch design. Menu: Purchases & ITC, Sales, GSTR-3B, Year close, 2B with an Excel register. Purchases & ITC has one row: This month, April to date, 180 days, Letters, Client bills, ITC for 3B, 2A Excel. Reading, matching, checks and posting work as before.
 - GSTR-3B: one screen with three views, With Tally, With GSTR-1 and With GSTR-2B. Press a red figure to see why it differs.
