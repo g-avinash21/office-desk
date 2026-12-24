@@ -69,6 +69,22 @@ func oldDesks(do string) (moved []string) {
 	return
 }
 
+// tallyRuns: is tally.exe open on this PC (for this Windows user or another)?
+func tallyRuns() bool {
+	h, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return false
+	}
+	defer windows.CloseHandle(h)
+	e := windows.ProcessEntry32{Size: uint32(unsafe.Sizeof(windows.ProcessEntry32{}))}
+	for err = windows.Process32First(h, &e); err == nil; err = windows.Process32Next(h, &e) {
+		if strings.EqualFold(windows.UTF16ToString(e.ExeFile[:]), "tally.exe") {
+			return true
+		}
+	}
+	return false
+}
+
 // store: this Desk came from the Microsoft Store. The Store installs, updates and removes it.
 var store = sync.OnceValue(func() bool {
 	var n uint32

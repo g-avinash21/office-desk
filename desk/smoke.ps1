@@ -4,7 +4,7 @@ function Ok($what, $yes) { if (-not $yes) { throw "FAILED: $what" }; Write-Host 
 function Code($u, $h, $m = 'POST') { try { (Invoke-WebRequest -UseBasicParsing -Method $m -Uri $u -Headers $h -TimeoutSec 60).StatusCode } catch { [int]$_.Exception.Response.StatusCode } }
 # an old launcher holds the address, hidden, as Fin Desk's did; and old files lie about, with others that are not ours
 $desk = [Environment]::GetFolderPath('Desktop'); $dl = Join-Path $env:USERPROFILE 'Downloads'; $fd = Join-Path $env:LOCALAPPDATA 'FinDesk'; New-Item -ItemType Directory -Force $fd, $dl, "$dl\old" | Out-Null
-$bat = "$PSScriptRoot\..\Office Desk Auto.bat"; $t = [IO.File]::ReadAllText($bat); [IO.File]::WriteAllText("$fd\bridge.ps1", '$env:BPORT=''9190''; $env:TPORT=''9000''; while ($true) { ' + "`n" + $t.Substring($t.LastIndexOf('###BRIDGE###')) + "`n}")
+$bat = "$PSScriptRoot\testdata\old-launcher.txt"; $t = [IO.File]::ReadAllText($bat); [IO.File]::WriteAllText("$fd\bridge.ps1", '$env:BPORT=''9190''; $env:TPORT=''9000''; while ($true) { ' + "`n" + $t.Substring($t.LastIndexOf('###BRIDGE###')) + "`n}")
 Copy-Item $bat "$desk\Office Desk Auto.bat"; Copy-Item $bat "$dl\old\Office Desk Auto (3).bat"; Copy-Item $bat "$fd\Fin Desk Auto.bat"
 '@echo off' | Set-Content "$desk\backup.bat"; 'rem GSTR-9 Desk Auto, Office Desk' | Set-Content "$dl\GSTR-9 Desk Auto.bat"; 'rem my own file' | Set-Content "$dl\ITC Desk.bat"
 $old = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$fd\bridge.ps1`"" -WindowStyle Hidden -PassThru
@@ -13,6 +13,8 @@ $r = $null; $p = Start-Process "$PSScriptRoot\Desk.exe" -ArgumentList '--backgro
 for ($i = 0; $i -lt 40; $i++) { try { $r = Invoke-RestMethod "$b/api/ping" -TimeoutSec 2; if ($r.desk) { break } } catch {}; Start-Sleep -Milliseconds 500 }
 Ok 'closes the old launcher by itself' ($old.HasExited)
 Ok 'starts and answers' ($r.ok -and $r.desk)
+for ($i = 0; $i -lt 120 -and ((Test-Path "$desk\Office Desk Auto.bat") -or (Test-Path "$fd\bridge.ps1")); $i++) { Start-Sleep -Milliseconds 500 }
+Ok 'puts the old .bat files away by itself, with their helper' (-not (Test-Path "$desk\Office Desk Auto.bat") -and -not (Test-Path "$fd\bridge.ps1"))
 foreach ($s in 'office-desk', 'itc-desk', 'gstr-9-desk', 'fin-desk') { $x = Invoke-WebRequest -UseBasicParsing "$b/$s/" -TimeoutSec 90; Ok "$s opens" ($x.Content.Length -gt 100000 -and $x.Content.Contains('data-desk="' + $s)) }
 Ok 'other websites are refused' ((Code "$b/api/tally" @{ Origin = 'https://evil.example' }) -eq 403)
 Ok 'says Tally is not open' (-not (Invoke-RestMethod "$b/desk/tally" -Headers $o -TimeoutSec 30).on)

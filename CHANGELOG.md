@@ -4,8 +4,16 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### Desk 1.5.2: no .bat files any more
+- `Office Desk Auto.bat`, `Office_Desk_Auto.zip` and the two .bat tools are taken off the website. Office Desk no longer makes or asks for a .bat: its messages say "open Desk", and the button downloads Desk.msi.
+- At every start Desk closes the old .bat programs, takes them out of the Windows start and moves them, with their hidden helper files, to the Recycle Bin. Before, this was done only when Desk was installed.
+- Fixed: with an old .bat program running, Desk's screen said "TallyPrime is not open" though Tally was open. It now says what is really wrong: an old program in Desk's place, Tally busy, or port 9000 turned off in Tally.
+
 ### Desk 1.5.1
 - Desk.msi, Desk-Setup.exe and Desk.exe carry the new Bank and GST screens below.
+
+### GSTR-3B: Accounting only | With inventory
+- The switch for how the client keeps books in Tally is back on the GSTR-3B screen, on the right. It had been moved into Settings.
 
 ### GST: new layout
 - The whole section is redrawn after the owner's Google Stitch design. Menu: Purchases & ITC, Sales, GSTR-3B, Year close, 2B with an Excel register. Purchases & ITC has one row: This month, April to date, 180 days, Letters, Client bills, ITC for 3B, 2A Excel. Reading, matching, checks and posting work as before.

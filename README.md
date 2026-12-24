@@ -14,7 +14,8 @@ Offline, single-file workbench for a CA office on TallyPrime: bank statements to
 - It answers only this PC (`127.0.0.1:9190`). Other websites are refused. Tally data is not sent anywhere.
 - When online it takes newer pages of the four desks from this website. Nothing is sent.
 - It is not signed with a paid certificate, so Windows may show "Windows protected your PC": More info, Run anyway. The source is in `desk/`; GitHub builds the file, tests it on Windows and prints its SHA-256 on the [release page](https://github.com/g-avinash21/office-desk/releases).
-- With Desk.exe alone, "Keep it" on its screen copies it to `%LOCALAPPDATA%\Desk` and adds a Desktop icon, for this Windows user only. It also moves the old Office, Tally, Fin and ITC Desk .bat files to the Recycle Bin. "Take it off" undoes this.
+- With Desk.exe alone, "Keep it" on its screen copies it to `%LOCALAPPDATA%\Desk` and adds a Desktop icon, for this Windows user only. "Take it off" undoes this.
+- There are no .bat files any more. At every start Desk closes the old Office, Tally, Fin and ITC Desk .bat programs, takes them out of the Windows start and moves them to the Recycle Bin.
 - It does not start with Windows unless you turn that on. When its last window has been closed for 30 minutes it closes by itself.
 - "Old .bat files: Find them" lists every old .bat file of these tools on this PC. Only the ticked ones go, to the Recycle Bin. Other .bat files are never touched.
 
@@ -43,17 +44,17 @@ Everything else is in Auto.
 
 ```mermaid
 flowchart LR
-  A["Office_Desk.html<br/>(Chrome or Edge)"] -- "XML, one request at a time" --> B["Office Desk Auto<br/>127.0.0.1:9190"]
+  A["Office_Desk.html<br/>(Chrome or Edge)"] -- "XML, one request at a time" --> B["Desk<br/>127.0.0.1:9190"]
   B -- "XML" --> C["TallyPrime<br/>127.0.0.1:9000"]
   C -- "reply" --> B -- "reply" --> A
 ```
 
 ```
- Office_Desk.html  ──►  Office Desk Auto (127.0.0.1:9190)  ──►  TallyPrime (127.0.0.1:9000)
+ Office_Desk.html  ──►  Desk (127.0.0.1:9190)  ──►  TallyPrime (127.0.0.1:9000)
    one request at a time        forwards on this PC only              HTTP port, Both / Server
 ```
 
-Everything stays on the PC. TallyPrime does not let a web page read its replies, so `Office Desk Auto.bat` passes the XML along and only accepts calls from this file, localhost pages and the tool's own GitHub page.
+Everything stays on the PC. TallyPrime does not let a web page read its replies, so Desk passes the XML along and only accepts calls from this file, localhost pages and the tool's own GitHub page.
 
 **Keeping TallyPrime responsive**
 - Requests go to Tally one at a time, with a short gap after each reply so Tally's own screen stays free for typing. Identical reads are shared.
@@ -86,7 +87,7 @@ Open https://g-avinash21.github.io/office-desk/?demo, or use the link at the foo
 | File | What it is |
 |---|---|
 | `Office_Desk.html` / `index.html` | The tool (the same file twice; `index.html` is what the GitHub page serves). Open in Chrome or Edge. |
-| `Office_Desk_Auto.zip` | The tool + `Office Desk Auto.bat` (connects to TallyPrime on port 9000). Unzip once and run the .bat. |
+| `desk/` | Desk, the Windows program that opens all four desks and connects them to TallyPrime. Download it from the [release page](https://github.com/g-avinash21/office-desk/releases/latest). |
 | `Office_Desk_MCP.zip` | Optional MCP server so an AI assistant can read your books and draft entries or ledgers that you approve. Kill switch (`read_only`), blocked ledgers, duplicate refusal, read-back from Tally after posting. See `MCP Setup.txt` inside. |
 | `Office_Desk_AI_Pack.tdpack` | Optional AI pack (about 19 MB). Install inside the tool: Bank Statement → Tally → Learning Engine → Install from pack file. |
 | `Office_Desk_Handbook.pdf` | Plain-language guide to every module. |
@@ -96,8 +97,8 @@ Open https://g-avinash21.github.io/office-desk/?demo, or use the link at the foo
 ## Start
 
 1. In TallyPrime: F1 Help → Settings → Connectivity → TallyPrime acts as Both / Server, port 9000.
-2. Unzip `Office_Desk_Auto.zip`, run `Office Desk Auto.bat` and keep its window open.
-3. Open `Office_Desk.html`, click the status badge at the top and Sync. Pick the company and year.
+2. Open [Desk.msi](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.msi) once. It installs Desk.
+3. Open Desk from its icon, choose Office Desk, click the status badge at the top and Sync. Pick the company and year.
 
 Settings, learned rules, letter logs and ITC choices are kept in the browser on that PC. ⚙ → **Office Desk data on this computer** downloads a backup; **Restore from backup** brings it back on another PC.
 

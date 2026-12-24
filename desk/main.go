@@ -125,9 +125,14 @@ func main() {
 	if !background {
 		openWindow(own() + "/")
 	}
-	if fresh {
-		go func() { putAway = oldDesks("tidy") }()
-	}
+	go func() { // at every start: the old .bat launchers and their start entries go to the Recycle Bin, so that none comes back
+		if !fresh {
+			time.Sleep(3 * time.Second) // the window first
+		}
+		if l := oldDesks("tidy"); len(l) > 0 {
+			putAway = l
+		}
+	}()
 	runTray() // until Close
 	srv.Close()
 }

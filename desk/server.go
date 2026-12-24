@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"io"
@@ -422,7 +423,13 @@ func home(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		c, err := company("9000", 8*time.Second)
-		sendJSON(w, 200, map[string]any{"on": err == nil, "company": c})
+		m := map[string]any{"on": err == nil, "company": c}
+		if err != nil && (late(err) || errors.Is(err, errBusy)) {
+			m["why"] = "busy"
+		} else if err != nil && tallyRuns() {
+			m["why"] = "port"
+		}
+		sendJSON(w, 200, m)
 	case "/desk/engine":
 		engineState(w)
 	case "/desk/update":

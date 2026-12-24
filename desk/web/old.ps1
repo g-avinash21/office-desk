@@ -19,6 +19,8 @@ $dirs += @($desk, (Join-Path $env:USERPROFILE 'Downloads'), [Environment]::GetFo
 try { $dl = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders').'{374DE290-123F-4565-9164-39C4925E467B}'; if ($dl) { $dirs += [Environment]::ExpandEnvironmentVariables($dl) } } catch {}
 foreach ($d in ($dirs | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | ForEach-Object { $_.TrimEnd('\') } | Sort-Object -Unique)) {
   foreach ($f in @(Get-ChildItem -LiteralPath $d -Filter *.bat -File -Recurse -Depth 2)) {
-    if ($f.Name -notmatch $name -or $f.Length -gt 3MB -or -not (Test-Path -LiteralPath $f.FullName)) { continue }
+    if ($f.Name -notmatch $name -or $f.Length -gt 3MB -or -not (Test-Path -LiteralPath $f.FullName) -or (Test-Path -LiteralPath (Join-Path $f.DirectoryName '.git'))) { continue }
     $t = [IO.File]::ReadAllText($f.FullName); if ($t -match 'Office Desk|Tally Desk|Fin Desk|FinDesk|ITC Desk launcher') { Bin $f.FullName } } }
+foreach ($f in 'Office Desk\bridge.ps1', 'Office Desk\start.ps1', 'Office Desk\Remove Office Desk Auto.lnk', 'FinDesk\bridge.ps1', 'FinDesk\Remove Fin Desk Auto.lnk') { # the hidden helpers they left behind
+  $f = Join-Path $env:LOCALAPPDATA $f; if (Test-Path -LiteralPath $f) { Bin $f } }
 $moved | ForEach-Object { Split-Path -Leaf $_ }

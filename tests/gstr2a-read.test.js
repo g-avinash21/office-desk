@@ -1,6 +1,6 @@
 // GSTR-2A portal JSON: its own field names (idt, val, cdn / nt_num / nt_dt); and the bridge that serves the page
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), vm = require('vm');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), bat = fs.readFileSync(path.join(__dirname, '..', 'Office Desk Auto.bat'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), bat = fs.readFileSync(path.join(__dirname, '..', 'desk', 'testdata', 'old-launcher.txt'), 'utf8');
 const fn = n => { const a = html.indexOf(`function ${n}(`), b = html.indexOf('\n}', a); assert.ok(a > 0, n); return html.slice(a, b + 2); };
 const line = s => { const a = html.indexOf(s); assert.ok(a > 0, s); return html.slice(a, html.indexOf('\n', a)).replace(/^const /, 'var '); };
 const sb = { console }; vm.createContext(sb); vm.runInContext([fn('grNormalizeDate'), line('const grItms = '), line('const p2IsRet = ').replace(', p2KindOk', '; var p2KindOk')].join('\n'), sb);

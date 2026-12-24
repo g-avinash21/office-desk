@@ -15,6 +15,7 @@ func oldDesks(do string) []string { return nil }
 func swapExe(b []byte) error      { return nil }
 func installed() bool             { return false }
 func runInstaller(b []byte) error { return nil }
+func tallyRuns() bool             { return false }
 func store() bool                 { return false }
 func atStart() bool               { return false }
 func setStart(on bool) error      { return nil }

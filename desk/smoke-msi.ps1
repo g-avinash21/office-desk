@@ -5,7 +5,7 @@ function Msi($a) { $p = Start-Process msiexec.exe -ArgumentList $a -PassThru -Wa
 function Up($v) { for ($i = 0; $i -lt 60; $i++) { try { $r = Invoke-RestMethod "$b/api/ping" -TimeoutSec 2; if ($r.desk -eq $v) { return $true } } catch {}; Start-Sleep -Milliseconds 500 }; $false }
 function Apps { @('HKCU', 'HKLM' | ForEach-Object { Get-ItemProperty "${_}:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue } | Where-Object { $_.DisplayName -eq 'Desk' }) } # Windows keeps the list in either place
 $dir = Join-Path $env:LOCALAPPDATA 'Desk'; $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Desk.lnk'; $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-Copy-Item "$PSScriptRoot\..\Office Desk Auto.bat" (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')
+Copy-Item "$PSScriptRoot\testdata\old-launcher.txt" (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')
 Ok 'installs' ((Msi "/i `"$PSScriptRoot\Desk.msi`" /qn /l*v `"$PSScriptRoot\msi.log`"") -eq 0)
 Ok 'opens by itself after installing' (Up $V)
 Ok 'program and icons, and it does not start with Windows' ((Test-Path "$dir\Desk.exe") -and (Test-Path $lnk) -and (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Desk.lnk')) -and -not (Get-ItemProperty $run -ErrorAction SilentlyContinue).Desk)

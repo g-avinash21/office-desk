@@ -22,8 +22,7 @@ These apply to every change, whichever Claude model or plan is used.
 - `index.html` and `Office_Desk.html` are the **same file** (about 14 MB). Edit one, then copy it over the other so they stay identical.
 - The page is built from many small modules, but the build folder is **not** in this repo. Edit the HTML directly: find a function by name, change it, keep the rest untouched. Search before adding; most helpers already exist.
 - `Tally_Desk.html` is the older Tally Desk tool kept for reference.
-- `Office Desk Auto.bat` (CRLF line endings): starts the local helper and, when online, fetches the latest `Office_Desk.html` from the website (old copy kept as `Office_Desk_old.html`).
-- `Office_Desk_Auto.zip` holds the .bat and a copy of `Office_Desk.html`; rebuild it whenever the HTML changes.
+- No .bat files: the owner had them removed for good (24 Dec 2026). Desk (`desk/`) is the only connection to TallyPrime. Never add a .bat, or a screen that downloads one. `desk/testdata/old-launcher.txt` is the last old launcher, kept only to test that Desk closes and removes it.
 - `DESIGN.md` is the design system; `CREDITS.md` lists third-party code (e.g. the Uiverse download switch, MIT).
 - `tests/` are Node tests with no dependencies: run `node --test` from the repo folder. They pull functions out of `Office_Desk.html` by name.
 
@@ -51,8 +50,7 @@ These apply to every change, whichever Claude model or plan is used.
 1. Set the footer stamp ("Office Desk vYYYY.MM.DD · Updated on DD-MM-YYYY HH:MM IST") to the time of this release, then copy the edited file so `index.html` and `Office_Desk.html` match. Write the same date and time (DD-MM-YYYY HH:MM) in `VERSION.txt`: open copies compare themselves with it and say when they are old.
 2. `node --test` must pass.
 3. Add a dated entry at the top of `CHANGELOG.md` in plain words.
-4. Rebuild `Office_Desk_Auto.zip` with the new `Office_Desk.html`.
-5. Tell the owner, wait for "yes", then commit and push. (The owner has said to publish without asking for fixes he requested; still fix everything found, then publish once.)
+4. Tell the owner, wait for "yes", then commit and push. (The owner has said to publish without asking for fixes he requested; still fix everything found, then publish once.)
 
 ## GST screens (24 Dec 2026)
 - Script `gst44` with style `gst44css`: layout only, made like the Bank screens. Roots `#gk-stage`, `#gk-itc3b`, `#gk-a2x`, `#gk-gabs`, `#gk-gret`, `#gk-gstr1`, `#gk-gyc`; "This month" sets the parts of `#p2uMain` in three columns after each `p2uPaint`. Old cards stay in the page, hidden, and open from "Also here". State is `window.GK`; bottom bar buttons are in `gkBar`.
