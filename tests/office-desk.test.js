@@ -492,3 +492,8 @@ test('ITC for GSTR-3B: each bill in one line of Table 4, credit notes in minus, 
   assert.equal(T.a5[1].cg, 100, '100 less credit note 10, with the blocked 7 and the doubtful 3'); assert.equal(T.blk[1].cg, 7); assert.equal(T.no[1].cg, 5); assert.equal(T.na[1].cg, 9); assert.equal(T.rc[1].cg, 11); assert.equal(T.isd[1].cg, 13); assert.equal(T.net[1].cg, 106);
   assert.ok(HTML.includes("const only2A = () =>"), 'a 2A loaded alone is listed on "This month"');
 });
+test('the bank of a statement is read from its head, never from an IFSC in the entries', () => {
+  const { pdHeadOf } = sandbox(['pdHeadOf'], { TD_IFSC: { HDFC: 'HDFC Bank', CNRB: 'Canara Bank' } }), L = a => a.map(text => ({ text }));
+  assert.equal(pdHeadOf(L(['Canara Bank', 'A/c No 1234563221', 'Date Particulars Balance', '01-02-2026 NEFT HDFC0001234 RENT 5,000.00'])).bank, 'Canara Bank');
+  assert.equal(pdHeadOf(L(['Statement of account 998877', 'Date Narration Balance', '01-02-2026 NEFT HDFC0001234 RENT 5,000.00'])).bank, ''); assert.equal(pdHeadOf(L(['IFSC: CNRB0001234', 'Txn Date Details'])).bank, 'Canara Bank');
+});

@@ -52,6 +52,9 @@ These apply to every change, whichever Claude model or plan is used.
 3. Add a dated entry at the top of `CHANGELOG.md` in plain words.
 4. Tell the owner, wait for "yes", then commit and push. (The owner has said to publish without asking for fixes he requested; still fix everything found, then publish once.)
 
+## Statement reading (24 Dec 2026)
+- Statement to Tally (`pdConvert`), Bank reconciliation and the Passbook converter (`brsReadOne`) use the same parser. Script `rd44` gives Auto the rest of what the converter has: photos, all accounts of a PDF, hand-over (`odPbToTally`). A new file never inherits the bank or ledger of the file before it. The bank comes from the statement head (`pdHeadOf`).
+
 ## GST screens (24 Dec 2026)
 - Script `gst44` with style `gst44css`: layout only, made like the Bank screens. Roots `#gk-stage`, `#gk-itc3b`, `#gk-a2x`, `#gk-gabs`, `#gk-gret`, `#gk-gstr1`, `#gk-gyc`; "This month" sets the parts of `#p2uMain` in three columns after each `p2uPaint`. Old cards stay in the page, hidden, and open from "Also here". State is `window.GK`; bottom bar buttons are in `gkBar`.
 - `gkTable4` (plain function, tested) splits the 2B lines over Table 4 of GSTR-3B; its totals must always equal `caFig`.

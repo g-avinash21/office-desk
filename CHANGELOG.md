@@ -4,6 +4,14 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### Statement to Tally reads what the Passbook converter reads
+- Photos of a passbook (JPG, PNG) can be added in Statement to Tally and in Bank reconciliation. They were taken only by the Passbook converter.
+- A PDF with two or more accounts: every account is read as its own bank. Only the first was taken before.
+- A second statement finds its own bank and ledger. Before, it could go into the ledger of the file added before it, and two banks whose names could not be read shared one "Other Bank A/c". The bank is now read from the head of the statement only, never from a customer's IFSC in the entries.
+- Passbook converter in Auto: "Take to Statement to Tally" hands over the account as checked and corrected there.
+- "2B, This month": letters, the reconciliation and the other parts under "Also here" open in the full width of the screen.
+- On 27 real statements the entries and totals are the same as in the converter.
+
 ### Desk 1.5.2: no .bat files any more
 - `Office Desk Auto.bat`, `Office_Desk_Auto.zip` and the two .bat tools are taken off the website. Office Desk no longer makes or asks for a .bat: its messages say "open Desk", and the button downloads Desk.msi.
 - At every start Desk closes the old .bat programs, takes them out of the Windows start and moves them, with their hidden helper files, to the Recycle Bin. Before, this was done only when Desk was installed.
