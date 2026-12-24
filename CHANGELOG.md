@@ -4,6 +4,13 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### Bank: new layout
+- Statement to Tally, Bank reconciliation and Suspense are redrawn after the owner's Google Stitch design: files and choices on the left, one table in the middle, checks and totals on the right, one yellow button. Titles, help paragraphs, numbered cards and "More" menus are gone. Reading, matching, learning and the checks before posting are the same.
+- Statement to Tally: tabs for Need a ledger, Suspense, Between own banks, Already in Tally and To check. Entries already in Tally are marked before posting (one light read of that bank's vouchers), and the button says how many will be entered. A line without its tick is not posted. Each line says why its ledger was chosen.
+- Bank reconciliation: the ledger of each missing entry can be seen and changed before it is posted. The Bank Reconciliation Statement stays beside the table.
+- Suspense: all receipts in one table, with the possible parties side by side, and any ledger can be chosen where nothing was found. The downloaded file has only the ticked receipts (it had all of them).
+- Fixed: on "2A / 2B, April to date" the word "Match" was drawn wrongly in its cell, and amounts that agree now show in green.
+
 ### GST abstract Excel
 - The month column stays in view when the sheet is moved to the right.
 - Fixed: a year-end or monthly GST set-off entry with a ledger like "G.S.T  Paid" (with dots) was read as a purchase bill, so ITC of that month came out wrong, even in minus. Set-off entries are now known also by the ledger's group (Duties & Taxes).

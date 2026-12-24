@@ -480,3 +480,9 @@ test('GST abstract: a set-off entry is never read as a bill, however GST is spel
   assert.ok(HTML.includes("e.n LIKE '%g.s.t%'"), 'the double check reads it the same way'); assert.ok(!HTML.includes('##,##0.00;&quot;-&quot;"/>'), 'text in an amount cell is shown, not turned into "-"');
   assert.ok(HTML.includes('<pane xSplit="1" topLeftCell="B1" activePane="topRight" state="frozen"/>'));
 });
+test('Statement to Tally: entries already in Tally are counted, not just seen, and an own-bank transfer may sit a day away', () => {
+  const { bkInTally } = sandbox(['bkInTally']), r = (date, wd, dep) => ({ date, wd: wd || 0, dep: dep || 0 }), v = (date, a, o, type = 'Payment') => ({ date, type, ents: [{ l: 'My Bank', a }, { l: o, a: -a }] });
+  const S = bkInTally([r('2026-11-02', 500), r('2026-11-02', 500), r('2026-11-05', 0, 900), r('2026-11-07', 40000), r('2026-11-09', 70)], [v('2026-11-02', 500, 'Rent'), v('2026-11-08', 40000, 'Other Bank', 'Contra'), v('2026-11-10', 70, 'Tea')], 'my bank', l => /bank/i.test(l), 1);
+  assert.equal(JSON.stringify([...S].sort()), '[0,3]', 'one of the two equal debits is still to enter; a payment a day away is not the same entry');
+  assert.ok(HTML.includes('filter(r => !r.off)'), 'a line without its tick is not posted'); assert.ok(HTML.includes('// only the ticked receipts'));
+});

@@ -54,6 +54,12 @@ These apply to every change, whichever Claude model or plan is used.
 4. Rebuild `Office_Desk_Auto.zip` with the new `Office_Desk.html`.
 5. Tell the owner, wait for "yes", then commit and push. (The owner has said to publish without asking for fixes he requested; still fix everything found, then publish once.)
 
+## Bank screens (tabs pdf, brs, suspense, 24 Dec 2026)
+
+- Script `bnk44` with style `bnk44css` draws `#bk-pdf`, `#bk-brs`, `#bk-suspense`. It is the layout only: the old tables stay in the page, hidden and still drawn, and the boxes (ledger, period, switches, statement) are the same elements moved into the panels. Do not copy reading, matching or posting rules into it.
+- `r.off` on a statement row means "tick removed": `mbXml` leaves it out. `r._in` (found in Tally) is for showing only; `mbXml` makes its own check again before posting.
+- `.a2-gr` is the panel grid, `.a2-g` is the green text colour: do not mix them.
+
 ## 2A / 2B, April to date (tab n2a, 24 Dec 2026)
 
 - Rules are plain functions, tested in `tests/`: `a2dMatch` (matching and results) and `a2dUnpaid` (180 days). The screen is the script `a2d44` with its style `a2d44css`, drawn in `#a2d`; the old cards of the tab stay in the page, hidden, because other screens still read `n2`.
