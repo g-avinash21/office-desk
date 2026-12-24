@@ -3493,7 +3493,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
             <div class="table-wrap">
               <table id="spTable">
                 <thead><tr><th style="width:36px"><input type="checkbox" id="spSelAll" onchange="spToggleAll(this.checked)" /></th><th>Date</th><th>Vch No</th><th>Type</th><th>Dr Ledger</th><th>Cr Ledger</th><th class="num">Amount (₹)</th><th>Narration</th><th>Kind</th><th></th></tr></thead>
-                <tbody><tr><td colspan="10" class="empty">Click <b>Load sample</b> or generate a batch.</td></tr></tbody>
+                <tbody><tr><td colspan="10" class="empty">Make the vouchers on the left.</td></tr></tbody>
               </table>
             </div>
             <pre id="spXmlOut" class="xml" style="display:none"></pre>
@@ -3721,7 +3721,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <button class="btn primary sm" onclick="vfsPrint()">Save as PDF</button>
             </div>
           </div>
-          <div class="card-content"><div class="table-wrap" style="max-height:none"><table id="vfsOut"><tbody><tr><td class="empty">Statements appear here.</td></tr></tbody></table></div></div>
+          <div class="card-content"><div class="table-wrap" style="max-height:none"><table id="vfsOut"><tbody><tr><td class="empty">The statements come from the trial balance: connect Tally, or press Change the inputs and add a file.</td></tr></tbody></table></div></div>
         </div>
       </section>
 
@@ -3930,7 +3930,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
               <div class="field"><label>Depreciation ledger</label><input id="dpLedger" value="Depreciation" style="width:170px" /></div>
             </div>
             <details class="more-opt"><summary>Assets read from the books (or type them)</summary><textarea id="dpInput" rows="5" placeholder="Block, Rate %, Opening WDV, Additions used 180 days or more, Additions used less than 180 days, Sale proceeds, Block ceased (Y if every asset in it was sold)"></textarea></details>
-            <div class="table-wrap" style="margin-top:14px"><table id="dpTable"><thead><tr><th>Block</th><th class="num">Rate</th><th class="num">Opening WDV</th><th class="num" title="Put to use for 180 days or more: full rate">Add · 180+ days</th><th class="num" title="Put to use for less than 180 days: half rate, Sec 33(4)">Add · under 180 days</th><th class="num">Sales</th><th class="num">WDV before dep.</th><th class="num">Depreciation</th><th class="num">Closing WDV</th><th class="num" title="Short-term capital gain, or (loss) when a block ceased: s.74 of the Income-tax Act, 2025 (s.50 of 1961)">Short-term gain / (loss)</th></tr></thead><tbody><tr><td colspan="10" class="empty">Load Sample or paste blocks.</td></tr></tbody></table></div>
+            <div class="table-wrap" style="margin-top:14px"><table id="dpTable"><thead><tr><th>Block</th><th class="num">Rate</th><th class="num">Opening WDV</th><th class="num" title="Put to use for 180 days or more: full rate">Add · 180+ days</th><th class="num" title="Put to use for less than 180 days: half rate, Sec 33(4)">Add · under 180 days</th><th class="num">Sales</th><th class="num">WDV before dep.</th><th class="num">Depreciation</th><th class="num">Closing WDV</th><th class="num" title="Short-term capital gain, or (loss) when a block ceased: s.74 of the Income-tax Act, 2025 (s.50 of 1961)">Short-term gain / (loss)</th></tr></thead><tbody><tr><td colspan="10" class="empty">The assets come from Tally, or type them above.</td></tr></tbody></table></div>
             <pre id="dpXmlOut" class="xml" style="display:none"></pre>
           </div>
         </div>
@@ -4101,7 +4101,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
                     <th>Tally Narration (editable)</th>
                   </tr>
                 </thead>
-                <tbody><tr><td colspan="9" style="text-align:center;color:var(--muted-foreground);padding:28px">Import a CSV or click <b>Load sample</b> to start auto-matching.</td></tr></tbody>
+                <tbody><tr><td colspan="9" style="text-align:center;color:var(--muted-foreground);padding:28px">Add a statement to start.</td></tr></tbody>
               </table>
             </div>
             <pre id="bankXmlPreview" class="xml" style="display:none"></pre>
@@ -4165,7 +4165,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
                     <th class="num">SGST (₹)</th><th class="num">Round Off</th><th class="num">Invoice Total (₹)</th>
                   </tr>
                 </thead>
-                <tbody><tr><td colspan="10" style="text-align:center;color:var(--muted-foreground);padding:28px">Paste B2C / UPI rows or click <b>Load sample</b>.</td></tr></tbody>
+                <tbody><tr><td colspan="10" style="text-align:center;color:var(--muted-foreground);padding:28px">Add a file or paste the rows.</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -4205,7 +4205,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
                     <th class="num">Total Due (₹)</th>
                   </tr>
                 </thead>
-                <tbody><tr><td colspan="9" style="text-align:center;color:var(--muted-foreground);padding:28px">Click <b>Load sample</b> or sync live ledgers.</td></tr></tbody>
+                <tbody><tr><td colspan="9" style="text-align:center;color:var(--muted-foreground);padding:28px">The open bills come when Tally is connected.</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -4279,7 +4279,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
             <div class="table-wrap" style="margin-top:12px">
               <table id="suspenseTable">
                 <thead><tr><th>Date</th><th>Bank narration</th><th class="num">Amount (₹)</th><th>Party (best first)</th><th>Bills paid</th><th>Why</th><th>Sure</th><th>Action</th></tr></thead>
-                <tbody><tr><td colspan="8" style="text-align:center;color:var(--muted-foreground);padding:26px">Click <b>Find matches in Tally</b>. No Tally here? Open <b>More options → Load sample</b>.</td></tr></tbody>
+                <tbody><tr><td colspan="8" style="text-align:center;color:var(--muted-foreground);padding:26px">Click <b>Find matches in Tally</b>.</td></tr></tbody>
               </table>
             </div>
             <pre id="susXmlOut" class="xml" style="display:none"></pre>
@@ -4377,7 +4377,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
                     <th class="num">Debit (₹)</th><th class="num">Credit (₹)</th><th>Narration</th><th>Status</th>
                   </tr>
                 </thead>
-                <tbody><tr><td colspan="10" style="text-align:center;color:var(--muted-foreground);padding:26px">Click <b>Load Day Book from Tally</b>, paste from Excel, or <b>Load sample</b> or sync from TallyPrime.</td></tr></tbody>
+                <tbody><tr><td colspan="10" style="text-align:center;color:var(--muted-foreground);padding:26px">Read the day book, or paste from Excel.</td></tr></tbody>
               </table>
             </div>
             <pre id="dbXmlOut" class="xml" style="display:none"></pre>
@@ -4550,7 +4550,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
           </tr>
         </thead>
         <tbody id="g2bFullTbody">
-          <tr><td colspan="8" style="text-align:center;color:var(--muted-foreground);padding:20px">Click <b>Load sample</b> or paste invoices to reconcile GSTR-2B/2A vs Tally.</td></tr>
+          <tr><td colspan="8" style="text-align:center;color:var(--muted-foreground);padding:20px">Paste the bills to reconcile GSTR-2B/2A vs Tally.</td></tr>
         </tbody>
       </table>
     </div>
@@ -4956,8 +4956,8 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Push History & Surgical Rollback</h2>
-              <p class="card-desc">Every voucher batch is stamped with unique REMOTEIDs so Undo deletes only that exact batch</p>
+              <h2 class="card-title">Push history</h2>
+              <p class="card-desc">Each push has its own mark in Tally, so Undo deletes only the vouchers of that push</p>
             </div>
             <button class="btn sm" onclick="renderHistory()">Refresh History</button>
           </div>
@@ -5017,7 +5017,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.24 · Updated on 24-12-2026 22:07 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.24 · Updated on 24-12-2026 23:02 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -5069,7 +5069,7 @@ const TAB_META = {
   bank: ['Bank & Smart Ledger', 'Bank Statement & Smart Ledger Engine', 'Token-Jaccard + Trigram + Bitap matching, banking/GST/UPI/Contra/Loan rules, auto Tally narrations, automatic 18% GST bank-charge splits, and verified TallyPrime XML push.'],
   bulk: ['Bulk B2C / UPI & GST', 'Bulk Sales & GST Invoice Engine', 'Sequential B2C/UPI invoicing with inclusive/exclusive GST back-calculation and automatic Round-Off.'],
   dues: ['Outstandings & Dues', 'Bill-by-Bill Ageing & Payment Reminders', 'Ageing buckets, overdue interest calculation, copy-ready reminders (.txt), and grayscale PDF printing.'],
-  history: ['Push History & Undo', 'Batch Push History & Surgical Rollback', 'Immutable batch log tagged by unique REMOTEIDs for safe 1-click deletion of individual pushes.'],
+  history: ['Push History & Undo', 'Push history and undo', 'Everything sent to Tally, with undo for each push.'],
   suspense: ['Suspense Clearing', 'Clear Suspense · Same-Name Debtors', 'Names the party behind each suspense receipt: even when several ledgers share a name: from the payer’s account, UPI ID and cheque book, plus the open bills it pays (clubbed, short-paid, last year’s).'],
   daybook: ['Day Book Power Tools', 'Day Book Bulk Operations & Negative Cash Audit', 'Selected Row Totals, Bulk Replace Ledger, Bulk Change Date/Type, Auto Cash Settlement, Re-Save Uncertain & Negative Cash Guard.'],
   fifo: ['Auto FIFO Bill Clearer', 'Auto Clear Bill-Wise Outstanding (FIFO)', 'Eliminate On-Account balances by allocating Receipts, Payments & Advances strictly in chronological FIFO order.'],
@@ -5084,26 +5084,7 @@ let state = {
   mode: 'auto',
   bankFilter: 'ALL',
   company: '',
-  ledgers: [
-    { name: 'Ramesh Kirana Store', parent: 'Sundry Debtors', closing: 284150 },
-    { name: 'Nandlal & Sons', parent: 'Sundry Debtors', closing: 112500 },
-    { name: 'Gupta Stores', parent: 'Sundry Debtors', closing: 48750 },
-    { name: 'Anand Agencies', parent: 'Sundry Creditors', closing: -146900 },
-    { name: 'Shree Balaji Enterprises', parent: 'Sundry Creditors', closing: -62400 },
-    { name: 'HDFC Loan A/c', parent: 'Secured Loans', closing: -420000 },
-    { name: 'Bank Charges', parent: 'Indirect Expenses', closing: 1450 },
-    { name: 'Input CGST 9%', parent: 'Duties & Taxes', closing: 0 },
-    { name: 'Input SGST 9%', parent: 'Duties & Taxes', closing: 0 },
-    { name: 'Input IGST 18%', parent: 'Duties & Taxes', closing: 0 },
-    { name: 'Output CGST', parent: 'Duties & Taxes', closing: 0 },
-    { name: 'Output SGST', parent: 'Duties & Taxes', closing: 0 },
-    { name: 'Output IGST', parent: 'Duties & Taxes', closing: 0 },
-    { name: 'Sales - GST', parent: 'Sales Accounts', closing: 0 },
-    { name: 'Sales - Exempt', parent: 'Sales Accounts', closing: 0 },
-    { name: 'Round Off', parent: 'Indirect Expenses', closing: 0 },
-    { name: 'B2C UPI Customers', parent: 'Sundry Debtors', closing: 0 },
-    { name: 'Cash', parent: 'Cash-in-Hand', closing: 54200 },
-    { name: 'Suspense A/c', parent: 'Suspense A/c', closing: 0 }
+  ledgers: [ // only from Tally: nothing is listed before it is connected
   ],
   bankRows: [],
   bulkRows: [],
@@ -5624,7 +5605,7 @@ function loadSampleBulk() {
 01-11-2026,B2C UPI Customers,1180,18
 01-11-2026,B2C UPI Customers,2360,18
 02-11-2026,Ramesh Kirana Store,5250,5
-02-11-2026,B2C UPI Customers,890,12
+02-11-2026,B2C UPI Customers,890,5
 03-11-2026,Gupta Stores,14500,18`;
   buildBulkVouchers();
   toast('Computed GST & Round-Off for 5 sample B2C / UPI invoices.', 'ok');
@@ -5779,9 +5760,9 @@ async function refreshMcpDrafts() {
     }
     tb.innerHTML = data.drafts.map(d => `<tr>
       <td><span class="badge b-primary">${d.draft_id}</span></td><td>${d.created_at}</td><td><b>${escXml(d.title)}</b></td>
-      <td>${d.action}</td><td>${d.voucher_count}</td><td class="num amt-cr">₹${fmt(d.total_debit)}</td>
-      <td><span class="badge ${d.status==='COMMITTED'?'b-success':(d.status==='REJECTED'?'b-destructive':'b-warning')}">${d.status}</span></td>
-      <td>${d.status==='PENDING_APPROVAL' ? `<a class="btn primary sm" target="_blank" href="${bridge}/approve?draft_id=${d.draft_id}&sig=${d.sig}">Inspect & Approve ↗</a>` : '–'}</td>
+      <td>${({ CREATE: 'New vouchers', ALTER: 'Changes', DELETE: 'Deletes' })[d.action] || d.action}</td><td>${d.voucher_count}</td><td class="num amt-cr">₹${fmt(d.total_debit)}</td>
+      <td><span class="badge ${d.status==='COMMITTED'?'b-success':(d.status==='REJECTED'?'b-destructive':'b-warning')}">${({ PENDING_APPROVAL: 'Waiting for you', COMMITTED: 'Entered in Tally', APPROVED: 'Approved', REJECTED: 'Rejected', FAILED: 'Failed', EXPIRED: 'Expired' })[d.status] || d.status}</span></td>
+      <td>${d.status==='PENDING_APPROVAL' ? `<a class="btn primary sm" target="_blank" href="${bridge}/approve?draft_id=${d.draft_id}&sig=${d.sig}">Check and decide</a>` : '–'}</td>
     </tr>`).join('');
   } catch (e) {
     tb.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--destructive);padding:24px">Desk is not running, so drafts cannot be read. Open Desk and press Refresh.</td></tr>`;
@@ -6313,7 +6294,7 @@ function run26ASReco(quiet) {
 // =========================================================================
 // V5 SECRET-SAUCE SUSPENSE & MULTI-BRANCH SUBSET-SUM SOLVER (CROSS-FY)
 // =========================================================================
-let susFingerprints = JSON.parse(localStorage.getItem('opentally_fingerprints') || '{"citymrtjyn":"City Mart - P1Z2","hsr992":"City Mart - K4M9"}');
+let susFingerprints = JSON.parse(localStorage.getItem('opentally_fingerprints') || '{}');
 let susResults = [];
 let susLastXml = '';
 
@@ -8823,6 +8804,8 @@ function tdIndiaDefaults() {
   tdFormatDateInputs();
   TD_DATE_IDS.forEach(id => { const el = document.getElementById(id); if (el) { el.placeholder = 'DD-MM-YYYY'; el.addEventListener('change', () => { el.value = tdD(tdIsoDate(el.value)); }); } });
 }
+// "1 voucher(s)" is read as 1 voucher, "3 voucher(s)" as 3 vouchers; "is (are)" is left alone
+const odPl = t => String(t).replace(/(\d[\d,.]*)?((?:\s+[A-Za-z\-\/]+){0,3}?\s*)([A-Za-z]+)\((?:s|es)\)/g, (m, n, mid, w) => (n || '') + mid + (n && n.replace(/,/g, '') === '1' ? w : /[^aeiou]y$/i.test(w) ? w.slice(0, -1) + 'ies' : /(s|x|ch|sh)$/i.test(w) ? w + 'es' : w + 's'));
 // Show every ISO date rendered in a table cell as DD-MM-YYYY (display only; data and XML stay ISO/Tally format)
 (function () {
   const re = /(^|[\s(·→])(\d{4})-(\d{2})-(\d{2})(?=$|[\s),·→])/g;
@@ -8830,7 +8813,7 @@ function tdIndiaDefaults() {
     if (!root || root.nodeType !== 1 || !root.isConnected || root.closest?.('pre, textarea, script, style, datalist')) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, n => n.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : /^(SCRIPT|STYLE|DATALIST)$/.test(n.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP);
     const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
-    nodes.forEach(t => { if (t.nodeValue.length < 10 || t.nodeValue.indexOf('-') < 0) return; if (re.test(t.nodeValue) && !t.parentElement.closest('pre, textarea')) { re.lastIndex = 0; t.nodeValue = t.nodeValue.replace(re, '$1$4-$3-$2'); } re.lastIndex = 0; });
+    nodes.forEach(t => { if (/\((s|es)\)/.test(t.nodeValue) && !t.parentElement.closest('pre, textarea')) t.nodeValue = odPl(t.nodeValue); if (t.nodeValue.length < 10 || t.nodeValue.indexOf('-') < 0) return; if (re.test(t.nodeValue) && !t.parentElement.closest('pre, textarea')) { re.lastIndex = 0; t.nodeValue = t.nodeValue.replace(re, '$1$4-$3-$2'); } re.lastIndex = 0; });
   };
   new MutationObserver(ms => { const S = new Set(); ms.forEach(m => m.addedNodes.forEach(n => { const e = n.nodeType === 1 ? n : n.parentElement; if (e) S.add(e); })); S.forEach(fix); }).observe(document.body, { childList: true, subtree: true });
   window.tdFixDates = fix;
@@ -9324,7 +9307,7 @@ function dpRun() {
     const w = g.map(r => r.base <= 0 ? 0 : (r.base - Math.min(r.half, r.base)) + Math.min(r.half, r.base) / 2), W = w.reduce((a, b) => a + b, 0) || 1; let left = D, top = 0;
     g.forEach((r, n) => { r.dep = Math.floor(D * w[n] / W); left -= r.dep; if (w[n] > w[top]) top = n; }); g[top].dep += left; g.forEach(r => { r.close = tdR2(r.base - r.dep); }); });
   const T = f => tdR2(dpRows.reduce((s, r) => s + r[f], 0));
-  document.querySelector('#dpTable tbody').innerHTML = dpRows.map(r => `<tr><td><b>${escXml(r.block)}</b>${dpRows.filter(x => x.blk === r.blk).length > 1 ? `<br><small class="muted">Block: ${escXml(r.blk)}</small>` : ''}</td><td class="num">${r.rate}%</td><td class="num">${fmt(r.open)}</td><td class="num">${fmt(r.full)}</td><td class="num">${fmt(r.half)}</td><td class="num">${fmt(r.sale)}</td><td class="num">${fmt(Math.max(0, r.base))}</td><td class="num amt-dr">${fmt(r.dep)}</td><td class="num">${fmt(r.close)}</td><td class="num ${r.stcg ? 'amt-cr' : ''}">${r.stcg ? (r.stcg < 0 ? '(' + fmt(-r.stcg) + ')' : fmt(r.stcg)) + (r.ceased ? ' <small class="muted">block ceased</small>' : '') : '–'}</td></tr>`).join('')
+  document.querySelector('#dpTable tbody').innerHTML = dpRows.map(r => `<tr><td><b>${escXml(r.block)}</b>${dpRows.filter(x => x.blk === r.blk).length > 1 ? `<br><small class="muted">Block: ${escXml(r.blk)}</small>` : ''}</td><td class="num">${r.rate}%</td><td class="num">${fmt(r.open)}</td><td class="num">${fmt(r.full)}</td><td class="num">${fmt(r.half)}</td><td class="num">${fmt(r.sale)}</td><td class="num">${fmt(r.stcg ? Math.max(0, r.base) : r.base)}${r.base < 0 && !r.stcg ? '<br><small class="muted">taken off the block</small>' : ''}</td><td class="num amt-dr">${fmt(r.dep)}</td><td class="num">${fmt(r.close)}</td><td class="num ${r.stcg ? 'amt-cr' : ''}">${r.stcg ? (r.stcg < 0 ? '(' + fmt(-r.stcg) + ')' : fmt(r.stcg)) + (r.ceased ? ' <small class="muted">block ceased</small>' : '') : '–'}</td></tr>`).join('')
     + `<tr><td><b>Total</b></td><td></td><td class="num"><b>${fmt(T('open'))}</b></td><td class="num"><b>${fmt(T('full'))}</b></td><td class="num"><b>${fmt(T('half'))}</b></td><td class="num"><b>${fmt(T('sale'))}</b></td><td></td><td class="num"><b>${fmt(T('dep'))}</b></td><td class="num"><b>${fmt(T('close'))}</b></td><td class="num"><b>${fmt(T('stcg'))}</b></td></tr>`;
   toast(`Depreciation ₹${fmt(T('dep'))} across ${Object.keys(G).length} block(s)${T('stcg') ? ` · short-term ${T('stcg') < 0 ? 'loss' : 'gain'} ₹${fmt(Math.abs(T('stcg')))}` : ''}.`, 'ok');
 }
@@ -9528,8 +9511,8 @@ function vfsAutoMap(force) {
 function vfsSetMap(i, code) { const l = vfs.tb[i]; if (code) vfs.map[l.name] = code; else delete vfs.map[l.name]; vfsSave(); vfsRender(); }
 function vfsFlag(l) {
   const c = vfs.map[l.name]; if (!c) return 'Unmapped';
-  const s = VFS_BY[c][3], f = [];
-  ['cy', 'py'].forEach(y => { const b = l[y]; if (Math.abs(b) < 0.005) return;
+  const f = [];
+  ['cy', 'py'].forEach(y => { const b = l[y], s = VFS_BY[vfsCode(l, y)][3]; if (Math.abs(b) < 0.005) return;
     if (s === 'A' && b < 0 || s === 'E' && b < 0 && c !== 'TAXD') f.push(`${y.toUpperCase()} Cr balance`);
     if (s === 'L' && b > 0 && c !== 'DRAW' && c !== 'C3' || s === 'I' && b > 0) f.push(`${y.toUpperCase()} Dr balance`); });
   if (/suspense|difference/i.test(l.name)) f.push('Suspense – clear before finalising');
@@ -9542,9 +9525,12 @@ function vfsRenderMap() {
   const rows = vfs.tb.map((l, i) => ({ l, i, flag: vfsFlag(l) })).filter(r => f === 'all' || (f === 'un' ? !vfs.map[r.l.name] : r.flag));
   tb.innerHTML = rows.length ? rows.map(({ l, i, flag }) => `<tr><td>${escXml(l.name)}</td><td><small>${escXml(l.group)}${l.primary && l.primary !== l.group ? ' › ' + escXml(l.primary) : ''}</small></td><td class="num">${fmt(l.cy)}</td><td class="num">${fmt(l.py)}</td><td><select onchange="vfsSetMap(${i},this.value)" style="max-width:260px">${vfsOpts(vfs.map[l.name])}</select></td><td><small>${escXml(vfsFlows(vfs.map[l.name]))}</small></td><td>${flag ? `<span class="badge ${flag === 'Unmapped' ? 'b-destructive' : 'b-warning'}">${escXml(flag)}</span>` : '<span class="badge b-success">OK</span>'}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">Nothing to show.</td></tr>';
 }
+// a party, a bank or a tax ledger can be receivable in one year and payable in the other: last year's figure is shown on last year's side (Schedule III / ICAI format: comparatives by their own nature)
+const VFS_FLIP = new Set(['LA13S', 'TP9M', 'TP9O', 'TR16', 'OC10A', 'CB17B', 'B5S', 'OA18G', 'OC10S']);
+function vfsCode(l, y) { const c = vfs.map[l.name]; if (!c || y !== 'py' || !VFS_FLIP.has(c) || Math.abs(l.py) < 0.005 || Math.abs(l.cy) < 0.005 || l.py > 0 === l.cy > 0 || vfsAuto(l) !== c) return c; const d = vfsAuto({ ...l, cy: l.py }); return VFS_FLIP.has(d) ? d : c; }
 // Totals by code (natural sign: A/E Dr+, L/I Cr+)
 function vfsTotals(y) {
-  const t = {}; vfs.tb.forEach(l => { const c = vfs.map[l.name]; if (!c) return; const s = VFS_BY[c][3]; t[c] = tdR2((t[c] || 0) + (s === 'A' || s === 'E' ? l[y] : -l[y])); });
+  const t = {}; vfs.tb.forEach(l => { const c = vfsCode(l, y); if (!c) return; const s = VFS_BY[c][3]; t[c] = tdR2((t[c] || 0) + (s === 'A' || s === 'E' ? l[y] : -l[y])); });
   return new Proxy(t, { get: (o, k) => o[k] || 0 });
 }
 const vfsSum = (t, codes) => tdR2(codes.reduce((s, c) => s + t[c], 0));
@@ -9652,11 +9638,11 @@ function vfsNoteLines() {
   const L = [], cy = vfsTotals('cy'), py = vfsTotals('py');
   for (let n = 3; n <= 25; n++) {
     const codes = VFS_T.filter(t => t[2] === n).map(t => t[0]);
-    const leds = vfs.tb.filter(l => codes.includes(vfs.map[l.name]));
+    const leds = vfs.tb.filter(l => codes.includes(vfsCode(l, 'cy')) || codes.includes(vfsCode(l, 'py')));
     if (!leds.length && n !== 15 && n !== 21 && !(n === (ix$('vfsProfitTo').value === 'C3' ? 3 : 4)) && !(n === 8 && (ixN(ix$('vfsTaxCy').value) || ixN(ix$('vfsTaxPy').value)))) continue;
     L.push([`Note ${n}: ${VFS_NOTE_TITLE[n]}`, '', '', '', 'h']);
-    codes.forEach(c => { const g = leds.filter(l => vfs.map[l.name] === c); if (!g.length) return; const s = (n === 6 ? cy.DTA6 > cy.DTL6 : VFS_BY[c][3] === 'A' || VFS_BY[c][3] === 'E') ? 1 : -1; /* note 6 is shown net, on the side the Balance Sheet shows it */
-      L.push([`  ${VFS_BY[c][1]}`, '', '', '', 'h2']); g.forEach(l => L.push([`      ${l.name}`, '', tdR2(s * l.cy), tdR2(s * l.py), 'l'])); });
+    codes.forEach(c => { const on = (l, y) => vfsCode(l, y) === c, g = leds.filter(l => on(l, 'cy') && Math.abs(l.cy) > 0.004 || on(l, 'py') && Math.abs(l.py) > 0.004); if (!g.length) return; const s = (n === 6 ? cy.DTA6 > cy.DTL6 : VFS_BY[c][3] === 'A' || VFS_BY[c][3] === 'E') ? 1 : -1; /* note 6 is shown net, on the side the Balance Sheet shows it */
+      L.push([`  ${VFS_BY[c][1]}`, '', '', '', 'h2']); g.forEach(l => L.push([`      ${l.name}`, '', on(l, 'cy') ? tdR2(s * l.cy) : 0, on(l, 'py') ? tdR2(s * l.py) : 0, 'l'])); });
     if (n === 15 && !leds.length) L.push(['      Closing inventory (per stock summary)', '', ixN(ix$('vfsInvCy').value), ixN(ix$('vfsInvPy').value), 'l']);
     if (n === 21) { const iC = ixN(ix$('vfsInvCy').value) || cy.IN15, iP = ixN(ix$('vfsInvPy').value) || py.IN15; L.push(['      Opening inventory', '', iP, ixN(ix$('vfsInvOpPy').value) || vfs.invOpPy || 0, 'l']); L.push(['      Less: closing inventory', '', -iC, -iP, 'l']); }
     const toCap = ix$('vfsProfitTo').value === 'C3';
@@ -11622,12 +11608,13 @@ const PW = (() => {
     function stamp(val, st) {
       if (!FN) { FN = out.push({ val: { Type: '/Font', Subtype: '/Type1', BaseFont: '/Helvetica', Encoding: '/WinAnsiEncoding' } }) - 1; GS = out.push({ val: { Type: '/ExtGState', ca: 0.22, CA: 0.22 } }) - 1; }
       const R = { ...(rv(val.Resources) || {}) }; R.Font = { ...(rv(R.Font) || {}), TDf: { r: FN, g: 0 } }; R.ExtGState = { ...(rv(R.ExtGState) || {}), TDg: { r: GS, g: 0 } }; val.Resources = R;
-      const mb = (rv(val.CropBox) || rv(val.MediaBox) || [0, 0, 595, 842]).map(x => +rv(x) || 0), x0 = mb[0], y0 = mb[1], W = mb[2] - mb[0], H = mb[3] - mb[1];
-      let o = '';
+      const mb = (rv(val.CropBox) || rv(val.MediaBox) || [0, 0, 595, 842]).map(x => +rv(x) || 0), turn = (((+rv(val.Rotate) || 0) % 360) + 360) % 360, side = turn === 90 || turn === 270, x0 = 0, y0 = 0, W = side ? mb[3] - mb[1] : mb[2] - mb[0], H = side ? mb[2] - mb[0] : mb[3] - mb[1];
+      const m = turn === 90 ? [0, 1, -1, 0, mb[2], mb[1]] : turn === 180 ? [-1, 0, 0, -1, mb[2], mb[3]] : turn === 270 ? [0, -1, 1, 0, mb[0], mb[3]] : [1, 0, 0, 1, mb[0], mb[1]]; // written on the page as it is seen
+      let o = `q ${m.map(v => +(+v).toFixed(2)).join(' ')} cm\n`;
       if (st.wm) { const t = esc(st.wm), fs = Math.min(80, Math.max(18, (Math.hypot(W, H) * 0.7) / Math.max(1, t.length * 0.55))), a = Math.atan2(H, W), c = Math.cos(a).toFixed(4), sn = Math.sin(a).toFixed(4), tw = t.length * fs * 0.55;
         o += `q /TDg gs 0.55 0.1 0.1 rg BT /TDf ${fs.toFixed(1)} Tf ${c} ${sn} ${-sn} ${c} ${(x0 + W / 2).toFixed(1)} ${(y0 + H / 2).toFixed(1)} Tm ${(-tw / 2).toFixed(1)} ${(-fs / 3).toFixed(1)} Td (${t}) Tj ET Q\n`; }
       if (st.num) { const t = esc(st.num), fs = 9, tw = t.length * fs * 0.5; o += `q 0.25 g BT /TDf ${fs} Tf ${(x0 + (st.pos === 'right' ? W - 36 - tw : (W - tw) / 2)).toFixed(1)} ${(y0 + 20).toFixed(1)} Td (${t}) Tj ET Q\n`; }
-      const a = bytes('q\n'), b = bytes('Q\n' + o), c = val.Contents;
+      const a = bytes('q\n'), b = bytes('Q\n' + o + 'Q\n'), c = val.Contents;
       const qa = out.push({ val: { Length: a.length }, stream: a }) - 1, qb = out.push({ val: { Length: b.length }, stream: b }) - 1;
       val.Contents = [{ r: qa, g: 0 }, ...(Array.isArray(c) ? c : c ? [c] : []), { r: qb, g: 0 }];
     }
@@ -11671,7 +11658,9 @@ const PW = (() => {
         if (!ok) return kids; // unusual content encoding: keep one page per sheet
         const body = cat(...parts), fx = out.push({ val: { Type: '/XObject', Subtype: '/Form', BBox: mb, Resources: v.Resources || {}, Length: body.length }, stream: body }) - 1; forms.push({ fx, mb, rot: +v.Rotate || 0 }); }
       const K = []; for (let i = 0; i < forms.length; i += 2) { const W = 842, H = 595, slot = W / 2; let cs = '', xo = {};
-        forms.slice(i, i + 2).forEach((F, j) => { const w = F.mb[2] - F.mb[0], h = F.mb[3] - F.mb[1], k = Math.min((slot - 24) / w, (H - 24) / h), dx = j * slot + (slot - w * k) / 2 - F.mb[0] * k, dy = (H - h * k) / 2 - F.mb[1] * k; xo['P' + j] = { r: F.fx, g: 0 }; cs += `q ${k.toFixed(5)} 0 0 ${k.toFixed(5)} ${dx.toFixed(2)} ${dy.toFixed(2)} cm /P${j} Do Q\n`; });
+        forms.slice(i, i + 2).forEach((F, j) => { const [x0, y0, x1, y1] = F.mb, t = ((F.rot % 360) + 360) % 360, side = t === 90 || t === 270, w = side ? y1 - y0 : x1 - x0, h = side ? x1 - x0 : y1 - y0, k = Math.min((slot - 24) / w, (H - 24) / h), dx = j * slot + (slot - w * k) / 2, dy = (H - h * k) / 2;
+          const m = t === 90 ? [0, -1, 1, 0, -y0, x1] : t === 180 ? [-1, 0, 0, -1, x1, y1] : t === 270 ? [0, 1, -1, 0, y1, -x0] : [1, 0, 0, 1, -x0, -y0]; // the page as it is seen, turned by its own rotation
+          xo['P' + j] = { r: F.fx, g: 0 }; cs += `q ${m.slice(0, 4).map(v => (v * k).toFixed(5)).join(' ')} ${(m[4] * k + dx).toFixed(2)} ${(m[5] * k + dy).toFixed(2)} cm /P${j} Do Q\n`; });
         const b = bytes(cs), ct = out.push({ val: { Length: b.length }, stream: b }) - 1; K.push({ r: out.push({ val: { Type: '/Page', Parent: { r: PG, g: 0 }, MediaBox: [0, 0, W, H], Resources: { XObject: xo }, Contents: { r: ct, g: 0 } } }) - 1, g: 0 }); }
       sel.forEach(s => { out[s.n] = { val: null }; }); return K;
     }
@@ -20605,11 +20594,11 @@ const p2IsLate = o => !!o && o.src === '2A' && !!o.follow && /^y/i.test(o.f1 || 
 const p2LateTodo = o => `Filed late by the supplier${o.fo ? ' (GSTR-1 on ' + o.fo + ')' : ''}: comes in the next GSTR-2B by itself (Rule 60(7)). No letter; ${o.kind === 'CN' ? 'the credit note lowers the ITC of that month' : 'take the ITC in that month (s.16(2)(aa))'}`;
 function p2uRows() {
   const R = [], rec = (P2R.out && P2R.out.rows) || [], key = (g, n) => g + '|' + grCore(n);
-  const recBy = {}; rec.forEach(r => String(r.rawDocNo || '').split(' / ').forEach(n => { recBy[key(r.ctin, n)] = r; }));
+  const recBy = {}, recX = {}; rec.forEach(r => String(r.rawDocNo || '').split(' / ').forEach(n => { recBy[key(r.ctin, n)] = r; const x = r.ctin + '|' + n.toUpperCase().replace(/\s/g, ''); if (!recX[x] || r.bucket === 'EXACT') recX[x] = r; })); // G/8 and G/8A are two bills: the full number first
   P2.inv.forEach((o, i) => {
     if (o.src === '2A') { if (o.follow) R.push({ i, st: 'follow', nm: o.nm || p2Party(o).n, g: o.g, no: o.no, d: o.d, p: p2uTax(o), b: 0, todo: 'Not in the GSTR-2B: no ITC yet (s.16(2)(aa)). Ask the supplier to file it: letter below' }); return; }
     if (o.src !== '2B' || o.st === 'dup') return;
-    const r = recBy[key(o.g, o.no)], it = o.itc || null; let st, todo = '', b = 0;
+    const r = recX[o.g + '|' + String(o.no).toUpperCase().replace(/\s/g, '')] || recBy[key(o.g, o.no)], it = o.itc || null; let st, todo = '', b = 0;
     if (o.st === 'sent') { st = 'sent'; todo = 'Sent to Tally: check again to confirm'; }
     else if (it && it.k === 'no') { st = 'noitc'; todo = o.st === 'tally' ? 'In Tally. No ITC (office rule): keep its GST in the expense' : 'Do not enter. Bank, payment-app or Porter charge: no ITC (office rule)'; }
     else if (o.st === 'ready' && r && r.booksTax && /NEAR|AMEND/.test(r.bucket)) { st = 'diff'; b = Math.abs(r.booksTax); if (!o._p2rHold) { o._p2rHold = 1; o.tick = false; }
@@ -25072,7 +25061,7 @@ function gycRender() {
   const N = v => Math.abs(v) < 0.5 ? '<span class="muted">–</span>' : fmt(Math.round(v));
   let h = `<div class="card"><div class="card-header"><div><h2 class="card-title">1 · Portal ledgers</h2><p class="card-desc">Download from the GST portal (Services → Ledgers): Electronic Liability Register, Electronic Cash Ledger and Electronic Credit Ledger, CSV. Best: 1 April to 30 April of the next year, so the March return is in. More files are fine: the same line in two files is kept once.</p></div>
     <div class="toolbar"><label class="btn primary sm" style="cursor:pointer">Load files<input type="file" multiple accept=".csv,.xlsx,.xls" style="display:none" onchange="gycLoad(this.files);this.value=''"></label>${GYC.files.length ? '<button class="btn ghost sm" onclick="gycClear()">Clear</button>' : ''}</div></div><div class="card-content">`;
-  h += GYC.files.length ? tb(['File', 'Ledger', 'GSTIN', 'Name', 'Period', 'Lines'], GYC.files.map(f => `<tr><td>${tdH(f.name)}</td><td>${{ elr: 'Liability Register', ecl: 'Cash Ledger', ecr: 'Credit Ledger' }[f.kind]}</td><td>${tdH(f.gstin)}</td><td>${tdH(f.legal)}</td><td>${f.from ? tdD(f.from) + ' to ' + tdD(f.to) : tdH(f.taxPer)}</td><td>${f.rows.length}</td></tr>`).join('')) : '<p class="muted">No files yet.</p>';
+  h += GYC.files.length ? tb(['File', 'Ledger', 'GSTIN', 'Name', 'Period', 'Lines'], GYC.files.map(f => `<tr><td>${tdH(f.name)}</td><td>${{ elr: 'Liability Register', ecl: 'Cash Ledger', ecr: 'Credit Ledger' }[f.kind]}</td><td>${tdH(f.gstin)}</td><td>${tdH(f.legal)}</td><td>${f.from ? tdD(f.from) + ' to ' + tdD(f.to) : tdH(f.taxPer)}</td><td>${f.rows.length}</td></tr>`).join('')) : '<p>Start here: load the three ledgers from the GST portal.</p><ol class="muted" style="margin:8px 0 0 18px;line-height:1.9"><li>On the portal open Services, Ledgers.</li><li>Download the Electronic Liability Register, Cash Ledger and Credit Ledger, 1 April to 30 April of the next year.</li><li>Press Load files below. The books are then read from Tally and compared.</li></ol>';
   if (res && res.periods.length) { const yrs = [...new Set(res.periods)];
     h += `<div class="row" style="gap:14px;align-items:center;margin-top:10px"><b>Close for</b><label><input type="radio" name="gycMode" ${GYC.mode === 'year' ? 'checked' : ''} onchange="GYC.mode='year';GYC.T=null;gycRender()"> the year (default)</label><label><input type="radio" name="gycMode" ${GYC.mode === 'month' ? 'checked' : ''} onchange="GYC.mode='month';GYC.T=null;gycRender()"> one month</label>
       ${GYC.mode === 'month' ? `<select onchange="GYC.ym=this.value;GYC.T=null;gycRender()">${yrs.map(p => `<option value="${p}" ${p === GYC.ym ? 'selected' : ''}>${gycPerLab(p)}</option>`).join('')}</select>` : ''}${sc ? `<span class="muted">${sc.lab}: ${tdD(sc.S)} to ${tdD(sc.E)}</span>` : ''}</div>`; }
@@ -27763,7 +27752,7 @@ async function dblVfs(W) { const SQL = await dblLoad(), db = new SQL.Database();
   const POSTS = /^(overview|pdf|brs|splitter|stage|bulk|mexp|daybook|bank|suspense|fifo|depr|it2025tds|tdsq|gstr2b|n2a|gyc|ledmerge|mcp)$/;
   const loaded = s => { const id = s.id.slice(4); if (id === 'vfs') return !document.querySelector('#vfsOut td.empty') && /\d/.test((ix$('vfsOut') || {}).textContent || ''); if (id === 'pdft') return !!(window.ptxCount && !/^No files/.test(ptxCount())); return [...s.querySelectorAll('input[type=file]')].some(f => f.files && f.files.length) || tdTablesOf(id).length > 0 || [...s.querySelectorAll('textarea')].some(t => t.value.trim() && !t.readOnly) || !!worked(id); };
   function acts() { const s = tab(); if (!s) return {}; const id = s.id.slice(4), K = acts0(); if (id === 'overview') return K; if (id === 'n2a' && window.a2dBar) return a2dBar(K); if (/^(pdf|brs|suspense)$/.test(id) && window.bkBar && ix$('bk-' + id)) return bkBar(id, K); if (window.gkBar && ix$('gk-' + (id === 'gstr2b' ? 'stage' : id))) { const g = gkBar(id, K); if (g) return g; } if (window.wkBar && ix$('wk-' + id)) { const w = wkBar(id, K); if (w) return w; } if (window.gkBar && ix$('gk-' + (id === 'gstr2b' ? 'stage' : id))) { const g = gkBar(id, K); if (g) return g; } const has = loaded(s);
-    if (id === 'guide') return { main: [...s.querySelectorAll('button')].find(b => /tdGuidePdf/.test(b.getAttribute('onclick') || '')) || null }; if (/^(history|mcp|deadlines)$/.test(id) || !has) K.clear = null; if (!has || (K.xl && K.xl.disabled)) K.xl = null; if (K.main && !has && (K.main.disabled || POST.test(txt(K.main)) || /^(save|download)/i.test(txt(K.main)))) K.main = null; if (K.read && !has && /again/i.test(txt(K.read))) K.read = null; if (!(state.history || []).length) K.undo = null; if (K.xl && K.main && /excel/i.test(txt(K.main))) K.xl = null; K.hist = POSTS.test(id) && (state.history || []).length > 0; return K; }
+    if (id === 'guide') return { main: [...s.querySelectorAll('button')].find(b => /tdGuidePdf/.test(b.getAttribute('onclick') || '')) || null }; if (/^(history|mcp|deadlines)$/.test(id) || !has) K.clear = null; if (!has || (K.xl && K.xl.disabled)) K.xl = null; if (K.main && !has && (K.main.disabled || POST.test(txt(K.main)) || /^(save|download)/i.test(txt(K.main)))) { K.gone = K.main; K.main = null; } if (K.read && !has && /again/i.test(txt(K.read))) K.read = null; if (!(state.history || []).length) K.undo = null; if (K.xl && K.main && /excel/i.test(txt(K.main))) K.xl = null; K.hist = POSTS.test(id) && (state.history || []).length > 0; return K; }
   function acts0() { const s = tab(); if (!s) return {}; const id = s.id.slice(4), K = {}, G = i => { const e = ix$(i); return e && s.contains(e) && e.style.display !== 'none' ? e : null; }; K.help = G('tabHelpBtn') || ix$('tabHelpBtn'); K.clear = ix$('tabClearBtn');
     if (id === 'overview') { K.help = K.clear = null; K.main = s.querySelector('.h4-go'); return K; } if (id === 'pdft') { K.main = ix$('ptGo'); return K; }
     const all = [...s.querySelectorAll('button,label.btn')].filter(b => (seen(b) || b.closest('.od-set')) && !b.closest('dialog,.td-grp,.page-header,[hidden],.od-mh') && b.style.display !== 'none' && txt(b)), on = all.filter(b => !b.disabled && b.getAttribute('aria-disabled') !== 'true'), f = (L, re) => L.find(b => re.test(txt(b)) && !/sample/i.test(txt(b)));
@@ -27775,7 +27764,7 @@ async function dblVfs(W) { const SQL = await dblLoad(), db = new SQL.Database();
     bar.innerHTML = (cnt ? `<span class="od-cnt">${H(cnt)}</span>` : '') + L.map(([a, b]) => `<button type="button" data-f="${a}">${H(b)}</button>`).join('') + `<span class="od-by">Concept by Avinash G${stamp() ? ' · Last updated ' + stamp() : ''}</span>` + (m ? `<button type="button" class="od-f10${arms ? ' is-armed' : ''}" data-f="main"${dis(k.main) ? ' disabled' : ''} title="${H(m)}">${arms ? 'Press again: ' : ''}${H(m)}</button>` : ''); }
   /* one place for each action (owner, 24 Dec 2026): what the bar offers is not shown a second time on the page, and beside a drop box there is no separate "Add files" */
   function once(k) { const s = tab(); if (!s) return k; const id = s.id.slice(4), T = b => txt(b).toLowerCase(), hide = new Set(), gone = new Set(), box = [...s.querySelectorAll('.so-drop,.px-drop')].some(e => seen(e) && e.getBoundingClientRect().height > 60);
-    if (id === 'overview') k.main = null; else { if (box && k.main && T(k.main) === 'add files') k.main = null; if (k.main && /^download$/i.test(T(k.main))) k.xl = k.xml = null; /* its menu has both */ const E = [k.read, k.xl, k.xml, k.pdf, k.main].filter(Boolean), W = new Set(E.map(T)); s.querySelectorAll('button,label.btn').forEach(b => { if (b.closest('table,dialog,.so-dm,.td-grp,.a2-ch,.wk-sw') || b.matches('.so-drop,.px-drop')) return; const t = T(b); if (box && t === 'add files') gone.add(b); else if (E.includes(b) || (t && W.has(t))) hide.add(b); }); }
+    if (id === 'overview') k.main = null; else { if (box && k.main && T(k.main) === 'add files') k.main = null; if (k.main && /^download$/i.test(T(k.main))) k.xl = k.xml = null; /* its menu has both */ const E = [k.read, k.xl, k.xml, k.pdf, k.main, k.gone].filter(Boolean), W = new Set(E.map(T)); s.querySelectorAll('button,label.btn').forEach(b => { if (b.closest('table,dialog,.so-dm,.td-grp,.a2-ch,.wk-sw') || b.matches('.so-drop,.px-drop')) return; const t = T(b); if (box && t === 'add files') gone.add(b); else if (E.includes(b) || (t && W.has(t))) hide.add(b); }); }
     document.querySelectorAll('.od-twice').forEach(b => { if (!hide.has(b)) { b.classList.remove('od-twice'); b.removeAttribute('aria-hidden'); b.tabIndex = 0; } }); hide.forEach(b => { if (!b.classList.contains('od-twice')) { b.classList.add('od-twice'); b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; } });
     document.querySelectorAll('.od-nobox').forEach(b => { if (!gone.has(b)) b.classList.remove('od-nobox'); }); gone.forEach(b => b.classList.add('od-nobox')); return k; }
   function press(f) { const k = once(acts()); if (f !== 'main' && f !== 'undo') disarm(); if (f === 'undo' && !k.undo) showTab('history'); else if (f === 'undo') aim(k.undo); else if (f === 'main') { if (k.main && !k.main.disabled) aim(k.main); } else if (k[f]) k[f].click(); paint(); }
@@ -28854,6 +28843,9 @@ B.bled = el => { const x = brs.items[+el.dataset.i], v = el.value.trim(); if (!x
 { const _p = brsPushMissing; brsPushMissing = async function () { const _m = mbResolve, C = brs.items.filter(i => i.act === 'push' && i.sel && i.led); mbResolve = function (narr, wd, dep) { const m = _m.apply(this, arguments), i = C.find(x => x.b.narr === narr && Math.abs(Math.abs(x.b.amt) - (wd || dep)) < 0.005 && (x.b.amt > 0) === (dep > 0)); if (!i) return m; const bank = tdBankLedgers().some(l => l.name.toLowerCase() === i.led.toLowerCase()) || odIsCashLed(i.led); return { ...m, ledger: i.led, score: 1, src: 'Manual', vchType: bank ? 'Contra' : dep > 0 ? 'Receipt' : 'Payment' }; }; try { return await _p.apply(this, arguments); } finally { mbResolve = _m; } }; }
 { const _r = brsRender; brsRender = function () { const r = _r.apply(this, arguments); try { rec(); } catch (e) { console.warn('bank', e); } return r; }; }
 
+/* the ledger found is another bank of the client (or its OD / card account): a transfer between own accounts is a Contra, also when only one passbook is loaded */
+{ let K = { n: -1 }; const own = l => { const L = state.ledgers || []; if (K.n !== L.length || K.f !== L[0]) K = { n: L.length, f: L[0], s: new Set(tdBankLedgers().map(x => x.name.toLowerCase())) }; return K.s.has(String(l).toLowerCase()); }, _m = mbResolve; mbResolve = function () { const m = _m.apply(this, arguments); return m && m.ledger && /^(Receipt|Payment)$/.test(m.vchType || '') && own(m.ledger) ? { ...m, vchType: 'Contra' } : m; }; }
+
 /* ---------- 3. Suspense ---------- */
 const pk = x => x.ranked[x.selectedIdx], lv = p => !p ? ['Not found', 'd'] : p.conf >= 75 ? ['High', 'g'] : p.conf >= 45 ? ['Medium', 'a'] : ['Low', 'd'];
 function sus() { const M = $('bkSuM'); if (!M) return; const L = typeof susResults !== 'undefined' ? susResults : [], S = B.sus, T = { all: () => true, sure: x => pk(x) && pk(x).conf >= 75, one: x => pk(x) && pk(x).conf < 75, no: x => !pk(x) }, n = k => L.filter(T[k]).length, amt = f => tdR2(L.filter(f).reduce((t, x) => t + x.rcpt.amt, 0));
@@ -29056,18 +29048,18 @@ function ledmerge() { const S = W.ledmerge; put($('wkLmW'), [[0, 'See together']
     body = `${bar('ledmerge', [['all', 'Entries that move', R.length]], 'Search voucher, narration, amount')}${table('wk-lm', cols, hd, cut('ledmerge', V).map(({ v, a, run }) => `<tr><td class="w">${tdD(v.date)}</td><td>${H(v.type)}</td><td>${H(v.vno)}</td><td class="n">${H(P.f)}</td><td class="num">${a < 0 ? fmt(-a) : ''}</td><td class="num">${a > 0 ? fmt(a) : ''}</td><td class="num"><b>${drcr(-run)}</b></td><td class="n">${H(v.narr)}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No entry of this ledger in these dates.</td></tr>', `<tfoot><tr><td colspan="4"><b>Total of ${pl(R.length, 'entry', 'entries')}</b></td><td class="num"><b>${fmt(d)}</b></td><td class="num"><b>${fmt(c)}</b></td><td class="num"><b>${drcr(-run)}</b></td><td class="n">Moves to ${H(P.t)}</td></tr></tfoot>`)}${pager('ledmerge', V.length)}`;
   } else body = W.busy ? load('Reading Tally', 'Entries that will move') : hint('See what will move first', 'Choose the ledger to empty and the ledger that stays, then press "Preview the merge". Nothing in Tally changes until you press "Merge".');
   put($('wkLmM'), `<div class="wk-mv">${box('Moves from', f, 'from')}<i aria-hidden="true">→</i>${box('Stays', t, '')}</div>${body}`);
-  const op = $('mgOpening') && $('mgOpening').checked, mv = P ? tdR2(P.vs.reduce((x, v) => x + v.ents.filter(e => low(e.l) === low(P.f)).reduce((y, e) => y + e.a, 0), 0) + (op ? P.fOpen || 0 : 0)) : 0, nil = (($('mgInfo') || {}).textContent || '').match(/(\d+) voucher\(s\) only move money/), grp = f && t && f.parent !== t.parent; put($('wkLmC'), `${dl([li('Entries to move', P ? num(P.vs.length) : '-'), li('Balance before', t ? drcr(t.closing || 0) : '-'), li('Balance after', P && t ? drcr(tdR2((t.closing || 0) + mv)) : '-')])}${nil ? `<div class="wk-box am"><span>${pl(+nil[1], 'voucher')} only between these two ledgers will be deleted, because both sides become the same ledger.</span></div>` : ''}${grp ? `<div class="wk-box am"><span>Different groups: ${H(f.parent)} and ${H(t.parent)}</span></div>` : ''}<div class="wk-box am"><span>Take a Tally backup before merging. Choose dates that cover every year in which the first ledger was used.</span></div>`); main(); }
+  const op = $('mgOpening') && $('mgOpening').checked, mv = P ? tdR2(P.vs.reduce((x, v) => x + v.ents.filter(e => low(e.l) === low(P.f)).reduce((y, e) => y + e.a, 0), 0) + (op ? P.fOpen || 0 : 0)) : 0, nil = (($('mgInfo') || {}).textContent || '').match(/(\d+) voucher(?:\(s\)|s)? only move money/), grp = f && t && f.parent !== t.parent; put($('wkLmC'), `${dl([li('Entries to move', P ? num(P.vs.length) : '-'), li('Balance before', t ? drcr(t.closing || 0) : '-'), li('Balance after', P && t ? drcr(tdR2((t.closing || 0) + mv)) : '-')])}${nil ? `<div class="wk-box am"><span>${pl(+nil[1], 'voucher')} only between these two ledgers will be deleted, because both sides become the same ledger.</span></div>` : ''}${grp ? `<div class="wk-box am"><span>Different groups: ${H(f.parent)} and ${H(t.parent)}</span></div>` : ''}<div class="wk-box am"><span>Take a Tally backup before merging. Choose dates that cover every year in which the first ledger was used.</span></div>`); main(); }
 const busy = async (fn, dr) => { W.busy = true; dr(); try { await fn(); } finally { W.busy = false; dr(); } };
 Object.assign(DO, { lmmode: b => { W.merge = b.dataset.v === '1'; W.ledmerge.q = ''; W.ledmerge.p = 0; ledmerge(); }, look: b => { const g = looks()[+b.dataset.i]; if (!g) return; if (W.merge) { $('mgFromLed').value = g[1]; $('mgToLed').value = g[0]; ledmerge(); } else { $('mlFilter').value = ''; mlFillList(); [...$('mlList').options].forEach(o => { o.selected = g.includes(o.value); }); mlFillList(); mlLines = []; ledmerge(); } }, lmdel: () => mgDeleteFrom(), lmswap: () => { const a = $('mgFromLed').value; $('mgFromLed').value = $('mgToLed').value; $('mgToLed').value = a; ledmerge(); } });
 MAIN.ledmerge = () => { if (!W.merge) return ['See together', !picked().length || !state.live || W.busy, () => busy(() => mlRun(), ledmerge)]; const P = mgNow(); return P ? [`Merge ${pl(P.vs.length, 'entry', 'entries')} in Tally`, !state.live || W.busy || !(P.vs.length || P.fOpen), () => busy(() => mgPush(), ledmerge)] : ['Preview the merge', !val('mgFromLed') || !val('mgToLed') || !state.live || W.busy, () => { W.mgKey = val('lgFrom') + val('lgTo'); busy(() => mgPreview(), ledmerge); }]; }; HAS.ledmerge = () => (mlLines || []).length > 0 || !!mgPlan;
 
 /* ---------- 6. Health check ---------- */
-const SEV = { high: ['rd', 'Fix'], review: ['am', 'Check'], ok: ['gn', 'Fine'] }, AOFF = new Set(), secOf = c => { const t = String(c.law || '').split(/:|;| · /)[0].trim(); return t.length > 34 ? (t.match(/(?:s\.|Rule|Sec)[^,]*?(?:\[[^\]]*\]|\)|\d)(?=[\s,.:]|$)/) || [t.slice(0, 32) + '…'])[0] : t; };
+const SEV = { high: ['rd', 'Fix'], review: ['am', 'Check'], ok: ['gn', 'Fine'], note: ['', 'Note'] }, sv = c => c.sev === 'ok' && c.rows.length ? 'note' : c.sev /* something was found, but too little to matter */, AOFF = new Set(), secOf = c => { const t = String(c.law || '').split(/:|;| · /)[0].trim(); return t.length > 34 ? (t.match(/(?:s\.|Rule|Sec)[^,]*?(?:\[[^\]]*\]|\)|\d)(?=[\s,.:]|$)/) || [t.slice(0, 32) + '…'])[0] : t; };
 function comp() { const S = W.comp, C = typeof cpRes !== 'undefined' && cpRes ? cpRes.slice() : null, st = (($('cpStatus') || {}).textContent || '').trim(); if (!C) { put($('wkCpA'), ''); put($('wkCpM'), /^Reading|…/.test(st) ? load('Checking the books', st) : hint('The books are not checked yet', 'Press "Check the books". Ledgers, vouchers and open bills are read a month at a time, so Tally stays usable. Nothing in Tally changes.')); put($('wkCpC'), `<p class="so-note">${H(st) || 'Press a line to see the law and what to do.'}</p>`); return main(); }
-  const cnt = k => C.filter(c => c.sev === k && !AOFF.has(c.area)).length, areas = [...new Set(C.map(c => c.area))]; put($('wkCpA'), `<h3>Areas</h3><div class="wk-ls">${areas.map(a => `<label class="wk-ck1"><input type="checkbox" data-w="cparea" data-v="${H(a)}" ${AOFF.has(a) ? '' : 'checked'}><span>${H(a)}</span><em>${num(C.filter(c => c.area === a && c.sev !== 'ok').length)}</em></label>`).join('')}</div>`);
-  const ord = { high: 0, review: 1, ok: 2 }, Z = C.map((c, i) => ({ c, i })).filter(({ c }) => !AOFF.has(c.area)).sort((a, b) => ord[a.c.sev] - ord[b.c.sev]), V = Z.filter(({ c }) => (S.only === 'all' ? c.sev !== 'ok' || W.show.fine || S.q : c.sev === S.only) && hit('comp', `${c.title} ${c.law} ${c.area}`)), fine = S.only === 'all' && !W.show.fine && !S.q ? cnt('ok') : 0; if (!C[W.sel]) W.sel = V.length ? V[0].i : null; const cell = v => typeof v === 'number' ? `<td class="num">${fmt(v)}</td>` : `<td>${H(/^\d{4}-\d{2}-\d{2}$/.test(v) ? tdD(v) : v)}</td>`;
-  put($('wkCpM'), `${eq([['', '', `${pl(Z.length, 'check')} done`], ['|', '', `${cnt('high')} Fix`, 'a2-d'], ['|', '', `${cnt('review')} Check`, 'a2-a'], ['|', '', `${cnt('ok')} Fine`, 'a2-g']])}${bar('comp', [['all', 'All', Z.length], ['high', 'Fix', cnt('high'), 'rd'], ['review', 'Check', cnt('review'), 'am'], ['ok', 'Fine', cnt('ok'), 'gn']], 'Search check or section')}
-  ${table('wk-cp', [84, 0, 190, 70, 128], `${th('Status')}${th('What was found')}${th('Section')}${th('Items', 1)}${th('Amount (₹)', 1)}`, V.map(({ c, i }) => { const [k, w] = SEV[c.sev] || ['', ''], op = W.open['c' + i]; return `<tr class="wk-cl${W.sel === i ? ' on' : ''}${c.sev === 'high' ? ' wk-w' : ''}"><td>${tag(w, k)}</td><td class="n"><button type="button" class="wk-op" data-w="cpopen" data-i="${i}" aria-expanded="${!!op}"><i>${op ? '▾' : '▸'}</i><span>${op ? '<b>' : ''}${H(c.title)}${op ? '</b>' : ''}</span></button></td><td class="n">${H(secOf(c))}</td><td class="num">${num(c.rows.length)}</td><td class="num">${c.amt ? fmt(c.amt) : '-'}</td></tr>${op ? `<tr class="wk-sb"><td colspan="5">${c.rows.length ? `<div class="wk-sc"><table class="wk-in2"><thead><tr>${c.cols.map((h, k) => `<th${typeof c.rows[0][k] === 'number' ? ' class="num"' : ''}>${H(h)}</th>`).join('')}</tr></thead><tbody>${c.rows.slice(0, 300).map(r => `<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody></table></div>${c.rows.length > 300 ? `<p class="so-note">First 300 of ${num(c.rows.length)}. Download Excel has all.</p>` : ''}` : '<p class="so-note">Nothing found.</p>'}<p class="wk-do"><b>What to do:</b> ${H(c.fix)}</p></td></tr>` : ''}`; }).join('') + (fine ? `<tr class="wk-cl"><td>${tag('Fine', 'gn')}</td><td colspan="4"><button type="button" class="wk-op" data-w="cpfine"><i>▸</i><span>${pl(fine, 'check')} found nothing wrong</span></button></td></tr>` : '') || '<tr><td colspan="5" class="empty">No check here.</td></tr>')}`);
+  const cnt = k => C.filter(c => sv(c) === k && !AOFF.has(c.area)).length, areas = [...new Set(C.map(c => c.area))]; put($('wkCpA'), `<h3>Areas</h3><div class="wk-ls">${areas.map(a => `<label class="wk-ck1"><input type="checkbox" data-w="cparea" data-v="${H(a)}" ${AOFF.has(a) ? '' : 'checked'}><span>${H(a)}</span><em>${num(C.filter(c => c.area === a && c.sev !== 'ok').length)}</em></label>`).join('')}</div>`);
+  const ord = { high: 0, review: 1, note: 2, ok: 3 }, Z = C.map((c, i) => ({ c, i })).filter(({ c }) => !AOFF.has(c.area)).sort((a, b) => ord[sv(a.c)] - ord[sv(b.c)]), V = Z.filter(({ c }) => (S.only === 'all' ? sv(c) !== 'ok' || W.show.fine || S.q : sv(c) === S.only) && hit('comp', `${c.title} ${c.law} ${c.area}`)), fine = S.only === 'all' && !W.show.fine && !S.q ? cnt('ok') : 0; if (!C[W.sel]) W.sel = V.length ? V[0].i : null; const cell = v => typeof v === 'number' ? `<td class="num">${fmt(v)}</td>` : `<td>${H(/^\d{4}-\d{2}-\d{2}$/.test(v) ? tdD(v) : v)}</td>`;
+  put($('wkCpM'), `${eq([['', '', `${pl(Z.length, 'check')} done`], ['|', '', `${cnt('high')} Fix`, 'a2-d'], ['|', '', `${cnt('review')} Check`, 'a2-a'], ...(cnt('note') ? [['|', '', `${cnt('note')} Note`]] : []), ['|', '', `${cnt('ok')} Fine`, 'a2-g']])}${bar('comp', [['all', 'All', Z.length], ['high', 'Fix', cnt('high'), 'rd'], ['review', 'Check', cnt('review'), 'am'], ['note', 'Note', cnt('note')], ['ok', 'Fine', cnt('ok'), 'gn']], 'Search check or section')}
+  ${table('wk-cp', [84, 0, 190, 70, 128], `${th('Status')}${th('What was found')}${th('Section')}${th('Items', 1)}${th('Amount (₹)', 1)}`, V.map(({ c, i }) => { const [k, w] = SEV[sv(c)] || ['', ''], op = W.open['c' + i]; return `<tr class="wk-cl${W.sel === i ? ' on' : ''}${c.sev === 'high' ? ' wk-w' : ''}"><td>${tag(w, k)}</td><td class="n"><button type="button" class="wk-op" data-w="cpopen" data-i="${i}" aria-expanded="${!!op}"><i>${op ? '▾' : '▸'}</i><span>${op ? '<b>' : ''}${H(c.title)}${op ? '</b>' : ''}</span></button></td><td class="n">${H(secOf(c))}</td><td class="num">${num(c.rows.length)}</td><td class="num">${c.amt ? fmt(c.amt) : '-'}</td></tr>${op ? `<tr class="wk-sb"><td colspan="5">${c.rows.length ? `<div class="wk-sc"><table class="wk-in2"><thead><tr>${c.cols.map((h, k) => `<th${typeof c.rows[0][k] === 'number' ? ' class="num"' : ''}>${H(h)}</th>`).join('')}</tr></thead><tbody>${c.rows.slice(0, 300).map(r => `<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody></table></div>${c.rows.length > 300 ? `<p class="so-note">First 300 of ${num(c.rows.length)}. Download Excel has all.</p>` : ''}` : '<p class="so-note">Nothing found.</p>'}<p class="wk-do"><b>What to do:</b> ${H(c.fix)}</p></td></tr>` : ''}`; }).join('') + (fine ? `<tr class="wk-cl"><td>${tag('Fine', 'gn')}</td><td colspan="4"><button type="button" class="wk-op" data-w="cpfine"><i>▸</i><span>${pl(fine, 'check')} found nothing wrong</span></button></td></tr>` : '') || '<tr><td colspan="5" class="empty">No check here.</td></tr>')}`);
   const c = C[W.sel], G = typeof cpAnalyse === 'function' && (cpAnalyse.dups || []).some(g => g.length > 1); put($('wkCpC'), c ? `<h3>${H(c.title)}</h3><div class="wk-box"><span><b>The law</b>${H(c.law)}</span></div><div class="wk-box"><span><b>What to do</b>${H(c.fix)}</span></div>${c.rows.length && c.cols.some(x => /voucher|vch/i.test(x)) ? '<button type="button" class="so-lnk" data-w="cpgo">Open Day book changes</button>' : ''}${/duplicate/i.test(c.title) && G ? '<button type="button" class="so-lnk" data-w="show1" data-v="dups">Remove the repeats</button>' : ''}<p class="so-note">${H(st)}</p>` : ''); main(); }
 Object.assign(DO, { cpopen: b => { const i = +b.dataset.i, k = 'c' + i; W.open[k] = !W.open[k]; W.sel = i; comp(); }, cpfine: () => { W.show.fine = true; comp(); }, cparea: b => { b.checked ? AOFF.delete(b.dataset.v) : AOFF.add(b.dataset.v); comp(); }, cpgo: () => showTab('daybook') });
 MAIN.comp = () => ['Check the books', !state.live || W.scan, () => { W.scan = true; const t = setInterval(comp, 600); W.open = {}; Promise.resolve(cpRun()).finally(() => { W.scan = false; clearInterval(t); comp(); }); comp(); }]; HAS.comp = () => typeof cpRes !== 'undefined' && !!cpRes;
@@ -29101,6 +29093,22 @@ function go() { if (!$('tab-splitter') || $('wk-splitter')) return; const mv = (
 const safe = f => { try { f(); } catch (e) { console.warn('wk', e); } };
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 1250)) : setTimeout(go, 1250);
 })();
+</script>
+<style id="td46css">
+@media (max-width:1500px){html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb{min-width:1042px!important;width:1042px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb td{overflow-wrap:break-word!important;word-break:normal!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb td:is(.num,:nth-child(6),:nth-child(7),:nth-child(9)){white-space:nowrap!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb col:nth-child(1){width:30px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb col:nth-child(2){width:76px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb col:nth-child(3){width:84px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb col:nth-child(4){width:84px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb col:nth-child(6){width:104px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb col:nth-child(7){width:104px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb col:nth-child(8){width:128px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb col:nth-child(9){width:104px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb col:nth-child(10){width:150px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-tb :is(th,td){padding-left:6px!important;padding-right:6px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #bk-brs .a2-gr{grid-template-columns:214px minmax(0,1fr) 228px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #soSw{width:158px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #soSw *{font-size:12px!important;padding-left:4px!important;padding-right:4px!important}html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdCompany{width:132px!important;max-width:132px!important}}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .od-gone{display:none!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdCheckBadge,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tdCreatePill{display:none!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .od-keys .od-f10{flex:none!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .od-keys .od-by{flex:0 1 auto!important;min-width:0!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body .bk-2 input::placeholder{font-size:12px!important;letter-spacing:-.2px!important}
+html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body :is(#tab-pbc,#tab-rg2) :is(.so-l,.so-r,.a2-l){min-height:calc(100vh - 148px)!important}
+</style>
+<script id="td46">
+/* small points of layout (24 Dec 2026): one title for a screen, no sample buttons on working screens, one place for the main button */
+(() => { 'use strict'; const $ = i => document.getElementById(i), hide = e => e && e.classList.add('od-gone');
+const tidy = () => { ['history', 'fifo', 'tds26as'].forEach(t => { const s = $('tab-' + t); if (s) hide(s.querySelector('.card .card-title')); }); document.querySelectorAll('section.tab:not(#tab-guide) button').forEach(b => { if (/^load sample$/i.test(b.textContent.trim())) hide(b); }); document.querySelectorAll('section.tab .od-sample').forEach(hide); };
+const _s = showTab; showTab = function () { const r = _s.apply(this, arguments); setTimeout(tidy, 60); return r; };
+document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(tidy, 1500)) : setTimeout(tidy, 1500); })();
 </script>
 <style id="gst44css">
 html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tab-gstr2b .od-parts,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tab-n2a .od-parts,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tab-stage .od-parts,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tab-a2x .od-parts,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tab-itc3b .od-parts,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tab-gabs .od-parts,html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #tab-gret .od-parts{display:none!important}
