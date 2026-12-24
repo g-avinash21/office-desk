@@ -497,3 +497,28 @@ test('the bank of a statement is read from its head, never from an IFSC in the e
   assert.equal(pdHeadOf(L(['Canara Bank', 'A/c No 1234563221', 'Date Particulars Balance', '01-02-2026 NEFT HDFC0001234 RENT 5,000.00'])).bank, 'Canara Bank');
   assert.equal(pdHeadOf(L(['Statement of account 998877', 'Date Narration Balance', '01-02-2026 NEFT HDFC0001234 RENT 5,000.00'])).bank, ''); assert.equal(pdHeadOf(L(['IFSC: CNRB0001234', 'Txn Date Details'])).bank, 'Canara Bank');
 });
+test('Bank reconciliation says what stops it, with a button, and never waits silently', () => {
+  assert.ok(!HTML.includes('Tally is read and compared next.')); ['bconn', 'bled', 'bagain', 'banyway'].forEach(a => { assert.ok(HTML.includes(`a === '${a}'`), a); assert.ok(HTML.includes(`btn('${a}'`), a); });
+});
+test('exempt purchases: the reason shown is never the one of exempt sales', () => { assert.ok(HTML.includes("k === 'exIn' ? /exempt (purchase|inward)/i")); assert.ok(HTML.includes('(o.exL = o.exL || {})[l.name]')); });
+test('Downloads: safe names, nothing written over, old copies leave the list', () => {
+  const { dlName, dlFree, dlOld } = sandbox(['dlName', 'dlFree', 'dlOld'], { DL_DAYS: 30, DL_MAX: 200, DL_TOTAL: 300e6 });
+  assert.equal(dlName('GST: A/B "Nov"?.xlsx'), 'GST A B Nov .xlsx'); assert.equal(dlName('con.pdf'), '_con.pdf'); assert.equal(dlName('a. '), 'a'); assert.ok(dlName('x'.repeat(300) + '.xlsx').endsWith('.xlsx') && dlName('x'.repeat(300) + '.xlsx').length <= 150);
+  const had = new Set(['a.xlsx', 'a (2).xlsx']); assert.equal(dlFree('a.xlsx', n => had.has(n)), 'a (3).xlsx'); assert.equal(dlFree('b.xlsx', n => had.has(n)), 'b.xlsx');
+  const now = 1e12, r = (id, d, size) => ({ id, at: now - d * 864e5, size, kept: true }); assert.deepEqual([...dlOld([r('new', 0, 1), r('old', 31, 1), r('big', 1, 299e6), r('big2', 2, 5e6)], now)].sort(), ['big2', 'old']);
+});
+test('PDF: a sheet printed again is counted once; two different sheets both stay', () => {
+  const { pdSameSheets } = sandbox(['pdSameSheets']), pg = (p, a) => ['01-04-25 UPI A 10.00', '02-04-25 UPI B 20.00', a].map((s, i) => ({ p, x: 10, y: 700 - i * 10 + p / 100, s }));
+  const S = pdSameSheets([...pg(1, '03-04-25 C 30.00'), ...pg(2, '03-04-25 C 30.00'), ...pg(3, '03-04-25 C 31.00')]); assert.equal(S.drop, 1); assert.deepEqual([...new Set(S.items.map(t => t.p))], [1, 3]);
+});
+test('PDF: page notes never enter a narration, the rest of the last entry does', () => {
+  const { pdNoFoot } = sandbox(['PD_DRE', 'PD_CONT', 'pdNoFoot']);
+  assert.deepEqual([...pdNoFoot(['05-04-25 UPI/1 1.00 2.00Cr', '--------------------', 'Page Total: 1.00 0.00 2.00Cr', 'Note: Cheques received', 'UPI/77/17:30/UPI/x@ibl', 'DATE PARTICULARS WITHDRAWALS BALANCE', '06-04-25 UPI/2 1.00 3.00Cr'])], ['05-04-25 UPI/1 1.00 2.00Cr', 'UPI/77/17:30/UPI/x@ibl', 'DATE PARTICULARS WITHDRAWALS BALANCE', '06-04-25 UPI/2 1.00 3.00Cr']);
+});
+test('a passbook that repeats entries: the same balance again is a repeat, a moved balance is a real entry', () => {
+  const { pdRepeats } = sandbox(['tdR2', 'pdRepeats']), r = (narr, wd, dep, bal) => ({ date: '2025-12-03', narr, wd, dep, bal });
+  const A = r('UPI 1 RAVI', 100, 0, 900), B = r('UPI 2 ASHA', 0, 500, 1400), C = r('UPI 3 TEA', 50, 0, 1350), run = rows => pdRepeats({ open: 1000, rows });
+  const P = run([A, B, { ...A }, { ...B }, C]); assert.equal(P.rows.length, 3); assert.equal(P.rep, 2); assert.equal(P.verified, 3);
+  const Q = run([r('TEA', 50, 0, 950), r('TEA', 50, 0, 900)]); assert.equal(Q.rows.length, 2); assert.ok(!Q.rep);
+  assert.equal(run([r('TEA', 50, 0, 950), r('REV', 0, 50, 1000), r('TEA', 50, 0, 950)]).rows.length, 3);
+});

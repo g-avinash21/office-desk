@@ -60,3 +60,7 @@ working paper.
 - PDF.js — Mozilla Foundation and contributors, https://github.com/mozilla/pdf.js (Apache License 2.0). Reads PDFs that Office Desk's own reader cannot open, and draws pages of scans for OCR. Carried gzipped in the page; unpacked on first use.
 
 - Download switch in the footer: from Uiverse.io by nazar-gavrylyk, https://uiverse.io/nazar-gavrylyk/evil-dragon-24 (MIT License, Copyright (c) nazar-gavrylyk (Nazar)).
+
+## Downloads (built in)
+
+- client-zip v2.6.0 — David Junger (Touffy), https://github.com/Touffy/client-zip (MIT). Writes the "All as ZIP" file in Downloads.

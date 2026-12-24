@@ -4,6 +4,30 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### Desk 1.5.3
+- Carries the Office Desk page with the changes below. No change in how Desk itself works.
+
+### Bank statements: Bank of Baroda and Axis PDFs
+- Fixed: a PDF in which the bank printed every sheet two or three times (Bank of Baroda) was read as that many times the entries. A sheet with the same words, dates and figures is now counted once, and the screen says how many were left out.
+- Fixed: in Axis statements the balance and the branch code beside it were read as one number, so balances were lost, small entries were dropped and some debits went to the wrong side.
+- New: entries repeated inside a passbook (part of a page printed again) are found from the balance and counted once. Two real entries that look alike have different balances, so both stay.
+- The total of debits and credits printed by the bank is now compared with the entries read. If it is not the same, the statement is marked "Check".
+- Page notes, footers, web addresses and the bank's name printed across the page no longer enter a narration, and a second narration line stays with its own entry across a page break.
+
+### Downloads
+- New: a Downloads button on the top bar. Every Excel, PDF, XML and ZIP made in Office Desk is listed with its client, screen, time and size, and can be opened or saved again for 30 days without working it out again.
+- Auto mode: choose a folder once and files are saved there, with a sub-folder for each client. A file with the same name is never written over: the new one is "name (2)". If the folder cannot be used, the file goes to the browser's Downloads and says so. "All as ZIP" puts the list in one file. Uses client-zip (MIT).
+- The copies stay in this browser on this computer; nothing is sent anywhere.
+
+### GSTR-3B: exempt purchases
+- Fixed: "Why it differs" for Exempt purchases could show the reason of exempt sales. It now names each ledger that makes up Tally's figure, and says when the same amount is in another month's 3B or the year agrees.
+
+### Bank reconciliation: never stuck
+- A loader shows while Tally is read and compared, with the ledger, period and seconds taken. on "Tally is read and compared next"
+- When the comparison does not start, the screen says why and gives the button for it: Tally not connected, no bank ledger with the passbook's account number (choose from the company's bank ledgers), Tally not answering (try again), or a passbook that may be of another account or client.
+- If nothing has started in 3 seconds it starts by itself, once for each passbook, ledger and period.
+- When every entry agrees but the opening balance differs, it now says so with the amount. It said "the bank and Tally agree".
+
 ### Statement to Tally reads what the Passbook converter reads
 - Photos of a passbook (JPG, PNG) can be added in Statement to Tally and in Bank reconciliation. They were taken only by the Passbook converter.
 - A PDF with two or more accounts: every account is read as its own bank. Only the first was taken before.
