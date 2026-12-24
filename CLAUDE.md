@@ -37,6 +37,12 @@ These apply to every change, whichever Claude model or plan is used.
 - Never write a `//` comment inside a one-line statement: it swallows the rest of the line. Use `/* */`.
 - The footer Download switch shows only on the website; saved copies carry `<meta name="od-copy">` and must not show it.
 
+## Standalone (`solo44`, `solo44css`, `soloGate`)
+
+- `soloGate` must stay the first script on the page: it refuses every request to Tally and its helper while Standalone is on.
+- A screen belongs in Standalone only if it does its job from files alone (list: `SOLO_SECTIONS`). Words about Tally there are changed by `WORDS`.
+- Passbook converter: the passbook is final. A balance that does not agree is shown, never corrected (`pbWalk`).
+
 ## After every change
 
 1. Set the footer stamp ("Office Desk vYYYY.MM.DD · Updated on DD-MM-YYYY HH:MM IST") to the time of this release, then copy the edited file so `index.html` and `Office_Desk.html` match. Write the same date and time (DD-MM-YYYY HH:MM) in `VERSION.txt`: open copies compare themselves with it and say when they are old.

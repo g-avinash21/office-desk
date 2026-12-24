@@ -409,3 +409,27 @@ test('Double check: SQLite adds the bills up again, and a wrong figure is named'
   box.DBL.raw = raw(); let d = await box.dblGst(B(), 2025, true); assert.equal(d.ok, true, JSON.stringify(d.diff)); assert.equal(d.vouchers, 5);
   const w = B(); w[0].itB.c = 25; box.DBL.raw = raw(); d = await box.dblGst(w, 2025, true); assert.equal(d.ok, false); assert.equal(d.diff[0].what, 'ITC CGST on bills'); assert.equal(d.diff[0].b, 18);
 });
+
+// ---- Standalone (24 Dec 2026) ----
+test('Passbook converter: a printed balance proves the entries before it, and a jump is shown, never corrected', () => {
+  const box = sandbox(['tdR2', 'pbWalk', 'pbProve'], {}); box.r2 = box.tdR2; const R = (wd, dep, bal, src = 'a', x = {}) => ({ wd, dep, bal, src, ...x }), st = A => A.rows.map(r => r.st).join(' ');
+  let A = box.pbProve({ open: 100, rows: [R(10, 0, 90), R(0, 5, null), R(5, 0, 90), R(1, 0, 80), R(0, 20, 100)] }); assert.equal(st(A), 'ok next ok bad ok'); assert.equal(A.rows[3].jump, -9); assert.equal(A.close, 100);
+  A = box.pbProve({ open: 100, rows: [R(10, 0, 90), R(0, 5, 200, 'b'), R(1, 0, 199, 'b')] }); assert.equal(st(A), 'ok gap ok'); assert.equal(A.rows[1].jump, 105);
+  A = box.pbProve({ open: 0, rows: [R(25000, 0, 25000), R(50, 0, 25050), R(0, 50, 25000)] }); assert.ok(A.owed, 'loan account: what is owed'); assert.equal(st(A), 'ok ok ok'); assert.equal(A.close, -25000);
+  A = box.pbProve({ open: 0, card: true, rows: [R(0, 100, null), R(30, 0, -430)] }); assert.equal(A.open, -500); assert.ok(A.guess, 'the opening is worked back and said so');
+  A = box.pbProve({ open: 50, rows: [R(10, 0, 40), R(0, 0, 40, 'a', { failed: 99 }), R(10, 0, 30)] }); assert.equal(st(A), 'ok fail ok');
+});
+
+test('Purchase register from any software: columns by heading, one bill on two lines, a missing column is named', () => {
+  const box = sandbox(['tdR2', 'num', 'rgRead'], {}); box.r2 = box.tdR2; box.tdGridDate = c => /^\d{4}-\d\d-\d\d$/.test(c) ? c : ''; box.tdIsoDate = c => c; const g = '29ABCDE1234F1Z5', d = '2026-11-05';
+  let r = box.rgRead([['Purchase Register'], ['Invoice Date', 'Invoice No.', 'Supplier Name', 'GSTIN of Supplier', 'Taxable Value', 'IGST Rate', 'IGST Amount', 'CGST Amount', 'SGST Amount', 'Cess'], [d, 'A1', 'X', g, '1,000', '', '', '90', '90', ''], [d, 'A1', 'X', g, '500', '', '', '12.5', '12.5', ''], [d, 'U1', 'Y', '', '100', '', '', '9', '9', ''], ['', 'Total', '', '', '1600', '', '', '111.5', '111.5', '']], 'f');
+  assert.equal(r.rows.length, 1); assert.equal(r.rows[0].cgst, 102.5); assert.equal(r.rows[0].taxableValue, 1500); assert.equal(r.noG, 1);
+  r = box.rgRead([['Date', 'Particulars', 'Voucher Type', 'Voucher No.', 'Supplier Invoice No.', 'Supplier Invoice Date', 'GSTIN/UIN', 'Gross Total', 'IGST PURCHASE @ 18%', 'Input IGST'], [d, 'X', 'Debit Note', '1', 'C9', d, g, '1180', '1000', '180']], 'f'); assert.equal(r.rows[0].igst, 180); assert.equal(r.rows[0].taxableValue, 1000); assert.equal(r.rows[0].docType, 'CN'); assert.equal(r.rows[0].rawDocNo, 'C9');
+  assert.throws(() => box.rgRead([['Party', 'Bill No', 'Amount', 'GSTIN'], ['A', '1', '5', g]], 'f'), /invoice date, IGST/);
+});
+
+test('Standalone: the first script on the page stops every question to Tally', () => {
+  assert.ok(HTML.indexOf('<script id="soloGate">') === HTML.indexOf('<script'), 'before any other script');
+  const js = HTML.slice(HTML.indexOf('<script id="soloGate">') + 22, HTML.indexOf('</script>')), run = on => { const asked = [], c = { localStorage: { getItem: () => on ? '1' : null }, location: { search: '', href: 'http://127.0.0.1:9190/office-desk/', port: '9190' }, URL, Promise, TypeError, Error, XMLHttpRequest: function () {}, String }; c.window = c; c.fetch = u => { asked.push(u); return Promise.resolve(); }; c.XMLHttpRequest.prototype.open = () => {}; vm.runInContext(js, vm.createContext(c)); ['http://127.0.0.1:9000/', '/api/tally', 'http://localhost:9190/api/ping', '/desk/status', 'https://g-avinash21.github.io/office-desk/VERSION.txt'].forEach(u => Promise.resolve(c.window.fetch(u)).catch(() => {})); return asked.length; };
+  assert.equal(run(false), 5); assert.equal(run(true), 2);
+});

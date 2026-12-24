@@ -2,6 +2,17 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-24
+
+### Standalone: Office Desk without Tally
+- New: the switch at the top is now "Auto | Standalone" (it was "Auto | Manual"). Standalone keeps only the screens that work on files, and asks Tally for nothing at all while it is on. Layout after the owner's Google Stitch design.
+- Home in Standalone: drop any file. A bank statement, a GSTR-2B, a purchase register or an ordinary PDF opens in the right tool by itself.
+- New: Passbook converter. Statements of any bank (PDF, also scanned, Excel, CSV, text) into one Excel or CSV. Files of one account are joined and entries repeated in a second file are left out. Every printed balance is worked out again: an entry that does not agree, or a missing month, is shown in red and never corrected. The Excel has formulas and a sheet by month. Also under Bank in Auto.
+- New: 2B with purchase register. The GSTR-2B against a register in Excel or CSV from any software, by the same matching as the Tally screen. A missing column is named, never guessed. Also under GST in Auto.
+- In Standalone too: PDF tools, bank reconciliation with a bank book in Excel, GSTR-2A one line per invoice, GSTR-1 with GSTR-3B, advance tax, depreciation, MSME payments, financial statements from a trial balance, due dates and the guide.
+- Excel files now carry the worked-out figures along with their formulas, so they also show in a phone preview.
+- Checked on 78 real files (loan papers and GST portal ledgers among them are refused, with the reason): 2,304 entries agree with their printed balance; 16 do not, because the statement's own figures do not add up. 2B: 32 mistakes put into a register of 351 real bills, in two layouts, were all found and nothing else.
+
 ## 2026-12-23
 
 ### Desk 1.4.0: Desk Setup and the Microsoft Store package
@@ -9,8 +20,8 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 - New: a package for the Microsoft Store ("Desk by Avinash G"). The Store installs and updates it, so "Update Desk" and "Start with Windows" are not shown there.
 - New: privacy page (privacy.html).
 
-### Desk 1.3.0: Tally engine, light pages, Desk.msi
-- New: one Tally engine for all four desks. One question at a time, a rest for Tally after a heavy one, and vouchers already read are used again only when it is proved that none was added, altered or deleted. A deleted voucher does not move Tally's own counters, so these are not trusted alone. It compares itself with full fresh readings and stops reusing at the first difference. GSTR-9 Desk uses it with its helper 1.9.9.
+### Desk 1.3.0: Desk Engine, light pages, Desk.msi
+- New: one Desk Engine for all four desks. One question at a time, a rest for Tally after a heavy one, and vouchers already read are used again only when it is proved that none was added, altered or deleted. A deleted voucher does not move Tally's own counters, so these are not trusted alone. It compares itself with full fresh readings and stops reusing at the first difference. GSTR-9 Desk uses it with its helper 1.9.9.
 - Light pages: the big parts of each page (scan reader, HSN list, PDF fonts and others) are kept beside it and loaded when first needed. Not one letter of a script is changed; a test puts every page together again and compares.
 - Light on the PC: Desk does not start with Windows unless you turn it on, and closes by itself 30 minutes after its last window is closed. If an earlier Desk had turned "start with Windows" on, it is turned off once.
 - "Old .bat files: Find them" looks on the whole PC, shows the list first, and moves only the ticked ones to the Recycle Bin.

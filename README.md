@@ -18,7 +18,7 @@ Offline, single-file workbench for a CA office on TallyPrime: bank statements to
 - It does not start with Windows unless you turn that on. When its last window has been closed for 30 minutes it closes by itself.
 - "Old .bat files: Find them" lists every old .bat file of these tools on this PC. Only the ticked ones go, to the Recycle Bin. Other .bat files are never touched.
 
-### The Tally engine (`desk/engine.go`)
+### The Desk Engine (`desk/engine.go`)
 
 All four desks ask TallyPrime through one engine, one question at a time.
 
@@ -28,6 +28,14 @@ All four desks ask TallyPrime through one engine, one question at a time.
 - Kept answers stay on this PC (`%LOCALAPPDATA%\Desk\engine`), 45 days and 300 MB at most, and go when Desk is removed.
 - What it is doing: http://127.0.0.1:9190/desk/engine. Tests: `cd desk && go test .`
 - Methods learnt from [tally-database-loader](https://github.com/dhananjay1405/tally-database-loader) (MIT), [TallyConnector](https://github.com/Accounting-Companion/TallyConnector), [singleflight](https://github.com/golang/sync), [groupcache](https://github.com/golang/groupcache), [gobreaker](https://github.com/sony/gobreaker) and [httpcache](https://github.com/gregjones/httpcache). No code was copied.
+
+## Standalone: without TallyPrime
+
+Choose **Standalone** at the top. Only the tools that work on files stay, and TallyPrime is not asked for anything. Drop any file on Home and it opens in the right tool:
+
+- **Passbook converter:** statements of any bank into one Excel, every balance worked out again.
+- **2B with purchase register:** the GSTR-2B against a register in Excel, from any software.
+- **PDF tools**, bank reconciliation with a bank book in Excel, GSTR-2A one line per invoice, GSTR-1 with GSTR-3B, advance tax, depreciation, MSME payments and financial statements.
 
 ## How it connects to TallyPrime
 
