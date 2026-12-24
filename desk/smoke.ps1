@@ -17,6 +17,9 @@ for ($i = 0; $i -lt 120 -and ((Test-Path "$desk\Office Desk Auto.bat") -or (Test
 Ok 'puts the old .bat files away by itself, with their helper' (-not (Test-Path "$desk\Office Desk Auto.bat") -and -not (Test-Path "$fd\bridge.ps1"))
 foreach ($s in 'office-desk', 'itc-desk', 'gstr-9-desk', 'fin-desk') { $x = Invoke-WebRequest -UseBasicParsing "$b/$s/" -TimeoutSec 90; Ok "$s opens" ($x.Content.Length -gt 100000 -and $x.Content.Contains('data-desk="' + $s)) }
 Ok 'other websites are refused' ((Code "$b/api/tally" @{ Origin = 'https://evil.example' }) -eq 403)
+$x = Invoke-RestMethod -Method Post "$b/desk/files/save?size=5&client=Alpha%20Traders&name=Test%3A%20one.xlsx" -Headers $o -Body 'hello' -TimeoutSec 30; $x = Invoke-RestMethod -Method Post "$b/desk/files/save?size=5&client=Alpha%20Traders&name=Test%3A%20one.xlsx" -Headers $o -Body 'again' -TimeoutSec 30
+Ok 'saves in Downloads, Office Desk, client, and writes over nothing' ($x.rel -eq 'Alpha Traders/Test one (2).xlsx' -and (Get-Content "$dl\Office Desk\Alpha Traders\Test one.xlsx") -eq 'hello' -and (Get-Content "$dl\Office Desk\Alpha Traders\Test one (2).xlsx") -eq 'again')
+Ok 'the website may not save' ((Code "$b/desk/files/save?size=1&name=a.pdf" @{ Origin = 'https://g-avinash21.github.io' }) -eq 403)
 Ok 'says Tally is not open' (-not (Invoke-RestMethod "$b/desk/tally" -Headers $o -TimeoutSec 30).on)
 $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Desk.lnk'; $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $k = Invoke-RestMethod -Method Post "$b/desk/keep?on=1" -Headers $o -TimeoutSec 120; Ok 'Keep it' $k.kept; Write-Host ('     put away: ' + ($k.away -join ', '))

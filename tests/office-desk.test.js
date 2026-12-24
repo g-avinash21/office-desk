@@ -532,3 +532,4 @@ test('months merged in a jumbled order are joined by the running balance; a miss
   const D = M(4, 1000, [-100, 50, 5, 5, 5, 5, 5, 5, 5]), E = M(6, 2000, [-20, 40, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]).map((x, i) => ({ ...x, date: `2025-06-${String(i + 1).padStart(2, '0')}` })), Q = pdOrder({ rows: [...E, ...D], open: 2000, close: null }); assert.equal(Q.rows[0].date, '2025-04-01'); assert.equal(Q.verified, 20);
   assert.ok(!pdOrder({ rows: [...A, ...B, ...C], open: 1000 }).jumbled);
 });
+test('Downloads: Desk saves into its own folder, the browser only when Desk is not there; icon only on the bar', () => { assert.ok(HTML.includes("ask('where')")); assert.ok(HTML.includes('toDesk(blob, name, cl)')); assert.ok(!HTML.includes('${IC}<span>Downloads</span>')); });

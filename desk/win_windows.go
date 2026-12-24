@@ -54,6 +54,21 @@ func openWindow(u string) {
 	windows.ShellExecute(0, v, p, nil, nil, windows.SW_SHOWNORMAL)
 }
 
+// openPath: a file with its own program, a folder in Explorer
+func openPath(p string) {
+	v, _ := windows.UTF16PtrFromString("open")
+	f, _ := windows.UTF16PtrFromString(p)
+	windows.ShellExecute(0, v, f, nil, nil, windows.SW_SHOWNORMAL)
+}
+
+func downloads() string {
+	if p := folder(windows.FOLDERID_Downloads); p != "" {
+		return p
+	}
+	h, _ := os.UserHomeDir()
+	return filepath.Join(h, "Downloads")
+}
+
 // oldDesks closes the old .bat launchers ("stop"), or also puts them away ("tidy"). It returns the files moved to the Recycle Bin.
 func oldDesks(do string) (moved []string) {
 	b, _ := files.ReadFile("web/old.ps1")

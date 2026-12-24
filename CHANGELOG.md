@@ -4,8 +4,12 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
-### Downloads
-- The Downloads button on the top bar carries its name, so it is easier to find.
+### Desk 1.5.4: files go to Downloads \ Office Desk by themselves
+- Edge does not let a page use the Downloads folder itself ("contains system files"). Desk now makes the folder "Office Desk" inside Downloads and saves every file there, with a sub-folder for each client. Nothing has to be chosen, and a file is never written over.
+- "Open" in Downloads opens the saved file in Excel or the PDF reader, "Open folder" opens the folder. Desk writes and opens only inside this folder, and only for pages of this PC, never for a website.
+- Another folder can still be chosen. If Desk is closed, the file goes to the browser's Downloads as before.
+- The top bar shows only the Downloads icon.
+- Icons: Desk and the four desks are drawn again, larger and with every edge on a whole pixel, at each size Windows uses (100 to 200 %). The browser gave the taskbar a 16-pixel picture stretched to size; Desk now puts its own sharp icon on its windows. ITC Desk stands on a white tile and Fin Desk has a grey edge, so both are seen on a dark taskbar. `desk/icons.py` draws them.
 
 ### Big statements no longer freeze the screen
 - Fixed: a statement of 7,618 entries froze Statement to Tally for minutes. Every narration was compared with every ledger from scratch. The work is now done once and kept, in small steps with a count on the screen. The ledgers chosen are the same as before (checked on 1,409 real narrations).

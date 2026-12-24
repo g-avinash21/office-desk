@@ -9,6 +9,8 @@ import (
 
 func askRetry(m string) bool      { log.Println(m); return false }
 func openWindow(u string)         { log.Println("open", u) }
+func openPath(p string)           { log.Println("open", p) }
+func downloads() string           { return os.Getenv("DESK_DIR") + "/Downloads" }
 func kept() bool                  { return false }
 func keep(on bool) error          { return nil }
 func oldDesks(do string) []string { return nil }
@@ -26,4 +28,5 @@ func recycle(l []string) {
 		os.Remove(p)
 	}
 }
-func runTray() { <-quit }
+func keepSharp() {}
+func runTray()   { <-quit }

@@ -44,6 +44,7 @@ jobs:
           ./smoke-setup.ps1 $env:V
           ./smoke-store.ps1 $env:V
           ./smoke.ps1
+          ./smoke-icon.ps1
           ./smoke-msi.ps1 $env:V
           ./smoke-ui.ps1
       - uses: actions/upload-artifact@v4

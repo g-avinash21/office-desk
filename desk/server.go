@@ -110,6 +110,7 @@ func handler() http.Handler {
 	mux.HandleFunc("/itc-link/", itcLink)
 	mux.HandleFunc("/desk/", home)
 	mux.HandleFunc("/desk/here", here)
+	mux.HandleFunc("/desk/files/", deskFiles)
 	mux.HandleFunc("/lib/", lib)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// only pages of this PC and the tool's own website; the address asked for must be this one (no borrowed names)

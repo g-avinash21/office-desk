@@ -9,9 +9,11 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -318,5 +320,69 @@ func TestNoFalseUpdate(t *testing.T) {
 	dropOld()
 	if _, err := os.Stat(filepath.Join(dataDir(), d.Slug+".html.gz")); err == nil {
 		t.Fatal("a page older than this Desk was kept")
+	}
+}
+
+func TestFiles(t *testing.T) {
+	_, q := serve(t)
+	put := func(client, name, b string) (int, string) {
+		c, x := q("POST", "/desk/files/save?size="+strconv.Itoa(len(b))+"&client="+url.QueryEscape(client)+"&name="+url.QueryEscape(name), own(), b)
+		var r struct{ Rel string }
+		json.Unmarshal(x, &r)
+		return c, r.Rel
+	}
+	if c, r := put("Alpha Traders 2025-26", "GST: A/B.xlsx", "one"); c != 200 || r != "Alpha Traders 2025-26/GST A B.xlsx" {
+		t.Fatal(c, r)
+	}
+	if c, r := put("Alpha Traders 2025-26", "GST: A/B.xlsx", "two"); c != 200 || r != "Alpha Traders 2025-26/GST A B (2).xlsx" {
+		t.Fatal(c, r)
+	}
+	if b, _ := os.ReadFile(filepath.Join(saveRoot(), "Alpha Traders 2025-26", "GST A B.xlsx")); string(b) != "one" {
+		t.Fatal("written over")
+	}
+	if c, r := put("..", "../../x.pdf", "p"); c != 200 || r != ".. .. x.pdf" {
+		t.Fatal(c, r)
+	}
+	for _, n := range []string{"a.exe", "a.bat", "a.lnk", "", "a.pdf.cmd"} {
+		if c, _ := put("", n, "x"); c == 200 {
+			t.Fatal("saved " + n)
+		}
+	}
+	if c, _ := q("POST", "/desk/files/save?size=9&name=a.pdf", own(), "short"); c != 400 {
+		t.Fatal("cut file", c)
+	}
+	os.WriteFile(filepath.Join(downloads(), "secret.pdf"), []byte("x"), 0o600)
+	for r, want := range map[string]int{"": 200, "Alpha Traders 2025-26/GST A B.xlsx": 200, "../secret.pdf": 404, "/etc/passwd": 404, "gone.pdf": 404} {
+		if c, _ := q("POST", "/desk/files/open?rel="+url.QueryEscape(r), own(), ""); c != want {
+			t.Fatal(r, c)
+		}
+	}
+	for _, o := range []string{"", siteOrigin, "https://evil.example"} {
+		if c, _ := q("POST", "/desk/files/save?size=1&name=a.pdf", o, "x"); c != 403 {
+			t.Fatal("origin " + o)
+		}
+	}
+}
+
+func TestIcons(t *testing.T) {
+	for a, b := range map[string]string{"Desk": "desk", "Office Desk": "office-desk", "Example data: Office Desk": "office-desk", "ITC Desk Alpha FY 2025-26": "itc-desk", "GSTR-9 Desk": "gstr-9-desk", "Fin Desk": "fin-desk",
+		"Office Desk - Google Chrome": "", "Fin Desk and 2 more pages - Personal - Microsoft Edge": "", "Desk lamp": "", "My Office Desk": "", "": ""} {
+		if deskOfTitle(a) != b {
+			t.Fatal(a, deskOfTitle(a))
+		}
+	}
+	for _, d := range []string{"desk", "office-desk", "itc-desk", "gstr-9-desk", "fin-desk"} {
+		b, err := files.ReadFile("web/" + d + ".ico")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, s := range []int{16, 20, 24, 28, 30, 32, 36, 48, 60, 72, 96, 256} { // 100 to 200 %
+			if img, n := iconImage(b, s); n != s || len(img) < 100 {
+				t.Fatal(d, s, n)
+			}
+		}
+		if _, n := iconImage(b, 84); n != 96 {
+			t.Fatal("next larger", n)
+		}
 	}
 }

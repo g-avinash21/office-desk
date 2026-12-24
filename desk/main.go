@@ -122,6 +122,7 @@ func main() {
 	}()
 	used()
 	go watchIdle()
+	go keepSharp()
 	if !background {
 		openWindow(own() + "/")
 	}
