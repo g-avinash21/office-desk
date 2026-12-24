@@ -54,6 +54,12 @@ These apply to every change, whichever Claude model or plan is used.
 4. Rebuild `Office_Desk_Auto.zip` with the new `Office_Desk.html`.
 5. Tell the owner, wait for "yes", then commit and push. (The owner has said to publish without asking for fixes he requested; still fix everything found, then publish once.)
 
+## 2A / 2B, April to date (tab n2a, 24 Dec 2026)
+
+- Rules are plain functions, tested in `tests/`: `a2dMatch` (matching and results) and `a2dUnpaid` (180 days). The screen is the script `a2d44` with its style `a2d44css`, drawn in `#a2d`; the old cards of the tab stay in the page, hidden, because other screens still read `n2`.
+- A month whose 2B is not loaded is never read as "not filed": no letter goes out for a bill that may be in it. The 2B of a month is out on the 14th of the next month (Rule 60(7)).
+- Auto only: it is not shown in Standalone. Tally is read once per company, by `n2Fetch`, a month at a time; the 180-day check reuses those vouchers and asks Tally only for open bills and ledger balances.
+
 ## Commit identity (who gets the credit)
 
 - Only two identities may appear on a commit, as author, committer or co-author:

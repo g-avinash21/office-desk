@@ -4,6 +4,17 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-24
 
+### 2A / 2B, April to date (Auto only)
+- GST → Purchases & ITC → "2A / 2B, April to date" replaces "Not in 2A · 180 days". Layout after the owner's Google Stitch design.
+- Reconciliation: the GSTR-2A and 2B of all months together (JSON, Excel, CSV or zip) against every purchase bill in Tally, which is read by itself, a month at a time. Each bill shows Match, Differs, In 2A not in 2B, In neither or Not in Tally, the month of the 2B it came in, and what to do. Totals, a month-wise summary, and an Excel with formulas.
+- A month whose 2B is missing or not out yet is named. Its bills are not called "not filed", and no letter is made for a bill that may be in it.
+- A bill entered under another supplier's GSTIN, entered twice, booked without GST, or with the number typed differently is told apart.
+- 180 days: bills not paid within 180 days of the bill date, the ITC on the unpaid part and the GSTR-3B to reverse it in (s.16(2), second proviso, CGST Act; Rule 37, CGST Rules, 2017). Payments not set against a bill are taken against the oldest bills first, and the screen says so.
+- Letters: one per supplier for bills not in the 2B, GST that differs, or a GSTR-3B the supplier has not filed (Rule 37A). Zip of PDFs, one PDF, or WhatsApp.
+- Fixed: a GSTR-2B JSON loaded on the old screen came in with GST zero and no date on some bills.
+- Fixed in all letters: "&" in a supplier's name was printed as "&Amp;". The line "Your GSTR-1 shows other invoices, but not the ones listed below" was also added to letters about bills that were filed.
+- Checked on the real books of two clients (about 890 and 2,300 bills, April 2026 on) with 2A and 2B files made from them and mistakes put in: every bill came out as planned, except three that the rules leave to the user.
+
 ### Passbook converter with full OCR, a bare Standalone, and the rupee sign in Tally
 - Standalone has only three tools now: Passbook converter, 2B with purchase register and PDF tools. The other screens are in Auto only. The box on its Home is removed.
 - The Auto | Standalone switch changes the page in place. Files already read stay.

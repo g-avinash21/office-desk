@@ -450,3 +450,27 @@ test('Bank statement PDF: the first entry takes its side from the column it is p
   const P = box.pbFirst({ open: -366711.11, rows: rows() }, L); assert.equal(P.rows[0].wd, 370000); assert.equal(P.rows[0].dep, 0); assert.equal(P.open, 373288.89);
   assert.ok(!box.pbFirst({ open: -366711.11, rows: rows() }, [...L, { p: 1, y: 200, text: 'Opening Balance -3,66,711.11', cells: [] }]).flipped, 'a printed opening balance is stronger');
 });
+
+const a2dBox = () => sandbox(['tdR2', 'a2dMon', 'a2dOut', 'a2dName', 'a2dGst', 'a2dSpan', 'a2dList', 'a2dMatch', 'r37Fifo', 'a2dUnpaid'], { fmt: v => v.toFixed(2), tdD: d => d.split('-').reverse().join('-'), n2Last164: d => `${+d.slice(0, 4) + (+d.slice(5, 7) >= 4 ? 1 : 0)}-11-30`, n2Key: s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, ''), grCore: s => (String(s).match(/\d+/g) || ['']).pop() });
+test('2A / 2B, April to date: each result, and a missing 2B is never read as "not filed"', () => {
+  const box = a2dBox(), G = '29AAACA1111A1Z1', bk = (no, date, cg, o = {}) => ({ kind: 'INV', party: 'S', ctin: G, no, vno: no, date, vdate: date, tx: 1000, ig: 0, cg, sg: cg, ce: 0, ...o }), pr = (no, d, cg, per, o = {}) => ({ g: G, nm: 'S', no, d, kind: 'INV', tx: 1000, ig: 0, cg, sg: cg, ce: 0, per, ...o });
+  const run = hasB => box.a2dMatch({ books: [bk('A-1', '2026-04-05', 90), bk('A-2', '2026-04-06', 80), bk('A-3', '2026-05-07', 70), bk('A-4', '2026-05-08', 60), bk('A-5', '2026-12-02', 50), bk('A-106', '2026-05-09', 40, { ctin: '29BBBCB2222B1Z2' }), bk('77', '2026-05-10', 30)],
+    b: [pr('A1', '2026-04-05', 90, '2026-04'), pr('A-2', '2026-04-06', 90, '2026-05'), pr('A-106', '2026-05-09', 40, '2026-05'), pr('X-9', '2026-05-20', 10, '2026-05'), pr('INV/77', '2026-05-10', 30, '2026-05')], a: [pr('A-3', '2026-05-07', 70, '2026-05', { f1: 'N' })],
+    hasA: new Set(['2026-05']), hasB: new Set(hasB), today: '2026-12-24', fyS: '2026-04-01', fyE: '2027-03-31', plain: {}, skip: null });
+  const all = ['04', '05', '06', '07', '08', '09', '10', '11'].map(m => '2026-' + m), R = run(all), st = n => R.rows.find(r => r.no === n);
+  assert.equal(box.a2dOut('2026-12-13'), '2026-10', 'the 2B of November comes on 14 December'); assert.equal(box.a2dOut('2026-12-14'), '2026-11');
+  assert.equal(st('A-1').st, 'ok'); assert.equal(st('A-2').st, 'diff'); assert.equal(st('A-2').per, '2026-05'); assert.equal(st('A-2').dif, -20); assert.equal(st('A-3').st, 'a'); assert.equal(st('A-3').m, 'notin'); assert.equal(st('A-4').st, 'n'); assert.equal(st('A-4').m, 'notin');
+  assert.equal(st('A-5').wait, 1, 'December is not out yet'); assert.equal(st('A-106').st, 'diff'); assert.match(st('A-106').todo, /GSTIN in Tally is 29BBBCB2222B1Z2/); assert.equal(st('A-106').m, '', 'our own mistake: no letter'); assert.equal(st('77').st, 'ok'); assert.equal(st('X-9').st, 't');
+  assert.equal(R.tot.p, 520, "every line of the 2Bs counted once"); assert.equal(R.tot.dif, box.tdR2(R.tot.t - R.tot.off - R.tot.p));
+  const Q = run(all.filter(m => m !== '2026-05')).rows.find(r => r.no === 'A-4'); assert.equal(Q.st, 'x'); assert.equal(Q.m, ''); const Z = run(all.filter(m => m !== '2026-08')).rows.find(r => r.no === 'A-4'); assert.equal(Z.m, '', 'a later 2B is missing: no letter'); assert.match(Z.todo, /Aug 2026/);
+});
+test('180 days: unpaid part, ITC on it, oldest bills paid first, reverse charge left out', () => {
+  const box = a2dBox(), v = (party, no, date, tot, tax) => ({ party, no, vno: no, date, tot, tax, ctin: '' });
+  const U = box.a2dUnpaid({ today: '2026-12-24', closing: { p: { party: 'P', bal: 700 }, q: { party: 'Q', bal: 1180 }, z: { party: 'Z', bal: 500 } }, bills: [{ party: 'P', name: '1', date: '2026-05-01', bal: 500 }, { party: 'P', name: '2', date: '2026-07-10', bal: 500 }, { party: 'Z', name: '9', date: '2026-04-01', bal: 500 }],
+    vou: [v('P', '1', '2026-05-01', 1180, 180), v('P', '2', '2026-07-10', 590, 90), v('Q', '5', '2026-04-10', 1180, 180), v('Q', '6', '2026-11-10', 1180, 180), v('Z', '9', '2026-04-01', 500, 0)] });
+  const r = n => U.rows.find(x => x.no === n); assert.equal(U.adj, 1); assert.equal(r('1').bal, 200, '₹300 paid on account settles the oldest bill first'); assert.equal(r('1').itc, 30.51); assert.equal(r('1').end, '2026-10-28'); assert.equal(r('1').k, 'past'); assert.equal(r('2').k, 'soon');
+  assert.equal(r('6').bal, 1180); assert.ok(!r('5'), 'the older bill is taken as paid'); assert.ok(!r('9'), 'no GST on the bill: nothing to reverse'); assert.equal(U.past.itc, 30.51);
+});
+test('letters: a name with & stays as it is, and "not the ones listed below" is said only of bills not filed', () => {
+  assert.ok(HTML.includes(".replace(/&amp;/g, '&')))")); assert.ok(HTML.includes("filed.length && !rows.some(r => /^(diff|f3)$/"));
+});
