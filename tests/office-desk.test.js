@@ -697,3 +697,10 @@ test('letters: customers and deductors never get our input credit lines', () => 
   const box = sandbox(['lkdFactsPara'], { n2: { a2: {} }, P2: { inv: [] }, spIso: () => '2026-11-01', tdD: x => x }), g = { gstin: 'G', rows: [{ docDate: '2025-06-01' }] };
   assert.ok(/16\(4\)/.test(box.lkdFactsPara('g2b', g))); ['dues', 'conf', 't26'].forEach(k => assert.equal(box.lkdFactsPara(k, g), ''));
 });
+
+test('RCM difference: the one ledger that explains it is named; two possible answers name none', () => {
+  const src = HTML.match(/const rcmPick = [\s\S]*?\n[^\n]*\n/)[0], pick = new Function('gaRcmRt', src + 'return rcmPick')(k => /freight/i.test(k) ? 5 : 18), n = x => x.map(q => q[0]);
+  assert.deepEqual(n(pick({ A: 20000, B: 14000, C: 6000 }, 14000, 2520)), ['B']);
+  assert.deepEqual(n(pick({ A: 20000, B: 14000, C: 7000 }, 34000, 6120)), ['A', 'B']);
+  assert.deepEqual(n(pick({ A: 14000, B: 14000 }, 14000, 2520)), []); assert.deepEqual(n(pick({ Freight: 14000 }, 14000, 2520)), []);
+});

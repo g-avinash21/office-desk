@@ -4,6 +4,9 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-25
 
+### GST Abstract: the RCM difference names its ledger
+- When one RCM ledger, or one pair of ledgers, is exactly the month's difference in value and in tax, section 5 names it. When more than one answer fits, none is named.
+
 ### Wrong tax, credit or advice (group 2 of the accuracy list)
 - Advance tax: a HUF no longer gets the rebate that only an individual gets [s.156 of the 2025 Act; s.87A of 1961]. Years before FY 2025-26 are not worked out, because the slabs were different; FY 2025-26 shows the 1961 sections.
 - TDS check: a payee who had TDS on one bill and none on the next is now shown, with TDS booked and the least that is due. One bill on two ledgers is one bill for the ₹30,000 limit (also in Auto-TDS). Limits before 1 April 2025 are used for older years. Last year's unpaid TDS is cleared first.

@@ -5017,7 +5017,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 12:39 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 13:09 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -17487,6 +17487,9 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(n2G9Field, 300));
   const rcmItcTxt = () => `Once paid, the same amount can be taken as ITC (Table 4(A)(3)). For an unregistered supplier the time limit under s.16(4) runs from the year in which you make the self-invoice, not from ${GA_FYT()} (Circular 211/5/2024-GST; s.31(3)(f)). The self-invoice is due within 30 days of the supply (Rule 47A). For a registered supplier it is the year of his invoice: ${lapsed() ? `${lastTxt()} has passed` : `up to ${lastTxt()}`}.`;
   const GA_FYT = () => `FY ${fyEndYear() - 1}-${String(fyEndYear()).slice(2)}`;
   // the ledgers behind Tally's RCM figure of a month, biggest first
+  // the one ledger, or the only two ledgers, that make up the whole difference in value and in tax: named. When more than one answer fits, nothing is said
+  const rcmPick = (L, amt, tax) => { const I = Object.entries(L || {}).filter(q => q[1] > 0.5), t = q => q[1] * gaRcmRt(q[0]) / 100, ok = C => Math.abs(C.reduce((a, q) => a + q[1], 0) - amt) <= 0.6 && Math.abs(C.reduce((a, q) => a + t(q), 0) - tax) <= 1.5; if (!(amt > 1)) return [];
+    const one = I.filter(q => ok([q])).map(q => [q]); if (one.length) return one.length === 1 ? one[0] : []; const two = []; for (let a = 0; a < I.length; a++) for (let b = a + 1; b < I.length; b++) if (ok([I[a], I[b]])) two.push([I[a], I[b]]); return two.length === 1 ? two[0] : []; };
   const rcmLedTxt = i => { const f = x => Object.entries(x || {}).filter(q => Math.abs(q[1]) > 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), b = (ga.books || {})[i] || {}, L = f(b.rcL), N = f(b.rcN), one = (q, n) => q.slice(0, n).map(([n, v]) => `"${n}" ₹${fmt(v)}`).join(', ') + (q.length > n ? ` and ${q.length - n} more (section 4C of the Excel)` : '');
     return `${L.length ? ` Counted as RCM in ${GA_MON[i]}: ${one(L, 5)}.` : ''}${N.length ? ` Not counted: ${one(N, 3)} (the name says no RCM, or it is not an expense).` : ''}`; };
   // tax paid on advances for services: the ledger that holds it, and the sales in the 3B that have no bill
@@ -17547,7 +17550,7 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(n2G9Field, 300));
       if (more3) return { cat: 'RCM', txt: f === 'RV' ? `RCM of ${F(d)} is in 3B but not in Tally's RCM ledgers (looked for by the ledger's name and by every group above it). The expense may be in a ledger that neither says RCM nor is in a Rev Charge group${Object.keys(b.rcM || {}).length ? ' (the likely ones are in section 4C of the Excel)' : ''}.${led}` : `RCM tax ${F(d)} more in 3B than in Tally. The credit taken on it (Table 4(A)(3)) is also in this line, not under purchase ITC.` };
       const js = Object.keys(R).filter(j => B[j]), yr = R2(js.reduce((t, j) => t + FAM[f].k(R[j]) - FAM[f].k(B[j]), 0)), cov = yr >= -1; // the year as a whole has at least Tally's RCM: a month's shortfall is not yet tax unpaid
       const days = ixDays(spIso(new Date(+String(ga.fy).slice(0, 4) + (i >= 8 ? 1 : 0), (i + 4) % 12, 20)), spIso(new Date())), intr = f === 'RT' ? Math.round(Math.abs(d) * 0.18 * days / 365) : 0;
-      if (f === 'RV') return { cat: 'RCM not paid', txt: `RCM of ${F(d)} in Tally not shown in the 3B of ${m}.${led}` };
+      if (f === 'RV') return { cat: 'RCM not paid', txt: `RCM of ${F(d)} in Tally not shown in the 3B of ${m}.${(() => { const P = rcmPick(b.rcL, Math.abs(d), R2(FAM.RT.k(b) - FAM.RT.k(r))); return P.length ? ` It is exactly ${P.map(([n, v]) => `"${n}" ₹${fmt(v)}`).join(' and ')}: look at ${P.length > 1 ? 'these ledgers' : 'this ledger'} first. If the supplier charged GST on his bill, it is not reverse charge.` : ''; })()}${led}` };
       if (cov) return { cat: 'RCM in another month?', txt: `RCM tax ${F(d)} less in the 3B of ${m} than in Tally, but for the year the 3B has ${Math.abs(yr) <= 1 ? 'the same RCM tax as' : F(yr) + ' more RCM tax than'} Tally. So it may be paid in another month's 3B. Match the ledgers named in the line above first; pay (with interest u/s 50) only what was never reported. ${rcmItcTxt()}` };
       return { cat: 'RCM not paid', txt: `RCM tax ${F(d)} not paid in 3B. Pay in cash with interest u/s 50(1) (about ₹${fmt(intr)} till today). If the entry is wrong, correct Tally instead. ${rcmItcTxt()}` }; }
     return null;
