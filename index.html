@@ -5017,7 +5017,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 13:25 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 15:05 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -8948,7 +8948,14 @@ async function susPostToTally() {
   downloadXML('suspense_clearing_backup.xml', xml); // always keep a copy
   if (!confirm(`Post to Tally now?\n\n${alters} existing suspense voucher(s) will be ALTERED (Suspense → party + bills)\n${creates} new receipt(s) will be CREATED (rows not fetched from Tally)${skipped ? `\n${skipped} multi-line voucher(s) skipped` : ''}\n\nTake a Tally backup first.`)) return;
   try { const res = String(await sendTallyXml(xml) || ''), took = ibNum(res, 'CREATED') + ibNum(res, 'ALTERED'), er = ibNum(res, 'ERRORS'), want = alters + creates, why = (res.match(/<LINEERROR>([^<]*)/) || [])[1];
-    if (took >= want && !er) { items.forEach(it => { it.posted = true; }); toast(`Tally took all ${want}: ${alters} changed, ${creates} new.`, 'ok'); }
+    if (took >= want && !er) { items.forEach(it => { it.posted = true; });
+      // Tally's reply is not the proof: Suspense is read again, and a receipt still lying there is named
+      try { const su = document.getElementById('susLedger').value.trim() || bkSuspense(), D = items.map(it => it.rcpt.date).sort(), was = items.filter((it, i) => (susTallyMap[susKey(it.rcpt.date, it.rcpt.amt, it.rcpt.narr)] || [])[nth.get(it) || 0]); await tdSleep(600);
+        const V = tdVchOf(await tdLedgerColl(su, TD_VCH_FETCH, D[0], D[D.length - 1])), ids = new Set(V.map(v => v.rid).filter(Boolean)), still = was.filter(it => ids.has(susTallyMap[susKey(it.rcpt.date, it.rcpt.amt, it.rcpt.narr)][nth.get(it) || 0].rid));
+        if (still.length) { still.forEach(it => { it.posted = false; }); toast(`${was.length - still.length} of ${was.length} left Suspense in ${bkCoName()}. ${still.length} did NOT change: ${still.slice(0, 3).map(it => `${tdD(it.rcpt.date)} ₹${fmt(it.rcpt.amt)}`).join(', ')}${still.length > 3 ? '…' : ''}.`, 'bad'); }
+        else if (was.length) toast(`Checked in Tally: all ${was.length} receipt(s) have left "${su}" in ${bkCoName()}.`, 'ok');
+        const nw = items.filter(it => !was.includes(it)); if (nw.length) await bkProve(nw.map(it => ({ b: it.rcpt.bank, date: it.rcpt.date, dep: it.rcpt.amt, wd: 0 }))); }
+      catch (e) { toast(`Tally replied that all ${want} were saved, but Suspense could not be read again to check (${e.message}). Press Fetch to see.`, 'warn'); } }
     else toast(`Tally took ${took} of ${want}${why ? ': ' + why : ''}. Press Fetch to see what is still in Suspense before posting again.`, 'bad'); }
   catch (e) { toast('Bridge offline: XML saved; import it in Tally (Import > Vouchers).', 'warn'); }
 }
@@ -9915,7 +9922,7 @@ async function mbXml(push, only) {
   let a = mbAll(only); if (!a.length) return toast('Add a statement first.', 'warn');
   const gaps = a.filter(r => r.gap).length;
   if (gaps) toast(`${gaps} gap row(s): check for missing statement pages before posting.`, 'warn');
-  let skipped = 0, masters = [];
+  let skipped = 0;
   if (push) {
     if (!state.live) { try { await connectTally(true); } catch (e) {} }
     if (state.live) {
@@ -9929,21 +9936,21 @@ async function mbXml(push, only) {
         // only the bank ledgers' own vouchers are read, one bank at a time (21 Dec 2026): a whole-company read froze big companies
         const v = []; for (const bl of new Set(a.map(r => r.b))) { if (!inTally(bl)) continue; v.push(...tdVchOf(await tdLedgerColl(bl, TD_VCH_FETCH, ixAddDays(ds[0], -3), ixAddDays(ds[ds.length - 1], 3)))); await tdSleep(300); } const _v = v, have = new Map(), haveC = new Map(), inc = (M, k) => M.set(k, (M.get(k) || 0) + 1), use = (M, k) => { const n = M.get(k) || 0; if (n > 0) M.set(k, n - 1); return n > 0; };
         v.forEach(x => x.ents.forEach(e => { const k = `${x.date}|${e.l.toLowerCase()}|${e.a > 0 ? 'W' : 'D'}${Math.abs(e.a).toFixed(2)}`; inc(have, k); if (/contra/i.test(x.type) || x.ents.filter(y => tdBankLedgers().some(l => l.name === y.l)).length > 1) inc(haveC, k); }));
+        a.forEach(r => { delete r.had; const n = have.get(`${r.date}|${r.b.toLowerCase()}|${r.wd ? 'W' : 'D'}${(r.wd || r.dep).toFixed(2)}`) || 0; if (n) r.had = n; }); // that many alike are in Tally already: a further one gets an ID of its own, or Tally would write over the first
         // an inter-bank transfer already posted from the other bank's side (often a day or two apart) is not posted again
         [...a].sort((x, y) => String(x.date).localeCompare(String(y.date))).forEach(r => { const amt = (r.wd ? 'W' : 'D') + (r.wd || r.dep).toFixed(2), b = r.b.toLowerCase(), k0 = `${r.date}|${b}|${amt}`;
           let hit = false; if (use(have, k0)) { use(haveC, k0); hit = true; } else { const d = [-1, 1].filter(d => Math.abs(d) <= OD_IB_DAYS).find(d => (haveC.get(`${ixAddDays(r.date, d)}|${b}|${amt}`) || 0) > 0); if (d != null) { const k = `${ixAddDays(r.date, d)}|${b}|${amt}`; use(haveC, k); use(have, k); hit = true; } }
           if (hit) { r.skip = true; skipped++; } });
       } catch (e) { a.forEach(r => delete r.skip); toast(`Could not read Tally to skip entries already posted (${e.message}): nothing pushed. Try again when Tally is free.`, 'bad'); return; }
-      // missing ledgers become masters (bank under Bank Accounts, others under Suspense-like review group)
-      const need = new Map();
-      a.forEach(r => { if (!r.skip) { if (!inTally(r.b)) need.set(r.b, mbBanks[r.b] && mbBanks[r.b].loan ? 'Secured Loans' : mbBanks[r.b] && (mbBanks[r.b].od || mbBanks[r.b].close < 0) ? 'Bank OD A/c' : 'Bank Accounts'); if (!inTally(r.ledger)) need.set(r.ledger, r.dep ? 'Sundry Debtors' : 'Sundry Creditors'); } });
-      need.forEach((par, nm) => masters.push(`<TALLYMESSAGE xmlns:UDF="TallyUDF"><LEDGER NAME="${escXml(nm)}" ACTION="Create"><NAME.LIST><NAME>${escXml(nm)}</NAME></NAME.LIST><PARENT>${par}</PARENT></LEDGER></TALLYMESSAGE>`));
+      // no ledger is ever made up: the bank must be a ledger of this company, and a line whose ledger Tally does not have goes to Suspense
+      const noB = [...new Set(a.filter(r => !r.skip).map(r => r.b))].filter(b => !inTally(b)); if (noB.length) { a.forEach(r => delete r.skip); toast(bkNoLedger(noB[0]), 'bad'); const el = ix$('pdLedger'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } return; }
+      const no = a.filter(r => !r.skip && !inTally(r.ledger)); if (no.length) { const su = bkSuspense(); if (!su) { a.forEach(r => delete r.skip); return toast(BK_NOSUS, 'bad'); } no.forEach(r => { r.ledger = su; r.src = 'Not in Tally'; if (r.type !== 'Receipt' && r.type !== 'Payment') r.type = r.dep ? 'Receipt' : 'Payment'; }); toast(`${no.length} line(s) had a ledger that is not in Tally: they go to "${su}".`, 'warn'); }
     }
   }
   const blocks = [], ids = [], stamp = Date.now(); let total = 0;
   try {
     a.filter(r => !r.skip && !r.pairSkip && (r.wd || r.dep) > 0).forEach((r, k) => {
-      const amt = r.wd || r.dep, rid = `TD-MB-${odHash(r.b + '|' + r.date + '|' + r.narr + '|' + amt + '|' + k)}`;
+      const amt = r.wd || r.dep, rid = `TD-MB-${odHash(r.b + '|' + r.date + '|' + r.narr + '|' + amt + '|' + (r.bal != null ? 'b' + r.bal : k))}${r.had ? '-' + (r.had + 1) : ''}`; // the balance tells two entries alike apart, whatever was skipped before them
       const type = r.type === 'Contra' ? 'Contra' : r.type === 'Journal' ? 'Journal' : r.dep ? 'Receipt' : 'Payment';
       const bx = type === 'Journal' ? '' : mbBankAlloc(r, r.dep ? amt : -amt);
       const ents = r.dep ? [{ l: r.b, a: amt, x: bx }, { l: r.ledger, a: -amt }] : [{ l: r.ledger, a: amt }, { l: r.b, a: -amt, x: bx }];
@@ -9952,11 +9959,24 @@ async function mbXml(push, only) {
   } catch (e) { return toast(e.message, 'bad'); }
   if (!push) return downloadXML(`bank_${(only || 'multi').replace(/\W+/g, '_')}_${stamp}.xml`, ixEnvelope(blocks));
   if (!blocks.length) return toast(`Nothing to post: all ${skipped} entries are already in Tally.`, 'ok');
-  if (masters.length) { try { await sendTallyXml(`<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME></REQUESTDESC><REQUESTDATA>${masters.join('')}</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`); toast(`${masters.length} missing ledger(s) created in Tally: review their groups.`, 'warn'); } catch (e) {} }
   const n = await tdPushChunks(only ? `Bank ${only}` : 'Multi-Bank', blocks, ids, tdR2(total), 50);
   if (n) { a.filter(r => !r.skip).forEach(r => TL.train(r.narr, r.dep ? 'CR' : 'DR', r.wd || r.dep, r.ledger, r.src === 'Manual' ? 0 : 1)); tlRefresh(); }
   if (skipped) toast(`${skipped} entr${skipped === 1 ? 'y' : 'ies'} already in Tally were skipped.`, 'ok');
+  if (n && state.live) await bkProve(a.filter(r => !r.pairSkip && (r.wd || r.dep) > 0)); // the whole statement, also what was there before
 }
+const BK_NOSUS = 'Nothing sent. Some lines have no ledger and this company has no Suspense ledger. Create one in Tally (for example "Suspense" under Suspense A/c), then press Sync and send again.';
+const bkCoName = () => (typeof TDK !== 'undefined' && TDK.company) || state.company || 'Tally';
+const bkNoLedger = b => `Nothing sent. "${b}" is not a ledger in ${bkCoName()}. Choose the bank ledger in Tally on the left. If this statement is of another client, open that company in Tally first.`;
+const bkSuspense = () => { const n = typeof tdSuspense === 'function' ? tdSuspense() : ''; if (n && inTally(n)) return n; const l = (state.ledgers || []).find(l => /susp[ae]n/i.test(l.name) && inTally(l.name)); return l ? l.name : ''; };
+// "created" is only Tally's reply. The bank ledger is read again and every line that was sent is looked for: that count is what the user is told.
+async function bkProve(rows) { const by = {}; rows.forEach(r => (by[r.b] = by[r.b] || []).push(r)); const out = [];
+  for (const [b, R] of Object.entries(by)) { const D = R.map(r => r.date).sort(); try { await tdSleep(600); const V = tdVchOf(await tdLedgerColl(b, TD_VCH_FETCH, ixAddDays(D[0], -1), ixAddDays(D[D.length - 1], 1))), have = new Map(), k = (d, a) => d + '|' + a.toFixed(2);
+      V.forEach(v => v.ents.forEach(e => { if (e.l.toLowerCase() === b.toLowerCase()) have.set(k(v.date, -e.a), (have.get(k(v.date, -e.a)) || 0) + 1); }));
+      const amt = r => tdR2((+r.dep || 0) - (+r.wd || 0)), take = q => { const c = have.get(q) || 0; if (c) have.set(q, c - 1); return !!c; }; let miss = R.filter(r => !take(k(r.date, amt(r)))); miss = miss.filter(r => !(r.skip && [-1, 1].some(x => take(k(ixAddDays(r.date, x), amt(r)))))); /* a transfer between own banks may stand a day apart */ out.push({ b, n: R.length, miss });
+      if (miss.length) toast(`${b}: ${R.length - miss.length} of ${R.length} are in ${bkCoName()}. ${miss.length} did NOT go in: ${miss.slice(0, 3).map(r => `${tdD(r.date)} ₹${fmt(r.wd || r.dep)}`).join(', ')}${miss.length > 3 ? '…' : ''}. ${window.tdPushRefused && window.tdPushRefused.lines && window.tdPushRefused.lines.length ? 'Tally said: ' + window.tdPushRefused.lines[0] + '. ' : ''}Send again: what is already in is skipped.`, 'bad');
+      else toast(`Checked in Tally: all ${R.length} entries are in "${b}" of ${bkCoName()}, ${tdD(D[0])} to ${tdD(D[D.length - 1])}.`, 'ok');
+    } catch (e) { out.push({ b, n: R.length, miss: null }); toast(`${b}: sent, but Tally could not be read again to check (${e.message}). Look at this ledger in Tally before sending again.`, 'warn'); } }
+  bkProve.last = out; return out; }
 // Auto narration: Tally-style sentence with mode, UTR / cheque ref and VPA, plus the bank's own text
 function mbNarr(bank, r, type) {
   if (ix$('pdAutoNarr') && !ix$('pdAutoNarr').checked) return `${r.narr}${r.ref ? ' Ref ' + r.ref : ''}`;
@@ -11417,6 +11437,7 @@ async function brsPushMissing(push) {
     });
   } catch (e) { return toast(e.message, 'bad'); }
   if (!push) return downloadXML(`brs_missing_${led.replace(/\W+/g, '_')}.xml`, ixEnvelope(blocks));
+  if (state.live && !inTally(led)) return toast(bkNoLedger(led), 'bad');
   if (!confirm(`Post ${blocks.length} missing entr${blocks.length === 1 ? 'y' : 'ies'} into "${led}" in Tally?`)) return;
   const n = await tdPushChunks(`BRS ${led}`, blocks, ids, tdR2(sel.reduce((s, i) => s + Math.abs(i.b.amt), 0)), 50);
   if (n && state.live) setTimeout(brsFetchBooks, 800);
@@ -12616,11 +12637,13 @@ function brsGuard() {
   if (state.live && led && state.tallyNames && state.tallyNames.has(led.toLowerCase()) && !tdBankLedgers().some(l => l.name.toLowerCase() === led.toLowerCase())) w.push(`“${led}” is not under Bank Accounts / Bank OD in Tally.`);
   const co = TDK.company || state.company || '', h = brs.acct && brs.acct.holder;
   if (h && co && !/TallyPrime Active/i.test(co) && smartLedgerScore(h, co) < 0.45) w.push(`Client: the passbook is in the name of “${h}”, but the Tally company is “${co}”.`);
-  if (brs.acct && brs.acct.other && !(tail && ld.length >= 4 && !ld.endsWith(tail))) w.push(`Client: no bank ledger ending …${tail} in ${co || 'this company'}.`);
+  // a ledger with the bank's name and no number in it, the only one of that bank here, is that bank's ledger
+  const bw = String(brs.acct && brs.acct.bank || '').split(/\s+/)[0].toLowerCase(), same = bw.length > 2 && ld.length < 4 && led.toLowerCase().includes(bw) && tdBankLedgers().filter(l => l.name.toLowerCase().includes(bw)).length === 1;
+  if (brs.acct && brs.acct.other && !same && !(tail && ld.length >= 4 && !ld.endsWith(tail))) w.push(`Client: no bank ledger ending …${tail} in ${co || 'this company'}.`);
   if (brs.books.length && brs.from) {
     const d = brs.books.map(t => t.date).sort(), lo = d[0], hi = d[d.length - 1];
     if (hi < brs.from || lo > brs.to) w.push(`Period: Tally entries are ${tdD(lo)} to ${tdD(hi)}, the passbook is ${tdD(brs.from)} to ${tdD(brs.to)}: no overlap.`);
-    else if (ixDays(brs.from, lo) > 10 || ixDays(hi, brs.to) > 10) w.push(`Period: Tally entries cover ${tdD(lo)} to ${tdD(hi)}, the passbook ${tdD(brs.from)} to ${tdD(brs.to)}: only the common dates can match.`);
+    // Tally having entries for a part of the passbook only is what a reconciliation is for: it is not asked about
   }
   return w;
 }
@@ -15512,18 +15535,21 @@ async function tdPushReport(xml, resp) {
       d.querySelectorAll('VOUCHER').forEach(v => { const mid = (v.querySelector('MASTERID')?.textContent || '').trim(); [(v.querySelector('GUID')?.textContent || ''), (v.querySelector('REMOTEID')?.textContent || ''), v.getAttribute('REMOTEID') || ''].forEach(k => { if (k.trim()) found[k.trim()] = mid || '–'; }); });
     } catch (e) { found = null; }
   }
+  if (found && C + A > 0 && !V.some(v => found[v.rid])) found = null; // this Tally does not give our IDs back: that is no proof that nothing went in
   let ei = 0; const rows = V.map(v => {
     let st, why = '', mid = found ? found[v.rid] || '' : '';
     if (found) { if (mid) st = A && !C ? 'ALTERED' : C && !A ? 'CREATED' : 'CREATED / ALTERED'; else { st = 'ERROR'; why = errs[ei++] || 'Not found in Tally after the push'; } }
-    else st = E && !C && !A ? 'ERROR' : E ? 'CHECK' : A && !C ? 'ALTERED' : 'CREATED';
-    if (!found && st !== 'CREATED' && st !== 'ALTERED') why = errs.join('; ').slice(0, 200) || `${E} error(s) reported by Tally`;
+    else { st = E && !C && !A ? 'ERROR' : 'CHECK'; if (!E) why = 'Tally replied that it was saved, but Tally could not be read again to check'; }
+    if (!found && E) why = errs.join('; ').slice(0, 200) || `${E} error(s) reported by Tally`;
     return { screen, ...v, mid, st, why };
   });
   const rep = { at: new Date().toLocaleString('en-IN'), screen, C, A, E, verified: !!found, rows };
   const h = (state.history || []).find(b => (b.remoteIds || []).some(x => x.remote_id === V[0].rid));
   if (h) { h.report = rep; (state.history || []).forEach((b, i) => { if (i >= 10 && b.report) delete b.report; }); try { localStorage.setItem('opentally_history', JSON.stringify(state.history.slice(0, 50))); } catch (e) {} }
   tdPushReport.last = rep; tdRepShow(rep); try { renderHistory(); } catch (e) {}
+  if (/^TD-(MB|BRS)-/.test(V[0].rid)) return; // the bank screens read the bank ledger again and say the count themselves
   const bad = rows.filter(r => r.st === 'ERROR').length;
+  if (!found && !bad) return toast(`Push report: ${rows.length} voucher(s) sent, Tally replied ${C + A} saved. They could not be looked up one by one: check them in Tally. See History.`, 'warn');
   toast(`Push report: ${rows.length - bad} of ${rows.length} voucher(s) in Tally${bad ? `, ${bad} failed` : ''}${found ? ' (read back from Tally)' : ''}: see History.`, bad ? 'warn' : 'ok');
 }
 function tdRepShow(rep) {
@@ -16309,7 +16335,11 @@ const TD_GEN_RULES = [
 // running-balance breaks: jump to them, and ask before pushing
 function pdGaps(b) { return (b && b.rows || []).filter(r => r.gap && (!b.from || r.date >= b.from) && (!b.to || r.date <= b.to)).length; }
 function pdGoMismatch() { const r = ix$('pdOnlyFlag'); if (r) { r.checked = true; ix$('pdOnly').value = 'flag'; } pdRenderRows(); ix$('pdTable')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+// how much of a statement its own balance proves (0 to 1); null when the paper has no balance to prove it with
+function bkProof(rows) { const R = (rows || []).filter(r => r.bal != null && !r.failed); if (R.length < 3) return null; const t = f => R.slice(1).filter((r, i) => f(r, R[i])).length / (R.length - 1), a = r => tdR2((+r.dep || 0) - (+r.wd || 0)), eq = (x, y) => Math.abs(tdR2(x) - y) < 0.011; return Math.max(t((r, p) => eq(p.bal + a(r), r.bal)), t((r, p) => eq(r.bal + a(p), p.bal))); }
+const BK_BAD = 0.5, bkBadText = (n, p) => `This statement is not read correctly: its balance proves only ${Math.round(p * n)} of ${n} entries. The bank's page layout is new to the app. Nothing is used from it: use the bank's Excel download, or send the PDF to be added.`;
 (() => { const _x = mbXml; mbXml = async function (push, only) {
+  for (const [n, x] of Object.entries(mbBanks)) { if (only && n !== only) continue; const p = x.loan || x.card ? null : bkProof(x.rows); if (p != null && x.rows.length >= 5 && p < BK_BAD) return toast(`${n}: ${bkBadText(x.rows.length, p)}`, 'bad'); }
   const b = only && mbBanks[only], g = pdGaps(b);
   if (push && g && !confirm(`${g} row(s) do not tie to the running balance (a row may be missing or misread).\nPush anyway?`)) { pdGoMismatch(); return; }
   return _x.apply(this, arguments); }; })();
@@ -23905,7 +23935,7 @@ async function pdTallyBalOn(bank, to) { const F = tdFyR(), ymd = d => d.replace(
     const out = await _x.apply(this, arguments);
     try { await tdSleep(500); const msg = [];
       for (const x of banks) { const c1 = await pdTallyBalOn(x.b, x.E.last); await tdSleep(250);
-        if (c1 == null || x.c0 == null || Math.abs(c1 - x.c0) < 0.01) continue; // nothing posted to this bank
+        if (c1 == null || x.c0 == null || Math.abs(c1 - x.c0) < 0.01) continue; // nothing posted to this bank: the check by entry has said so
         if (!x.ok) msg.push(['warn', `${x.b}: pushed. Tally on ${tdD(x.E.last)} is ₹${fmt(c1)}, statement closing ₹${fmt(x.E.close)}. The opening did not match, so check the earlier months first.`]);
         else if (Math.abs(c1 - x.E.close) < 1) msg.push(['ok', `Checked in Tally: ${x.b} on ${tdD(x.E.last)} is ₹${fmt(c1)}, same as the statement closing.`]);
         else msg.push(['bad', `Tally's balance of ${x.b} on ${tdD(x.E.last)} is ₹${fmt(c1)}, the statement says ₹${fmt(x.E.close)} (Tally is ₹${fmt(Math.abs(tdR2(c1 - x.E.close)))} ${c1 > x.E.close ? 'higher' : 'lower'}). An entry is missing or entered twice: check Tally's Bank Reconciliation for these dates.`]); }
@@ -29609,6 +29639,28 @@ function pdRepeats(P) { const R = P && P.rows; if (!R || P.card || R.length < 2)
   if (!rep) return P; let b = P.open == null ? null : +P.open, v = 0; K.forEach(r => { if (r.bal != null) { if (b == null || r.failed || Math.abs(tdR2(b - r.wd + r.dep) - r.bal) < 0.011) v++; b = +r.bal; } else if (b != null) b = tdR2(b - r.wd + r.dep); });
   const T = P.tot, w = tdR2(K.reduce((t, r) => t + (+r.wd || 0), 0)), d = tdR2(K.reduce((t, r) => t + (+r.dep || 0), 0)), near = (x, y) => Math.abs(x - y) < 0.011;
   return { ...P, rows: K, verified: v, rep, tot: T ? { ...T, ok: near(w, T.wd) && near(d, T.dep) || near(w, T.dep) && near(d, T.wd) } : T }; }
+// ---- a statement whose cells run over to the next line (ICICI "Detailed Statement") ----
+// The amount, the balance, the dates and the entry number are cut in the middle: "30,95,292" with ".47" below it, "1,14,489." with "00" below it. Read line by line such a page gives nonsense, so it
+// is read cell by cell: an entry starts at its transaction date, and each column is put together from its own pieces. Used only when the balance proves nearly every entry.
+function pdWrapped(L) { L = L || []; const T = l => String(l.text || (l.cells || []).map(c => c.s).join(' ')), h = L.findIndex(l => /\bwithdra/i.test(T(l)) && /\bdeposit/i.test(T(l)) && /\bbalance/i.test(T(l))); if (h < 0 || h > 80 || !L.some((l, i) => i < h && /detailed\s*$|detailed\s+statement/i.test(T(l)))) return null;
+  const at = re => (L[h].cells || []).find(c => re.test(c.s)), W = at(/^withdra/i), D = at(/^deposit/i), B = at(/^balance/i), X = c => c.x1 != null ? c.x1 : c.x; if (!W || !D || !B || X(W) == null) return null;
+  const near = (c, k) => Math.abs(c.x2 - k.x2) <= 7, DT = /^(\d{2})\/([A-Za-z]{3})\/(\d{4})$/, MON = 'janfebmaraprmayjunjulaugsepoctnovdec', left = X(W) - 5; let cur = null; const E = [];
+  const parts = l => (l.cells || []).flatMap(c => { const q = String(c.s).trim().split(/\s+/); return q.length > 1 && q.some(x => DT.test(x)) ? q.map((x, i) => ({ s: x, x: X(c) + (c.x2 - X(c)) * i / q.length, x2: c.x2 - (c.x2 - X(c)) * (q.length - 1 - i) / q.length })) : [{ s: String(c.s).trim(), x: X(c), x2: c.x2 }]; });
+  let rx = Infinity; for (let i = h + 1; i < L.length; i++) { const t = T(L[i]).trim(); if (!t || /^page\s*\d+\s*of/i.test(t)) continue; const C = parts(L[i]), d = C.filter(c => DT.test(c.s)).slice(-1)[0];
+    if (d) { cur = { d: d.s, x: d.x2, sl: [], w: [], p: [], b: [], n: [], ref: [] }; E.push(cur); } if (!cur) continue;
+    const f = C[0]; if (!d && f.x < X(L[h].cells[0]) + 12 && !/^\d{1,6}$/.test(f.s)) { cur = null; continue; } // the notes after the last entry
+    C.forEach(c => { if (/^-?[\d,]*\.?\d*$/.test(c.s) && /[\d.]/.test(c.s) && c.x > left - 12) { const k = near(c, B) ? 'b' : near(c, D) ? 'p' : near(c, W) ? 'w' : ''; if (k) { cur[k].push(c.s); return; } }
+      if (c === d || c.x2 <= cur.x + 2) return; if (/^\d{2}\/\d{2}\/\d{4}$|^\d{2}:\d{2}:\d{2}$|^[AP]M$|^\d{2}:\d{2}:\d{2} [AP]M$/.test(c.s) && c.x < cur.x + 20) return;
+      cur.n.push(c); if (c.x < left - 40) rx = Math.min(rx, c.x); }); }
+  if (E.length < 2) return null; const num = a => { const t = a.join('').replace(/,/g, ''); return /^-?\d+\.\d{2}$/.test(t) ? +t : null; }, tail = k => { const c = E.flatMap(e => e.n).map(c => c.x2); return Math.max(...c); }, R = tail(), rows = [];
+  // the remarks column begins where most of its pieces begin; what stands before it is the cheque / reference column
+  const cnt = {}; E.forEach(e => e.n.forEach(c => { const k = Math.round(c.x); cnt[k] = (cnt[k] || 0) + 1; })); const x0 = +Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0];
+  for (const e of E) { const w = num(e.w), p = num(e.p), b = num(e.b), m = e.d.match(DT); if (b == null || (w == null) === (p == null)) { rows.push(null); continue; }
+    let n = '', prev = null; e.n.filter(c => c.x >= x0 - 4).forEach(c => { if (prev) { const last = n.split(' ').pop(), hard = prev.x2 >= R - 7 && /[\/\d@]/.test(last) || /[-\/]$/.test(n); n += (hard ? '' : ' ') + c.s; } else n = c.s; prev = c; });
+    const ref = e.n.filter(c => c.x < x0 - 4).map(c => c.s).join('') || (n.match(/^(?:CLG|TRF|REJECT)[:\/][^\/]*?\/?(\d{4,6})[:\/]/i) || [])[1] || '';
+    rows.push({ date: `${m[3]}-${String(MON.indexOf(m[2].toLowerCase()) / 3 + 1).padStart(2, '0')}-${m[1]}`, narr: n.replace(/(\d{2}\.\d{2}\.\d{4})\d{15,}$/, '$1') || 'Bank entry', ref: /^\d{4,5}$/.test(ref) ? ref.padStart(6, '0') : ref, wd: w || 0, dep: p || 0, bal: b, failed: 0 }); }
+  const G = rows.filter(Boolean); if (G.length < rows.length * 0.95 || !G.length) return null; const open = tdR2(G[0].bal + G[0].wd - G[0].dep); let run = open, v = 0; G.forEach(r => { if (Math.abs(tdR2(run - r.wd + r.dep) - r.bal) < 0.011) v++; run = r.bal; });
+  if (v < G.length * 0.9) return null; return { rows: G, open, close: run, verified: v, cols: true, tot: null, wrapped: true, lost: rows.length - G.length }; }
 // ---- months merged in a jumbled order ----
 // The balance jumps where one part ends and another begins. Each unbroken part is kept as it is; the parts are joined so that the closing balance of one is the opening balance of the
 // next, from the earliest date. It is done only when fewer jumps are left. A month that is not in the file still shows as a jump.
@@ -29626,7 +29678,7 @@ function pdOrder(P) { const R = P && P.rows; if (!R || P.card || R.length < 4 ||
   if (v < rows.length * 0.95) return P;
   return { ...P, rows, open: open == null ? 0 : open, close: P.close != null && S.some(x => eq(x.c, P.close)) ? b : P.close, verified: v, jumbled: S.length }; }
 { const say = P => { if (P && P.rep) toast(`${P.rep} ${P.rep === 1 ? 'entry is' : 'entries are'} printed again in this passbook with the same date, amount and balance. ${P.rep === 1 ? 'It is' : 'They are'} counted once.`, 'info'); return P; };
-  const _p = pdParse; pdParse = function () { return say(pdOrder(pdRepeats(_p.apply(this, arguments)))); }; const _s = tdSheetParse; tdSheetParse = function () { return say(pdOrder(pdRepeats(_s.apply(this, arguments)))); }; }
+  const _p = pdParse; pdParse = function (L) { let W = null; try { W = pdWrapped(L); } catch (e) { console.warn('wrapped', e); } return say(pdOrder(pdRepeats(W || _p.apply(this, arguments)))); }; const _s = tdSheetParse; tdSheetParse = function () { return say(pdOrder(pdRepeats(_s.apply(this, arguments)))); }; }
 (() => {
 'use strict';
 const $ = ix$, PIC = /\.(jpe?g|png|webp|bmp|gif|avif)$/i, OKF = '.pdf,.xlsx,.xls,.csv,.txt,.jpg,.jpeg,.png,.webp,.bmp', dig = s => String(s || '').replace(/\D/g, '');
@@ -29645,6 +29697,7 @@ async function take(A) { // { bank, tail, open, rows, name }: one account into S
 const draw = () => { mbCheck(); try { mbRender(); } catch (e) {} pdRenderRows(); };
 /* every account of a PDF, not only the first */
 let seg = null; { const _p = pdParse; pdParse = function () { const P = _p.apply(this, arguments); if (P && P.segments) seg = P; return P; }; }
+{ const _r = brsReadOne; brsReadOne = async function () { const P = await _r.apply(this, arguments), p = P && !P.card ? bkProof(P.rows) : null; if (p != null && P.rows.length >= 5 && p < BK_BAD) throw new Error(bkBadText(P.rows.length, p)); return P; }; }
 { const _c = pdConvert; pdConvert = async function () { if (window.odPdBusy) return _c.apply(this, arguments); seg = null; const f0 = ($('pdFile').files || [])[0]; let r; try { const go = _c.apply(this, arguments); window.odPdBusy = f0 ? { name: f0.name, n: 0, of: 0, own: true } : null; if (window.odPdDraw) odPdDraw(); r = await go; } finally { window.odPdBusy = null; if (window.odPdDraw) odPdDraw(); } try { const S = seg, main = pdLast; seg = null; if (S && main && mbBanks[main]) { mbBanks[main].tail = mbBanks[main].tail || dig(S.acctTail); const f = ($('pdFile').files[0] || {}).name || mbBanks[main].file, more = S.segments.filter(x => x.tail !== S.segUsed && x.P.rows.length); for (const x of more) await take({ bank: '', tail: x.tail, open: x.P.open, rows: x.P.rows, name: f }); if (more.length) { pdLast = main; draw(); } } } catch (e) { console.warn('accounts', e); } return r; }; }
 /* a new file finds its own bank and ledger. What the file before it used is not carried over, unless another ledger was picked by hand for it */
 { const _f = pdFileChosen; pdFileChosen = async function (inp) { if (window.odPdBusy) { inp.value = ''; return toast('The statement before this one is still being read. Choose this file again when it is done.', 'warn'); } if (!(await photos(inp))) return; const L = $('pdLedger'); if (L && Object.keys(mbBanks).length && (!L.value || mbBanks[L.value] || !L.dataset.manual)) { L.value = ''; delete L.dataset.manual; pdBank = 'Other Bank'; } return _f.apply(this, arguments); }; }

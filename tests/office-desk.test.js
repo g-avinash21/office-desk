@@ -713,3 +713,22 @@ test('RCM: a 3B made before the month was over is recognised, with the entries l
   assert.equal(box.gaRcmCut(V, f, f * .05), null); assert.equal(box.gaRcmCut(V, 12345, 2222.1), null);
   assert.equal(box.ga3bDue(2025, 5), '2025-10-25'); assert.equal(box.ga3bDue(2025, 8), '2026-01-20'); assert.equal(box.ga3bDue(2026, 0), '2026-05-20');
 });
+
+test('bank: a statement whose amounts run over to the next line is read cell by cell', () => {
+  const c = (x, x2, s) => ({ x, x2, s }), L = [], add = (...C) => L.push({ p: 1, cells: C, text: C.map(q => q.s).join(' ') });
+  add(c(90, 121, 'Detailed')); add(c(94, 101, 'Sl'), c(113, 130, 'Tran'), c(143, 165, 'Value'), c(175, 220, 'Transaction'), c(224, 269, 'Transaction'), c(273, 318, 'Cheque no /'), c(335, 379, 'Transaction'), c(397, 428, 'Withdra'), c(436, 465, 'Deposit'), c(473, 503, 'Balance'));
+  const e = (n, d, narr, wd, dep, bal, frac, more) => { add(c(90, 95, String(n)), c(109, 130, 'S6390'), c(137, 171, d.slice(0, 9)), c(175, 217, d), c(224, 262, '01/04/2025'), c(322, 391, narr), ...(wd ? [c(399, 429, wd[0])] : []), ...(dep ? [c(437, 467, dep[0])] : []), c(472, 505, bal));
+    add(c(109, 126, '1884'), c(137, 146, d.slice(9)), c(224, 266, '09:45:51 AM'), c(322, 376, more), ...(wd && wd[1] ? [c(421, 429, wd[1])] : []), ...(dep && dep[1] ? [c(459, 467, dep[1])] : []), c(495, 505, frac)); };
+  e(1, '01/Apr/2025', 'CLG/SAMPLE MART/01148', null, ['1,14,489.', '00'], '2,14,489', '.50', '9/ABC/30.03.2025'); add(c(502, 548, 'Page 1 of2'));
+  e(2, '02/Apr/2025', 'INF/NEFT/IN4253355130', ['50,000.', '00'], null, '1,64,489', '.50', '0601/SAMPLE'); e(3, '03/Apr/2025', 'NEFT-', null, ['1,980.00'], '1,66,469', '.50', 'ABCD0001'); add(c(90, 160, 'Legends used'));
+  const box = sandbox(['tdR2', 'pdWrapped', 'bkProof']), P = box.pdWrapped(L); assert.equal(P.verified, 3); assert.equal(P.open, 100000.5); assert.equal(P.close, 166469.5);
+  assert.deepEqual([...P.rows].map(r => [r.date, r.wd, r.dep, r.ref]), [['2025-04-01', 0, 114489, '011489'], ['2025-04-02', 50000, 0, ''], ['2025-04-03', 0, 1980, '']]);
+  assert.equal(P.rows[0].narr, 'CLG/SAMPLE MART/011489/ABC/30.03.2025'); assert.equal(box.pdWrapped([{ text: 'Date Narration Balance', cells: [] }]), null);
+  assert.equal(box.bkProof(P.rows), 1); assert.ok(box.bkProof([{ bal: 5, wd: 1 }, { bal: 90, wd: 2 }, { bal: 12, dep: 3 }]) < 0.5); assert.equal(box.bkProof([{ wd: 1 }]), null);
+});
+test('bank: "created" is said only after the entries are found in the bank ledger', async () => {
+  const said = [], V = [{ date: '2025-11-01', ents: [{ l: 'Bank X', a: -500 }, { l: 'Suspense', a: 500 }] }], box = sandbox(['tdR2', 'bkProve'], { tdSleep: async () => {}, tdLedgerColl: async () => 0, tdVchOf: () => V, TD_VCH_FETCH: '', ixAddDays: (d, n) => d, tdD: d => d, fmt: x => String(x), toast: (m, k) => said.push([k, m]), bkCoName: () => 'Sample Co', window: {} });
+  const R = [{ b: 'Bank X', date: '2025-11-01', dep: 500, wd: 0 }, { b: 'Bank X', date: '2025-11-01', dep: 500, wd: 0 }]; const o = await box.bkProve(R); assert.equal(o[0].miss.length, 1); assert.equal(said[0][0], 'bad'); assert.match(said[0][1], /1 of 2 are in Sample Co\. 1 did NOT go in/);
+  said.length = 0; await box.bkProve([R[0]]); assert.equal(said[0][0], 'ok');
+});
+test('bank: a ledger is never made up when a statement is sent', () => { const f = HTML.slice(HTML.indexOf('async function mbXml(push, only)'), HTML.indexOf('const BK_NOSUS')); assert.ok(!/<LEDGER NAME/.test(f)); assert.ok(/bkNoLedger/.test(f)); });

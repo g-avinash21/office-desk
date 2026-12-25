@@ -4,6 +4,15 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-25
 
+### Bank: ICICI "Detailed Statement", and a true result after sending to Tally
+- ICICI's Detailed Statement cuts each amount over two lines. It is now read cell by cell: 8 statements, 8,045 entries, every one proven by the running balance. Statement to Tally, Bank reconciliation and the Passbook converter all use it.
+- A statement whose own balance proves less than half of its entries is not used at all. Before, a new page layout could give wrong entries without a word.
+- After sending, the bank ledger is read again from Tally and the app says how many entries are really there, in which company and for which dates. Entries that did not go in are named, and "Send again" skips what is already in.
+- Suspense clearing reads the Suspense ledger again after posting and names any receipt still lying there.
+- The app no longer makes up a bank ledger ("ICICI Bank A/c") or party ledgers. If the bank ledger is not in the open company, nothing is sent and the app says so. A line whose ledger is not in Tally goes to Suspense.
+- Two entries of the same amount on one day keep separate IDs, so a second sending never writes over the first.
+- Bank reconciliation no longer stops to ask when Tally has fewer dates than the passbook, or when the only ledger of that bank has no account number in its name.
+
 ### GST Abstract: a 3B made too early is found
 - When the RCM in a 3B is exactly the entries up to an earlier date of the month, section 5 says so, and the new section 4D of the Excel lists every voucher left out with its date, number, ledger, value and tax. Ledgers that the 3B leaves out altogether are named apart. Nothing is said when more than one reading fits.
 - Interest on September 2025 runs from 25-10-2025, the extended due date (Notification 17/2025-Central Tax, dated 18-10-2025).
