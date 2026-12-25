@@ -5017,7 +5017,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 11:55 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 12:03 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -5628,10 +5628,12 @@ function buildBulkVouchers() {
   if (endCap && seq + body.length - 1 > endCap) return toast(`${body.length} invoices need numbers ${seq} to ${seq + body.length - 1}, but End No is ${endCap}. Raise End No or remove rows.`, 'warn');
   for (let i = hasHdr ? 1 : 0; i < lines.length; i++) {
     const c = cut(lines[i]);
-    if (c.length < 3) continue;
+    if (c.length < 3) { state.bulkRows = []; return toast(`Row ${i + 1} has no amount. Nothing was made: correct it and try again.`, 'bad'); }
+    if (!lines[i].includes('\t') && (c.length > 4 || (!lines[i].includes('"') && /^\d{1,3}$/.test(c[2].replace(/[₹\s]/g, '')) && /^\d{3}(\.\d+)?$|^00$/.test(c[3] || '')))) { state.bulkRows = []; return toast(`Row ${i + 1}: the amount has a comma in it. Copy from Excel, or write it without the comma. Nothing was made.`, 'bad'); }
+    const rt = String(c[3] || '').replace(/gst|@|%|\s/gi, ''); if (taxMode !== 'exempt' && rt !== '' && !TD_GST_RATES.concat(40).includes(+rt)) { state.bulkRows = []; return toast(`Row ${i + 1}: "${c[3]}" is not a GST rate. Nothing was made.`, 'bad'); }
     const date = c[0], party = c[1] || 'B2C UPI Customers';
     const rawAmt = parseFloat(c[2].replace(/[₹,\s]/g, '')) || 0; if (!(rawAmt > 0)) { state.bulkRows = []; return toast(`Row ${i + 1}: the amount "${c[2]}" is not understood. Nothing was made.`, 'bad'); }
-    const rate = taxMode === 'exempt' ? 0 : (c[3] !== undefined && c[3] !== '' ? parseFloat(c[3]) : defRate);
+    const rate = taxMode === 'exempt' ? 0 : (rt !== '' ? +rt : defRate);
     let taxable = incl ? rawAmt / (1 + rate / 100) : rawAmt;
     taxable = Number(taxable.toFixed(2));
     const { igst, cgst, sgst } = taxMode === 'exempt' ? { igst: 0, cgst: 0, sgst: 0 } : tdGstSplit(taxable, rate, taxMode === 'inter');
@@ -5918,7 +5920,7 @@ function dbImportPaste() {
   if (!raw) return toast('Paste Day Book rows first.', 'warn');
   const out = []; let odd = 0;
   raw.split(/\r?\n/).forEach((line, k) => {
-    const c = (ixRows(line)[0] || []).map(x => x.trim().replace(/^"|"$/g, '')); if (!line.includes('\t') && c.length > 8) { odd++; return; }
+    const c = (ixRows(line)[0] || []).map(x => x.trim().replace(/^"|"$/g, '')); if (!line.includes('\t') && (c.length > 8 || ixCut(line, c, 5) || (+c[5] > 0 && +c[6] > 0))) { odd++; return; }
     if (k === 0 && /date/i.test(c[0])) return;
     const num = x => parseFloat(String(x || '').replace(/[₹,\s]/g, '')) || 0;
     if (c.length < 6) return;
@@ -6023,7 +6025,7 @@ async function dbExportAlteredXml(download = true) {
   if (!sel.length) return toast('These rows were pasted or are samples, so there is no voucher in Tally to change. Load the Day Book from Tally.', 'warn');
   if (!state.live) return toast('Connect Tally first: each voucher is read whole before it is changed, so bills, bank details, stock and cost centres stay.', 'warn');
   // only what was asked is changed (ledger, date, type) inside the voucher as Tally has it. Before, only ledger and amount were sent and the rest was lost (22 Dec 2026)
-  const S = new XMLSerializer(), days = new Map(), orig = [], out = [], fail = [], took = [], msg = el => `<TALLYMESSAGE xmlns:UDF="TallyUDF">${S.serializeToString(el).replace(/ xmlns="[^"]*"/g, '')}</TALLYMESSAGE>`;
+  const S = new XMLSerializer(), days = new Map(), orig = [], dels = [], out = [], fail = [], took = [], msg = el => `<TALLYMESSAGE xmlns:UDF="TallyUDF">${S.serializeToString(el).replace(/ xmlns="[^"]*"/g, '')}</TALLYMESSAGE>`;
   for (const r of sel) { let el; const fresh = !days.has(r.src.date); try { el = await gfxReadVoucher(r.src, days); } catch (e) { fail.push(e.message); continue; } if (fresh) await tdSleep(200);
     const o = el.cloneNode(true); o.setAttribute('ACTION', 'Alter'); orig.push(msg(o));
     const c = el.cloneNode(true), map = {}; (r.ents || []).forEach((e, k) => { const was = r.src.leds[k]; if (was && was !== e.l) map[was.toLowerCase()] = e.l; });
@@ -6031,13 +6033,13 @@ async function dbExportAlteredXml(download = true) {
     if (r.date !== r.src.date) gfxSet(c, 'DATE', parseDateToTally(r.date));
     if (r.effDate) gfxSet(c, 'EFFECTIVEDATE', parseDateToTally(r.effDate));
     if (r.type !== r.src.type) { // Tally cannot change the type of a voucher in place: the old one goes, the same voucher comes in under the new type
-      out.push(ibDel(el.getAttribute('REMOTEID') || r.src.rid, r.src.type, r.src.date)); c.setAttribute('REMOTEID', `TD-DBT-${odHash((r.src.rid || r.src.vno) + '|' + r.type)}`); c.removeAttribute('VCHKEY'); c.setAttribute('VCHTYPE', r.type); c.setAttribute('ACTION', 'Create'); gfxSet(c, 'VOUCHERTYPENAME', r.type);
+      dels.push({ r, xml: ibDel(el.getAttribute('REMOTEID') || r.src.rid, r.src.type, r.src.date), old: el.getAttribute('REMOTEID') || r.src.rid, date: r.src.date }); c.setAttribute('REMOTEID', `TD-DBT-${odHash((r.src.rid || r.src.vno) + '|' + r.type)}`); c.removeAttribute('VCHKEY'); c.setAttribute('VCHTYPE', r.type); c.setAttribute('ACTION', 'Create'); gfxSet(c, 'VOUCHERTYPENAME', r.type);
       ['GUID', 'ALTERID', 'MASTERID', 'VOUCHERKEY', 'VOUCHERRETAINKEY', 'REMOTEID'].forEach(t => [...c.children].filter(x => x.tagName === t).forEach(x => x.remove())); }
     else c.setAttribute('ACTION', 'Alter');
     out.push(msg(c)); took.push({ r, rid: c.getAttribute('REMOTEID') }); }
   if (pick.length > sel.length) toast(`${pick.length - sel.length} row(s) left out: not read from Tally.`, 'warn'); if (fail.length) toast(`${fail.length} voucher(s) left out: ${fail[0]}`, 'warn'); if (!out.length) return;
   const env = b => `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>\n${b.join('\n')}\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-  dbLastXml = env(out); window.dbOut = { out, orig, rows: took, env };
+  dbLastXml = env(out.concat(dels.map(d => d.xml))); window.dbOut = { out, orig, dels, rows: took, env }; // new form first, the old one goes only after it
   if (download) { downloadXML('daybook_originals_backup.xml', env(orig)); downloadXML('daybook_bulk_alter.xml', dbLastXml); }
   return out.length;
 }
@@ -6057,6 +6059,7 @@ function loadSampleFifo() {
   runFifoEngine();
 }
 
+let fifoReal = new Set(), fifoAdv = 0; // bill names that Tally really has, and an advance brought forward
 function runFifoEngine() {
   if (fifoRead && fifoRead !== document.getElementById('fifoParty').value.trim().toLowerCase()) return fifoEmpty(); // the rows are another party's: nothing is worked out, so nothing can be posted, until they are read again
   const raw = document.getElementById('fifoInput').value.trim();
@@ -6079,6 +6082,7 @@ function runFifoEngine() {
     else if (t === settleType || t === 'adjustment') settles.push({ date: tdIsoDate(c[0]), ref: c[2], amt, fix: t === 'adjustment' ? 'Journal or note' : '', set: String(c[4] || '').split('|').map(x => x.match(/^(.*)=([\d.]+)$/)).filter(Boolean).map(m => ({ n: m[1].trim(), a: +m[2] })) });
   }
 
+  const fromT = !!fifoParty0 && fifoParty0 === document.getElementById('fifoParty').value.trim().toLowerCase(); if (fromT && fifoAdv > 0) settles.push({ date: 'Opening', ref: 'Opening advance', amt: fifoAdv, fix: 'Advance brought forward', set: [] });
   const byD = (a, b) => (a.date === 'Opening' ? -1 : b.date === 'Opening' ? 1 : String(a.date).localeCompare(String(b.date))); bills.sort(byD); settles.sort(byD); // oldest first, whatever order was pasted
   fifoAllocs = []; let done = 0;
   // bills already chosen in Tally stay as they are: they are taken off first and that receipt is not changed
@@ -6088,10 +6092,11 @@ function runFifoEngine() {
     for (const b of bills) {
       if (left <= 0.001) break;
       if (b.rem <= 0.001) continue;
+      if (s.date !== 'Opening' && b.date !== 'Opening' && b.date > s.date) break; // money is set only against bills that existed on its date
       const take = Number(Math.min(left, b.rem).toFixed(2));
       b.rem = Number((b.rem - take).toFixed(2));
       left = Number((left - take).toFixed(2));
-      fifoAllocs.push({ date: s.date, vno: s.ref, against: b.ref, refType: 'Agst Ref', amt: take, bi: bills.indexOf(b), si, fix: s.fix });
+      fifoAllocs.push({ date: s.date, vno: s.ref, against: b.ref, refType: !fromT || fifoReal.has(b.ref.toLowerCase()) ? 'Agst Ref' : 'On Account', amt: take, bi: bills.indexOf(b), si, fix: s.fix }); // a name Tally does not have is never made up
     }
     if (left > 0.001) {
       fifoAllocs.push({ date: s.date, vno: s.ref, against: s.ref, refType: 'Advance', amt: left, si, fix: s.fix });
@@ -6131,9 +6136,9 @@ function runFifoEngine() {
   const used = {};
   const blocks = groups.map((g, i) => { const k0 = `${g.date}|${g.vno}|${g.total.toFixed(2)}`, L0 = fifoSrc[k0] || [], x = L0[used[k0] = (used[k0] || 0)]; used[k0]++;
     if (fifoParty0 && fifoParty0 === party.toLowerCase()) { if (!x || x.ents.length !== 2 || x.inv || x.ents.some(e => e.cc)) { fifoStat.skip++; return ''; } fifoStat.alter++;
-      const al = g.allocs.map(a => `<BILLALLOCATIONS.LIST><NAME>${escXml(a.against)}</NAME><BILLTYPE>${a.refType === 'Advance' ? 'Advance' : 'Agst Ref'}</BILLTYPE><AMOUNT>${sgn(a.amt)}</AMOUNT></BILLALLOCATIONS.LIST>`).join('');
+      const al = g.allocs.map(a => `<BILLALLOCATIONS.LIST>${a.refType === 'On Account' ? '' : `<NAME>${escXml(a.against)}</NAME>`}<BILLTYPE>${a.refType}</BILLTYPE><AMOUNT>${sgn(a.amt)}</AMOUNT></BILLALLOCATIONS.LIST>`).join('');
       return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="${escXml(x.rid)}" VCHTYPE="${escXml(x.type)}" ACTION="Alter"><DATE>${parseDateToTally(x.date)}</DATE><VOUCHERTYPENAME>${escXml(x.type)}</VOUCHERTYPENAME>${x.vno ? `<VOUCHERNUMBER>${escXml(x.vno)}</VOUCHERNUMBER>` : ''}<NARRATION>${escXml(x.narr)}</NARRATION>${x.ents.map(e => { const me = e.l.toLowerCase() === party.toLowerCase(); return `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(e.l)}</LEDGERNAME><ISDEEMEDPOSITIVE>${e.a < 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE><AMOUNT>${e.a.toFixed(2)}</AMOUNT>${me ? al : e.bd || e.inst || e.tt ? ibAlloc(e, -e.a, x.date, party) : ''}</ALLLEDGERENTRIES.LIST>`; }).join('')}</VOUCHER></TALLYMESSAGE>`; }
-    fifoStat.create++; return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="TD-FIFO-${odHash(party + '|' + k0 + '|' + used[k0])}" VCHTYPE="${vType}" ACTION="Create"><DATE>${parseDateToTally(g.date)}</DATE><VOUCHERTYPENAME>${vType}</VOUCHERTYPENAME><VOUCHERNUMBER>${escXml(g.vno)}</VOUCHERNUMBER><NARRATION>FIFO bill-wise settlement agst ${escXml(g.allocs.map(a => a.against).join(', '))}</NARRATION><ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(party)}</LEDGERNAME><ISDEEMEDPOSITIVE>${role==='debtor'?'No':'Yes'}</ISDEEMEDPOSITIVE><AMOUNT>${sgn(g.total)}</AMOUNT>${g.allocs.map(a => `<BILLALLOCATIONS.LIST><NAME>${escXml(a.against)}</NAME><BILLTYPE>${a.refType === 'Advance' ? 'Advance' : 'Agst Ref'}</BILLTYPE><AMOUNT>${sgn(a.amt)}</AMOUNT></BILLALLOCATIONS.LIST>`).join('')}</ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(bankLed)}</LEDGERNAME><ISDEEMEDPOSITIVE>${role==='debtor'?'Yes':'No'}</ISDEEMEDPOSITIVE><AMOUNT>${sgn(-g.total)}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>`; }).filter(Boolean).join('\n');
+    fifoStat.create++; return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="TD-FIFO-${odHash(party + '|' + k0 + '|' + used[k0])}" VCHTYPE="${vType}" ACTION="Create"><DATE>${parseDateToTally(g.date)}</DATE><VOUCHERTYPENAME>${vType}</VOUCHERTYPENAME><VOUCHERNUMBER>${escXml(g.vno)}</VOUCHERNUMBER><NARRATION>FIFO bill-wise settlement agst ${escXml(g.allocs.map(a => a.against).join(', '))}</NARRATION><ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(party)}</LEDGERNAME><ISDEEMEDPOSITIVE>${role==='debtor'?'No':'Yes'}</ISDEEMEDPOSITIVE><AMOUNT>${sgn(g.total)}</AMOUNT>${g.allocs.map(a => `<BILLALLOCATIONS.LIST>${a.refType === 'On Account' ? '' : `<NAME>${escXml(a.against)}</NAME>`}<BILLTYPE>${a.refType}</BILLTYPE><AMOUNT>${sgn(a.amt)}</AMOUNT></BILLALLOCATIONS.LIST>`).join('')}</ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(bankLed)}</LEDGERNAME><ISDEEMEDPOSITIVE>${role==='debtor'?'Yes':'No'}</ISDEEMEDPOSITIVE><AMOUNT>${sgn(-g.total)}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>`; }).filter(Boolean).join('\n');
   fifoLastXml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>\n${blocks}\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
   toast(`${openBills.length ? `${openBills.length} bills are still open` : 'Every bill is cleared'}.${done ? ` ${done} already set against bills in Tally: left as they are.` : ''}`, 'ok');
 }
@@ -8491,6 +8496,7 @@ function spGenList(cfg) {
     if (!line.trim()) return;
     const c = (ixRows(line)[0] || []).map(x => x.trim().replace(/^"|"$/g, '')); if (!line.includes('\t') && c.length > 7) { bad.push(ln + 1); return; } // a comma inside an amount that is not in quotes: never guessed
     if (ln === 0 && /date/i.test(c[0])) return; // header
+    if (ixCut(line, c, 4) || (c.length < 5 && (c.length > 2 || ixCut(line, c, 1)))) { bad.push(ln + 1); return; } // cut amount, or neither the long nor the short form
     const date = grNormalizeDate(c[0]);
     const amt = r2(parseFloat(String(c[4] ?? c[1] ?? '').replace(/[₹,\s]/g, '')));
     const shortForm = c.length <= 2; // Date, Amount
@@ -8501,10 +8507,10 @@ function spGenList(cfg) {
     rows.push({ sel: true, date, type, dr: (!shortForm && c[2]) || cfg.dr, cr: (!shortForm && c[3]) || cfg.cr, amt: amount,
       narr: (!shortForm && c[5]) || '', vno: (!shortForm && c[6]) || '', kind: 'Import', grp: date, pos: 1, of: 1 });
   });
-  if (!rows.length) return toast('No valid rows. Each row needs a date and a positive amount.', 'bad');
+  if (!rows.length) return toast('No valid rows. Each row needs a date and a positive amount, without a comma in it.', 'bad');
   spSourceTotals = { 'Month·import total': rows.reduce((s, r) => r2(s + r.amt), 0) };
   spFinalize(rows, cfg);
-  toast(`Imported ${rows.length} voucher(s)${bad.length ? ` · skipped line(s) ${bad.slice(0, 6).join(', ')}` : ''}.`, bad.length ? 'warn' : 'ok');
+  toast(`Imported ${rows.length} voucher(s)${bad.length ? ` · NOT read: line(s) ${bad.slice(0, 6).join(', ')}${bad.length > 6 ? ` and ${bad.length - 6} more` : ''}. If the amount has a comma, copy from Excel or write it without the comma` : ''}.`, bad.length ? 'warn' : 'ok');
 }
 
 // ---- Plain-English parser (offline, deterministic) ----
@@ -8962,19 +8968,20 @@ async function fifoFetchFromTally() {
   try {
     const doc = await tdLedgerColl(party, IB_FETCH + ',Reference,PartyLedgerName,AllLedgerEntries.BillAllocations.BillType,AllLedgerEntries.BillAllocations.Amount',
       tdIsoDate(document.getElementById('fifoFrom').value), tdIsoDate(document.getElementById('fifoTo').value), { light: true }); // only this party's vouchers, a quarter at a time
-    const lines = [], src0 = {};
+    const lines = [], src0 = {}, real = new Set();
     doc.querySelectorAll('VOUCHER').forEach(v => {
       const g = t => (v.querySelector(t)?.textContent || '').trim();
       const mine = tdEntries(v).filter(e => e.l.toLowerCase() === party.toLowerCase()); if (!mine.length) return; const pe = { a: tdR2(mine.reduce((t, e) => t + e.a, 0)) }; if (!pe.a) return;
       const vt = g('VOUCHERTYPENAME'), down = role === 'debtor' ? pe.a > 0 : pe.a < 0; // the side decides: a journal or a credit note also reduces what is due, but only a receipt / payment is changed in Tally
+      const own = down ? [] : [...v.querySelectorAll('ALLLEDGERENTRIES\\.LIST, LEDGERENTRIES\\.LIST')].filter(n => ((n.querySelector('LEDGERNAME') || {}).textContent || '').trim().toLowerCase() === party.toLowerCase()).flatMap(n => [...n.querySelectorAll('BILLALLOCATIONS\\.LIST')]).map(b => { const q = t => ((b.querySelector(t) || {}).textContent || '').trim(); return { n: q('NAME').replace(/[=|,"]/g, ' '), t: q('BILLTYPE'), a: Math.abs(parseFloat(q('AMOUNT')) || 0) }; }).filter(b => /new/i.test(b.t) && b.n && b.a);
       const kind = !down ? (role === 'debtor' ? 'Sales' : 'Purchase') : setRe.test(vt) ? (role === 'debtor' ? 'Receipt' : 'Payment') : 'Adjustment';
       const set = []; [...v.querySelectorAll('ALLLEDGERENTRIES\\.LIST, LEDGERENTRIES\\.LIST')].filter(n => ((n.querySelector('LEDGERNAME') || {}).textContent || '').trim().toLowerCase() === party.toLowerCase()).forEach(n => n.querySelectorAll('BILLALLOCATIONS\\.LIST').forEach(b => { const q = t => ((b.querySelector(t) || {}).textContent || '').trim(); if (/agst/i.test(q('BILLTYPE')) && q('NAME')) set.push(`${q('NAME').replace(/[=|,"]/g, ' ')}=${Math.abs(parseFloat(q('AMOUNT')) || 0).toFixed(2)}`); }));
-      if (kind) { const d = tdIso(g('DATE')), rf = (g('REFERENCE') || g('VOUCHERNUMBER')).replace(/,/g, ' ').trim(), am = Math.abs(pe.a).toFixed(2); lines.push(`${d},${kind},${rf},${am}${down && set.length ? ',' + set.join('|') : ''}`); if (/receipt|payment/i.test(kind)) (src0[`${d}|${rf}|${am}`] = src0[`${d}|${rf}|${am}`] || []).push(ibParse(v)); }
+      if (kind) { const d = tdIso(g('DATE')), rf = (g('REFERENCE') || g('VOUCHERNUMBER')).replace(/,/g, ' ').trim(), am = Math.abs(pe.a).toFixed(2); if (own.length) { own.forEach(b => { real.add(b.n.trim().toLowerCase()); lines.push(`${d},${kind},${b.n.trim()},${b.a.toFixed(2)}`); }); const left = tdR2(Math.abs(pe.a) - own.reduce((t, b) => t + b.a, 0)); if (left > 0.009) lines.push(`${d},${kind},${rf},${left.toFixed(2)}`); } else lines.push(`${d},${kind},${rf},${am}${down && set.length ? ',' + set.join('|') : ''}`); if (/receipt|payment/i.test(kind)) (src0[`${d}|${rf}|${am}`] = src0[`${d}|${rf}|${am}`] || []).push(ibParse(v)); }
     });
     const led = state.ledgers.find(l => l.name.toLowerCase() === party.toLowerCase());
     if (led && led.opening !== undefined) document.getElementById('fifoOpening').value = Math.max(0, role === 'debtor' ? -led.opening : led.opening).toFixed(2);
     lines.sort();
-    document.getElementById('fifoInput').value = 'Date,Type,RefNo,Amount\n' + lines.join('\n'); fifoSrc = src0; fifoParty0 = fifoRead = party.toLowerCase();
+    document.getElementById('fifoInput').value = 'Date,Type,RefNo,Amount\n' + lines.join('\n'); fifoSrc = src0; fifoReal = real; fifoAdv = led && led.opening !== undefined ? tdR2(Math.max(0, role === 'debtor' ? led.opening : -led.opening)) : 0; fifoParty0 = fifoRead = party.toLowerCase();
     fifoEmpty(); if (!lines.length) return toast(`No ${role === 'debtor' ? 'sales/receipts' : 'purchases/payments'} for ${party} in the period.`, 'warn');
     runFifoEngine();
   } catch (e) { toast('Bridge not reachable: start it from ⚙ in the sidebar.', 'warn'); }
@@ -9382,6 +9389,8 @@ renderOverview();
 // =====================================================================
 const ix$ = id => document.getElementById(id);
 const ixN = v => { const s = String(v ?? '').trim(); if (!s) return 0; let n = parseFloat(s.replace(/[₹,\s()]|Rs\.?|INR|Dr|Cr/gi, '')) || 0; if (/cr\.?\s*$/i.test(s) || /^\(.*\)$/.test(s)) n = -Math.abs(n); return tdR2(n); };
+// "…,Cash,12,500" pasted without quotes: 12 and 500 are one amount. Such a line is refused by name, never guessed
+const ixCut = (line, c, k) => !line.includes('\t') && !line.includes('"') && /^[₹\s]*-?\d{1,3}$/.test(c[k] || '') && /^\d{2,3}(\.\d+)?$/.test(c[k + 1] || '');
 function ixRows(raw) {
   return String(raw || '').split(/\r?\n/).filter(l => l.trim()).map(l => {
     if (l.includes('\t')) return l.split('\t').map(x => x.trim());
@@ -12746,12 +12755,12 @@ async function tdUnzip(buf) {
 // A journal that debits an input GST ledger and credits a registered supplier is a purchase bill for GST (expenses, fixed assets booked by journal).
 // Set-off / reversal journals (input GST credited) and RCM journals (no registered supplier credited) are left out.
 function tdGstJournal(v, ents, gstinOf) {
-  const g = t => (v.querySelector(t)?.textContent || '').trim(), inp = ents.filter(e => e.a < 0 && !gstVal(e.l) && /input|itc/i.test(e.l) && /gst|integrated|central|state|cess/i.test(e.l)); if (!inp.length) return null;
-  if (ents.some(e => e.a > 0 && /input|itc/i.test(e.l) && /gst|integrated|central|state/i.test(e.l)) || ents.some(e => /output|payable|rcm|reverse/i.test(e.l))) return null;
+  const g = t => (v.querySelector(t)?.textContent || '').trim(), hd = l => gstHead(l) || ((state.ledHead || {})[String(l).toLowerCase()] === 'z' || (/\bcess\b/i.test(l) && !gstVal(l)) ? 'z' : ''), inp = ents.filter(e => e.a < 0 && hd(e.l)); if (!inp.length) return null;
+  if (ents.some(e => rcmName(e.l) || (hd(e.l) && (e.a > 0 || /output|payable/i.test(e.l))) || (/\bg\W*s\W*t\b/i.test(e.l) && /output|payable|liab/i.test(e.l) && !gstVal(e.l)))) return null; // set-off, reversal, reverse charge. TDS payable on the bill is fine
   let party = g('PARTYLEDGERNAME'); if (!(gstinOf[party] || g('PARTYGSTIN')) || !((ents.find(e => e.l === party) || { a: 0 }).a > 0)) party = (ents.find(e => e.a > 0 && gstinOf[e.l]) || {}).l || ''; if (!party) return null;
-  const h = re => tdR2(inp.filter(e => re.test(e.l)).reduce((s, e) => s - e.a, 0)), ig = h(/igst|integrated/i), cg = h(/cgst|central/i), sg = h(/sgst|utgst|state/i), ce = h(/cess/i);
+  const h = k => tdR2(inp.filter(e => hd(e.l) === k).reduce((s, e) => s - e.a, 0)), ig = h('i'), cg = h('c'), sg = h('s'), ce = h('z'), tds = tdR2(ents.filter(e => e.a > 0 && /\btds\b|tax deducted|\b19[2-6][a-z]?\b/i.test(e.l) && e.l !== party).reduce((s, e) => s + e.a, 0));
   const tot = Math.abs((ents.find(e => e.l === party) || { a: 0 }).a), ro = tdR2(ents.filter(e => /round/i.test(e.l)).reduce((s, e) => s - e.a, 0));
-  return { party, ctin: String(gstinOf[party] || (party === g('PARTYLEDGERNAME') ? g('PARTYGSTIN') : '') || '').toUpperCase(), ig, cg, sg, ce, tx: tdR2(tot - ig - cg - sg - ce - ro) };
+  return { party, ctin: String(gstinOf[party] || (party === g('PARTYLEDGERNAME') ? g('PARTYGSTIN') : '') || '').toUpperCase(), ig, cg, sg, ce, tx: tdR2(tot + tds - ig - cg - sg - ce - ro) };
 }
 function grImpgRecs(grid) {
   const sub = grid.findIndex(r => r && r.some(c => /^number$/i.test(String(c).trim())) && r.some(c => /^date$/i.test(String(c).trim()))); if (sub < 1) return [];
@@ -24458,16 +24467,16 @@ const ldMoney = v => v == null || v === '' ? 'Not shown' : '₹' + Number(v).toL
 function ldSchedule(L) {
   const both = l => /principal/i.test(l) && /interest/i.test(l) && l.length < 220, colh = l => both(l) && /date|due|emi|instal|o\/s|balance|outstanding|amount/i.test(l) && !/details\s*of|break\s*-?up|certificate/i.test(l);
   let hi = L.findIndex(colh); if (hi < 0) hi = L.findIndex(both); if (hi < 0) return ldReceipts(L); // the column heading, not a title such as "Details of Interest and Principal Breakup" // a schedule has a heading with both columns
-  const head = L[hi], pFirst = head.search(/principal/i) < head.search(/interest/i), paidHead = /paid/i.test(L.slice(Math.max(0, hi - 3), hi + 1).join(' '));
+  const head = L[hi].replace(/\b(opening|closing|outstanding|balance|remaining|o\/s)\s*(of\s*)?principal(\s*(balance|outstanding|amount|o\/s))?|\bprincipal\s*(outstanding|balance|o\/s|os\b)/gi, m => ' '.repeat(m.length)) /* a balance of principal is not the principal paid */, clear = /principal/i.test(head) && /interest/i.test(head), pFirst = clear ? head.search(/principal/i) < head.search(/interest/i) : true, proof = { p: 0, x: 0 }, paidHead = /paid/i.test(L.slice(Math.max(0, hi - 3), hi + 1).join(' '));
   const rows = [], miss = [];
   L.slice(hi + 1).forEach(l => { const dm = l.match(LD_DATE_STRICT) || l.match(LD_DATE); if (!dm) return; const date = ldIso(dm[0]); if (!date) return;
     const rest = l.slice(dm.index + dm[0].length).replace(/\d+(\.\d+)?\s*\/\s*\d+/g, ' ').replace(/\d+(\.\d+)?\s*%/g, ' ').replace(new RegExp(LD_DATE_STRICT.source, 'g'), ' ');
     const n = (rest.match(/\d[\d,]*(?:\.\d{1,2})?/g) || []).map(ldNum).filter(v => v != null && v > 0);
     let bst = null; for (let a = 0; a < n.length - 1; a++) { const b = a + 1, e = n.findIndex((v, k) => k !== a && k !== b && Math.abs(n[a] + n[b] - v) <= 1);
-      if (e < 0) continue; const [p, i] = pFirst ? [n[a], n[b]] : [n[b], n[a]]; if (p <= 0 && i <= 0) continue;
+      if (e < 0) continue; let [p, i] = pFirst ? [n[a], n[b]] : [n[b], n[a]]; { const O = n.filter((v, k) => k !== a && k !== b && k !== e), drop = w => w > 1 && O.some((x, j) => O.some((y, k) => k !== j && Math.abs(x - y - w) <= 1)), dp = drop(p), di = drop(i); if (dp && !di) proof.p++; else if (di && !dp) { proof.p++; [p, i] = [i, p]; } else proof.x++; } // opening less closing balance is the principal if (p <= 0 && i <= 0) continue;
       if (!bst || n[e] < bst.emi) bst = { date, emi: n[e], prin: p, int: i }; } if (bst) rows.push(bst); else if (n.length >= 2) miss.push(tdD(date)); });
   // a schedule is a run of instalments; a lone match is chance
-  return rows.length >= 3 ? Object.assign(rows, { paid: paidHead, miss }) : [];
+  return rows.length >= 3 ? Object.assign(rows, { paid: paidHead, miss, unsure: !clear && !(proof.p > proof.x) }) : [];
 }
 const LD_MORE = ['Hero FinCorp', 'LIC Housing Finance', 'Vivriti Capital', 'Axis Bank', 'Canara Bank', 'PNB Housing Finance', 'Muthoot Finance', 'Manappuram Finance', 'IIFL Finance', 'Tata Capital', 'Cholamandalam', 'Shriram Finance', 'Mahindra Finance', 'Sundaram Finance', 'Poonawalla Fincorp', 'L&T Finance', 'Aditya Birla Finance', 'Kotak Mahindra Prime'];
 function ldDueEmi(L) { // the EMI most often demanded: "Due For Instalment 30 6,555.00"
@@ -24636,6 +24645,7 @@ function ldPaint() {
 async function ldPush() {
   const fy = LD.fy, sp = ldSplit(fy), dr = (ix$('ldIntLed').value || '').trim(), cr = (ix$('ldLoanLed').value || '').trim();
   if (!(sp.int > 0)) return toast('No interest to post for this year.', 'warn');
+  if (LD.kind !== 'cert' && LD.sched && LD.sched.unsure) return toast('Not posted: which column is principal and which is interest is not certain in this schedule. Check the interest and enter it by hand.', 'bad');
   if (!dr || !cr || !inTally(dr) || !inTally(cr)) return toast('Choose both ledgers from Tally (sync Tally first).', 'warn');
   if (dr === cr) return toast('The interest ledger and the loan ledger must differ.', 'warn');
   const end = LD.kind === 'cert' && LD.cert.to ? LD.cert.to : `${fy + 1}-03-31`, rid = 'TD-LNI-' + spHash(`${String(LD.facts.acct || cr).toUpperCase()}|${fy}`).toString(36).toUpperCase();
@@ -24987,7 +24997,7 @@ async function gycCurCo() { try { const t = String(await sendTallyXml(TD_CUR_XML
 const GYC_GSTIN_RE = /\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/g;
 async function gycTallyGstins() { // the company's own GSTIN: company master, tax units (TallyPrime 3+), or a sales voucher's company GSTIN
   const out = new Set(); for (const [t, f] of [['Company', 'Name,GSTRegistrationNumber,GSTIN,CmpGSTIN,BooksFrom,StartingFrom'], ['TaxUnit', 'Name,GSTRegNumber,GSTRegistrationNumber,GSTIN']]) {
-    try { const { text } = await gycXml(t, f); (text.match(GYC_GSTIN_RE) || []).forEach(g => out.add(g)); const b = text.match(/<(?:BOOKSFROM|STARTINGFROM)[^>]*>\s*(\d{8})/i); if (b && GYC.T && !GYC.T.booksFrom) GYC.T.booksFrom = `${b[1].slice(0, 4)}-${b[1].slice(4, 6)}-${b[1].slice(6)}`; } catch (e) {} await tdSleep(150); }
+    try { let { text, doc } = await gycXml(t, f); if (t === 'Company') { const cur = (await gycCurCo() || gycCo() || '').toLowerCase(), L = [...doc.querySelectorAll('COMPANY')], me = L.filter(x => (x.getAttribute('NAME') || (x.querySelector('NAME') || {}).textContent || '').trim().toLowerCase() === cur); if (me.length) text = me.map(x => new XMLSerializer().serializeToString(x)).join(''); else if (L.length > 1) continue; } /* other companies open in Tally have their own GSTIN */ (text.match(GYC_GSTIN_RE) || []).forEach(g => out.add(g)); const b = text.match(/<(?:BOOKSFROM|STARTINGFROM)[^>]*>\s*(\d{8})/i); if (b && GYC.T && !GYC.T.booksFrom) GYC.T.booksFrom = `${b[1].slice(0, 4)}-${b[1].slice(4, 6)}-${b[1].slice(6)}`; } catch (e) {} await tdSleep(150); }
   return out; }
 const gycLed = l => ({ name: (l.getAttribute('NAME') || l.querySelector('NAME')?.textContent || '').trim(), parent: (l.querySelector('PARENT')?.textContent || '').trim(), tt: (l.querySelector('TAXTYPE')?.textContent || '').trim().toLowerCase(), duty: (l.querySelector('GSTDUTYHEAD')?.textContent || '').trim().toLowerCase(), bal: -(parseFloat(l.querySelector('CLOSINGBALANCE')?.textContent || '0') || 0) });
 function gycChain(name, parent) { // every group above the ledger, lower case: ["duties & taxes", "current liabilities"]
@@ -25033,12 +25043,15 @@ async function gycReadTally() {
 }
 const gycMoney = n => gycChain(n).some(g => /bank|cash-in-hand/.test(g)) || /^cash$/i.test(n);
 // ---------- the working: categories, challans, targets, entries ----------
+// the same amount alone does not make a bank payment a GST challan (it may be the shop rent): a GST ledger, a GST narration or the CPIN must say so
+const gycEvid = (v, r, isGst) => v.ents.some(e => isGst(e.l) || /\b[csi]?gst\b|electronic cash/i.test(e.l) && !gstVal(e.l)) || /\bgst\b|gstin|gstpay|gstn|cbic|billdesk|cpin|challan/i.test(v.narr || '') || (String(r.ref || '').replace(/\D/g, '').length >= 8 && String(v.narr || '').replace(/\s/g, '').includes(String(r.ref).replace(/\D/g, '')));
 function gycWork() {
   const T = GYC.T, sc = T && T.sc; if (!T || !T.led || !T.vch || !sc) return null;
   const map = gycMapGet(), W = { cats: {}, rows: [], block: [], notes: [], lines: [], corr: [] };
   // every GST-ish ledger with its class: Tally's GST head, or the mapping saved for this company
   T.led.forEach(l => { const a = gycAuto(l); if (!a) return; const saved = map[l.name]; const cat = l && a.src === 'tally' ? a.cat : saved != null ? saved : '';
     W.rows.push({ l, cat, sug: a.src === 'name' ? a.cat : '', src: a.src === 'tally' ? 'Tally GST settings' : saved != null ? 'confirmed' : a.cat ? 'suggested' : '' }); if (cat) W.cats[l.name] = cat; });
+  gycFileChecks(sc).filter(c => c.block).forEach(c => W.block.push(c.t)); // what is missing in the files stops the posting, as the screen says
   W.rows.sort((a, b) => (a.cat ? 1 : 0) - (b.cat ? 1 : 0) || Math.abs(b.l.bal) - Math.abs(a.l.bal));
   const unm = W.rows.filter(r => !r.cat && (Math.abs(r.l.bal) >= 1 || Math.abs(r.l.open) >= 1)); if (unm.length) W.block.push(`${unm.length} GST ledger(s) not classed yet (red in the table): pick a class or "Not GST" for each.`);
   const C = n => W.cats[n] || '', inC = n => ['i', 'c', 's', 'z', 'paid', 'pay', 'cash', 'credit'].includes(C(n));
@@ -25047,8 +25060,11 @@ function gycWork() {
   // challans: a bank payment of the same amount within −3 / +5 days; narration with gst / cbic / billdesk wins a tie
   const used = new Set(); T.deps.forEach(d => { const r = d.r; let best = null, bs = -1;
     T.vch.forEach((v, vi) => { if (used.has(vi)) return; const bank = v.ents.filter(e => gycMoney(e.l) && e.a > 0); if (!bank.some(e => Math.abs(e.a - r.tot) < 1) && !(bank.length && Math.abs(bank.reduce((t, e) => t + e.a, 0) - r.tot) < 1)) return;
-      const dd = Math.abs((new Date(v.date) - new Date(r.date)) / 864e5); if (dd > 5) return; const s = 10 - dd + (/gst|cbic|billdesk|cpin|challan|gstpay/i.test(v.narr) ? 5 : 0) + (v.ents.some(e => inC(e.l)) ? 3 : 0); if (s > bs) { bs = s; best = vi; } });
+      const dd = Math.abs((new Date(v.date) - new Date(r.date)) / 864e5); if (dd > 5) return; const ev = gycEvid(v, r, l => inC(l) || C(l) === 'drcled'); if (!ev) { (d.poss = d.poss || []).push(v); return; } const s = 10 - dd + (/gst|cbic|billdesk|cpin|challan|gstpay/i.test(v.narr) ? 5 : 0) + (v.ents.some(e => inC(e.l)) ? 3 : 0); if (s > bs) { bs = s; best = vi; } });
     if (best != null) { used.add(best); const v = T.vch[best]; d.v = v; d.other = v.ents.filter(e => e.a < 0 && !gycMoney(e.l)); d.ok = d.other.length && d.other.every(e => inC(e.l) || [W.intL, W.drcL].includes(e.l) || C(e.l) === 'drcled'); } });
+  T.deps.filter(d => !d.v && d.poss).forEach(d => W.notes.push(`Challan ${d.r.ref} (${tdD(d.r.date)}, ${gycM(d.r.tot)}): possibly voucher ${d.poss[0].vno} of ${tdD(d.poss[0].date)} (same amount), but nothing in it says GST. Nothing is proposed: correct it in Tally by hand if it is the challan.`));
+  // a correction posted earlier is not proposed again
+  { const g0 = (GYC.files[0] || {}).gstin, have = new Set(T.vch.map(v => v.rid)); T.deps.forEach(d => { if (d.v && !d.ok && have.has('TD-GYC-C-' + spHash(`${g0}|${d.r.ref}`).toString(36).toUpperCase())) d.ok = d.fixed = true; }); }
   // a deposit used the same day for a non-return item (voluntary payment / DRC-03) is not in the year's liabilities
   const other = r => GYC.R.ecl.filter(x => x.dr && x.date === r.date && gycOth(x.desc)).reduce((t, x) => t + x.tot, 0);
   T.deps.forEach(d => { d.oth = other(d.r); });
@@ -25128,7 +25144,7 @@ async function gycPost() {
   const rid = 'TD-GYC-E-' + spHash(`${g}|${sc.E}|${JSON.stringify(lines.map(x => [x.l, x.a]))}`).toString(36).toUpperCase();
   if (lines.length) { ids.push(rid); blocks.push(gycJv(rid, sc.E, `Being GST ${GYC.mode === 'month' ? 'month' : 'year'}-end closing for ${sc.lab} as per the GST portal ledgers (GSTIN ${g}): set-off under s.49(5) / rule 88A, tax paid in cash after ${tdD(sc.E)} shown as payable${W.tie.intTo ? ', interest u/s 50 provided' : ''}.`, lines)); }
   // already there? (same entries pushed before)
-  try { const have = new Set(); for (const d of [...new Set([sc.E, ...W.corr.map(c => c.date)])]) (await tdVouchers(d, d)).forEach(v => have.add(v.rid)); const k = ids.filter(i => have.has(i)); if (k.length === ids.length) return toast('These entries are already in Tally.', 'ok'); } catch (e) {}
+  try { const have = new Set(); for (const d of [...new Set([sc.E, ...W.corr.map(c => c.date)])]) (await tdVouchers(d, d)).forEach(v => have.add(v.rid)); const k = ids.filter(i => have.has(i)); if (k.length === ids.length) return toast('These entries are already in Tally.', 'ok'); for (let q = ids.length - 1; q >= 0; q--) if (have.has(ids[q])) { ids.splice(q, 1); blocks.splice(q, 1); } } catch (e) { return toast('Tally could not be read to see what is already posted, so nothing was posted. Try again.', 'bad'); }
   if (!confirm(`Post to ${GYC.T.co}:\n${W.corr.length ? W.corr.length + ' challan correction Journal(s)\n' : ''}${lines.length ? '1 closing Journal dated ' + tdD(sc.E) + ' (' + lines.length + ' lines)\n' : ''}\nIt is checked in Tally right after.`)) return;
   try { await tdPushChunks(`GST close ${sc.lab}`, blocks, ids, lines.reduce((t, x) => t + Math.max(0, x.a), 0), 10); } catch (e) { return toast(e.message, 'bad'); }
   await tdSleep(800); toast('Posted. Reading Tally again to check…', 'info'); await gycReadTally(); const W2 = gycWork();
@@ -26923,8 +26939,11 @@ async function ovDbSave(again) { const R = dbRows.filter(r => again ? r.sel && r
   downloadXML('daybook_before_change.xml', O.env(O.orig)); const S = O.rows, moved = S.filter(x => x.r.type !== x.r.src.type).length, B = O.out; // the old and the new form of a voucher whose type changes go together
   await tdPushChunks(again ? 'Day book: saved again' : 'Day book changes', B, B.map(b => (b.match(/REMOTEID="([^"]*)"/) || [])[1]), 0, 50);
   let V = []; try { await tdSleep(500); const ds = [...new Set(S.map(x => x.r.date))].sort(); if (ds.length <= 12) for (const d of ds) V.push(...await tdVouchers(d, d)); else V = await tdVouchersByMonth(ds[0], ds[ds.length - 1]); } catch (e) { S.forEach(x => { x.r.status = 'Not checked'; }); renderDaybook(); return toast('Sent, but Tally could not be read back. Load the day book again to see what was saved.', 'warn'); }
-  const by = new Map(V.map(v => [v.rid, v])), miss = []; S.forEach(({ r, rid }) => { const v = by.get(rid), want = (r.ents || []).map(e => e.l.toLowerCase()).sort().join('|'), ok = v && v.date === r.date && v.type === r.type && v.ents.map(e => e.l.toLowerCase()).sort().join('|') === want;
-    if (ok) { r.status = 'Saved in Tally'; r.src = { ...r.src, rid, date: r.date, type: r.type, leds: (r.ents || []).map(e => e.l) }; r.origType = r.type; r.effDate = ''; r.sel = false; } else { r.status = 'Not saved'; miss.push(r.vno || tdD(r.date)); } });
+  const by = new Map(V.map(v => [v.rid, v])), miss = [], gone = []; S.forEach(({ r, rid }) => { const v = by.get(rid), want = (r.ents || []).map(e => e.l.toLowerCase()).sort().join('|'), ok = v && v.date === r.date && v.type === r.type && v.ents.map(e => e.l.toLowerCase()).sort().join('|') === want;
+    if (ok) { const d = (O.dels || []).find(x => x.r === r); if (d) gone.push(d); r.status = 'Saved in Tally'; r.src = { ...r.src, rid, date: r.date, type: r.type, leds: (r.ents || []).map(e => e.l) }; r.origType = r.type; r.effDate = ''; r.sel = false; } else { r.status = 'Not saved'; miss.push(r.vno || tdD(r.date)); } });
+  // the old voucher goes only now, when its new form has been read back from Tally
+  if (gone.length) { try { await tdPushChunks('Day book: old form of the vouchers whose type changed', gone.map(d => d.xml), gone.map(d => d.old), 0, 50); await tdSleep(400); const left = []; for (const d of [...new Set(gone.map(x => x.date))]) { const H = new Set((await tdVouchers(d, d)).map(v => v.rid)); gone.filter(x => x.date === d && H.has(x.old)).forEach(x => left.push(x)); } left.forEach(x => { x.r.status = 'Saved, old one still there'; }); if (left.length) toast(`${left.length} voucher(s) are now in Tally twice: delete the old form (${left.slice(0, 3).map(x => x.r.vno || tdD(x.date)).join(', ')}) in Tally.`, 'bad'); }
+    catch (e) { gone.forEach(d => { d.r.status = 'Saved, check the old one'; }); toast(`The new vouchers are in Tally, but the old ones may still be there too (${e.message}). Look at them in Tally.`, 'bad'); } }
   renderDaybook(); toast(miss.length ? `${S.length - miss.length} of ${S.length} saved. Not saved: ${miss.slice(0, 5).join(', ')}.` : `Checked in Tally: all ${S.length} voucher(s) are saved${moved ? `, ${moved} with a new type` : ''}. A copy as they were before is in your downloads.`, miss.length ? 'bad' : 'ok'); }
 async function ovCashPost() { const sel = dbRows.filter(r => r.sel && /^(sales|purchase)$/i.test(r.type)); if (!sel.length) return toast('Tick Sales or Purchase vouchers to settle in cash.', 'warn'); if (ovNoTally()) return; if (new Set(dbRows.map(r => r.co).filter(Boolean)).size > 1) return toast('Load one company at a time for cash entries.', 'warn');
   const cash = ovLed(ovV('ovCashLed')); if (!cash) return toast('Pick the cash ledger from Tally first.', 'warn'); const G = {}, each = ovV('dbCashMode') !== 'combined';
@@ -26933,7 +26952,9 @@ async function ovCashPost() { const sel = dbRows.filter(r => r.sel && /^(sales|p
   const day = {}; L.forEach(g => { const k = `${g.rc}|${g.party}|${g.date}`; day[k] = tdR2((day[k] || 0) + g.amt); }); const big = Object.entries(day).filter(([k, v]) => k.startsWith('true') && v >= 200000), pay = Object.entries(day).filter(([k, v]) => k.startsWith('false') && v > 10000);
   if (big.length) return toast(`${big[0][0].split('|')[1]}: ₹${fmt(big[0][1])} in cash from one person in a day. Cash of ₹2,00,000 or more is not allowed (s.186 of the Income-tax Act, 2025; s.269ST of 1961). Nothing was posted.`, 'bad');
   if (pay.length && !confirm(`${pay.length} cash payment(s) above ₹10,000 to one person in a day.\n\nThe expense is not allowed as a deduction (s.36(4) of the Income-tax Act, 2025; s.40A(3) of 1961).\n\nPost them as cash?`)) return;
-  const ids = [], B = L.map(g => { const rid = `TD-CASH-${odHash(`${g.rc}|${g.party}|${g.refs.slice().sort().join(',')}|${g.amt}`)}`; ids.push(rid); return ixVoucher(rid, g.rc ? 'Receipt' : 'Payment', g.date, `Being cash ${g.rc ? 'received' : 'paid'} against ${g.refs.join(', ')}`, g.rc ? [{ l: cash, a: g.amt }, { l: ovLed(g.party), a: -g.amt }] : [{ l: ovLed(g.party), a: g.amt }, { l: cash, a: -g.amt }]); });
+  const olds = [], ids = [], B = L.map(g => { const old = `TD-CASH-${odHash(`${g.rc}|${g.party}|${g.refs.slice().sort().join(',')}|${g.amt}`)}`, rid = `TD-CASH-${odHash(`${state.company || TDK.company || ''}|${g.date}|${g.rc}|${g.party}|${g.refs.slice().sort().join(',')}|${g.amt}`)}`; olds.push(old); ids.push(rid); return ixVoucher(rid, g.rc ? 'Receipt' : 'Payment', g.date, `Being cash ${g.rc ? 'received' : 'paid'} against ${g.refs.join(', ')}`, g.rc ? [{ l: cash, a: g.amt }, { l: ovLed(g.party), a: -g.amt }] : [{ l: ovLed(g.party), a: g.amt }, { l: cash, a: -g.amt }]); });
+  try { const ds = [...new Set(L.map(g => g.date))].sort(), V = ds.length <= 31 ? [] : await tdVouchersByMonth(ds[0], ds[ds.length - 1]); if (ds.length <= 31) for (const d of ds) V.push(...await tdVouchers(d, d)); const have = new Map(V.map(v => [v.rid, v.date])); let was = 0;
+    for (let q = L.length - 1; q >= 0; q--) if (have.has(ids[q]) || have.get(olds[q]) === L[q].date) { B.splice(q, 1); ids.splice(q, 1); L.splice(q, 1); was++; } if (!B.length) return toast('These cash entries are already in Tally.', 'ok'); if (was) toast(`${was} already in Tally: left out.`, 'info'); } catch (e) { return toast('Tally could not be read to see what is already posted, so nothing was posted. Try again.', 'bad'); }
   await tdPushChunks('Cash entries', B, ids, tdR2(L.reduce((s, g) => s + g.amt, 0)), 50); }
 function ovDbAct() { const v = ovV('ovDbAct'); document.querySelectorAll('#tab-daybook [data-act]').forEach(d => { d.classList.toggle('ov-shut', d.dataset.act !== v); }); if (v === 'cash') { const c = ix$('ovCashLed'); if (c && !c.value) c.value = ovCash().find(n => ovLed(n)) || ''; } }
 if (typeof dbLoadFromTally === 'function') { const _l = dbLoadFromTally; dbLoadFromTally = async function () { const r = await _l.apply(this, arguments); if (dbRows.length) { const f = tdIsoDate(ovV('dbFrom')); if (state.live && f.slice(5) !== '04-01') { ix$('dbNegCashVal').textContent = 'Not checked'; ix$('dbNegCashVal').style.color = ''; ix$('dbNegCashSub').textContent = 'Load from 1 April: cash on a later start date is not known'; } else { window.ovMute = []; try { runNegCashAudit(); } finally { window.ovMute = null; } } } return r; }; }

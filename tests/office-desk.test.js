@@ -441,6 +441,32 @@ test('A blocked bill (s.17(5)) is posted with its GST in the cost', () => {
   const o = { parts: [{ r: 18, tx: 1000, ig: 0, cg: 90, sg: 90, ce: 0 }], tot: 1180, itc: { k: 'blk' } }; assert.equal(JSON.stringify(box.p2Plan(o).lines.map(l => [l.n, l.a])), '[["Purchase 18%",1180]]'); o.itc = null; assert.equal(box.p2Plan(o).lines.length, 3);
 });
 test('Move to next month changes the date in place and never sends a delete', () => { const src = grab('nfMove'); assert.equal(/ACTION="Delete"/i.test(src), false); assert.match(src, /setAttribute\('ACTION', 'Alter'\)/); assert.match(src, /not proved/); });
+test('Loan schedule: a balance of principal is not the principal paid, and opening less closing proves it', () => {
+  const box = sandbox(['tdR2', 'LD_DATE_STRICT', 'LD_DATE', 'ldNum', 'ldIso', 'ldSchedule'], {}); box.ldReceipts = () => []; Object.assign(box, { tdIsoDate: d => d.replace(/(\d\d)\/(\d\d)\/(\d{4})/, '$3-$2-$1') });
+  const R = [[100000, 9000, 1000, 8000], [92000, 9000, 920, 8080], [83920, 9000, 839, 8161], [75759, 9000, 758, 8242]];
+  const L = ['Due Date  Opening Principal  EMI  Interest  Principal  Closing Principal', ...R.map(([o, e, i, p], k) => `05/0${k + 4}/2025  ${o}.00  ${e}.00  ${i}.00  ${p}.00  ${o - p}.00`)], S = box.ldSchedule(L);
+  assert.equal(S.length, 4); assert.equal(S[0].int, 1000); assert.equal(S[0].prin, 8000); assert.equal(!!S.unsure, false);
+  const T = box.ldSchedule(['Due Date  EMI  Principal Outstanding  Interest', ...R.map(([o, e, i, p], k) => `05/0${k + 4}/2025  ${e}.00  ${i}.00  ${p}.00`)]); assert.equal(!!T.unsure, true, 'not proved: not posted');
+});
+test('Pasted amounts cut by their own comma are refused', () => {
+  const box = sandbox(['ixCut'], {}), c = l => l.split(',');
+  assert.equal(box.ixCut('01-07-2025,Payment,Rent,Cash,12,500', c('01-07-2025,Payment,Rent,Cash,12,500'), 4), true); assert.equal(box.ixCut('01-07-2025,Payment,Rent,Cash,12500,July rent', c('01-07-2025,Payment,Rent,Cash,12500,July rent'), 4), false);
+  const src = grab('buildBulkVouchers'); assert.match(src, /is not a GST rate/); assert.match(src, /has no amount/);
+});
+test('A purchase entered by Journal with TDS payable is read; a set-off is not', () => {
+  const box = gstBox(['tdR2', 'gstVal', 'gstHead', 'rcmName', 'rcmNot', 'tdGstJournal']); GRP['tds payable'] = 'duties & taxes'; GRP['audit fees'] = 'indirect expenses'; const v = { querySelector: t => ({ textContent: t === 'PARTYLEDGERNAME' ? 'Alpha Integrated Traders' : '' }) }, g = { 'Alpha Integrated Traders': '29ABCDE1234F1Z5' };
+  const j = box.tdGstJournal(v, [{ l: 'Audit Fees', a: -10000 }, { l: 'CGST @ 9%', a: -900 }, { l: 'SGST @ 9%', a: -900 }, { l: 'TDS Payable', a: 1000 }, { l: 'Alpha Integrated Traders', a: 10800 }], g); assert.equal(j.cg, 900); assert.equal(j.sg, 900); assert.equal(j.ig, 0); assert.equal(j.tx, 10000);
+  assert.equal(box.tdGstJournal(v, [{ l: 'CGST @ 9%', a: -900 }, { l: 'IGST @ 18%', a: 900 }], g), null);
+});
+test('A GST challan needs more than the same amount', () => {
+  const box = sandbox(['gycEvid'], {}); box.gstVal = () => false; const no = () => false, r = { ref: '25072900012345' };
+  assert.equal(!!box.gycEvid({ narr: 'NEFT shop rent July', ents: [{ l: 'Shop Rent', a: -2000 }] }, r, no), false); assert.equal(!!box.gycEvid({ narr: 'CBIC GST', ents: [{ l: 'Shop Rent', a: -2000 }] }, r, no), true); assert.equal(!!box.gycEvid({ narr: 'UTR 25072900012345', ents: [{ l: 'X', a: -1 }] }, r, no), true);
+  const src = grab('gycWork'); assert.match(src, /gycFileChecks\(sc\)\.filter\(c => c\.block\)/);
+});
+test('Day book: the old form of a voucher goes only after the new one is read back', () => {
+  const src = grab('ovDbSave'); assert.ok(src.indexOf('gone.push(d)') > src.indexOf('tdVouchersByMonth')); assert.ok(src.indexOf('gone.map(d => d.xml)') > src.indexOf('gone.push(d)')); assert.equal(/out\.push\(ibDel/.test(grab('dbExportAlteredXml')), false);
+});
+
 test('No code is hidden behind a // comment on the same line', () => {
   const bad = HTML.split('\n').filter(l => l.length < 4000 && /[;{})\w] \/\/ [^"'`]*[a-z)] if \([^)]*\) \{ .*;/.test(l) && !/^\s*\/\//.test(l)); assert.deepEqual(bad.map(l => l.trim().slice(0, 120)), []);
 });

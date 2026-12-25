@@ -22,6 +22,16 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 - An input ledger is not learned from RCM vouchers.
 - Bank: a payment and its return on one day are told apart. A cheque entered before the period that clears now is not offered for posting again.
 
+### More entries that could go wrong in Tally
+- GST year close: a challan is matched to a bank payment only when a GST ledger, a GST narration or the CPIN says so; the same amount alone is shown as "possibly". What is missing in the files stops the posting. Only the open company's GSTIN counts. A correction posted earlier is not proposed again, and if Tally cannot be read nothing is posted.
+- Loan schedule: "Opening Principal" or "Principal Outstanding" is not the principal paid. Opening less closing balance proves the column; if it is not proved, nothing is posted.
+- Pasted lists: an amount cut by its own comma (12,500 read as 12) is refused with its line number. Only real GST rates are taken.
+- Bill-wise: money is set only against bills that existed on its date and that Tally has by that name; the rest stays On Account. An advance brought forward is used first.
+- Cash entries: the entry ID has the date and the company, and Tally is read first, so nothing is posted twice or over last year's entry.
+- Day book: when the type of a voucher changes, the old form is deleted only after the new one is read back from Tally.
+- 2A / 2B against Tally: a purchase entered by Journal with TDS payable, or with ledgers not named "Input", is found.
+- MCP helper: a draft carries its company, shows it on the approval page and is posted only when that company is open. "Committed" means the count agrees. A slip in config.json keeps it read only. Suspense clearing needs the voucher's ID and reads it again.
+
 ## 2026-12-24
 
 ### Desk 1.5.5: each action once on a screen
