@@ -216,7 +216,9 @@ func winProc(h, m, w, l uintptr) uintptr {
 	case 0x0024: // WM_GETMINMAXINFO
 		d := int32(dpiOf(h))
 		p := (*[10]int32)(at(l))
-		p[6], p[7] = 900*d/96, 560*d/96
+		var a rect
+		workArea.Call(0x30, 0, uintptr(unsafe.Pointer(&a)), 0)
+		p[6], p[7] = min(1280*d/96, a.R-a.L), min(620*d/96, a.B-a.T)
 		return 0
 	case 0x02E0: // WM_DPICHANGED
 		r := (*rect)(at(l))
@@ -319,7 +321,7 @@ func runWindow(u string) {
 	regClass.Call(uintptr(unsafe.Pointer(&c)))
 	var a rect
 	workArea.Call(0x30, 0, uintptr(unsafe.Pointer(&a)), 0)
-	w, t := max((a.R-a.L)*9/10, min(900, a.R-a.L)), (a.B-a.T)*9/10
+	w, t := max((a.R-a.L)*9/10, min(1280, a.R-a.L)), (a.B-a.T)*9/10
 	h, _, _ := createWin.Call(0, utf(winClass), utf("Desk"), 0x00CF0000, uintptr(a.L+(a.R-a.L-w)/2), uintptr(a.T+(a.B-a.T-t)/2), uintptr(w), uintptr(t), 0, 0, 0, 0)
 	if h == 0 {
 		os.Exit(3)

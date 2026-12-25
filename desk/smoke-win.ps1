@@ -18,6 +18,7 @@ function Shot($n) { $s = [Windows.Forms.SystemInformation]::VirtualScreen; $m = 
 function Button($name) { $h = Win; $c = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $name; for ($i = 0; $i -lt 40; $i++) { $e = [Windows.Automation.AutomationElement]::FromHandle($h).FindFirst('Descendants', $c); if ($e) { return $e }; Start-Sleep -Milliseconds 500 }; throw "FAILED: no button $name" }
 function Click($e) { $r = $e.Current.BoundingRectangle; [void][D]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)); Start-Sleep -Milliseconds 200; [D]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [D]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 900 }
 function Quit { try { [void](Invoke-RestMethod -Method Post "$b/api/quit" -Headers @{ Origin = $b } -TimeoutSec 5) } catch {}; Start-Sleep 1; Get-Process Desk, chrome, msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 1 }
+try { Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop; Start-Sleep 2 } catch { Write-Host "     the screen stays as it is: $_" }; Write-Host "     screen $([Windows.Forms.SystemInformation]::VirtualScreen)"
 Quit; Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
 # before: Desk in the browser
 $env:DESK_BROWSER = '1'; $p = Start-Process "$PSScriptRoot\Desk.exe" -ArgumentList '--background' -PassThru; Ok 'Desk in the browser, as before' (Up); $env:DESK_BROWSER = ''
