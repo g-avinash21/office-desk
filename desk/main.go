@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"runtime/debug"
 	"strconv"
 	"strings"
@@ -103,7 +104,14 @@ func main() {
 	oldStart()
 	l := listen()
 	if l == nil {
-		if !background {
+		if !background { // the Desk that runs already opens its window: it holds the hand-over of the saved data
+			letFront()
+			if r, err := short.Post(own()+"/desk/open", "", nil); err == nil {
+				r.Body.Close()
+				if r.StatusCode == 200 {
+					return
+				}
+			}
 			openWindow(own() + "/")
 		}
 		return
@@ -128,7 +136,10 @@ func main() {
 	used()
 	go watchIdle()
 	go keepSharp()
-	if !background {
+	if again := filepath.Join(dataDir(), "window.again"); !background {
+		openWindow(own() + "/")
+	} else if _, err := os.Stat(again); err == nil { // the window was open when Desk was updated
+		os.Remove(again)
 		openWindow(own() + "/")
 	}
 	go func() { // at every start: the old .bat launchers and their start entries go to the Recycle Bin, so that none comes back

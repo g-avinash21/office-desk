@@ -369,7 +369,14 @@ func updateSelf() error {
 	if !matches(b, start, string(sum)) {
 		return errors.New("the new Desk did not come through whole. The present one stays; try again")
 	}
-	return put(b)
+	again := filepath.Join(dataDir(), "window.again")
+	if windowOpen() {
+		os.WriteFile(again, nil, 0o644)
+	}
+	if err = put(b); err != nil {
+		os.Remove(again)
+	}
+	return err
 }
 
 func matches(b []byte, start, sum string) bool {

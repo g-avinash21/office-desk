@@ -11,6 +11,8 @@ func askRetry(m string) bool      { log.Println(m); return false }
 func openWindow(u string)         { log.Println("open", u) }
 func startWindow(u string)        { log.Println("window", u) }
 func runWindow(u string)          {}
+func letFront()                   {}
+func windowOpen() bool            { return false }
 func canWindow() bool             { return os.Getenv("DESK_WIN") != "" }
 func carried() string             { return dataDir() + "/window.moved" }
 func winData() string             { return dataDir() + "/window" }

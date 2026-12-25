@@ -89,7 +89,11 @@ func canWindow() bool {
 		return false
 	}
 	v, err := webviewloader.GetAvailableCoreWebView2BrowserVersionString("")
-	return err == nil && v != ""
+	if err != nil || v == "" {
+		trace("no WebView2 on this PC:", err)
+		return false
+	}
+	return true
 }
 
 func openWindow(u string) {
@@ -146,12 +150,19 @@ func startWindow(u string) {
 	}
 	t := time.Now()
 	go func() {
-		if c.Wait() != nil && time.Since(t) < 40*time.Second { // it could not show itself
+		if err := c.Wait(); err != nil && time.Since(t) < 40*time.Second { // it could not show itself
+			trace("the window ended at once:", err)
 			winNoGood.Store(true)
 			openBrowser(u)
 		}
 	}()
 }
+
+// letFront: the Desk that runs already may put its window in front
+func letFront() { allowFront.Call(^uintptr(0)) }
+
+// windowOpen: Desk's own window is on the screen
+func windowOpen() bool { h, _, _ := findWin.Call(utf(winClass), 0); return h != 0 }
 
 func bringUp(h uintptr) {
 	if r, _, _ := isIconic.Call(h); r != 0 {
@@ -297,6 +308,13 @@ func asked(s string) {
 // runWindow is the whole life of the window process.
 func runWindow(u string) {
 	runtime.LockOSThread()
+	defer func() {
+		if x := recover(); x != nil {
+			trace("the window broke:", x)
+			os.Exit(4)
+		}
+	}()
+	trace("window: start")
 	if !ours(u) {
 		u = own() + "/"
 	}
@@ -322,8 +340,9 @@ func runWindow(u string) {
 	var a rect
 	workArea.Call(0x30, 0, uintptr(unsafe.Pointer(&a)), 0)
 	w, t := max((a.R-a.L)*9/10, min(1280, a.R-a.L)), (a.B-a.T)*9/10
-	h, _, _ := createWin.Call(0, utf(winClass), utf("Desk"), 0x00CF0000, uintptr(a.L+(a.R-a.L-w)/2), uintptr(a.T+(a.B-a.T-t)/2), uintptr(w), uintptr(t), 0, 0, 0, 0)
+	h, _, werr := createWin.Call(0, utf(winClass), utf("Desk"), 0x00CF0000, uintptr(a.L+(a.R-a.L-w)/2), uintptr(a.T+(a.B-a.T-t)/2), uintptr(w), uintptr(t), 0, 0, 0, 0)
 	if h == 0 {
+		trace("Windows made no window:", werr)
 		os.Exit(3)
 	}
 	winHwnd = h
@@ -355,10 +374,7 @@ func runWindow(u string) {
 	p.DataPath = winData()
 	p.AdditionalBrowserArgs = []string{"--disable-features=msSmartScreenProtection,msEdgeSidebarV2"}
 	p.SetErrorCallback(func(err error) { // the library ends the process after this
-		if f, e := os.OpenFile(filepath.Join(dataDir(), "window.log"), os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644); e == nil {
-			fmt.Fprintln(f, time.Now().Format(time.RFC3339), version, err)
-			f.Close()
-		}
+		trace("the window failed:", err)
 		log.Println(err)
 	})
 	p.MessageCallback = func(s string, _ *edge.ICoreWebView2, _ *edge.ICoreWebView2WebMessageReceivedEventArgs) { asked(s) }
@@ -372,6 +388,7 @@ func runWindow(u string) {
 		os.Exit(3)
 	}
 	winPage, winReady = p, true
+	trace("window: open")
 	p.SetPermission(edge.CoreWebView2PermissionKindClipboardRead, edge.CoreWebView2PermissionStateAllow)
 	p.SetBackgroundColour(255, 255, 255, 255)
 	if s, err := p.GetSettings(); err == nil {

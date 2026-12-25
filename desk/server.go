@@ -112,6 +112,7 @@ func handler() http.Handler {
 	mux.HandleFunc("/desk/here", here)
 	mux.HandleFunc("/desk/carry", carry)
 	mux.HandleFunc("/desk/window", inWindow)
+	mux.HandleFunc("/desk/open", openHere)
 	mux.HandleFunc("/desk/files/", deskFiles)
 	mux.HandleFunc("/lib/", lib)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

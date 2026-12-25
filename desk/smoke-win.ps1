@@ -25,8 +25,12 @@ $env:DESK_BROWSER = '1'; $p = Start-Process "$PSScriptRoot\Desk.exe" -ArgumentLi
 $ch = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe').'(default)'
 Start-Process $ch -ArgumentList '--no-first-run', '--no-default-browser-check', "--app=$b/office-desk/"
 Ok 'the browser holds saved data' (Wait 'idb' 60 { Test-Path "$env:LOCALAPPDATA\Google\Chrome\User Data\Default\IndexedDB\http_127.0.0.1_9190.indexeddb.leveldb" }); Start-Sleep 12; Shot 'before'; Quit
-# now: its own window
-$p = Start-Process "$PSScriptRoot\Desk.exe" -PassThru; Ok 'starts' (Up)
+# Desk was updated: it started again in the background, and its page stands in the browser as before
+$p = Start-Process "$PSScriptRoot\Desk.exe" -ArgumentList '--background' -PassThru; Ok 'starts' (Up); Start-Process $ch -ArgumentList '--no-first-run', "--app=$b/"
+Ok 'after an update the page moves into the window by itself' (Wait 'win' 60 { (Win) -ne [IntPtr]::Zero }); Ok 'with the saved data' (Wait 'moved' 60 { (Get-Content "$dir\window.moved" -ErrorAction SilentlyContinue) -eq 'taken' }); Start-Sleep 3
+# Desk runs, the window is closed, nothing was brought yet: the icon on the Desktop
+[void][D]::PostMessage((Win), 0x10, [IntPtr]::Zero, [IntPtr]::Zero); Ok 'closed' (Wait 'gone' 15 { (Win) -eq [IntPtr]::Zero }); Remove-Item "$dir\window.moved"; Start-Sleep 2
+Start-Process "$PSScriptRoot\Desk.exe"
 Ok 'opens its own window' (Wait 'win' 60 { (Win) -ne [IntPtr]::Zero }); Ok 'the saved data came along' (Wait 'moved' 60 { (Get-Content "$dir\window.moved" -ErrorAction SilentlyContinue) -eq 'taken' })
 Start-Sleep 4; Shot 'home'; $h = Win; $r = New-Object D+R; $c = New-Object D+P; [void][D]::GetWindowRect($h, [ref]$r); [void][D]::ClientToScreen($h, [ref]$c)
 Write-Host "     window $($r.L),$($r.T) to $($r.X),$($r.B); page starts at $($c.X),$($c.Y)"; Ok 'no title bar: the page starts at the very top' ($c.Y -eq $r.T)
@@ -42,3 +46,4 @@ Get-Process msedgewebview2, Desk -ErrorAction SilentlyContinue | Group-Object Na
 Shot 'edge'; Click (Button 'Close'); Ok 'Close' (Wait 'gone' 15 { (Win) -eq [IntPtr]::Zero }); Ok 'the link to Tally goes on' ([bool](Invoke-RestMethod "$b/api/ping" -TimeoutSec 5).desk)
 Start-Process "$PSScriptRoot\Desk.exe"; Ok 'opens again, at once' (Wait 'win' 15 { (Win) -ne [IntPtr]::Zero }); Start-Sleep 4; $w = New-Object D+R; [void][D]::GetWindowRect((Win), [ref]$w); Ok 'where it was' ([Math]::Abs($w.L - $q.L) -le 2 -and [Math]::Abs($w.X - $q.X) -le 2)
 Quit
+Get-Content "$dir\window.log" | ForEach-Object { Write-Host "     $_" }
