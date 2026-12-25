@@ -5017,7 +5017,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.24 · Updated on 24-12-2026 23:02 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 07:54 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -10934,8 +10934,14 @@ async function pdXlsxRows(buf) {
     files[name] = new TextDecoder().decode(data);
   }
   if (!files['xl/worksheets/sheet1.xml']) throw new Error('Unsupported or password-protected Excel file: save it as .xlsx without a password, or use the PDF.');
-  const P = new DOMParser(), ss = files['xl/sharedStrings.xml'] ? [...P.parseFromString(files['xl/sharedStrings.xml'], 'text/xml').getElementsByTagName('si')].map(x => x.textContent) : [];
-  const ws = P.parseFromString(files['xl/worksheets/sheet1.xml'], 'text/xml'), out = [];
+  const P = new DOMParser(), ss = [], out = [];
+  // a big sheet is read in parts of 1,500 rows with a breath between them, so that the screen never stands still; an unusual file is read in one go as before
+  const parts = async (x, tag, box, each) => { const whole = () => each(P.parseFromString(x, 'text/xml')), a = x.search(new RegExp(`<${tag}[\\s>/]`)), z = x.lastIndexOf(`</${box}>`), root = (x.match(/<(?:worksheet|sst)\b[^>]*>/) || [])[0];
+    if (x.length < 6e5 || a < 0 || z < a || !root || /<!\[CDATA\[|<!--/.test(x)) return whole();
+    const end = root.slice(1).match(/^\w+/)[0], re = new RegExp(`<${tag}[\\s>/]`, 'g'); let from = a, n = 0, m, t = performance.now(); re.lastIndex = a + 1;
+    const cut = async to => { const D = P.parseFromString(`${root}${x.slice(from, to)}</${end}>`, 'text/xml'); if (D.getElementsByTagName('parsererror').length) throw new Error('The Excel file is damaged: open it in Excel, save it again and load that copy.'); each(D); from = to; if (performance.now() - t > 40) { await new Promise(r => setTimeout(r, 0)); t = performance.now(); } };
+    while ((m = re.exec(x))) if (++n % 1500 === 0) await cut(m.index); await cut(z); };
+  if (files['xl/sharedStrings.xml']) { await parts(files['xl/sharedStrings.xml'], 'si', 'sst', D => { for (const e of D.getElementsByTagName('si')) ss.push(e.textContent); }); files['xl/sharedStrings.xml'] = ''; }
   // only cells formatted as dates become dates (an amount like 39,318.38 is a number, not 24-08-2007)
   let isDateStyle = () => true;
   if (files['xl/styles.xml']) { const st = P.parseFromString(files['xl/styles.xml'], 'text/xml'), fmt = {};
@@ -10943,13 +10949,13 @@ async function pdXlsxRows(buf) {
     const xfs = [...(st.getElementsByTagName('cellXfs')[0]?.getElementsByTagName('xf') || [])].map(x => { const id = +x.getAttribute('numFmtId') || 0, code = (fmt[id] || '').replace(/\[[^\]]*\]|"[^"]*"|\\./g, '');
       return (id >= 14 && id <= 22) || (id >= 45 && id <= 47) || (id >= 27 && id <= 36) || (id >= 50 && id <= 58) || (!!fmt[id] && /[dy]/i.test(code) && !/[0#]/.test(code)); });
     isDateStyle = s => !!xfs[+s]; }
-  [...ws.getElementsByTagName('row')].forEach(r => { const row = [];
+  await parts(files['xl/worksheets/sheet1.xml'], 'row', 'sheetData', ws => { for (const r of ws.getElementsByTagName('row')) { const row = [];
     [...r.getElementsByTagName('c')].forEach(c => { const ref = c.getAttribute('r') || '', col = ref.replace(/\d+/g, '').split('').reduce((s, ch) => s * 26 + ch.charCodeAt(0) - 64, 0) - 1;
       const v = c.getElementsByTagName('v')[0]?.textContent ?? c.textContent, t = c.getAttribute('t');
       let val = t === 's' ? ss[+v] : v;
       if ((!t || t === 'n') && c.getAttribute('s') && isDateStyle(c.getAttribute('s')) && /^\d{5}(\.\d+)?$/.test(val) && +val > 30000 && +val < 60000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+val) * 86400000); val = d.toISOString().slice(0, 10); }
       row[col] = val; });
-    out.push(row.map(x => x ?? '')); });
+    out.push(row.map(x => x ?? '')); } });
   return out;
 }
 function pdTableRows(text) { // HTML-table .xls (many Indian banks) or CSV/TSV
@@ -11278,18 +11284,20 @@ function brsRun() {
   });
   copies(false);
   // D: one bank line = several Tally entries (or the reverse), same direction, ±3 days, up to 4 pieces
-  const subset = (pool, target) => {
-    const P = pool.slice(0, 14), tp = brsPaise(target);
-    for (let n = 2; n <= Math.min(4, P.length); n++) {
-      const idx = []; const go = (s, sum) => { if (idx.length === n) return sum === tp ? idx.map(i => P[i]) : null; for (let i = s; i < P.length; i++) { idx.push(i); const r = go(i + 1, sum + brsPaise(P[i].amt)); if (r) return r; idx.pop(); } return null; };
-      const r = go(0, 0); if (r) return r;
-    }
+  const subset = (pool, target) => { // pieces are of one direction, so a sum already past the target is left at once
+    const P = pool.slice(0, 14), A = P.map(x => Math.abs(brsPaise(x.amt))), t = Math.abs(brsPaise(target)), n = P.length;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (A[i] + A[j] === t) return [P[i], P[j]];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const q = A[i] + A[j]; if (q > t) continue; for (let k = j + 1; k < n; k++) if (q + A[k] === t) return [P[i], P[j], P[k]]; }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const q = A[i] + A[j]; if (q > t) continue; for (let k = j + 1; k < n; k++) { const u = q + A[k]; if (u > t) continue; for (let l = k + 1; l < n; l++) if (u + A[l] === t) return [P[i], P[j], P[k], P[l]]; } }
     return null;
   };
   // only the entries of the days around are looked at, in the same order as in the full list
-  const byDay = (L, key) => { const m = new Map(); L.forEach((x, i) => { const d = brsDayNo(x.date); (m.get(d) || m.set(d, []).get(d)).push([i, x]); }); return (d, w) => { const a = [], c = brsDayNo(d); for (let k = c - w; k <= c + w; k++) { const g = m.get(k); if (g) for (const e of g) if (!e[1].used) a.push(e); } return a.sort((x, y) => x[0] - y[0]).map(e => e[1]); }; }, bNear = byDay(B), tNear = byDay(T);
-  B.filter(b => !b.used).forEach(b => { const pool = tNear(b.date, 3).filter(t => !t.used && Math.sign(t.amt) === Math.sign(b.amt) && Math.abs(brsDays(t.date, b.date)) <= 3); const s = subset(pool, b.amt); if (s) { b.used = true; s.forEach(t => t.used = true); M.push({ b, t: s, how: `1 bank line = ${s.length} Tally entries` }); } });
-  T.filter(t => !t.used).forEach(t => { const pool = bNear(t.date, 3).filter(b => !b.used && Math.sign(t.amt) === Math.sign(b.amt) && Math.abs(brsDays(t.date, b.date)) <= 3); const s = subset(pool, t.amt); if (s) { t.used = true; s.forEach(b => b.used = true); M.push({ b: s[0], bs: s, t: [t], how: `1 Tally entry = ${s.length} bank lines` }); } });
+  const byDay = L => { const m = new Map(); let mono = true, last = -Infinity; L.forEach((x, i) => { const d = brsDayNo(x.date); if (!(d >= last)) mono = false; last = d; (m.get(d) || m.set(d, []).get(d)).push([i, x]); });
+    return (d, w, sg, max) => { const a = [], c = brsDayNo(d), stop = mono && max ? max : Infinity; out: for (let k = c - w; k <= c + w; k++) { const g = m.get(k); if (g) for (const e of g) if (!e[1].used && (!sg || Math.sign(e[1].amt) === sg)) { a.push(e); if (a.length >= stop) break out; } } if (!mono) a.sort((x, y) => x[0] - y[0]); return a.map(e => e[1]); }; }, bNear = byDay(B), tNear = byDay(T);
+  const bAmt = new Map(); B.forEach(b => { const k = brsPaise(b.amt); (bAmt.get(k) || bAmt.set(k, []).get(k)).push(b); }); // the opposite amount is looked up, not searched for
+  const opp = (M, x, w) => (M.get(-brsPaise(x.amt)) || M.get(0 - brsPaise(x.amt)) || []).filter(y => !y.used && Math.abs(brsDays(y.date, x.date)) <= w);
+  B.filter(b => !b.used).forEach(b => { const pool = tNear(b.date, 3, Math.sign(b.amt), 14); const s = subset(pool, b.amt); if (s) { b.used = true; s.forEach(t => t.used = true); M.push({ b, t: s, how: `1 bank line = ${s.length} Tally entries` }); } });
+  T.filter(t => !t.used).forEach(t => { const pool = bNear(t.date, 3, Math.sign(t.amt), 14); const s = subset(pool, t.amt); if (s) { t.used = true; s.forEach(b => b.used = true); M.push({ b: s[0], bs: s, t: [t], how: `1 Tally entry = ${s.length} bank lines` }); } });
   // ---- classify what is left ----
   const add = (kind, b, t, effect, note, act) => items.push({ kind, b, t, effect: tdR2(effect), note, act, sel: act === 'push' }); // duplicates are never pre-ticked for deletion (21 Dec 2026): a person confirms each one
   dupes.forEach(([t, m]) => { add('Duplicate in Tally', null, t, t.amt, `Posted again: same date, amount and narration as ${m.type} ${m.vno || ''}, which stays`, 'delete'); items[items.length - 1].keep = m; });
@@ -11298,16 +11306,16 @@ function brsRun() {
   // same amount in and out is a reversal only when the bank says so or both lines carry one reference; two parties can have one amount (22 Dec 2026)
   const revW = /\b(REV|RVSL|REVERS\w*|RETURN\w*|RTN|RET|REFUND\w*|FAIL\w*|DECLIN\w*|BOUNCE\w*|DISHON\w*|REJECT\w*|RJCT|UNPAID|INSUFF\w*|CANCEL\w*)\b/i, refsOf = x => (`${x.ref || ''} ${x.narr || ''}`.match(/\d{6,}/g) || []).filter(z => !/^0+$/.test(z));
   const isRev = (a, b) => revW.test(`${a.narr || ''} ${b.narr || ''}`) || refsOf(a).some(z => refsOf(b).includes(z));
-  lb().forEach(b => { if (b.used) return; const o = bNear(b.date, 10).find(x => x !== b && !x.used && brsPaise(x.amt) === -brsPaise(b.amt) && Math.abs(brsDays(x.date, b.date)) <= 10 && isRev(b, x)); if (o) { b.used = o.used = true; add('Bank reversal pair', b, null, 0, `${tdD(b.date)} ₹${fmt(Math.abs(b.amt))} and its reversal on ${tdD(o.date)}: nets to nil, no entry needed`, ''); } });
-  lt().forEach(t => { if (t.used) return; const o = tNear(t.date, 10).find(x => x !== t && !x.used && brsPaise(x.amt) === -brsPaise(t.amt) && Math.abs(brsDays(x.date, t.date)) <= 10 && ((t.other && String(x.other || '').toLowerCase() === String(t.other).toLowerCase()) || isRev(t, x))); if (o) { t.used = o.used = true; add('Entry + reversal in Tally', null, t, 0, `${t.type} ${t.vno} and ${o.type} ${o.vno} cancel each other: bank shows neither`, ''); } });
+  lb().forEach(b => { if (b.used) return; const o = opp(bAmt, b, 10).find(x => x !== b && isRev(b, x)); if (o) { b.used = o.used = true; add('Bank reversal pair', b, null, 0, `${tdD(b.date)} ₹${fmt(Math.abs(b.amt))} and its reversal on ${tdD(o.date)}: nets to nil, no entry needed`, ''); } });
+  lt().forEach(t => { if (t.used) return; const o = opp(byAmt, t, 10).find(x => x !== t && ((t.other && String(x.other || '').toLowerCase() === String(t.other).toLowerCase()) || isRev(t, x))); if (o) { t.used = o.used = true; add('Entry + reversal in Tally', null, t, 0, `${t.type} ${t.vno} and ${o.type} ${o.vno} cancel each other: bank shows neither`, ''); } });
   // posted on the wrong side: Tally receipt where the bank shows a payment of the same amount (or vice versa)
-  lt().forEach(t => { const b = bNear(t.date, W).find(b => brsPaise(b.amt) === -brsPaise(t.amt) && Math.abs(brsDays(t.date, b.date)) <= W); if (b) { b.used = t.used = true; add('Wrong side in Tally', b, t, t.amt - b.amt, `${t.type} ${t.vno || ''} entered as ${t.amt > 0 ? 'receipt' : 'payment'}; bank shows ${b.amt > 0 ? 'credit' : 'debit'}: difference is twice the amount`, 'review'); } });
+  lt().forEach(t => { const b = opp(bAmt, t, W)[0]; if (b) { b.used = t.used = true; add('Wrong side in Tally', b, t, t.amt - b.amt, `${t.type} ${t.vno || ''} entered as ${t.amt > 0 ? 'receipt' : 'payment'}; bank shows ${b.amt > 0 ? 'credit' : 'debit'}: difference is twice the amount`, 'review'); } });
   // duplicate: a second Tally entry identical to one that is already matched (incl. inter-bank contra posted from both statements)
   const matchedT = M.flatMap(m => m.t), mAmt = new Map(); matchedT.forEach(m => { const k = brsPaise(m.amt); (mAmt.get(k) || mAmt.set(k, []).get(k)).push(m); });
   lt().forEach(t => { const d = (mAmt.get(brsPaise(t.amt)) || []).find(m => brsPaise(m.amt) === brsPaise(t.amt) && Math.abs(brsDays(m.date, t.date)) <= 3 && (m.contra && t.contra || (String(m.type || '') === String(t.type || '') && String(m.other || '').toLowerCase() === String(t.other || '').toLowerCase() && !/chq|cheque/i.test(`${t.narr || ''} ${t.type || ''}`)))); if (d) { t.used = true; add(t.contra && d.contra ? 'Contra entered twice' : 'Duplicate in Tally', null, t, t.amt, `Same amount as ${d.type} ${d.vno || ''} of ${tdD(d.date)}, which already matches the bank`, 'delete'); } });
   // amount differs: same direction, close dates, small difference (typo / transposed digits / charges)
   lt().forEach(t => {
-    const c = bNear(t.date, 3).filter(b => Math.sign(b.amt) === Math.sign(t.amt) && Math.abs(brsDays(t.date, b.date)) <= 3 && Math.abs(b.amt - t.amt) <= Math.max(1000, Math.abs(b.amt) * 0.1)).sort((x, y) => Math.abs(x.amt - t.amt) - Math.abs(y.amt - t.amt))[0];
+    const c = bNear(t.date, 3, Math.sign(t.amt)).filter(b => Math.abs(b.amt - t.amt) <= Math.max(1000, Math.abs(b.amt) * 0.1)).sort((x, y) => Math.abs(x.amt - t.amt) - Math.abs(y.amt - t.amt))[0];
     if (c) { c.used = t.used = true; const d = tdR2(t.amt - c.amt), tr = brsPaise(d) % 900 === 0 ? ' (digits swapped?)' : ''; add('Amount differs', c, t, d, `Tally ₹${fmt(Math.abs(t.amt))} vs bank ₹${fmt(Math.abs(c.amt))}: difference ₹${fmt(Math.abs(d))}${tr}`, 'review'); }
   });
   const near = d => brsDays(to, d) <= 15;
