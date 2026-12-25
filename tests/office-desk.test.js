@@ -704,3 +704,12 @@ test('RCM difference: the one ledger that explains it is named; two possible ans
   assert.deepEqual(n(pick({ A: 20000, B: 14000, C: 7000 }, 34000, 6120)), ['A', 'B']);
   assert.deepEqual(n(pick({ A: 14000, B: 14000 }, 14000, 2520)), []); assert.deepEqual(n(pick({ Freight: 14000 }, 14000, 2520)), []);
 });
+
+test('RCM: a 3B made before the month was over is recognised, with the entries left out', () => {
+  const box = sandbox(['tdR2', 'gaRcmCut', 'ga3bDue'], { gaRcmRt: n => /freight/i.test(n) ? 5 : 18 }), e = (d, no, n, v) => ({ d: '202509' + d, vt: 'Payment', no, n, v });
+  const V = [e('03', '1', 'A', 28100), e('05', '2', 'B', 37000), e('06', '3', 'X', 46000), e('10', '4', 'C', 17200), e('15', '5', 'A', 38200), e('30', '6', 'B', 32800.3), e('30', '7', 'C', -1300)], f = 28100 + 37000 + 46000 + 17200;
+  const a = box.gaRcmCut(V, f, f * .18); assert.equal(a.d, '10-09-2025'); assert.equal(a.lateV, 69700.3); assert.equal(a.late.length, 3); assert.ok(a.sure);
+  const b = box.gaRcmCut(V, f - 46000, (f - 46000) * .18); assert.deepEqual([...b.out], ['X']); assert.equal(b.offV, 46000);
+  assert.equal(box.gaRcmCut(V, f, f * .05), null); assert.equal(box.gaRcmCut(V, 12345, 2222.1), null);
+  assert.equal(box.ga3bDue(2025, 5), '2025-10-25'); assert.equal(box.ga3bDue(2025, 8), '2026-01-20'); assert.equal(box.ga3bDue(2026, 0), '2026-05-20');
+});

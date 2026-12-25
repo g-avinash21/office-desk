@@ -4,6 +4,10 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-25
 
+### GST Abstract: a 3B made too early is found
+- When the RCM in a 3B is exactly the entries up to an earlier date of the month, section 5 says so, and the new section 4D of the Excel lists every voucher left out with its date, number, ledger, value and tax. Ledgers that the 3B leaves out altogether are named apart. Nothing is said when more than one reading fits.
+- Interest on September 2025 runs from 25-10-2025, the extended due date (Notification 17/2025-Central Tax, dated 18-10-2025).
+
 ### GST Abstract: the RCM difference names its ledger
 - When one RCM ledger, or one pair of ledgers, is exactly the month's difference in value and in tax, section 5 names it. When more than one answer fits, none is named.
 
