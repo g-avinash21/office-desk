@@ -3,7 +3,8 @@
   const W = window.chrome && window.chrome.webview, tell = s => { try { W.postMessage(s); } catch (e) {} };
   const BAR = { '': 'header.bar', 'office-desk': 'header.topbar', 'itc-desk': 'aside.side', 'gstr-9-desk': '.topbar,aside.side', 'fin-desk': '.hd' }[me], ROOM = { '': 'header.bar', 'office-desk': 'header.topbar', 'itc-desk': 'aside.side', 'gstr-9-desk': '.topbar .ph-row', 'fin-desk': 'header.tb' }[me], TALL = { '': 56, 'office-desk': 52, 'itc-desk': 44, 'gstr-9-desk': 44, 'fin-desk': 52 }[me] || 48;
   // Desk was updated while it stood in a browser window: it goes on in its own window, on the same desk
-  if (!W && window.locationbar && !locationbar.visible && !/^\/(carry|move)/.test(location.pathname)) fetch('/desk/open?desk=' + me, { method: 'POST' }).then(r => { if (r.ok) setTimeout(() => window.close(), 400); }).catch(() => 0);
+  const bare = matchMedia('(display-mode: standalone)').matches || (window.locationbar && !locationbar.visible) || (outerHeight - innerHeight > 0 && outerHeight - innerHeight < 60); // a browser window without its bars
+  if (!W && bare && !/^\/(carry|move)/.test(location.pathname)) fetch('/desk/open?desk=' + me, { method: 'POST' }).then(r => { if (r.ok) setTimeout(() => window.close(), 400); }).catch(() => 0);
   const N = ':not(#_)'.repeat(14), css = document.createElement('style');
   css.textContent = (W ? `@media screen{html${N} body ${ROOM}{padding-right:150px!important}html${N} body :is(${BAR}){-webkit-user-select:none!important;user-select:none!important}html${N} body :is(${BAR}) :is(input,textarea){-webkit-user-select:text!important;user-select:text!important}${me ? '' : `header.bar{position:sticky;top:0;z-index:5}`}}` : '')
     + (me === 'office-desk' ? `html${N} body .od-keys{padding-left:92px!important}` : '')
