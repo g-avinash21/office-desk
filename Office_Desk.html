@@ -5017,7 +5017,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 12:03 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 12:30 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -7046,10 +7046,13 @@ function flattenGstPortalPayload(parsed, fallbackSource) {
 // The ledger's group in Tally decides, never a word in its name: "IGST SERVICES @ 18%" under Sales Accounts is a sale and
 // "... Integrated Solutions" under Sundry Creditors is a supplier. Words count only for a ledger outside these groups.
 const GST_VAL_GRP = /^(sales accounts|purchase accounts|direct expenses|expenses \(direct\)|indirect expenses|expenses \(indirect\)|direct incomes|income \(direct\)|indirect incomes|income \(indirect\)|fixed assets|investments|capital account|stock-in-hand|sundry debtors|sundry creditors|bank accounts|bank od a\/c|bank occ a\/c|cash-in-hand|secured loans|unsecured loans)$/;
-function gstVal(n) { try { return tdUnder(n, GST_VAL_GRP); } catch (e) { return false; } }
+// a ledger called only "IGST @ 28%" or "Output CGST" is the tax itself: kept by mistake under a party, loan or bank group it still counts as tax, and is named in the checks
+const gstPure = n => { const t = odFix(n); return /\b([ics]gst|utgst)\b/i.test(t) && !t.replace(/\b(input|output|o\/p|i\/p|itc|[ics]gst|utgst|tax|payable|receivable|on|a\/c|account|ledger|credit)\b/gi, '').replace(/[\d.%@\s()\-:\/&+_]/g, ''); };
+const GST_PARTY_GRP = /^(sundry debtors|sundry creditors|bank accounts|bank od a\/c|bank occ a\/c|cash-in-hand|secured loans|unsecured loans|capital account|investments|stock-in-hand)$/;
+function gstVal(n) { try { return tdUnder(n, GST_VAL_GRP) && !(gstPure(n) && tdUnder(n, GST_PARTY_GRP)); } catch (e) { return false; } }
 // Tax head (i, c, s, z) of a ledger: the group in Tally first, then Tally's own duty head, the name last. Under Duties & Taxes the name is
 // read freely ("CGST on Purchase 9%"); in a group like Current Assets only the words IGST, CGST, SGST count, never "Central" or "Integrated".
-function gstHead(n0) { if (gstVal(n0)) return ''; const n = odFix(n0); if (/rcm|reverse/i.test(n) || /\b(tds|tcs)\b/i.test(n)) return '';
+function gstHead(n0) { if (gstVal(n0)) return ''; const n = odFix(n0); if (/rcm|reverse/i.test(n) || /\b(tds|tcs)\b/i.test(n) || rcmGrp(n0)) return '';
   let dt = false, known = false; try { dt = tdUnder(n0, /^duties & taxes$/); known = tdUnder(n0, /./); } catch (e) {} const h = (state.ledHead || {})[String(n0).toLowerCase()]; if (h && h !== 'z') return h; if (!dt && /pur|sale|expense|charges/i.test(n)) return '';
   if (known && !dt) return /\bigst\b/i.test(n) ? 'i' : /\bcgst\b/i.test(n) ? 'c' : /\b(sgst|utgst)\b/i.test(n) ? 's' : '';
   return /igst|integrated/i.test(n) ? 'i' : /cgst|central/i.test(n) ? 'c' : /sgst|utgst|state tax/i.test(n) ? 's' : ''; }
@@ -7062,6 +7065,10 @@ async function vchBases() { if (state.vchBase && state.vchBaseCo === state.compa
 function tdAmt(t) { t = String(t == null ? '' : t).trim(); const v = parseFloat(t); if (!/[=@$€£₹,]/.test(t)) return v || 0; const u = t.includes('=') ? t.slice(t.lastIndexOf('=') + 1) : t, m = u.replace(/,/g, '').match(/\d+(?:\.\d+)?/); if (!m) return 0; return (/^[^\d]*[-(]/.test(u) ? -1 : 1) * +m[0]; }
 // reverse charge by the ledger's name, but not "Tour Expenses-NO RCM" or "RCM not applicable"; an "ITC reversed" ledger is not reverse charge
 function rcmName(n) { const t = odFix(n); return /\brcm\b|\breverse\s*charge/i.test(t) && !rcmNot(n); }
+// a ledger is reverse charge by its own name or by a group above it in Tally ("Labour Charges Rev Charge"). Its own "No RCM" always
+// wins; in a "No Rev Charge" group only a ledger that says RCM itself counts. The nearest group that says anything decides.
+function rcmGrp(n) { try { const l = ledIx().by.get(String(n).toLowerCase()); let g = l ? String(l.parent || '').toLowerCase() : ''; for (let i = 0; g && i < 12; i++) { if (rcmNot(g)) return ''; if (rcmName(g)) return g; g = (state.groupParent || {})[g] || ''; } } catch (e) {} return ''; }
+function rcmLed(n) { return rcmNot(n) ? false : rcmName(n) || !!rcmGrp(n); }
 function rcmNot(n) { return /\b(no|non|not|without|w\/o|excl\w*)\b[\s\-_.:(]*(?:(?:under|liable|for|to|in|subject)\s+)*(rcm\b|reverse\s*charge)|\b(rcm|reverse\s*charge)\b[\s\-_:(]*(not\b|nil\b|n\/?a\b|no\b(?!\W*\d))/i.test(odFix(n)); }
 const grTaxLed = n => !gstVal(n) && !/rcm|reverse/i.test(n) && (!/pur|sale|expense|charges/i.test(n) || tdUnder(n, /^duties & taxes$/));
 // bills of entry: import of goods, and goods from an SEZ, where each supplier has his own list
@@ -12264,6 +12271,7 @@ async function tdPickCompany(v) {
 const _tdConnect = connectTally;
 connectTally = async function (silent) {
   const r = await _tdConnect(silent);
+  if (state.live && !TDK.company && /^TallyPrime Active Co\.$/.test(state.company || '')) { try { const c = await gycCurCo(); if (c) { state.company = c; const sc = ix$('sideCompany'); if (sc) sc.textContent = c; } } catch (e) {} } // Tally's ledger list does not carry the company's name
   if (state.live) { if (TDK.company) { state.company = TDK.company; const sc = ix$('sideCompany'); if (sc) sc.textContent = TDK.company; } if (!TDK._scanned) { TDK._scanned = true; tdScanCompanies().then(L => { if (L.length > 1 && !TDK.company) tdCompanyNudge(); }); } }
   else { TDK._scanned = false; }
   return r;
@@ -12756,7 +12764,7 @@ async function tdUnzip(buf) {
 // Set-off / reversal journals (input GST credited) and RCM journals (no registered supplier credited) are left out.
 function tdGstJournal(v, ents, gstinOf) {
   const g = t => (v.querySelector(t)?.textContent || '').trim(), hd = l => gstHead(l) || ((state.ledHead || {})[String(l).toLowerCase()] === 'z' || (/\bcess\b/i.test(l) && !gstVal(l)) ? 'z' : ''), inp = ents.filter(e => e.a < 0 && hd(e.l)); if (!inp.length) return null;
-  if (ents.some(e => rcmName(e.l) || (hd(e.l) && (e.a > 0 || /output|payable/i.test(e.l))) || (/\bg\W*s\W*t\b/i.test(e.l) && /output|payable|liab/i.test(e.l) && !gstVal(e.l)))) return null; // set-off, reversal, reverse charge. TDS payable on the bill is fine
+  if (ents.some(e => rcmLed(e.l) || (hd(e.l) && (e.a > 0 || /output|payable/i.test(e.l))) || (/\bg\W*s\W*t\b/i.test(e.l) && /output|payable|liab/i.test(e.l) && !gstVal(e.l)))) return null; // set-off, reversal, reverse charge. TDS payable on the bill is fine
   let party = g('PARTYLEDGERNAME'); if (!(gstinOf[party] || g('PARTYGSTIN')) || !((ents.find(e => e.l === party) || { a: 0 }).a > 0)) party = (ents.find(e => e.a > 0 && gstinOf[e.l]) || {}).l || ''; if (!party) return null;
   const h = k => tdR2(inp.filter(e => hd(e.l) === k).reduce((s, e) => s - e.a, 0)), ig = h('i'), cg = h('c'), sg = h('s'), ce = h('z'), tds = tdR2(ents.filter(e => e.a > 0 && /\btds\b|tax deducted|\b19[2-6][a-z]?\b/i.test(e.l) && e.l !== party).reduce((s, e) => s + e.a, 0));
   const tot = Math.abs((ents.find(e => e.l === party) || { a: 0 }).a), ro = tdR2(ents.filter(e => /round/i.test(e.l)).reduce((s, e) => s - e.a, 0));
@@ -13491,12 +13499,12 @@ function cpAnalyse({ L, L0, V, VT = [], bills, from, to, turn, gstin = {} }) {
   add({ area: 'GST', title: 'Credit notes reducing output tax after the time limit', law: 'CGST s.34(2): output tax can be reduced only if the credit note is declared by 30 November following the year of the supply', cols: ['Issued on', 'Voucher', 'Customer', 'Against bill', 'Last date', 'GST reduced'], rows: lateCn, amt: tdR2(lateCn.reduce((a, r) => a + r[5], 0)), risk: tdR2(lateCn.reduce((a, r) => a + r[5], 0)), sev: lateCn.length ? 'review' : 'ok', fix: 'Issue it as a financial credit note without GST (no tax reduction) or pay the GST back.' });
 
   // ---------- GST: credit taken on bills from parties with no GSTIN ----------
-  const noG = []; V.forEach(v => { const g = v.ents.filter(inGst).reduce((a, e) => a - e.a, 0); if (g <= 0 || v.ents.some(e => rcmName(e.l))) return; const c = v.ents.find(e => !cpDr(e) && /^(creditor)$/.test(cpCat(e.l))); const p = c ? c.l : (cpCat(v.party) === 'creditor' ? v.party : ''); if (p && !gstin[p]) noG.push([tdD(v.date), v.type + ' ' + v.vno, p, tdR2(g)]); });
+  const noG = []; V.forEach(v => { const g = v.ents.filter(inGst).reduce((a, e) => a - e.a, 0); if (g <= 0 || v.ents.some(e => rcmLed(e.l))) return; const c = v.ents.find(e => !cpDr(e) && /^(creditor)$/.test(cpCat(e.l))); const p = c ? c.l : (cpCat(v.party) === 'creditor' ? v.party : ''); if (p && !gstin[p]) noG.push([tdD(v.date), v.type + ' ' + v.vno, p, tdR2(g)]); });
   add({ area: 'GST', title: 'GST credit on bills from suppliers with no GSTIN in Tally', law: 'CGST s.16(2)(a)/(aa): credit needs a tax invoice of a registered supplier, reflected in GSTR-2B', cols: ['Date', 'Voucher', 'Supplier', 'GST credit'], rows: noG, amt: tdR2(noG.reduce((a, r) => a + r[3], 0)), risk: tdR2(noG.reduce((a, r) => a + r[3], 0)), sev: noG.length ? 'review' : 'ok', fix: 'Add the GSTIN to the supplier master (and check it in GSTR-2B). An unregistered supplier cannot pass on credit: unless this was reverse charge, which should go through an RCM ledger.' });
 
   // ---------- GST: reverse-charge services with no RCM entry ----------
   const rcmRe = [[/advocate|legal fee|legal charges|lawyer|arbitra/i, 'Legal services by an advocate / firm', 18], [/\bgta\b|goods transport|freight|lorry|truck hire|cartage|transport charges/i, 'Goods Transport Agency (GTA)', 5], [/sponsor/i, 'Sponsorship', 18], [/director/i, 'Director remuneration / sitting fees', 18], [/security (service|charges|guard)/i, 'Security services (non-body-corporate supplier)', 18], [/\brent\b|lease rent/i, 'Renting of commercial property by an unregistered landlord', 18], [/recovery agent/i, 'Recovery agent', 18], [/insurance agent|agency commission/i, 'Insurance agent', 18]];
-  const rcm = {}; V.forEach(v => { if (v.ents.some(e => rcmName(e.l) || rcmNot(e.l))) return; v.ents.filter(e => cpDr(e) && /^(dexp|iexp)$/.test(cpCat(e.l))).forEach(e => { const hit = rcmRe.find(r => r[0].test(e.l)); if (!hit) return; const c = v.ents.find(x => !cpDr(x) && cpCat(x.l) === 'creditor'), p = c ? c.l : v.party || ''; if (/rent|security|transport|gta|freight/i.test(hit[1]) && p && gstin[p]) return; if (v.ents.some(inGst) && !/legal|sponsor|director|recovery|insurance agent/i.test(hit[1])) return; const k = hit[1] + '|' + (p || e.l), o = rcm[k] || (rcm[k] = { kind: hit[1], rate: hit[2], p: p || '(no party) ' + e.l, amt: 0, n: 0 }); o.amt -= e.a; o.n++; }); });
+  const rcm = {}; V.forEach(v => { if (v.ents.some(e => rcmLed(e.l) || rcmNot(e.l))) return; v.ents.filter(e => cpDr(e) && /^(dexp|iexp)$/.test(cpCat(e.l))).forEach(e => { const hit = rcmRe.find(r => r[0].test(e.l)); if (!hit) return; const c = v.ents.find(x => !cpDr(x) && cpCat(x.l) === 'creditor'), p = c ? c.l : v.party || ''; if (/rent|security|transport|gta|freight/i.test(hit[1]) && p && gstin[p]) return; if (v.ents.some(inGst) && !/legal|sponsor|director|recovery|insurance agent/i.test(hit[1])) return; const k = hit[1] + '|' + (p || e.l), o = rcm[k] || (rcm[k] = { kind: hit[1], rate: hit[2], p: p || '(no party) ' + e.l, amt: 0, n: 0 }); o.amt -= e.a; o.n++; }); });
   const rcmR = Object.values(rcm).sort((a, b) => b.amt - a.amt);
   add({ area: 'GST', title: 'Possible reverse-charge services with no RCM entry', law: 'CGST s.9(3), Notification 13/2017-CT (Rate): recipient pays GST in cash (not from credit) on notified services; interest s.50 if missed', cols: ['Service', 'Supplier', 'Expense', 'Entries', 'GST @ usual rate'], rows: rcmR.map(o => [o.kind, o.p, tdR2(o.amt), o.n, tdR2(o.amt * o.rate / 100)]), amt: tdR2(rcmR.reduce((a, o) => a + o.amt, 0)), risk: tdR2(rcmR.reduce((a, o) => a + o.amt * o.rate / 100, 0)), sev: rcmR.length ? 'review' : 'ok', fix: 'Confirm each: GTA may have opted to charge GST forward (5% without ITC or 18% with ITC from 22-09-2025; 5% / 12% before); security is RCM only from a supplier who is not a body corporate; commercial rent only from an unregistered landlord; sponsorship only from a supplier who is not a body corporate (from 16-01-2025); used cooking oil and plastic, tyre or e-waste scrap from unregistered sellers from 01-11-2026 is not checked here: confirm; legal services are RCM only for a business recipient with turnover above the exemption. RCM tax is paid through the cash ledger and then taken as credit.' });
 
@@ -14575,7 +14583,7 @@ async function gaRead3B(buf) {
   o.tx3a = o.tx; o.tx = tdR2(o.tx + o.zr); o.ig = tdR2(o.ig + o.zrIg); o.ex3c = o.ex; o.ex = tdR2(o.ex + o.ng + o.eco);
   const net = row(/^C\. Net ITC available|Net ITC available/); Object.assign(o, { itIg: g(net, 0), itCg: g(net, 1), itSg: g(net, 2), itCe: g(net, 3) });
   // 4(A): (1) import of goods, (4) from ISD, (5) all other ITC: compared with GSTR-2B on the '3B vs GSTR-1 & 2B' screen
-  const a1 = row(/^\(1\) Import of goods/), a4 = row(/^\(4\) Inward supplies from ISD/), a5 = row(/^\(5\) All other ITC/);
+  const a1 = row(/^\(1\) Import of goods/), a4 = row(/^\(4\) Inward supplies from ISD/), a5 = row(/^\(5\) All other ITC/), a3 = row(/^\(3\) Inward supplies liable to reverse/); if (a3 && a3.v.length >= 3) Object.assign(o, { r3Ig: g(a3, 0), r3Cg: g(a3, 1), r3Sg: g(a3, 2), r3Ce: g(a3, 3) }); // credit of reverse-charge tax, read by itself
   Object.assign(o, { a1Ig: g(a1, 0), a1Ce: g(a1, 3), a4Ig: g(a4, 0), a4Cg: g(a4, 1), a4Sg: g(a4, 2), a4Ce: g(a4, 3), a5Ig: g(a5, 0), a5Cg: g(a5, 1), a5Sg: g(a5, 2), a5Ce: g(a5, 3) });
   const ex5 = row(/^From a supplier under composition/); o.inInter = g(ex5, 0); o.inIntra = g(ex5, 1); o.exIn = tdR2(o.inInter + o.inIntra);
   // 6.1 payment of tax: last three figures of each tax row = cash, interest, late fee
@@ -14791,7 +14799,13 @@ setInterval(async () => { try { const a = document.querySelector('section.tab.ac
   const mine = d ? all.filter(f => f.path.startsWith(d + '/')) : all; if (mine.length !== (ga.lastCount || 0)) { ga.lastCount = mine.length; ga.all = all; gaLoad(mine); } } catch (e) {} }, 60000);
 
 // credit of the tax paid under reverse charge belongs with RCM (4(A)(3)), so ITC is compared without it (4(A)(1), (4) and (5))
-function gaVal(o, k) { const v = +(o || {})[k] || 0; return /^it(Ig|Cg|Sg)$/.test(k) ? tdR2(v - (+(o || {})['rc' + k.slice(2)] || 0) - (+(o || {})['rx' + k.slice(2)] || 0)) : v; } // rx: RCM credit in the books beyond the RCM tax: also not purchase ITC
+// expense ledgers without RCM in the name that may be reverse charge: labour, tour, rent, transport, legal, security and the like, or in the same sub-group as a ledger that has it
+function gaRcmMay(M) { const P = {}; (state.ledgers || []).forEach(l => { P[l.name] = String(l.parent || '').toLowerCase(); }); const G = new Set((state.ledgers || []).filter(l => rcmLed(l.name)).map(l => P[l.name]).filter(g => g && !/^(in)?direct expenses$|^(expenses \((in)?direct\))$|sundry/.test(g)));
+  return Object.fromEntries(Object.entries(M).filter(([n]) => G.has(P[n]) || /\blab(our)?\b|tour|\brent\b|freight|transport|lorry|\bgta\b|advocate|legal|security|sponsor|director/i.test(odFix(n)))); }
+function gaVal(o, k) { const v = +(o || {})[k] || 0; return /^it(Ig|Cg|Sg)$/.test(k) ? tdR2(v - (o && o['r3' + k.slice(2)] != null ? +o['r3' + k.slice(2)] || 0 : +(o || {})['rc' + k.slice(2)] || 0) - (+(o || {})['rx' + k.slice(2)] || 0)) : v; } // rx: RCM credit in the books beyond the RCM tax: also not purchase ITC
+function gaR3Gap(i) { const r = (ga.r3 || {})[i]; if (!r || r.r3Ig == null) return null; const H = [['Ig', 'IGST'], ['Cg', 'CGST'], ['Sg', 'SGST']].map(([h, n]) => [n, tdR2((+r['r3' + h] || 0) - (+r['rc' + h] || 0))]).filter(x => Math.abs(x[1]) > 1); if (!H.length) return null;
+  const a = tdR2((+r.r3Ig || 0) + (+r.r3Cg || 0) + (+r.r3Sg || 0)), b = tdR2((+r.rcIg || 0) + (+r.rcCg || 0) + (+r.rcSg || 0)), d = tdR2(a - b);
+  return [GA_MON[i], '4(A)(3) credit against 3.1(d) tax', a, b, d, H.map(([n, x]) => `${n} ${fmt(x)}`).join(' · '), `RCM credit does not equal RCM tax: the 3B of ${GA_MON[i]} takes ₹${fmt(a)} in Table 4(A)(3) and pays ₹${fmt(b)} in 3.1(d). ${d > 0 ? `₹${fmt(d)} more credit than tax: right only if it is reverse-charge tax paid in an earlier month; otherwise reverse it, as credit is only of tax paid (s.16(2)(c) CGST Act).` : d < 0 ? `₹${fmt(-d)} of the tax paid is not taken as credit: blocked credit, or take it in a later 3B within the time limit (s.16(4)).` : 'The total agrees but the heads do not: the credit is under the wrong head.'} It is not a purchase ITC difference: the 2B has no part in it.`]; }
 function gaDiffs() {
   const R = ga.r3, B = ga.books, out = [], lab = Object.fromEntries(GA_CMP), has3 = Object.keys(R).length, hasB = Object.keys(B).length;
   if (has3 && !hasB) out.push(['All months', 'Books/Tally', null, null, null, 'Books not read yet: open the company in Tally with Desk running. They are read by themselves; nothing is compared until then.']);
@@ -14844,7 +14858,7 @@ function gaSort(got, bad) {
     if (same) add('info', GA_MON[o.m], 'Duplicate download', `${o.file} is the same return as ${p.file}: counted once.`);
     else { add('high', GA_MON[o.m], 'Two different returns for one month', `${p.file} and ${o.file} differ (taxable ${fmt(p.tx)} vs ${fmt(o.tx)}). The one with the later ARN date is used: check which is final.`); if ((o.arnDate || '').split('/').reverse().join('') > (p.arnDate || '').split('/').reverse().join('')) R[o.m] = o; } });
   ga.gstin = main; ga.fy = fyWant; const any = Object.values(R)[0]; ga.trade = any ? any.trade || any.legal : '';
-  if (state.company && ga.trade && fuzzyScore(state.company, ga.trade) < 0.35 && fuzzyScore(state.company, any.legal || '') < 0.35) add('review', '', 'Tally company and returns may not match', `Tally company "${state.company}" vs returns of "${ga.trade}". Check the company selected at the top.`);
+  if (!ga.coOk && state.company && ga.trade && fuzzyScore(state.company, ga.trade) < 0.35 && fuzzyScore(state.company, any.legal || '') < 0.35) add('review', '', 'Tally company and returns may not match', `Tally company "${state.company}" vs returns of "${ga.trade}". Check the company selected at the top.`);
   // missing months (only those already due)
   const y0 = +fyWant.slice(0, 4), today = spIso(new Date());
   const dueDay = 20; // GSTR-3B monthly, due on the 20th
@@ -15551,7 +15565,7 @@ async function gaBooks() {
   if (!state.live) { ga.status('Not connected: open Desk and open the company in Tally.'); return toast('Connect to Tally to fill the books side.', 'warn'); }
   const m3 = String(ga.fy || '').match(/(\d{2,4})\s*-\s*\d{2}/), y3 = m3 ? (+m3[1] < 100 ? 2000 + +m3[1] : +m3[1]) : 0, fy = y3 ? _tdFyBase(new Date(y3, 3, 1)) : tdFy();
   { const nm = x => String(x || '').toUpperCase().replace(/\b(M\/S|THE|AND|PVT|LTD|PRIVATE|LIMITED)\b|\d{4}\s*-\s*\d{2,4}/g, '').replace(/[^A-Z]/g, ''), a = nm(ga.trade), c = nm(state.company);
-    if (a && c && !a.startsWith(c.slice(0, 6)) && !c.startsWith(a.slice(0, 6))) { ga.status(`Books not read: the returns are of ${ga.trade}, but the company open in Tally is ${state.company}. Open ${ga.trade} in Tally: its books are then read by themselves.`); return toast(`The returns are of ${ga.trade}, but Tally has ${state.company} open: books not read (reading another company's year would only load Tally for nothing).`, 'warn'); } }
+    if (!ga.coOk && a && c && !a.startsWith(c.slice(0, 6)) && !c.startsWith(a.slice(0, 6))) { ga.status(`Books not read: the returns are of ${ga.trade}, but the company open in Tally is ${state.company}. Open ${ga.trade} in Tally: its books are then read by themselves.`); return toast(`The returns are of ${ga.trade}, but Tally has ${state.company} open: books not read (reading another company's year would only load Tally for nothing).`, 'warn'); } }
   const btn = null;
   try {
     ga.status('Reading groups and GST ledgers…');
@@ -15653,7 +15667,7 @@ function odFixWord(w) { const x = w.toLowerCase(); if (x.length < 3 || OD_FIX.re
   if (OD_FIX.long.some(l => l[0] === x)) return w; for (const [g, d] of OD_FIX.long) { if (Math.abs(x.length - g.length) > d || x[0] !== g[0]) continue; const n = odLev(x, g); if (n > d) continue; if (/^exempt/.test(g) && (!/m/.test(x) || !/^e?x/.test(x.slice(0, 2)) || !/t/.test(x))) continue; return g[0].toUpperCase() + g.slice(1); }
   return w; }
 function odFix(n) { n = String(n == null ? '' : n); let v = OD_FIX.memo.get(n); if (v != null) return v;
-  v = n.replace(/[A-Za-z]+/g, odFixWord).replace(/\brev[a-z]*\s*ch[a-z]*g[a-z]*\b/gi, 'Reverse Charge').replace(/(\d)\s*(per\s*cent|percent|persent|pct|per)\b/gi, '$1%').replace(/\b([1-9])[oO]\s*%/g, '$10%').replace(/\b[lI]([28])\s*%/g, '1$1%');
+  v = n.replace(/[A-Za-z]+/g, odFixWord).replace(/\brev[a-z]*\.?\s*ch[a-z]*g[a-z]*\b/gi, 'Reverse Charge').replace(/(\d)\s*(per\s*cent|percent|persent|pct|per)\b/gi, '$1%').replace(/\b([1-9])[oO]\s*%/g, '$10%').replace(/\b[lI]([28])\s*%/g, '1$1%');
   if (OD_FIX.memo.size > 20000) OD_FIX.memo.clear(); OD_FIX.memo.set(n, v); return v; }
 const odExempt = n => /ext?[aeiu]?m+p?[ae]?t|\bnil+\b|\bnil+[\s_-]*rat|non[\s-]?gst|without gst/i.test(odFix(n));
 // GST and cess rate as written in a ledger name: "GST SALES @ 28%+ CESS @ 28.37", "Gst Pur 28+Cess 95.6%", "GST PUR @28+CESS(80.40%)",
@@ -15681,7 +15695,7 @@ function gaFromPL(pl) {
   pl.ledgers.forEach(l => { const g = l.grp.toLowerCase();
     if (/sales/.test(g)) { add('S', l.name, l.v); o.sL[l.name] = tdR2((o.sL[l.name] || 0) + l.v); }
     else if (/purchase/.test(g)) { purLed++; add('P', l.name, -l.v); }
-    else if (/expenses/.test(g) && rcmName(l.name)) { gaRcmAdd(o, l.name, -l.v); const q = o.rcL = o.rcL || {}; q[l.name] = tdR2((q[l.name] || 0) - l.v); } });
+    else if (/expenses/.test(g) && rcmLed(l.name)) { gaRcmAdd(o, l.name, -l.v); const q = o.rcL = o.rcL || {}; q[l.name] = tdR2((q[l.name] || 0) - l.v); } });
   if (!purLed) { const k = Object.keys(pl.groups).find(k => /purchase/i.test(k)); if (k) o.pur = Math.abs(pl.groups[k]); }
   Object.keys(o).forEach(k => { if (typeof o[k] === 'number') o[k] = tdR2(o[k]); });
   [o.rateS, o.rateP].forEach(R => Object.values(R).forEach(q => { q.tx = tdR2(q.tx); q.tax = tdR2(q.tax); }));
@@ -16351,11 +16365,11 @@ async function gaRateBooks(y0, onlyMonths, mode) {
   if (typeof tdLoadDutyHeads === 'function' && !state.ledHead) { try { await tdLoadDutyHeads(); } catch (e) {} }
   const H = state.ledHead || {}, grp = (n, re) => { try { return tdUnder(n, re); } catch (e) { return false; } };
   // the group in Tally comes first: "IGST PURCHASE @ 18 %" and "GST Sales @ 28%+ Cess" are values, not tax, whatever words their names carry
-  const value = {}, isVal = n => n in value ? value[n] : (value[n] = grp(n, /^(sales accounts|purchase accounts|direct expenses|indirect expenses|direct incomes|indirect incomes|fixed assets|sundry debtors|sundry creditors)$/));
+  const value = {}, isVal = n => n in value ? value[n] : (value[n] = grp(n, /^(sales accounts|purchase accounts|direct expenses|indirect expenses|direct incomes|indirect incomes|fixed assets)$/));
   const hMemo = {}, head = n => n in hMemo ? hMemo[n] : (hMemo[n] = isVal(n) || gstVal(n) ? null : isRcm(n) ? H[n.toLowerCase()] || (/\bigst\b|integrated/i.test(n) ? 'i' : /\bcgst\b|central tax/i.test(n) ? 'c' : /\b(sgst|utgst)\b|state tax/i.test(n) ? 's' : null) : gstHead(n) || H[n.toLowerCase()] || (/\bcess\b/i.test(n) ? 'z' : null)), rateIn = n => odExempt(n) ? 0 : tdRateIn(n); // exempt ledgers by name, misspelt or not
   const isSale = n => grp(n, /^sales accounts$/) || (!head(n) && /\bsales?\b/i.test(n) && !/return/i.test(n) && !(state.ledgers || []).some(l => l.name.toLowerCase() === n.toLowerCase()));
   const isPur = n => grp(n, /^purchase accounts$/) || (!head(n) && /\bpurchases?\b/i.test(n) && !(state.ledgers || []).some(l => l.name.toLowerCase() === n.toLowerCase()));
-  const isIn = n => /input|\bitc\b|purchase/i.test(n), isOut = n => /output|sales|payable/i.test(n), isRcm = n => rcmName(n);
+  const isIn = n => /input|\bitc\b|purchase/i.test(n), isOut = n => /output|sales|payable/i.test(n), isRcm = n => rcmLed(n);
   await vchBases();
   // a payment, set-off or transfer: only tax, bank, round-off, interest or late fee lines. It moves tax already counted, so it is not credit
   const moves = L => L.length && L.every(e => head(e.n) || isRcm(e.n) && !isVal(e.n) || grp(e.n, /^(duties & taxes|provisions|bank accounts|bank od a\/c|bank occ a\/c|cash-in-hand)$/) || /round(ed|ing)?\s*-?\s*off|\binterest\b|late\s*fee|penalt/i.test(odFix(e.n)) || (!isVal(e.n) && /\bg\W*s\W*t\b|\bitc\b|input tax|output tax|electronic|set\s*-?off/i.test(e.n) && !/pur|sale/i.test(e.n)));
@@ -16403,8 +16417,8 @@ async function gaRateBooks(y0, onlyMonths, mode) {
           items.forEach(i => lines.push({ v: i.a, r: i.r }));
           const rest = missing - itemSum; if (Math.abs(rest) > 1) lines.push({ v: rest, r: null }); }
         else if (!baseL.length && Math.abs(missing) > 0.5 && sale !== null) lines.push({ v: missing, r: null });
-        led.forEach(e => { if (rcmName(e.n) && /expenses/.test(tdPrimary(e.n) || '')) { o.rR = o.rR || {}; o.rR[e.n] = tdR2((o.rR[e.n] || 0) - e.a); } });
-        led.forEach(e => { const key = /\brcm\b|reverse\s*charge/i.test(odFix(e.n)) && !head(e.n) && !grp(e.n, /^(duties & taxes|provisions)$/) && !(rcmName(e.n) && /expenses/.test(tdPrimary(e.n) || '')) ? 'rcN' : /advance/i.test(e.n) && /\b[csi]?gst\b/i.test(e.n) && !isVal(e.n) ? 'advT' : ''; if (key) { o[key] = o[key] || {}; o[key][e.n] = tdR2((o[key][e.n] || 0) - e.a); } });
+        led.forEach(e => { if (rcmLed(e.n) && /expenses/.test(tdPrimary(e.n) || '')) { o.rR = o.rR || {}; o.rR[e.n] = tdR2((o.rR[e.n] || 0) - e.a); } });
+        led.forEach(e => { const key = /\brcm\b|reverse\s*charge/i.test(odFix(e.n)) && !head(e.n) && !grp(e.n, /^(duties & taxes|provisions)$/) && !(rcmLed(e.n) && /expenses/.test(tdPrimary(e.n) || '')) ? 'rcN' : /advance/i.test(e.n) && /\b[csi]?gst\b/i.test(e.n) && !isVal(e.n) ? 'advT' : ''; if (key) { o[key] = o[key] || {}; o[key][e.n] = tdR2((o[key][e.n] || 0) - e.a); } });
         // rent, packing, freight recovered with GST on the bill: taxable value outside Sales Accounts
         if (sale !== false || (!baseL.length && !items.length && !/purchase|debit\s*note/i.test(vt))) { if (!baseL.length && !items.length && !/sale|credit\s*note|purchase|debit\s*note/i.test(vt)) sale = null; if (sale === null && !baseL.length && !items.length && gaOutTax(led, n => isRcm(n) ? '' : head(n) || '')) sale = true; if (sale) Object.entries(gaOtherSupply(led, n => isRcm(n) ? '' : head(n) || '', missing)).forEach(([n, x]) => { lines.push({ v: x, r: null }); o.oL = o.oL || {}; o.oL[n] = tdR2((o.oL[n] || 0) + x); o.oi = tdR2((o.oi || 0) + x); }); }
         if (!lines.length && Math.abs(ledSum) <= 0.5 && moves(led)) return;
@@ -16763,12 +16777,13 @@ function gaOfficeRows(who, fy) {
       const a = rows.length + 1; rows.push({ c: [{ v: 'Sales Accounts in Tally', s: 5 }, { f: `${T('tx', tot.bkrow)}+${T('ex', tot.bkrow)}-${oT}`, s: 3 }] }); oE.forEach(([k, v]) => rows.push({ c: [{ v: `${k} (GST charged; not under Sales Accounts)`, s: 5 }, { v: n(v), s: 3 }] })); if (A) rows.push({ c: [{ v: `Advances for services: ${A.M.map(x => `${GA_MON[x.i]} ₹${fmt(x.v)} @ ${x.r}%`).join(', ')} (tax ₹${fmt(A.T)} in "${A.n.join('" + "')}")`, s: 5 }, { v: n(A.v), s: 3 }] });
       const t = rows.length + 1; rows.push({ c: [{ v: 'TOTAL AS PER BOOKS', s: 5 }, { f: `SUM(B${a}:B${t - 1})`, s: 4 }] }); if (has3) rows.push({ c: [{ v: 'GSTR-3B: TAXABLE + EXEMPT', s: 5 }, { f: `${T('tx', tot.r3row)}+${T('ex', tot.r3row)}`, s: 4 }] }, { c: [{ v: 'LEFT TO EXPLAIN', s: 5 }, { f: `B${t + 1}-B${t}`, s: 6 }] }); } }
   // 4C. which ledgers were counted as reverse charge, month by month (columns B-H and J-N, so the blank column I stays blank)
-  if (hasB) { const cx = i => i < 7 ? i + 1 : i + 2, take = key => { const M = {}; Object.entries(B).forEach(([i, o]) => Object.entries(o[key] || {}).forEach(([k, v]) => { (M[k] = M[k] || {})[i] = +v || 0; })); return Object.entries(M).map(([k, m]) => [k, m, Object.values(m).reduce((t, v) => t + v, 0)]).sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])); }, Lc = take('rcL'), Nc = take('rcN');
+  if (hasB) { const cx = i => i < 7 ? i + 1 : i + 2, take = key => { const M = {}; Object.entries(B).forEach(([i, o]) => Object.entries(o[key] || {}).forEach(([k, v]) => { (M[k] = M[k] || {})[i] = +v || 0; })); return Object.entries(M).map(([k, m]) => [k, m, Object.values(m).reduce((t, v) => t + v, 0)]).sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])); }, Lc = take('rcL'), Nc = take('rcN'), Mc = has3 ? take('rcM').slice(0, 40) : [];
     if (Lc.length || Nc.length) { const line = (nm, g, tl, s = 3) => { const c = [{ v: nm, s: 5 }]; MON.forEach((_, i) => { c[cx(i)] = g(i, L(cx(i))); }); const r = rows.length + 1; c[15] = { f: `SUM(B${r}:H${r})+SUM(J${r}:N${r})`, s: s === 3 ? 4 : s }; if (tl) c[16] = { v: tl, s: 3 }; rows.push({ c }); return r; }, hdr = t => { const c = [{ v: t, s: 2 }]; MON.forEach((m, i) => { c[cx(i)] = { v: m, s: 2 }; }); c[15] = { v: 'TOTAL', s: 2 }; c[16] = { v: 'RATE', s: 2 }; rows.push({ c, h: 22 }); };
-      rows.push({ c: [] }, { c: [{ v: '4C. RCM: LEDGERS COUNTED AS REVERSE CHARGE, MONTH BY MONTH (under expenses in Tally, with RCM in the name)', s: 7 }], h: 18 }); hdr('LEDGER'); const a = rows.length + 1;
-      Lc.forEach(([k, m]) => line(k, i => ({ v: n(m[i]), s: 3 }), `${gaNameRate(k).r || (/fr[ie]+ght|transport|gta|lorry/i.test(k) ? 5 : 18)}%`)); const z = rows.length;
+      rows.push({ c: [] }, { c: [{ v: '4C. RCM: LEDGERS COUNTED AS REVERSE CHARGE, MONTH BY MONTH (under expenses in Tally; RCM / Rev Charge in the name of the ledger or of its group)', s: 7 }], h: 18 }); hdr('LEDGER'); const a = rows.length + 1;
+      Lc.forEach(([k, m]) => line(rcmName(k) ? k : `${k} (group: ${rcmGrp(k)})`, i => ({ v: n(m[i]), s: 3 }), `${gaRcmRt(k)}%`)); const z = rows.length;
       if (Lc.length) { const t = line('TOTAL COUNTED', (i, c) => ({ f: `SUM(${c}${a}:${c}${z})`, s: 4 }), '', 4); if (has3) { const q = line('GSTR-3B: RCM TAXABLE', i => ({ f: `${L(C3.rcTx)}${tot.r3row - 12 + i}`, s: 3 })); line('GSTR-3B − COUNTED', (i, c) => ({ f: `${c}${q}-${c}${t}`, s: 6 }), '', 6); } }
-      if (Nc.length) { rows.push({ c: [] }); hdr('NOT COUNTED: RCM is in the name'); Nc.forEach(([k, m]) => { let g = ''; try { g = tdPrimary(k); } catch (e) {} line(`${k} (${rcmNot(k) ? 'the name says no RCM' : 'under ' + (g || 'no group')})`, i => ({ v: n(m[i]), s: 3 })); }); } } }
+      if (Nc.length) { rows.push({ c: [] }); hdr('NOT COUNTED: RCM is in the name'); Nc.forEach(([k, m]) => { let g = ''; try { g = tdPrimary(k); } catch (e) {} line(`${k} (${rcmNot(k) ? 'the name says no RCM' : 'under ' + (g || 'no group')})`, i => ({ v: n(m[i]), s: 3 })); }); }
+      if (Mc.length) { rows.push({ c: [] }); hdr('NOT COUNTED: MAY BE RCM (no RCM in the name or in any group above)'); Mc.forEach(([k, m]) => line(k, i => ({ v: n(m[i]), s: 3 }))); rows.push({ c: [{ v: 'Look here for what the 3B has more. If tax is paid on one of them, put RCM in its name in Tally or move it to a Rev Charge group.', s: 7 }] }); } } }
   // 5–7. rate-wise blocks from the books: tax by formula (value × rate) beside the tax posted in Tally
   const agg = pick => { const A = {}; Object.values(B).forEach(o => Object.entries(pick(o) || {}).forEach(([k, q]) => { const a = A[k] || (A[k] = { tx: 0, ig: 0, cg: 0, sg: 0, ce: 0, tax: 0 }); a.ce += +q.ce || 0; a.tx += +q.tx || 0; a.ig += +q.ig || 0; a.cg += +q.cg || 0; a.sg += +q.sg || 0; a.tax += +q.tax || ((+q.ig || 0) + (+q.cg || 0) + (+q.sg || 0)); })); return A; };
   const rcm = () => { const A = {}; Object.values(B).forEach(o => { const v = +o.rcTx || 0; if (!v) return; const ig = +o.rcIg || 0, cs = (+o.rcCg || 0) + (+o.rcSg || 0), x = (ig + cs) / v * 100, r = (typeof GA_STD !== 'undefined' ? GA_STD : [5, 12, 18, 28]).find(s => Math.abs(s - x) <= Math.max(0.06, s * 0.02));
@@ -17462,7 +17477,7 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(n2G9Field, 300));
   const GA_FYT = () => `FY ${fyEndYear() - 1}-${String(fyEndYear()).slice(2)}`;
   // the ledgers behind Tally's RCM figure of a month, biggest first
   const rcmLedTxt = i => { const f = x => Object.entries(x || {}).filter(q => Math.abs(q[1]) > 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), b = (ga.books || {})[i] || {}, L = f(b.rcL), N = f(b.rcN), one = (q, n) => q.slice(0, n).map(([n, v]) => `"${n}" ₹${fmt(v)}`).join(', ') + (q.length > n ? ` and ${q.length - n} more (section 4C of the Excel)` : '');
-    return `${L.length ? ` Counted as RCM in ${GA_MON[i]}: ${one(L, 5)}.` : ''}${N.length ? ` Not counted, though RCM is in the name: ${one(N, 3)}.` : ''}`; };
+    return `${L.length ? ` Counted as RCM in ${GA_MON[i]}: ${one(L, 5)}.` : ''}${N.length ? ` Not counted: ${one(N, 3)} (the name says no RCM, or it is not an expense).` : ''}`; };
   // tax paid on advances for services: the ledger that holds it, and the sales in the 3B that have no bill
   const advOf = () => { const B = ga.books || {}, t = {}; Object.values(B).forEach(o => Object.entries(o.advT || {}).forEach(([n, v]) => { t[n] = (t[n] || 0) + v; })); const L = Object.entries(t).filter(([, v]) => v > 1).sort((a, b) => b[1] - a[1]); return { n: L.map(x => x[0]), T: R2(L.reduce((q, x) => q + x[1], 0)) }; };
   // months where the 3B has more sales, with tax at a GST rate on the extra: { i, v, t, r }
@@ -17518,7 +17533,7 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(n2G9Field, 300));
     }
     if (f === 'RV' || f === 'RT') { const led = f === 'RV' ? rcmLedTxt(i) : '', rq = f === 'RT' ? gaRcmRate(r, b) : null;
       if (rq) return { cat: 'RCM rate', txt: `The RCM value agrees, but the tax is at ${rq.ret}% in the 3B and ${rq.bk}% in the books, ${/ledgers/.test(b.rcSrc || '') ? 'as posted in Tally' : 'worked out from the names of the expense ledgers'}: ${F(d)} ${side}. Check the rate of each ledger: goods transport is 5%, most other services 18%.${rcmLedTxt(i)}` };
-      if (more3) return { cat: 'RCM', txt: f === 'RV' ? `RCM of ${F(d)} is in 3B but not in Tally's RCM ledgers: either the expense is in a ledger without RCM in its name, or the entry is missing.${led}` : `RCM tax ${F(d)} more in 3B than in Tally. The credit taken on it (Table 4(A)(3)) is also in this line, not under purchase ITC.` };
+      if (more3) return { cat: 'RCM', txt: f === 'RV' ? `RCM of ${F(d)} is in 3B but not in Tally's RCM ledgers (looked for by the ledger's name and by every group above it). The expense may be in a ledger that neither says RCM nor is in a Rev Charge group${Object.keys(b.rcM || {}).length ? ' (the likely ones are in section 4C of the Excel)' : ''}.${led}` : `RCM tax ${F(d)} more in 3B than in Tally. The credit taken on it (Table 4(A)(3)) is also in this line, not under purchase ITC.` };
       const js = Object.keys(R).filter(j => B[j]), yr = R2(js.reduce((t, j) => t + FAM[f].k(R[j]) - FAM[f].k(B[j]), 0)), cov = yr >= -1; // the year as a whole has at least Tally's RCM: a month's shortfall is not yet tax unpaid
       const days = ixDays(spIso(new Date(+String(ga.fy).slice(0, 4) + (i >= 8 ? 1 : 0), (i + 4) % 12, 20)), spIso(new Date())), intr = f === 'RT' ? Math.round(Math.abs(d) * 0.18 * days / 365) : 0;
       if (f === 'RV') return { cat: 'RCM not paid', txt: `RCM of ${F(d)} in Tally not shown in the 3B of ${m}.${led}` };
@@ -17537,7 +17552,8 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(n2G9Field, 300));
       const real = months.filter(([, x]) => !/timing|rounding|sales difference/i.test(x.cat)), adv = f === 'S' && months.length && months.every(([, x]) => x.cat === 'Tax on advances'), mm = real.map(([i]) => GA_MON[i].slice(0, 3)).join(', ');
       const tol = f === 'T' || f === 'I' ? 10 * both.length : 2;
       let act = f === 'I' ? (real.some(([, x]) => x.cat === 'CGST and SGST not equal') ? 'CGST and SGST are not equal in Tally: correct that first. Only what is left after that is unclaimed ITC.' : d > 0 ? 'Check the excess ITC against 2B.' : lapsed() ? `Time limit ${lastTxt()} has passed: it is lost.` : `Claim by ${lastTxt()} if eligible.`) : f === 'RV' ? 'See the RCM tax line.' : d > 0 ? 'Extra reported: explain in GSTR-9.' : 'Short paid: pay with interest (DRC-03) and show in GSTR-9.';
-      if (adv) act = 'It is GST on advances received for services, so not a mistake (s.13(2) CGST Act): section 4B shows it.'; else if (f === 'T' && Math.abs(advOf().T - d) <= 2 && d > 1) act = 'It is the tax on advances received for services: see the sales line.'; else if (f === 'RV' || (f === 'RT' && d > 0)) act = f === 'RV' ? 'Section 4C lists the ledgers counted as RCM each month.' : 'The credit on it is also here, not under purchase ITC. Find the expenses in ledgers without RCM in the name, or correct GSTR-9.';
+      const AV = f === 'S' || f === 'T' ? window.gaAdv && window.gaAdv() : null, rest = AV ? R2(d - (f === 'S' ? AV.v : AV.T)) : 0;
+      if (AV && !adv && d > 0 && Math.abs(rest) >= 1) act = `${F(f === 'S' ? AV.v : AV.T)} of it is ${f === 'S' ? 'advances received for services' : 'the tax on advances'} (s.13(2) CGST Act; section 4B): not a mistake. ${F(rest)} is left to explain${mm ? `: ${real.filter(([, x]) => x.cat !== 'Tax on advances').map(([i]) => GA_MON[i].slice(0, 3)).join(', ') || mm}` : ''}.`; else if (adv) act = 'It is GST on advances received for services, so not a mistake (s.13(2) CGST Act): section 4B shows it.'; else if (f === 'T' && Math.abs(advOf().T - d) <= 2 && d > 1) act = 'It is the tax on advances received for services: see the sales line.'; else if (f === 'RV' || (f === 'RT' && d > 0)) act = f === 'RV' ? 'Section 4C lists the ledgers counted as RCM each month.' : 'The credit on it is also here, not under purchase ITC. Find the expenses in the ledgers under "may be RCM" in section 4C, or correct GSTR-9.';
       const lg = f === 'S' && real.length && real.every(([, x]) => x.cat === 'Sales ledger not in 3B') ? [...new Set(real.flatMap(([, x]) => x.ledger))] : null, eco = lg && real.some(([, x]) => x.eco);
       if (lg) act = `All of it is the ${lg.map(n => `"${n}"`).join(' + ')} ledger, which Tally's GSTR-3B leaves out. ${eco ? 'If these are e-commerce sales where the operator pays GST u/s 9(5), report them in 3B Table 3.1.1(ii) and GSTR-9: no tax; otherwise GST is short paid.' : 'If GST applies it is short paid; if exempt, show it in GSTR-9.'}`;
       const txt = Math.abs(d) <= tol ? `Agrees for the year${Math.abs(d) > 1 ? ` (net ${F(d)}: rounding)` : ''}${months.length ? `: the monthly gaps (${months.map(([i]) => GA_MON[i].slice(0, 3)).join(', ')}) are timing or rounding` : ''}. Nothing to correct.`
@@ -17565,13 +17581,15 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(n2G9Field, 300));
         else if (fd) r[6] += ' No single bill in Tally explains it: compare with GSTR-1 / 2B.';
         else r[6] += ' (Bills not named: the bills of this month were not read from Tally.)';
         });
-      const rows = out.concat(cashRows).sort((a, b) => GA_MON.indexOf(a[0]) - GA_MON.indexOf(b[0]));
+      // Table 4(A)(3) against the tax of 3.1(d) in the same return: its own line, never purchase ITC and never the 2B
+      const r3Rows = Object.keys(ga.r3 || {}).map(i => gaR3Gap(+i)).filter(Boolean);
+      const rows = out.concat(cashRows, r3Rows).sort((a, b) => GA_MON.indexOf(a[0]) - GA_MON.indexOf(b[0]));
       return gaYearLines().concat(rows);
     } catch (e) { console.warn('gaReason', e); return out; }
   };
   // "short paid", "pay by DRC-03" and "credit lost" are not said while the books side is itself in doubt
   const NOPAY = /DRC-03|short paid|short reported|\bpay (the|with|in cash|only)|is lost|passed: |excess paid|time limit/i, held = t => { const w = typeof gaDraft === 'function' ? gaDraft() : ''; return w && NOPAY.test(String(t || '')) ? `The Tally figures are not proved yet (${w}). No tax is said to be due or lost until they agree: correct that first, then read the books again.` : t; };
-  { const _y = gaYearLines, _i = gaIssues, all = o => { (o || []).forEach(x => { if (x[1] !== 'Tax paid in cash') { x[6] = held(x[6]); if (x[5]) x[5] = held(x[5]); } }); return o; }; window.gaYearLines = gaYearLines = function () { return all(_y.apply(this, arguments)); }; gaIssues = function () { return all(_i.apply(this, arguments)); }; }
+  { const _y = gaYearLines, _i = gaIssues, all = o => { (o || []).forEach(x => { if (!/^Tax paid in cash$|^4\(A\)\(3\)/.test(x[1])) { x[6] = held(x[6]); if (x[5]) x[5] = held(x[5]); } }); return o; }; window.gaYearLines = gaYearLines = function () { return all(_y.apply(this, arguments)); }; gaIssues = function () { return all(_i.apply(this, arguments)); }; }
   window.gaReason = gaReason; window.gaAdv = () => { const A = advOf(), M = advMonths().filter(x => advSure(x.i)); return M.length ? { n: A.n, T: A.T, M, v: R2(M.reduce((t, x) => t + x.v, 0)) } : null; };
 })();
 
@@ -20175,7 +20193,7 @@ function grT2bBuild() { // books records from the Tally files, tied to the porta
 // Checked on a client's 2025-26 books (Apr, May) against the GSTR-3B: output CGST/SGST/IGST equal; ITC equal except a purchase
 // entered by Journal that the 3B did not claim (shown as a difference, which it is).
 // one bill against its own ledgers: what the staff can get wrong and nobody sees in the totals
-function gaSlip(S, ents, b, hd, isRc) { const base = ents.filter(e => /sales|purchase/i.test(tdPrimary(e.n) || '')); if (!base.length || S.length > 4000 || ents.some(e => isRc(e.n) || rcmName(e.n))) return;
+function gaSlip(S, ents, b, hd, isRc) { const base = ents.filter(e => /sales|purchase/i.test(tdPrimary(e.n) || '')); if (!base.length || S.length > 4000 || ents.some(e => isRc(e.n) || rcmLed(e.n))) return;
   const P = { i: 0, c: 0, s: 0, z: 0 }, X = { i: 0, l: 0 }; let un = false, v = 0; ents.forEach(e => { const h = hd(e.n); if (h) P[h] += e.a; });
   base.forEach(e => { v += e.a; if (odExempt(e.n)) return; const r = gaNameRate(e.n).r; if (r == null) { un = true; return; } const t = e.a * r / 100; if (/\bigst\b|inter\s*-?state/i.test(odFix(e.n))) X.i += t; else X.l += t; });
   const A = Math.abs, loc = P.c + P.s, post = P.i + loc, exp = X.i + X.l, tol = Math.max(5, A(exp) * 0.003), led = [...new Set(base.map(e => e.n))].slice(0, 3).join(' + '), side = /sales/i.test(tdPrimary(base[0].n) || '') ? 'sales' : 'purchases', put = (w, t) => S.push({ ...b, w, t, side, led, v: tdR2(A(v)), p: tdR2(A(post)), x: tdR2(A(exp)) }), zero = /export|\bsez\b|\blut\b/i.test(led);
@@ -20196,7 +20214,8 @@ const gaDraft = () => !Object.keys(ga.books || {}).length ? '' : (ga.notRead || 
 const gaCheckNote = d => `Check before filing: ${String(d).replace(/^NOT READ:/, 'not read from Tally:').replace(/^NOT TALLIED:/, 'bills and Profit & Loss differ:').replace(/^THE READING FROM TALLY DID NOT FINISH$/, 'the reading from Tally did not finish')}. Fetch the books again.`; // the title stays clean, the reason stands on its own line
 const gaAllChecks = () => (ga.checks || []).concat(Object.keys(ga.books || {}).length ? dblChecks(ga.dbl).concat(gaHalfChecks(ga.books), ga.slipChk || []) : []);
 // reverse charge on an expense ledger with RCM in its name: IGST when the ledger is the inter-State one, else CGST + SGST (s.5(3) IGST Act, s.9(3) CGST Act)
-function gaRcmAdd(o, name, v) { const r = gaNameRate(name).r || (/fr[ie]+ght|transport|gta|lorry/i.test(name) ? 5 : 18); o.rcTx += v; if (/\bigst\b|inter\s*-?state/i.test(odFix(name))) o.rcIg += v * r / 100; else { o.rcCg += v * r / 200; o.rcSg += v * r / 200; } }
+const gaRcmRt = name => gaNameRate(name).r || (/fr[ie]+ght|transport|gta|lorry/i.test(`${name} ${rcmGrp(name)}`) ? 5 : 18);
+function gaRcmAdd(o, name, v) { const r = gaRcmRt(name); o.rcTx += v; if (/\bigst\b|inter\s*-?state/i.test(odFix(`${name} ${rcmGrp(name)}`))) o.rcIg += v * r / 100; else { o.rcCg += v * r / 200; o.rcSg += v * r / 200; } }
 // Rent, packing, freight recovered, sale of a car: GST charged on a bill, but the value is outside Sales Accounts. It is part of the
 // taxable supply (s.7 and s.15(2) CGST Act), so the 3B has it. Counted only when the tax on the bill shows that GST was charged on it.
 const gaIncLed = n => { try { return tdUnder(n, /^(direct incomes|income \(direct\)|indirect incomes|income \(indirect\))$/) && !/discount|round(ed|ing)?\s*-?\s*off|\binterest\b|dividend/i.test(odFix(n)); } catch (e) { return false; } };
@@ -20212,12 +20231,12 @@ function gaOtherSupply(ents, hd, items) { const out = {}, O = ents.filter(e => !
 function gaSaleSide(vt, names, ents, hd) { const has = re => names.some(n => { const g = tdPrimary(n) || ''; return re.test(g) || (!g && re.source === 'sales' && /\bsales?\b/i.test(n)); }), S = has(/sales/), P = has(/purchase/);
   if (S !== P) return S; if (!S && ents && !/purchase|debit\s*note|sale|credit\s*note/i.test(vt) && gaOutTax(ents, hd)) return true; return /sale|credit\s*note/i.test(vt) || (!/purchase|debit\s*note/i.test(vt) && S); }
 async function gaGstLedMonth(a, b, k, noRate) {
-  const out = { i: 0, c: 0, s: 0, z: 0 }, it = { i: 0, c: 0, s: 0, z: 0 }, rit = { i: 0, c: 0, s: 0 }, rc = { i: 0, c: 0, s: 0, tx: 0, n: 0 }, nog = { S: 0, P: 0, names: new Set() }, slips = [], half = [], val = { S: 0, P: 0, R: {}, N: {}, A: {}, O: {} }, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const out = { i: 0, c: 0, s: 0, z: 0 }, it = { i: 0, c: 0, s: 0, z: 0 }, rit = { i: 0, c: 0, s: 0 }, rc = { i: 0, c: 0, s: 0, tx: 0, n: 0 }, nog = { S: 0, P: 0, names: new Set() }, slips = [], half = [], val = { S: 0, P: 0, R: {}, N: {}, A: {}, O: {}, M: {} }, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   let nV = 0, t0 = 0; ga.step = ga.step || 8; const d0 = new Date(a + 'T00:00:00Z'), last = new Date(b + 'T00:00:00Z').getUTCDate(), y = d0.getUTCFullYear(), m = d0.getUTCMonth();
   const kids = (el, tag) => [...el.children].filter(c => c.tagName.toUpperCase() === tag), kid = (el, tag) => (kids(el, tag)[0]?.textContent || '').trim();
   const iso = d => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, ymd = d => `${y}${String(m + 1).padStart(2, '0')}${String(d).padStart(2, '0')}`, H = state.ledHead || {};
   const head = gstHead;
-  const PG = {}; (state.ledgers || []).forEach(l => { PG[l.name.toLowerCase()] = String(l.parent || '').toLowerCase(); }); const memo = {}, isRc = n => rcmName(n) && !gstVal(n) && gaTaxLed(n, PG) && /gst|central|state|integrated/i.test(n);
+  const PG = {}; (state.ledgers || []).forEach(l => { PG[l.name.toLowerCase()] = String(l.parent || '').toLowerCase(); }); const memo = {}, isRc = n => rcmLed(n) && !gstVal(n) && gaTaxLed(n, PG) && /gst|central|state|integrated/i.test(n);
   const hd = n => n in memo ? memo[n] : memo[n] = head(n) || (((H[n.toLowerCase()] === 'z') || /\bcess\b/i.test(odFix(n))) && gaTaxLed(n, PG) && !/kerala flood|krishi|swachh|education|health|apmc|mandi|rmc|market\s*cess/i.test(n) ? 'z' : ''); // GST cess, not market cess
   const taxish = n => !!hd(n) || isRc(n) || gaTaxLed(n, PG) || (/\bg\W*s\W*t\b|\bitc\b|input tax|output tax|payable|electronic|set\s*-?off|liabilit/i.test(n) && !/pur|sale/i.test(n));
   const money = n => tdUnder(n, /^(bank accounts|bank od a\/c|bank occ a\/c|cash-in-hand)$/) || /\bbank\b|^cash$/i.test(n);
@@ -20227,12 +20246,12 @@ async function gaGstLedMonth(a, b, k, noRate) {
     dblTake(doc); doc.querySelectorAll('VOUCHER').forEach(v => { if (v.children.length) nV++; const dt = kid(v, 'DATE'); if (dt && (dt < ymd(d1) || dt > ymd(d2))) return;
       if (/^yes$/i.test(kid(v, 'ISCANCELLED')) || /^yes$/i.test(kid(v, 'ISOPTIONAL')) || vchOut(kid(v, 'VOUCHERTYPENAME'))) return;
       const ents = kids(v, 'ALLLEDGERENTRIES.LIST').map(e => ({ n: kid(e, 'LEDGERNAME'), a: tdAmt(kid(e, 'AMOUNT')) })).filter(e => e.n && e.a);
-      let bal = 0; { ents.forEach(e => { bal += e.a; const g = tdPrimary(e.n) || ''; if (/sales/i.test(g)) val.S += e.a; else if (/purchase/i.test(g)) val.P -= e.a; else if (/expenses/i.test(g) && rcmName(e.n)) val.R[e.n] = (val.R[e.n] || 0) - e.a; else if (/\brcm\b|reverse\s*charge/i.test(odFix(e.n)) && !isRc(e.n) && !gaTaxLed(e.n, PG)) val.N[e.n] = (val.N[e.n] || 0) - e.a; else if (/advance/i.test(e.n) && /\b[csi]?gst\b/i.test(e.n) && !gstVal(e.n)) val.A[e.n] = (val.A[e.n] || 0) - e.a; }); if (Math.abs(bal) > 0.5) { if (/purchase|debit\s*note/i.test(kid(v, 'VOUCHERTYPENAME'))) val.P += bal; else val.S -= bal; } } // for the tie-out; the value of an item invoice sits in its item lines, which is what the ledger lines leave open
+      let bal = 0; { ents.forEach(e => { bal += e.a; const g = tdPrimary(e.n) || ''; if (/sales/i.test(g)) val.S += e.a; else if (/purchase/i.test(g)) val.P -= e.a; else if (/expenses/i.test(g) && rcmLed(e.n)) val.R[e.n] = (val.R[e.n] || 0) - e.a; else if (/expenses/i.test(g) && !rcmNot(e.n)) val.M[e.n] = (val.M[e.n] || 0) - e.a; else if (/\brcm\b|reverse\s*charge/i.test(odFix(e.n)) && !isRc(e.n) && !gaTaxLed(e.n, PG)) val.N[e.n] = (val.N[e.n] || 0) - e.a; else if (/advance/i.test(e.n) && /\b[csi]?gst\b/i.test(e.n) && !gstVal(e.n)) val.A[e.n] = (val.A[e.n] || 0) - e.a; }); if (Math.abs(bal) > 0.5) { if (/purchase|debit\s*note/i.test(kid(v, 'VOUCHERTYPENAME'))) val.P += bal; else val.S -= bal; } } // for the tie-out; the value of an item invoice sits in its item lines, which is what the ledger lines leave open
       gaSlip(slips, ents, { d: dt, no: kid(v, 'VOUCHERNUMBER'), party: kid(v, 'PARTYLEDGERNAME'), vt: kid(v, 'VOUCHERTYPENAME') }, hd, isRc);
-      if (noRate && noRate.size && !ents.some(e => hd(e.n) || isRc(e.n) || rcmName(e.n))) ents.forEach(e => { if (!noRate.has(e.n)) return; const g = tdPrimary(e.n) || ''; if (/sales/i.test(g)) { nog.S += e.a; nog.names.add(e.n); } else if (/purchase/i.test(g)) { nog.P -= e.a; nog.names.add(e.n); } }); // no rate in the name and no GST on the bill: exempt / nil, however the ledger is spelt
+      if (noRate && noRate.size && !ents.some(e => hd(e.n) || isRc(e.n) || rcmLed(e.n))) ents.forEach(e => { if (!noRate.has(e.n)) return; const g = tdPrimary(e.n) || ''; if (/sales/i.test(g)) { nog.S += e.a; nog.names.add(e.n); } else if (/purchase/i.test(g)) { nog.P -= e.a; nog.names.add(e.n); } }); // no rate in the name and no GST on the bill: exempt / nil, however the ledger is spelt
       if (!ents.some(e => hd(e.n) || isRc(e.n)) || (Math.abs(bal) <= 0.5 && ents.every(e => taxish(e.n) || money(e.n) || /round(ed|ing)?\s*-?\s*off|\binterest\b|late\s*fee|penalt/i.test(odFix(e.n))))) return; // set-off / payment, also with a round-off, interest or late fee line: adds up without a value; a cash bill with stock items does not
       const vt = kid(v, 'VOUCHERTYPENAME'), sale = gaSaleSide(vt, ents.map(e => e.n), ents, hd); // by the ledger's group: a supplier called "... Sales Corporation" is not a sale
-      const rcv = !sale && ents.some(e => rcmName(e.n)); // RCM credit posted to the ordinary input ledger
+      const rcv = !sale && ents.some(e => rcmLed(e.n)); // RCM credit posted to the ordinary input ledger
       ents.forEach(e => { const h = hd(e.n); if (!h) return; if (sale) out[h] += e.a; else { it[h] -= e.a; if (rcv && h !== 'z') rit[h] -= e.a; } });
       if (sale) Object.entries(gaOtherSupply(ents, hd, -bal)).forEach(([n, x]) => { val.O[n] = (val.O[n] || 0) + x; });
       gaHalfOf(half, ents, hd, sale, { d: dt, no: kid(v, 'VOUCHERNUMBER'), vt, party: kid(v, 'PARTYLEDGERNAME') });
@@ -20268,7 +20287,7 @@ async function gaGstFromLedgers(B, months, y0, keepRates) {
     { const S = tdR2((+o.tx || 0) + (+o.ex || 0)), P = tdR2((+o.pur || 0) + (+o.exIn || 0)), a = tdR2(val.S), c = tdR2(val.P); tS += S; tP += P; if (nV || S || P) { if (Math.abs(S - a) > 1) tie.push(`${GA_MON[k]} sales: Profit & Loss ₹${fmt(S)}, bills ₹${fmt(a)}`); if (Math.abs(P - c) > 1) tie.push(`${GA_MON[k]} purchases: Profit & Loss ₹${fmt(P)}, bills ₹${fmt(c)}`); } } // tie-out: every bill read = Tally's own Profit & Loss
     slips.forEach(x => SL.push({ ...x, k }));
     { const q = { rcTx: 0, rcIg: 0, rcCg: 0, rcSg: 0 }; Object.entries(val.R).forEach(([n, v]) => gaRcmAdd(q, n, v)); if (nV && o.rcSrc !== 'RCM tax ledgers' && Math.abs(q.rcTx - (+o.rcTx || 0)) > 1) Object.keys(q).forEach(h => { o[h] = tdR2(q[h]); }); } // an RCM expense ledger inside a group the office made is not listed in the Profit & Loss: the bills have it
-    if (nV) { const cl = x => Object.fromEntries(Object.entries(x).map(([n, v]) => [n, tdR2(v)]).filter(([, v]) => Math.abs(v) > 0.5)); o.rcL = cl(val.R); o.rcN = cl(val.N); o.advT = cl(val.A); o.oL = cl(val.O); }
+    if (nV) { const cl = x => Object.fromEntries(Object.entries(x).map(([n, v]) => [n, tdR2(v)]).filter(([, v]) => Math.abs(v) > 0.5)); o.rcL = cl(val.R); o.rcN = cl(val.N); o.rcM = cl(gaRcmMay(val.M)); o.advT = cl(val.A); o.oL = cl(val.O); }
     if (nog.S) { o.tx = tdR2((+o.tx || 0) - nog.S); o.ex = tdR2((+o.ex || 0) + nog.S); } if (nog.P) { o.pur = tdR2((+o.pur || 0) - nog.P); o.exIn = tdR2((+o.exIn || 0) + nog.P); (o.exL = o.exL || {})['Bills without GST in ' + [...nog.names].filter(n => /purchase/i.test(tdPrimary(n) || '')).slice(0, 3).join(', ')] = tdR2(nog.P); } nog.names.forEach(n => exNames.add(n));
     o.oi = tdR2(Object.values(o.oL || {}).reduce((t, v) => t + v, 0)); if (o.oi) o.tx = tdR2((+o.tx || 0) + o.oi); // after the tie-out with the Profit & Loss: these are not in Sales Accounts
     if (!nV) { if ((+o.tx || 0) + (+o.ex || 0) + (+o.pur || 0) > 1) { ga.notRead = [...new Set([...(ga.notRead || []), `GST of ${GA_MON[k]} (Tally sent no vouchers though the Profit & Loss has sales or purchases)`])]; ga.noRetry = true; } continue; } // an empty answer is never shown as nil GST
@@ -20279,7 +20298,7 @@ async function gaGstFromLedgers(B, months, y0, keepRates) {
     if (!keepRates) { o.rateS = {}; o.rateP = {}; } // the rate-wise split from ledger names is not reliable for this company
     }
   ga.untied = tie; ga.tied = tie.length ? null : { S: tdR2(tS), P: tdR2(tP) }; if (tie.length && was === JSON.stringify(tie)) ga.noRetry = true; // same gap twice: it is in the books, not in the reading
-  ga.exByBill = [...exNames]; ga.slipChk = (ga.rcX || []).concat(gaSlipChecks(SL, (state.ledgers || []).filter(l => (/sales|purchase|duties/i.test(tdPrimary(l.name) || l.parent || ''))).map(l => l.name)));
+  ga.exByBill = [...exNames]; ga.slipChk = (ga.rcX || []).concat((state.ledgers || []).filter(l => { try { return gstPure(l.name) && tdUnder(l.name, GST_VAL_GRP); } catch (e) { return false; } }).map(l => ({ sev: 'review', m: '–', src: 'slip', what: 'GST ledger kept under a wrong group', detail: `"${l.name}" is under "${l.parent}" in Tally. A GST ledger belongs under Duties & Taxes, or Tally's own GST reports leave it out. ${gstVal(l.name) ? 'Here it is read as a value, by its group.' : 'Here it is counted as tax.'} Alter the ledger in Tally.` })), gaSlipChecks(SL, (state.ledgers || []).filter(l => (/sales|purchase|duties/i.test(tdPrimary(l.name) || l.parent || ''))).map(l => l.name)));
   if (zAny) done.forEach(([o, a, b]) => { o.ce = tdR2(a); o.itCe = tdR2(b); o.ceSrc = 'cess posted on the bills'; }); // cess as posted, every month
   else { const nm = [...new Set(done.flatMap(([o]) => o.cessNo || []))]; if (nm.length) { ga.notRead = [...new Set([...(ga.notRead || []), `cess on ${nm.slice(0, 3).map(n => `"${n}"`).join(', ')} (no cess rate in the name, and no cess posted on the bills)`])]; ga.noRetry = true; } }
   if (rcAny) done.forEach(([o, , , n]) => { if (!n && (o.rcTx || o.rcCg || o.rcIg)) { ['Ig', 'Cg', 'Sg'].forEach(h => { o['it' + h] = tdR2((+o['it' + h] || 0) - (+o['rc' + h] || 0)); }); Object.assign(o, { rcTx: 0, rcIg: 0, rcCg: 0, rcSg: 0 }); } }); // the RCM tax ledgers are the record
@@ -24807,11 +24826,33 @@ function odItcPaint() {
 (() => {
   if (typeof gaBooks !== 'function') return; const _b = gaBooks;
   const nm = x => String(x || '').toUpperCase().replace(/\b(M\/S|THE|AND|PVT|LTD|PRIVATE|LIMITED)\b|\b(F\.?\s*Y\.?|FY)\b|\d{4}\s*-\s*\d{2,4}/g, '').replace(/[^A-Z]/g, '');
+  // The company of these returns is found by its GSTIN, whatever its name is spelt like in Tally. A company with
+  // another GSTIN is never taken, even with the same name. The name counts only when Tally has no GSTIN for the company. Nothing is
+  // changed in Tally: the reads only name the company. One chosen by hand at the top is never changed.
+  const same = (x, y) => { const a = nm(x), c = nm(y); if (!a || !c) return false; if (a.startsWith(c.slice(0, 6)) || c.startsWith(a.slice(0, 6))) return true; try { return fuzzyScore(a, c) >= 0.8; } catch (e) { return false; } };
+  const yrOf = c => { const m = String(c.name).match(/(20\d{2})\s*-\s*(?:20)?\d{2}/); return m ? +m[1] : c.from ? +c.from.slice(0, 4) - (c.from.slice(5, 7) < '04' ? 1 : 0) : 0; };
+  // 1 = this company, 0 = not, by GSTIN when both sides have one, else by name
+  window.gaCoFits = (c, gstin, trade) => { const G = c.gst || []; return gstin && G.length ? (G.includes(gstin) ? 1 : 0) : same(trade, c.name) ? 1 : 0; };
+  window.gaPickCo = (L, gstin, trade, fy) => { let M = (L || []).filter(c => gaCoFits(c, gstin, trade)); const sure = M.filter(c => gstin && (c.gst || []).includes(gstin)); if (sure.length) M = sure; if (M.length < 2) return M[0] || null; const y = +((String(fy || '').match(/(20\d{2})/) || [])[1] || 0), E = M.filter(c => yrOf(c) === y); return E.length === 1 ? E[0] : null; };
+  const memo = {}, re = /\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/g;
+  // the GSTINs in a company's GST registrations (one small question to Tally; the company is named, not switched)
+  const gstOf = async (name, port) => { const k = `${port}|${name}`; if (memo[k]) return memo[k]; const q = t => `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>ODCoGst</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${name ? `<SVCURRENTCOMPANY>${escXml(name)}</SVCURRENTCOMPANY>` : ''}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="ODCoGst" ISMODIFY="No"><TYPE>${t}</TYPE><FETCH>${t === 'Company' ? 'Name,GSTRegistrationNumber,GSTIN,CmpGSTIN' : 'Name,GSTRegNumber,GSTRegistrationNumber,GSTIN'}</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+    const out = new Set(); try { (String(await tdTallyRaw(q('TaxUnit'), port)).match(re) || []).forEach(g => out.add(g)); if (!out.size) { const d = new DOMParser().parseFromString(String(await tdTallyRaw(q('Company'), port)).replace(/&#([0-8]|1[0-9]|2[0-9]|3[01]);/g, ''), 'text/xml'), L = [...d.querySelectorAll('COMPANY')].filter(c => (c.getAttribute('NAME') || (c.querySelector('NAME') || {}).textContent || '').trim() === name); L.forEach(c => (new XMLSerializer().serializeToString(c).match(re) || []).forEach(g => out.add(g))); } } catch (e) { return []; }
+    return out.size ? (memo[k] = [...out]) : []; };
   gaBooks = async function () {
-    const a = nm(ga.trade), c = nm(state.company);
-    if (state.live && a && c && !a.startsWith(c.slice(0, 6)) && !c.startsWith(a.slice(0, 6))) {
-      ga.status(`Books not read: the returns are of ${ga.trade}, but Tally has ${state.company} open. Open ${ga.trade} in Tally: its books are then read by themselves.`);
-      toast(`Tally has ${state.company} open, not ${ga.trade}: books not read.`, 'warn'); ga.wrongCo = true; return; }
+    ga.coOk = false;
+    if (state.live && (ga.gstin || nm(ga.trade))) {
+      const g = String(ga.gstin || '').toUpperCase(), who = `${ga.trade || 'this client'}${g ? ` (GSTIN ${g})` : ''}`; let now = null;
+      if (TDK.company) now = { name: TDK.company, port: TDK.port || '9000', gst: await gstOf(TDK.company, TDK.port || '9000') };
+      if (!now || !gaCoFits(now, g, ga.trade)) {
+        ga.status('Finding the company of these returns in Tally…'); let L = []; try { L = await tdScanCompanies(); } catch (e) {} for (const c of L) c.gst = await gstOf(c.name, c.port);
+        const hit = gaPickCo(L, g, ga.trade, ga.fy);
+        if (!TDK.company && hit) { TDK.company = hit.name; TDK.port = hit.port; try { sessionStorage.setItem('td_port', hit.port); sessionStorage.setItem('td_company', hit.name); } catch (e) {} tdRenderCompanies(); state.live = false; await connectTally(true); now = hit; toast(`${hit.name}: found in Tally by its ${(hit.gst || []).includes(g) ? 'GSTIN' : 'name'}. Its books are read.`, 'ok'); }
+        else if (!now && !L.length) { const c = await gycCurCo(); if (c) { state.company = c; now = { name: c, gst: await gstOf('', TDK.port || '9000') }; } }
+        if (state.live && !(now && gaCoFits(now, g, ga.trade))) { const names = L.map(c => `${c.name}${c.gst && c.gst.length ? ` (${c.gst.join(', ')})` : ''}`), many = !hit && L.filter(c => gaCoFits(c, g, ga.trade)).length > 1;
+          const why = hit ? `${hit.name} is open in Tally, but ${now ? now.name : 'another company'} is chosen at the top. Choose ${hit.name} there` : many ? `Tally has more than one company of this client open. Choose the one of FY ${ga.fy || ''} at the top` : !names.length && !now ? 'Tally did not say which company is open. Look at Tally (a window may be waiting there) and try again' : `Tally has ${names.join(', ') || now.name} open. Open this client in Tally`;
+          ga.status(`Books not read: the returns are of ${who}. ${why}: its books are then read by themselves.`); toast(`Books of ${ga.trade || g} not read: ${why}.`, 'warn'); ga.wrongCo = true; return; } }
+      if (now) { ga.coOk = true; if (g && (now.gst || []).includes(g) && typeof odCogSet === 'function') odCogSet(now.name, g); } }
     return _b.apply(this, arguments);
   };
 })();
@@ -27763,18 +27804,18 @@ function dblTake(doc) { if (!DBL.raw) return; const kid = (el, t) => { for (cons
     if (!E.length) for (const c of v.children) { if (c.tagName === 'LEDGERENTRIES.LIST') E.push([kid(c, 'LEDGERNAME'), kid(c, 'AMOUNT')]); else if (/^(ALL)?INVENTORYENTRIES\.LIST$/.test(c.tagName)) for (const a of c.children) if (a.tagName === 'ACCOUNTINGALLOCATIONS.LIST') E.push([kid(a, 'LEDGERNAME'), kid(a, 'AMOUNT')]); }
     DBL.raw.push({ d, t: kid(v, 'VOUCHERTYPENAME') || v.getAttribute('VCHTYPE') || '', n: kid(v, 'VOUCHERNUMBER'), id: v.getAttribute('REMOTEID') || kid(v, 'REMOTEID') || '', live: !/^yes$/i.test(kid(v, 'ISCANCELLED')) && !/^yes$/i.test(kid(v, 'ISOPTIONAL')) && !vchOut(kid(v, 'VOUCHERTYPENAME') || v.getAttribute('VCHTYPE')), E }); } }
 const DBL_TREE = `WITH RECURSIVE t(n,top,k) AS (SELECT n,grp,0 FROM l UNION ALL SELECT t.n,g.p,k+1 FROM t JOIN g ON g.n=t.top WHERE g.p<>'' AND k<20) SELECT n,top,k FROM t`;
-function dblGroups(db, groups, ledgers) { db.run('CREATE TABLE g(n TEXT PRIMARY KEY,p TEXT);CREATE TABLE l(n TEXT PRIMARY KEY,grp TEXT,hd TEXT,ex INT,nr INT,zr INT,rc INT,io INT,pw INT)');
+function dblGroups(db, groups, ledgers) { db.run('CREATE TABLE g(n TEXT PRIMARY KEY,p TEXT);CREATE TABLE l(n TEXT PRIMARY KEY,grp TEXT,hd TEXT,ex INT,nr INT,zr INT,rc INT,io INT,pw INT,pu INT)');
   const G = db.prepare('INSERT OR IGNORE INTO g VALUES(?,?)'); Object.entries(groups).forEach(([n, p]) => { const q = dblLc(p).replace(/^\W*primary$/, ''); G.run([dblLc(n), q === dblLc(n) ? '' : q]); }); G.free();
-  const L = db.prepare('INSERT OR IGNORE INTO l VALUES(?,?,?,?,?,?,?,?,?)'); ledgers.forEach(x => L.run([dblLc(x.name), dblLc(x.parent), x.hd || '', x.ex ? 1 : 0, x.nr ? 1 : 0, x.zr ? 1 : 0, x.rc ? 1 : 0, x.io ? 1 : 0, x.pw ? 1 : 0])); L.free();
+  const L = db.prepare('INSERT OR IGNORE INTO l VALUES(?,?,?,?,?,?,?,?,?,?)'); ledgers.forEach(x => L.run([dblLc(x.name), dblLc(x.parent), x.hd || '', x.ex ? 1 : 0, x.nr ? 1 : 0, x.zr ? 1 : 0, x.rc ? 1 : 0, x.io ? 1 : 0, x.pw ? 1 : 0, x.pu ? 1 : 0])); L.free();
   db.run(`CREATE TABLE up AS ${DBL_TREE}; CREATE TABLE c AS SELECT l.*, (SELECT top FROM up WHERE up.n=l.n ORDER BY k DESC LIMIT 1) top,
     EXISTS(SELECT 1 FROM up WHERE up.n=l.n AND top IN ('duties & taxes','provisions')) tax, EXISTS(SELECT 1 FROM up WHERE up.n=l.n AND top IN ('bank accounts','bank od a/c','bank occ a/c','cash-in-hand')) money FROM l; CREATE UNIQUE INDEX ci ON c(n)`); }
 const dblAll = (db, sql) => { const r = db.exec(sql)[0]; return r ? r.values.map(v => Object.fromEntries(r.columns.map((c, i) => [c, v[i]]))) : []; };
 async function dblGst(B, y0, acc) { const R = DBL.raw || []; DBL.raw = null; if (!R.length) return null; const t0 = Date.now(), SQL = await dblLoad(), db = new SQL.Database();
   try { const H = state.ledHead || {}, REV = /^(sales accounts|purchase accounts|direct expenses|indirect expenses|direct incomes|indirect incomes)$/;
     dblGroups(db, state.groupParent || {}, (state.ledgers || []).map(l => { const f = odFix(l.name), z = /export|\bsez\b|\blut\b|zero/i.test(l.name), x = odExempt(l.name) || /\b(rmc|apmc|mandi|market\s*cess|market\s*fee)\b/i.test(l.name), r = gaNameRate(l.name).r, h = H[l.name.toLowerCase()];
-      return { name: l.name, parent: l.parent, rc: rcmName(l.name), io: gaIncLed(l.name), pw: /\b([ics]gst|utgst)\b/i.test(f) && !/pur|sale|expense|charges/i.test(f), ex: x || r === 0, nr: !x && r == null && !z, zr: z, hd: /\brcm\b|reverse/i.test(f) || /\b(tds|tcs)\b/i.test(f) ? '' : /^[ics]$/.test(h || '') ? h : /igst|integrated/i.test(f) ? 'i' : /cgst|central/i.test(f) ? 'c' : /sgst|utgst|state tax/i.test(f) ? 's' : '' }; }));
+      return { name: l.name, parent: l.parent, rc: rcmLed(l.name), io: gaIncLed(l.name), pu: gstPure(l.name), pw: /\b([ics]gst|utgst)\b/i.test(f) && !/pur|sale|expense|charges/i.test(f), ex: x || r === 0, nr: !x && r == null && !z, zr: z, hd: /\brcm\b|reverse/i.test(f) || /\b(tds|tcs)\b/i.test(f) ? '' : /^[ics]$/.test(h || '') ? h : /igst|integrated/i.test(f) ? 'i' : /cgst|central/i.test(f) ? 'c' : /sgst|utgst|state tax/i.test(f) ? 's' : '' }; }));
     // tax only under Duties & Taxes, worked out here from the group tree itself, not by the first working's rule; elsewhere only a plain IGST / CGST / SGST ledger that is not a party, value or bank ledger
-    db.run(`UPDATE c SET hd='' WHERE NOT EXISTS(SELECT 1 FROM up WHERE up.n=c.n AND top='duties & taxes') AND (NOT pw OR EXISTS(SELECT 1 FROM up WHERE up.n=c.n AND top IN ('sales accounts','purchase accounts','direct expenses','indirect expenses','direct incomes','indirect incomes','fixed assets','investments','capital account','stock-in-hand','sundry debtors','sundry creditors','bank accounts','bank od a/c','bank occ a/c','cash-in-hand','secured loans','unsecured loans')))`);
+    db.run(`UPDATE c SET hd='' WHERE NOT EXISTS(SELECT 1 FROM up WHERE up.n=c.n AND top='duties & taxes') AND (NOT pw OR EXISTS(SELECT 1 FROM up WHERE up.n=c.n AND (top IN ('sales accounts','purchase accounts','direct expenses','indirect expenses','direct incomes','indirect incomes','fixed assets') OR NOT pu AND top IN ('investments','capital account','stock-in-hand','sundry debtors','sundry creditors','bank accounts','bank od a/c','bank occ a/c','cash-in-hand','secured loans','unsecured loans'))))`);
     db.run('CREATE TABLE v(id INTEGER PRIMARY KEY,m INT,t TEXT,no TEXT,rid TEXT,live INT);CREATE TABLE e(v INT,n TEXT,a INT);BEGIN'); const V = db.prepare('INSERT INTO v VALUES(?,?,?,?,?,?)'), E = db.prepare('INSERT INTO e VALUES(?,?,?)'); let nE = 0;
     R.forEach((x, i) => { V.run([i, (+x.d.slice(0, 4) - y0) * 12 + +x.d.slice(4, 6) - 4, dblLc(x.t), x.n, x.id, x.live ? 1 : 0]); x.E.forEach(q => { const a = dblP(q[1]); if (a) { E.run([i, dblLc(q[0]), a]); nE++; } }); }); V.free(); E.free(); db.run('COMMIT;CREATE INDEX ei ON e(v)');
     // one line per voucher: what it holds

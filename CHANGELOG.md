@@ -32,6 +32,12 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 - 2A / 2B against Tally: a purchase entered by Journal with TDS payable, or with ledgers not named "Input", is found.
 - MCP helper: a draft carries its company, shows it on the approval page and is posted only when that company is open. "Committed" means the count agrees. A slip in config.json keeps it read only. Suspense clearing needs the voucher's ID and reads it again.
 
+### GST Abstract: the company by GSTIN, RCM by group, Table 4(A)(3)
+- The company of the returns is found in Tally by its GSTIN, so a name spelt differently is no matter. The same name with another GSTIN is not taken. With several companies open, the right one is read by itself. "TallyPrime Active Co." is no longer shown or compared.
+- A ledger is reverse charge when its own name or a group above it says RCM or Rev Charge. "No RCM" always wins; in a "No Rev Charge" group only a ledger that says RCM counts. Section 4C shows the group, and lists ledgers that may be RCM.
+- Table 4(A)(3) of the 3B is read by itself. If it is not equal to the tax in 3.1(d), the month says "RCM credit does not equal RCM tax". It is not part of purchase ITC and not blamed on the 2B.
+- A ledger called only "IGST @ 28%" that is kept under a party group is still counted as tax, and is named in the checks.
+
 ## 2026-12-24
 
 ### Desk 1.5.5: each action once on a screen
