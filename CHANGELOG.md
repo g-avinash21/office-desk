@@ -4,6 +4,20 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-25
 
+### Wrong tax, credit or advice (group 2 of the accuracy list)
+- Advance tax: a HUF no longer gets the rebate that only an individual gets [s.156 of the 2025 Act; s.87A of 1961]. Years before FY 2025-26 are not worked out, because the slabs were different; FY 2025-26 shows the 1961 sections.
+- TDS check: a payee who had TDS on one bill and none on the next is now shown, with TDS booked and the least that is due. One bill on two ledgers is one bill for the ₹30,000 limit (also in Auto-TDS). Limits before 1 April 2025 are used for older years. Last year's unpaid TDS is cleared first.
+- GSTR-1: an amended bill adds only its change to the month (Tables 9A, 9C), not the whole bill again. If the month with the first bill is not loaded, the app says so and gives no advice to pay.
+- GSTR-2B Excel: ITC Availability, its reason, reverse charge and place of supply are read; the B2BA, CDNRA, ISD and IMPG sheets are read; any other sheet with bills is named.
+- An amended credit note no longer removes the invoice with the same number.
+- 2A / 2B against Tally: "Accessories", "Processing" and "Real Estate" ledgers are never tax. 180 days: bill 45 of this year does not take the date of last year's bill 45.
+- Letters to customers and deductors no longer carry lines about our own input credit.
+- Home profit card: a net credit in purchases or a direct loss keeps its side.
+- Form 26AS: entries not confirmed (status U, P, O) are named, with the amount. Cash checks: a day's cash sales are a check, not a violation; money lent by the client is not in the loan-in-cash check.
+
+### Desk 1.6.2
+- A minimised window no longer closes by itself. A window that breaks comes back by itself; the browser with its blue bar is used only if the window cannot open at all.
+
 ### GST Abstract: only real tax ledgers are tax
 - The group in Tally decides (Duties & Taxes), then Tally's duty head, then the name. A sales, party, expense or bank ledger is never tax, whatever words are in its name. "CGST on Purchase 9%" under Duties & Taxes is tax.
 - The double check uses the group tree by itself, so it no longer agrees with a wrong first working.

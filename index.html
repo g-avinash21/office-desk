@@ -5017,7 +5017,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 12:30 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 12:39 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -7075,9 +7075,9 @@ const grTaxLed = n => !gstVal(n) && !/rcm|reverse/i.test(n) && (!/pur|sale|expen
 const grBoe = d => [...(d.impg || []), ...(d.impgsez || [])].flatMap(x => Array.isArray(x.boe) ? x.boe.map(b => ({ ctin: x.ctin, ...b })) : [x]);
 // An amended (B2BA / CDNRA) record replaces its original when both are loaded.
 function grDropAmended(out) {
-  const key = (g, n) => String(g || '').toUpperCase() + '|' + String(n || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^0+/, '');
-  const gone = new Set(out.filter(r => r.amended && r.origDocNo).map(r => key(r.ctin, r.origDocNo)));
-  for (let i = out.length - 1; i >= 0; i--) if (!out[i].amended && gone.has(key(out[i].ctin, out[i].rawDocNo))) out.splice(i, 1);
+  const ty = r => /^(CN|DN|C|D|R)A?$/i.test(String(r.docType || '')) ? 'N' : 'I', key = (g, n) => String(g || '').toUpperCase() + '|' + String(n || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^0+/, '');
+  const gone = new Set(out.filter(r => r.amended && r.origDocNo).map(r => ty(r) + key(r.ctin, r.origDocNo)));
+  for (let i = out.length - 1; i >= 0; i--) if (!out[i].amended && gone.has(ty(out[i]) + key(out[i].ctin, out[i].rawDocNo))) out.splice(i, 1);
   return out;
 }
 
@@ -12790,7 +12790,7 @@ function grSheetRecs(grid, kind) {
   const last = re => { for (let j = lab.length - 1; j >= 0; j--) if (re.test(lab[j])) return j; return -1; }, amd = /a$/.test(kind);
   const reN = /invoice\s*(no|number)|note\s*(no|number)|document\s*number/i, reD = /invoice\s*date|note\s*date|document\s*date/i;
   const C = { g: find(/gstin/i), n: find(/trade|legal|name/i, /gstin/i), inv: kind === 'isd' ? find(/isd\s*(invoice|document)\s*number/i) : amd ? last(reN) : find(reN), typ: amd ? last(/note\s*type/i) : find(/note\s*type/i),
-    d: kind === 'isd' ? find(/isd\s*(invoice|document)\s*date/i) : amd ? last(reD) : find(reD), on: amd ? find(reN) : -1, tx: find(/taxable/i), ig: find(/integrated/i), cg: find(/central/i), sg: find(/state\/ut|state tax|state\/ut tax/i), cs: find(/cess/i),
+    d: kind === 'isd' ? find(/isd\s*(invoice|document)\s*date/i) : amd ? last(reD) : find(reD), on: amd ? find(reN) : -1, tx: find(/taxable/i), ig: find(/integrated/i), cg: find(/central/i), sg: find(/state\/ut|state tax|state\/ut tax/i), cs: find(/cess/i), av: find(/itc\s*avail/i), rs: find(/^reason/i), rv: find(/reverse\s*charge/i), pos: find(/place\s*of\s*supply/i), val: find(/(invoice|note|document)\s*value/i),
     cnN: kind === 'isd' ? find(/credit\s*note\s*number/i) : -1, cnD: kind === 'isd' ? find(/credit\s*note\s*date/i) : -1, dt: kind === 'isd' ? find(/document\s*type/i) : -1, el: find(/eligib/i) };
   const num = v => { const x = parseFloat(String(v ?? '').replace(/[₹,\s]/g, '')); return isFinite(x) ? x : 0; }, per = ix$('cfgPeriod').value.trim(), me = ix$('cfgGstin').value.trim().toUpperCase(), M = {};
   for (let i = h + 1; i < grid.length; i++) {
@@ -12799,11 +12799,20 @@ function grSheetRecs(grid, kind) {
     if (!/^\d{2}[A-Z0-9]{13}$/.test(g) || !inv || /-total$/i.test(inv)) continue;
     const k = g + '|' + inv, cdn = /^cdnr/.test(kind), cn = cdn && /^c/i.test(String(r[C.typ] || 'C')), sg = kind === 'isd' && (isdCn || /credit/i.test(String(r[C.dt] || ''))) ? -1 : 1;
     const o = M[k] = M[k] || { recipientGstin: me, ctin: g, tradeName: String(r[C.n] || ''), docType: cdn ? (cn ? 'CN' : 'DN') : kind === 'isd' ? 'ISD' : 'INV', rawDocNo: inv, amended: amd, origDocNo: amd && C.on >= 0 ? String(r[C.on] ?? '').trim() : '', docDate: tdIsoDate(String(r[C.d] || '')), returnPeriod: per, gstAssblValue: 0, igst: 0, cgst: 0, sgst: 0, cess: 0, itcAvailable2B: 'Y', imsStatus: 'NO_ACTION' };
+    if (C.av >= 0 && /^n/i.test(String(r[C.av] || '').trim())) { o.itcAvailable2B = 'N'; if (C.rs >= 0) o.itcRsn = String(r[C.rs] || '').trim(); } if (C.rv >= 0 && /^y/i.test(String(r[C.rv] || '').trim())) o.rcm = true; if (C.pos >= 0 && r[C.pos]) o.pos = String(r[C.pos]).trim(); if (C.val >= 0) o.docValue = num(r[C.val]);
     if (C.el >= 0 && /^n/i.test(String(r[C.el] || '').trim())) o.itcAvailable2B = 'N';
     o.gstAssblValue = tdR2(o.gstAssblValue + (C.tx >= 0 ? sg * num(r[C.tx]) : 0)); o.igst = tdR2(o.igst + sg * num(r[C.ig])); o.cgst = tdR2(o.cgst + (C.cg >= 0 ? sg * num(r[C.cg]) : 0)); o.sgst = tdR2(o.sgst + (C.sg >= 0 ? sg * num(r[C.sg]) : 0)); o.cess = tdR2(o.cess + (C.cs >= 0 ? sg * num(r[C.cs]) : 0));
   }
-  return Object.values(M);
+  const R = Object.values(M); if (R.length && C.av < 0 && C.el < 0) grSheetRecs.noItc = true; return R;
 }
+// every sheet of a 2B / 2A Excel, amendments included; a sheet with bills that is not read is named, never dropped without a word
+function grBookRecs(book, is2a) { grSheetRecs.noItc = false; const nm = s => s.name.trim(), sh = re => book.filter(s => re.test(nm(s))), read = [/^b2b$/i, /^(b2b-)?cdnr$/i, /^b2ba$/i, /^(b2b-)?cdnra$/i, /^isd$/i];
+  const R = [...sh(read[0]).flatMap(s => grSheetRecs(s.grid, 'b2b')), ...sh(read[1]).flatMap(s => grSheetRecs(s.grid, 'cdnr')), ...sh(read[2]).flatMap(s => grSheetRecs(s.grid, 'b2ba')), ...sh(read[3]).flatMap(s => grSheetRecs(s.grid, 'cdnra'))], noItc = grSheetRecs.noItc && !is2a;
+  R.push(...sh(read[4]).flatMap(s => grSheetRecs(s.grid, 'isd')), ...sh(/^impg( ?sez)?$/i).flatMap(s => grImpgRecs(s.grid)));
+  const left = book.filter(s => !read.some(x => x.test(nm(s))) && !/^impg( ?sez)?$|read\s*me|^itc|summary|help/i.test(nm(s))).filter(s => { try { return grSheetRecs(s.grid, 'b2b').length; } catch (e) { return false; } }).map(nm), n0 = R.length; grDropAmended(R);
+  if (noItc) toast('This Excel has no "ITC Availability" column: bills whose credit is not available cannot be told apart. Use the JSON of the GSTR-2B.', 'warn');
+  if (left.length) toast(`Not read from this Excel: ${left.join(', ')}. Check ${left.length > 1 ? 'those sheets' : 'that sheet'} by hand.`, 'warn');
+  R.amended = n0 - R.length; return R; }
 function grReadMe(book) { // GSTIN and tax period from the "Read me" sheet
   const rm = book.find(s => /read\s*me/i.test(s.name)); if (!rm) return;
   rm.grid.forEach(r => r.forEach((c, j) => { const v = String(r[j + 1] || '').trim();
@@ -12845,9 +12854,7 @@ grPortalFiles = async function (inp) {
       const book = await tdXlsxBook(await f.arrayBuffer()); grReadMe(book);
       const is2a = /2a/i.test(f.name) || book.some(s => /gstr-?2a/i.test(String((s.grid[0] || [])[0] || ''))), key = /ims/i.test(f.name) ? 'ims' : is2a ? 'gstr2a' : 'gstr2b';
       const sh = re => book.filter(s => re.test(s.name.trim())), b2b = sh(/^b2b$/i), cdn = sh(/^(b2b-)?cdnr$/i);
-      const recs = (b2b.length || cdn.length) ? [...b2b.flatMap(s => grSheetRecs(s.grid, 'b2b')), ...cdn.flatMap(s => grSheetRecs(s.grid, 'cdnr')),
-        ...sh(/^b2ba$/i).flatMap(s => grSheetRecs(s.grid, 'b2ba')), ...sh(/^(b2b-)?cdnra$/i).flatMap(s => grSheetRecs(s.grid, 'cdnra')),
-        ...sh(/^isd$/i).flatMap(s => grSheetRecs(s.grid, 'isd')), ...sh(/^impg( ?sez)?$/i).flatMap(s => grImpgRecs(s.grid))] : book.flatMap(s => grSheetRecs(s.grid, 'b2b'));
+      const recs = (b2b.length || cdn.length || sh(/^(b2ba|(b2b-)?cdnra|isd|impg( ?sez)?)$/i).length) ? grBookRecs(book, is2a) : book.flatMap(s => grSheetRecs(s.grid, 'b2b'));
       grDropAmended(recs);
       if (!recs.length) throw new Error('no invoices in B2B / CDNR sheets');
       GrAppState.rawInputs[key] = recs; GrAppState.isSampleData = false;
@@ -12894,8 +12901,8 @@ async function atsLoadFile(inp) {
     else lines = new TextDecoder().decode(buf).split(/\r?\n/).map(l => l.split('^'));
     T26.sample = false; const { rows, meta } = atsParse(lines), fyEnd = tdFy().end;
     const tds = rows.filter(r => r.part !== 'VI');
-    ix$('tdsPortalInput').value = 'TAN,DeductorName,Section,Date,PortalAssessable,PortalTDS\n' + tds.map(r => [r.tan, r.name.replace(/,/g, ' '), (r.sec || '').replace(/,/g, ' '), tdD(r.date || fyEnd), r.amt, r.dep || r.tds].join(',')).join('\n');
-    const tcs = rows.filter(r => r.part === 'VI'), msg = `${f.name}${meta.pan ? ` · PAN ${meta.pan}` : ''}${meta.ty ? ` · TY ${meta.ty}` : ''}: ${tds.length ? `${tds.length} TDS entr${tds.length === 1 ? 'y' : 'ies'} from ${new Set(tds.map(r => r.tan)).size} deductor(s)` : 'no TDS entries in this statement'}${tcs.length ? ` · ${tcs.length} TCS (not part of this reco)` : ''}.`;
+    ix$('tdsPortalInput').value = 'TAN,DeductorName,Section,Date,PortalAssessable,PortalTDS\n' + tds.map(r => [r.tan, r.name.replace(/,/g, ' '), (r.sec || '').replace(/,/g, ' '), tdD(r.date || fyEnd), r.amt, r.dep != null && isFinite(r.dep) && r.status !== '' ? r.dep : r.dep || r.tds].join(',')).join('\n');
+    const tcs = rows.filter(r => r.part === 'VI'), msg = `${f.name}${meta.pan ? ` · PAN ${meta.pan}` : ''}${meta.ty ? ` · TY ${meta.ty}` : ''}: ${tds.length ? `${tds.length} TDS entr${tds.length === 1 ? 'y' : 'ies'} from ${new Set(tds.map(r => r.tan)).size} deductor(s)` : 'no TDS entries in this statement'}${tcs.length ? ` · ${tcs.length} TCS (not part of this reco)` : ''}${(() => { const u = tds.filter(r => /^[UPO]$/.test(r.status || '')); return u.length ? ` · ${u.length} not confirmed (status ${[...new Set(u.map(r => r.status))].join(', ')}): the deductor has not deposited or matched ₹${fmt(tdR2(u.reduce((t, r) => t + (+r.tds || 0), 0)))}, do not claim yet` : ''; })()}.`;
     ix$('atsInfo').textContent = msg; toast(msg, tds.length ? 'ok' : 'warn');
     if (tds.length && ix$('tdsBooksInput').value.trim()) run26ASReco();
   } catch (e) { toast(`${f.name}: ${e.message}`, 'bad'); }
@@ -13444,29 +13451,33 @@ function cpAnalyse({ L, L0, V, VT = [], bills, from, to, turn, gstin = {} }) {
   });
   const p36 = Object.values(pay).filter(x => x.amt > 10000).sort((a, b) => b.amt - a.amt);
   add({ area: 'Income tax', title: 'Cash payments above ₹10,000 to one person in a day', law: 's.36(4) [40A(3)]: expense disallowed', cols: ['Date', 'Paid to (or expense head)', 'Cash paid', 'Vouchers'], rows: p36.map(x => [tdD(x.date), x.p, x.amt, x.vno.slice(0, 4).join(', ')]), amt: tdR2(p36.reduce((s, x) => s + x.amt, 0)), risk: tdR2(p36.reduce((s, x) => s + x.amt, 0)), fix: 'Pay by account-payee cheque, NEFT/RTGS/UPI. Exceptions (Rule 26, Income-tax Rules 2026 [6DD]) cover payments to banks/govt, agriculturists for produce, in villages without banks etc.: note the reason in narration. Limit is ₹35,000 for hire of goods carriages.' });
-  const s269 = Object.values(rcpt).filter(x => x.amt >= 200000).sort((a, b) => b.amt - a.amt);
+  const cashSale = Object.values(rcpt).filter(x => x.amt >= 200000 && /^(sales|inc)$/.test(cpCat(x.p))); if (cashSale.length) add({ area: 'Income tax', title: 'Cash sales of ₹2,00,000 or more in a day: check bill by bill', law: 's.186 of the Income-tax Act, 2025 [s.269ST of 1961] looks at one person, not at the day\'s total', cols: ['Date', 'Ledger', 'Cash sales of the day', 'Entries'], rows: cashSale.map(x => [tdD(x.date), x.p, x.amt, x.n]), amt: tdR2(cashSale.reduce((s, x) => s + x.amt, 0)), risk: 0, sev: 'review', fix: 'See that no single customer or bill is ₹2,00,000 or more in cash.' });
+  const s269 = Object.values(rcpt).filter(x => x.amt >= 200000 && !/^(sales|inc)$/.test(cpCat(x.p))).sort((a, b) => b.amt - a.amt);
   add({ area: 'Income tax', title: 'Cash received ₹2,00,000 or more from one person in a day', law: 'Cash receipt limit [s.186 of the Income-tax Act, 2025; s.269ST of 1961]: penalty equal to the amount [s.451; s.271DA of 1961]', cols: ['Date', 'Received from', 'Cash received', 'Entries'], rows: s269.map(x => [tdD(x.date), x.p, x.amt, x.n]), amt: tdR2(s269.reduce((s, x) => s + x.amt, 0)), risk: tdR2(s269.reduce((s, x) => s + x.amt, 0)), fix: 'The limit applies per person per day, per transaction and per event (one bill split over days still counts). Take such amounts through the bank only.' });
-  const l20 = [...Object.values(loanIn).map(x => ({ ...x, d: 'Accepted' })), ...Object.values(loanOut).map(x => ({ ...x, d: 'Repaid / given' }))].filter(x => x.amt >= 20000).sort((a, b) => b.amt - a.amt);
+  const l20 = [...Object.values(loanIn).map(x => ({ ...x, d: 'Taken' })), ...Object.values(loanOut).map(x => ({ ...x, d: 'Repaid' }))].filter(x => x.k === 'loanL' && x.amt >= 20000) /* a loan or advance given by the client is not in these sections */.sort((a, b) => b.amt - a.amt);
   add({ area: 'Income tax', title: 'Loans or deposits taken / repaid in cash (₹20,000 or more)', law: 'Cash loan limits [s.185 / s.188 of the Income-tax Act, 2025; s.269SS / 269T of 1961]: penalty equal to the amount [s.450 / s.453; s.271D / 271E of 1961]', cols: ['Party', 'Direction', 'Cash total', 'Entries'], rows: l20.map(x => [x.p, x.d, tdR2(x.amt), x.n]), amt: tdR2(l20.reduce((s, x) => s + x.amt, 0)), risk: tdR2(l20.reduce((s, x) => s + x.amt, 0)), fix: 'Loans and deposits must move by account-payee cheque/draft or bank transfer. Check whether these are really loans (and not trade advances).' });
 
   // ---------- TDS: payees over the threshold with no TDS in their vouchers ----------
+  const oldY = String(from) < '2025-04-01', LIM = oldY ? { ...CP_TDS, prof: { ...CP_TDS.prof, test: o => o.sum > 30000, lim: 'over ₹30,000 in the year (limit up to 31-03-2025)' }, comm: { ...CP_TDS.comm, test: o => o.sum > 15000, lim: 'over ₹15,000 in the year (limit up to 31-03-2025)' }, rent: { ...CP_TDS.rent, test: o => o.sum > 240000, lim: 'over ₹2,40,000 in the year (limit up to 31-03-2025)' }, interest: { ...CP_TDS.interest, test: o => o.sum > 5000, lim: 'over ₹5,000 in the year (limit up to 31-03-2025)' } } : CP_TDS, lone = {}, LOW = { contract: 1, prof: 2, comm: 2, rent: 2, interest: 10 };
   const tds = {}, isTds = e => cpCat(e.l) === 'duty' && /\btds\b|tax deducted/i.test(e.l);
   V.forEach(v => {
-    const hasT = v.ents.some(e => isTds(e) && !cpDr(e));
+    const hasT = v.ents.some(e => isTds(e) && !cpDr(e)), bill = {}, T = v.ents.filter(e => isTds(e) && !cpDr(e)).reduce((t, e) => t + e.a, 0);
     v.ents.filter(e => cpDr(e) && /^(dexp|iexp|fixed)$/.test(cpCat(e.l))).forEach(e => {
       const k = cpExpKind(e.l); if (!k) return;
       const pe = v.ents.find(x => !cpDr(x) && /^(creditor|loanL)$/.test(cpCat(x.l))) || v.ents.find(x => !cpDr(x) && !/^(cash|bank|duty)$/.test(cpCat(x.l)) && x.l !== e.l);
       const p = (pe && pe.l) || (v.party && !/^(cash|bank)$/.test(cpCat(v.party)) ? v.party : ''); if (!p || cpCat(p) === 'bank') return;
-      const key = k + '|' + p, o = tds[key] || (tds[key] = { k, p, sum: 0, max: 0, n: 0, months: {}, ded: false, heads: new Set() });
-      const amt = -e.a; o.sum += amt; o.max = Math.max(o.max, amt); o.n++; o.months[v.date.slice(0, 7)] = (o.months[v.date.slice(0, 7)] || 0) + amt; o.heads.add(e.l); if (hasT) o.ded = true;
+      const key = k + '|' + p, o = tds[key] || (tds[key] = { k, p, sum: 0, max: 0, n: 0, months: {}, ded: 0, big: 0, heads: new Set() });
+      const amt = -e.a; o.sum += amt; bill[key] = (bill[key] || 0) + amt; o.n++; o.months[v.date.slice(0, 7)] = (o.months[v.date.slice(0, 7)] || 0) + amt; o.heads.add(e.l);
     });
+    const K = Object.keys(bill), all = K.reduce((t, k) => t + bill[k], 0); K.forEach(k => { const o = tds[k]; o.max = Math.max(o.max, bill[k]); if (bill[k] > 30000) o.big += bill[k]; if (hasT) o.ded += all ? T * bill[k] / all : 0; }); if (hasT && !K.length) v.ents.filter(e => cpDr(e) && !isTds(e)).slice(0, 1).forEach(e => { const L1 = Object.keys(CP_TDS).map(k => tds[k + '|' + e.l]).filter(Boolean); if (L1[0]) L1[0].ded += T; else (lone[e.l] = (lone[e.l] || 0) + T); }); // one bill on two ledgers is one bill; TDS entered by itself goes to its payee
   });
-  V.forEach(v => { if (v.ents.some(e => isTds(e) && !cpDr(e))) v.ents.forEach(e => { Object.keys(CP_TDS).forEach(k => { const o = tds[k + '|' + e.l]; if (o) o.ded = true; }); }); });
-  const tMiss = Object.values(tds).map(o => ({ ...o, month: Math.max(...Object.values(o.months)) })).filter(o => !o.ded && CP_TDS[o.k].test(o)).sort((a, b) => b.sum - a.sum);
-  add({ area: 'TDS', title: 'Payees over the TDS limit with no TDS in their entries', law: 'TDS under s.393: 30% of the expense disallowed for residents [40(a)(ia)] → s.35(b)(i); payer becomes assessee in default s.398 [201]', cols: ['Payee', 'Section', 'Expense head(s)', 'Paid / payable', 'Largest bill', 'Limit crossed'], rows: tMiss.map(o => [o.p, CP_TDS[o.k].sec + ' ' + CP_TDS[o.k].rate, [...o.heads].join(', '), tdR2(o.sum), tdR2(o.max), CP_TDS[o.k].lim]), amt: tdR2(tMiss.reduce((s, o) => s + o.sum, 0)), risk: tdR2(tMiss.reduce((s, o) => s + o.sum * 0.3, 0)), fix: 'Check PAN, lower-deduction certificate, transporter declaration (≤10 goods carriages) or the payer\'s own turnover limit before deducting. Open IT Act 2025 Auto-TDS to post the catch-up deduction; deposit with interest (1% / 1.5% a month).' });
+  Object.entries(lone).forEach(([p, t]) => { const o = Object.keys(CP_TDS).map(k => tds[k + '|' + p]).find(Boolean); if (o) o.ded += t; });
+  const baseOf = o => o.k === 'contract' && o.sum <= 100000 ? o.big : o.k === 'rent' && !oldY ? Object.values(o.months).filter(x => x > 50000).reduce((t, x) => t + x, 0) : o.sum, dueOf = o => tdR2(baseOf(o) * LOW[o.k] / 100);
+  const tMiss = Object.values(tds).map(o => ({ ...o, month: Math.max(...Object.values(o.months)) })).filter(o => LIM[o.k].test(o) && o.ded < dueOf(o) * 0.95 - 1).sort((a, b) => b.sum - a.sum);
+  add({ area: 'TDS', title: 'Payees over the TDS limit with no TDS, or less than the lowest rate', law: 'TDS under s.393: 30% of the expense disallowed for residents [40(a)(ia)] → s.35(b)(i); payer becomes assessee in default s.398 [201]', cols: ['Payee', 'Section', 'Expense head(s)', 'Paid / payable', 'Largest bill', 'TDS booked', 'At least due', 'Limit crossed'], rows: tMiss.map(o => [o.p, CP_TDS[o.k].sec + ' ' + CP_TDS[o.k].rate, [...o.heads].join(', '), tdR2(o.sum), tdR2(o.max), tdR2(o.ded), dueOf(o), LIM[o.k].lim]), amt: tdR2(tMiss.reduce((s, o) => s + o.sum, 0)), risk: tdR2(tMiss.reduce((s, o) => s + Math.max(0, baseOf(o) - o.ded * 100 / LOW[o.k]) * 0.3, 0)), fix: 'Check PAN, lower-deduction certificate, transporter declaration (≤10 goods carriages) or the payer\'s own turnover limit before deducting. Open IT Act 2025 Auto-TDS to post the catch-up deduction; deposit with interest (1% / 1.5% a month).' });
 
   // ---------- TDS: deducted but deposited late / not deposited ----------
-  const q = [], late = []; let unpaid = 0;
+  const q = [], late = []; let unpaid = 0; { const o = tdR2((L0 || []).filter(l => isTds({ l: l.name })).reduce((t, l) => t - Math.min(0, +l.bal || 0), 0)); if (o > 0.5) { const d = ixAddDays(from, -1); q.push({ m: d.slice(0, 7), due: cpDue(d), left: o, from: d }); } } // last year's TDS is paid first
   V.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(v => v.ents.filter(isTds).forEach(e => {
     if (!cpDr(e)) q.push({ m: v.date.slice(0, 7), due: cpDue(v.date), left: e.a, from: v.date });
     else { let pay = -e.a; while (pay > 0.004 && q.length) { const h = q[0], use = Math.min(h.left, pay); if (v.date > h.due) late.push({ m: h.m, due: h.due, paid: v.date, amt: use, days: ixDays(h.due, v.date) }); h.left -= use; pay -= use; if (h.left < 0.005) q.shift(); } }
@@ -16170,8 +16181,8 @@ async function n2Fetch() {
         B.push({ kind: 'INV', party: j.party, ctin: j.ctin, no: g('REFERENCE') || g('VOUCHERNUMBER'), vno: g('VOUCHERNUMBER'), date: tdIso(g('REFERENCEDATE') || g('DATE')), vdate: tdIso(g('DATE')), tx: j.tx, ig: j.ig, cg: j.cg, sg: j.sg, ce: j.ce, vt }); return; }
       if (!/purchase|debit\s*note/i.test(vt)) return;
       if (/debit\s*note/i.test(vt) && (() => { const e = tdEntries(v); return e.some(x => /output/i.test(x.l)) && !e.some(x => /input/i.test(x.l)); })()) return; // debit note raised on a customer: a sale, not a purchase
-      const ents = tdEntries(v), party = g('PARTYLEDGERNAME'), head = re => tdR2(ents.filter(e => re.test(e.l) && grTaxLed(e.l) && e.l !== party).reduce((s, e) => s + Math.abs(e.a), 0));
-      const ig = head(/igst|integrated/i), cg = head(/cgst|central/i), sg = head(/sgst|utgst|state/i), ce = head(/cess/i); if (!(ig + cg + sg + ce)) return; // no GST claimed: nothing to check
+      const ents = tdEntries(v), party = g('PARTYLEDGERNAME'), head = f => tdR2(ents.filter(e => f(e.l) && e.l !== party).reduce((s, e) => s + Math.abs(e.a), 0)), hd = h => head(l => gstHead(l) === h);
+      const ig = hd('i'), cg = hd('c'), sg = hd('s'), ce = head(l => /\bcess\b/i.test(l) && grTaxLed(l) && !gstHead(l)); if (!(ig + cg + sg + ce)) return; // no GST claimed: nothing to check
       const tot = Math.abs((ents.find(e => e.l === party) || { a: 0 }).a), ro = tdR2(ents.filter(e => /round/i.test(e.l)).reduce((s, e) => s - e.a, 0));
       B.push({ kind: /debit\s*note/i.test(vt) ? 'CN' : 'INV', party, ctin: (g('PARTYGSTIN') || gstinOf[party] || '').toUpperCase(), no: g('REFERENCE') || g('VOUCHERNUMBER'), vno: g('VOUCHERNUMBER'), date: tdIso(g('REFERENCEDATE') || g('DATE')), vdate: tdIso(g('DATE')), tx: tdR2(tot - ig - cg - sg - ce - ro), ig, cg, sg, ce, vt }); });
     n2.busy = false; n2.books = B; n2.from = from; n2.to = to; n2.co = TDK.company || state.company || '';
@@ -16883,8 +16894,8 @@ const dshHidden = () => { try { return localStorage.getItem('td_dash_hidden') ==
 function dshPL(pl) {
   const nm = k => String(k).replace(/^\s*(add|less)\s*:\s*/i, '').replace(/\s*:\s*$/, '').trim().toLowerCase();
   const G = re => Object.entries(pl.groups || {}).filter(([k]) => re.test(nm(k))).reduce((s, [, v]) => s + v, 0);
-  const S = G(/^sales accounts$/), P = Math.abs(G(/^purchase accounts$/)), DE = Math.abs(G(/^direct expenses$/)), DI = Math.abs(G(/^direct incomes?$/)), IE = Math.abs(G(/^indirect expenses$/)), II = G(/^indirect incomes?$/);
-  const OS = Math.abs(G(/^opening stock$/)), CS = Math.abs(G(/^closing stock$/)), COS = Math.abs(G(/^cost of (sales|goods sold)$/));
+  const S = G(/^sales accounts$/), P = tdR2(-G(/^purchase accounts$/)), DE = tdR2(-G(/^direct expenses$/)), DI = G(/^direct incomes?$/), IE = tdR2(-G(/^indirect expenses$/)), II = G(/^indirect incomes?$/);
+  const OS = Math.abs(G(/^opening stock$/)), CS = Math.abs(G(/^closing stock$/)), COS = tdR2(-G(/^cost of (sales|goods sold)$/)); // Tally sends costs as minus: a net credit (returns more than purchases) stays a credit. The stock lines are printed without a side
   const gp = COS ? S + DI - COS : S + DI + CS - OS - P - DE; // Tally's own cost of sales when it gives it
   return { S, P, DE, DI, IE, II, OS, CS, COS, mg: S + DI - P - DE, gp, np: gp + II - IE };
 }
@@ -19232,14 +19243,18 @@ function g1Take1(j, file) { // one GSTR-1 JSON
   const m = g1Mon(j.fp || j.ret_period); if (!m) throw new Error('no return period (fp) in the file');
   const S = G1.r1[m] = { tx: 0, ig: 0, cg: 0, sg: 0, ce: 0 }, put = (d, sg = 1) => { S.tx += sg * (+d.txval || 0); S.ig += sg * (+d.iamt || 0); S.cg += sg * (+d.camt || 0); S.sg += sg * (+d.samt || 0); S.ce += sg * (+d.csamt || 0); };
   G1.inv = G1.inv.filter(x => x.m !== m); G1.b2cs[m] = { tx: 0, tax: 0 };
-  const inv = (kind, g, i, items, sg = 1) => { const t = { tx: 0, tax: 0 }; items.forEach(it => { const d = it.itm_det || it; put(d, sg); t.tx += +d.txval || 0; t.tax += g1Tax(d); });
-    G1.inv.push({ m, kind, g: g || '', no: i.inum || i.nt_num || '', d: tdIsoDate(i.idt || i.nt_dt || ''), val: g1N(i.val), tx: g1N(sg * t.tx), tax: g1N(sg * t.tax), file, on: i.oinum || i.ont_num || '' }); };
+  const inv = (kind, g, i, items, sg = 1) => { const t = { tx: 0, tax: 0 }, on = i.oinum || i.ont_num || '', h = { tx: 0, ig: 0, cg: 0, sg: 0, ce: 0 }, rcB = /^y/i.test(i.rchrg || 'N'); items.forEach(it => { const d = it.itm_det || it; if (!on) put(d, sg); t.tx += +d.txval || 0; t.tax += g1Tax(d); h.tx += sg * (+d.txval || 0); h.ig += sg * (+d.iamt || 0); h.cg += sg * (+d.camt || 0); h.sg += sg * (+d.samt || 0); h.ce += sg * (+d.csamt || 0); });
+    G1.inv.push({ h, rcB, odt: tdIsoDate(i.oidt || i.ont_dt || ''), m, kind, g: g || '', no: i.inum || i.nt_num || '', d: tdIsoDate(i.idt || i.nt_dt || ''), val: g1N(i.val), tx: g1N(sg * t.tx), tax: g1N(sg * t.tax), file, on: i.oinum || i.ont_num || '' }); };
   (j.b2b || []).forEach(c => (c.inv || []).forEach(i => inv('B2B', c.ctin, i, i.itms || [])));
   (j.b2cl || []).forEach(c => (c.inv || []).forEach(i => inv('B2C large', '', i, i.itms || [])));
   (j.exp || []).forEach(c => (c.inv || []).forEach(i => inv('Export', '', i, i.itms || [])));
   (j.cdnr || []).forEach(c => (c.nt || []).forEach(n => inv(n.ntty === 'D' ? 'Debit note' : 'Credit note', c.ctin, n, n.itms || [], n.ntty === 'D' ? 1 : -1)));
   (j.cdnur || []).forEach(n => inv(n.ntty === 'D' ? 'Debit note' : 'Credit note', '', n, n.itms || [], n.ntty === 'D' ? 1 : -1));
-  // amended bills and notes: the later figures are the ones to compare; g1Now puts the first record aside
+  // amended bills and notes: the later figures are the ones to compare; g1Now puts the first record aside. In the month's own total only the change counts (g1Amend)
+  (j.b2cla || []).forEach(c => (c.inv || []).forEach(i => inv('B2C large', '', i, i.itms || [])));
+  (j.expa || []).forEach(c => (c.inv || []).forEach(i => inv('Export', '', i, i.itms || [])));
+  (j.cdnura || []).forEach(n => inv(n.ntty === 'D' ? 'Debit note' : 'Credit note', '', n, n.itms || [], n.ntty === 'D' ? 1 : -1));
+  S.notRead = [['b2csa', 'B2C small amended (10)'], ['ata', 'advances amended (11A)'], ['txpda', 'advances adjusted amended (11B)'], ['ecoma', 'e-commerce amended (14A / 15A)'], ['supecoa', 'e-commerce amended (14A)']].filter(([k]) => { const x = j[k]; return x && (Array.isArray(x) ? x.length : Object.values(x).some(v => Array.isArray(v) ? v.length : v)); }).map(x => x[1]);
   (j.b2ba || []).forEach(c => (c.inv || []).forEach(i => inv('B2B', c.ctin, i, i.itms || [])));
   (j.cdnra || []).forEach(c => (c.nt || []).forEach(n => inv(n.ntty === 'D' ? 'Debit note' : 'Credit note', c.ctin, n, n.itms || [], n.ntty === 'D' ? 1 : -1)));
   (j.b2cs || []).forEach(d => { put(d); G1.b2cs[m].tx += +d.txval || 0; G1.b2cs[m].tax += g1Tax(d); });
@@ -19273,7 +19288,13 @@ function g1R3() { // 3B: what was dropped here, else the 3B abstract screen's re
   const out = { ...G1.r3 }; try { Object.values(ga.r3 || {}).forEach(o => { if (!o || !o.fy) return; const y = +o.fy.slice(0, 4), cm = ((o.m + 3) % 12) + 1, yy = o.m >= 9 ? y + 1 : y, k = `${yy}-${String(cm).padStart(2, '0')}`; if (!out[k]) out[k] = o; }); } catch (e) {}
   return out; }
 
-const g1Now = () => { const A = G1.inv.filter(x => x.on), gone = new Set(A.map(x => x.g + '|' + g1Key(x.on))); return G1.inv.filter(x => x.on || !gone.has(x.g + '|' + g1Key(x.no))); };
+const g1AK = (x, no) => (/note/i.test(x.kind) ? 'N|' : 'I|') + x.g + '|' + g1Key(no);
+const g1Near = (a, b) => !a || !b || Math.abs(Date.parse(a) - Date.parse(b)) < 5 * 864e5; // a note and a bill can carry the same number, and so can bills of two years
+const g1Now = () => { const A = {}; G1.inv.filter(x => x.on).forEach(x => (A[g1AK(x, x.on)] = A[g1AK(x, x.on)] || []).push(x)); return G1.inv.filter(x => x.on || !(A[g1AK(x, x.no)] || []).some(a => g1Near(a.odt, x.d))); };
+// Tables 9A, 9C, 10: a month's total has the CHANGE an amendment makes, not the whole bill again. When the first figures are not loaded, the total is not known, and is said so.
+function g1Amend() { const H = ['tx', 'ig', 'cg', 'sg', 'ce'], z = { tx: 0, ig: 0, cg: 0, sg: 0, ce: 0 };
+  Object.entries(G1.r1).forEach(([m, S]) => { if (!S.base) return; H.forEach(k => S[k] = S.base[k]); S.unk = [];
+    G1.inv.filter(x => x.m === m && x.on).forEach(x => { const o = G1.inv.filter(y => y !== x && y.h && (y.m < m || (y.m === m && !y.on)) && g1AK(y, y.no) === g1AK(x, x.on) && g1Near(x.odt, y.d)).sort((a, b) => b.m.localeCompare(a.m))[0]; if (!o) { S.unk.push(x.on); return; } const nw = x.rcB ? z : x.h, od = o.rcB ? z : o.h; H.forEach(k => S[k] = g1N(S[k] + nw[k] - od[k])); }); }); }
 // ---------- GSTR-1 vs Tally sales ----------
 async function g1Books() {
   const ms = [...new Set(G1.inv.map(x => x.m).concat(Object.keys(G1.b2cs), Object.keys(G1.r1)))].sort(); if (!ms.length) return toast('Load the GSTR-1 files first: the months to read come from them.', 'warn');
@@ -19353,7 +19374,7 @@ const G1_DROP = (lab = 'Load files', acc = '.json,.zip,.pdf') => `<label class="
 const atY = () => { const y = +((typeof TDK !== 'undefined' && TDK.fy) || 0); return y > 2000 ? y : +tdFy().start.slice(0, 4); };
 const atTY = () => `${atY()}-${String(atY() + 1).slice(2)}`;
 const atW = k => ({ jun: `By 15 Jun ${atY()}`, sep: `By 15 Sep ${atY()}`, dec: `By 15 Dec ${atY()}`, mar: `By 15 Mar ${atY() + 1}` })[k];
-const atRatesNote = () => atY() > 2026 ? ` Rates for tax year ${atTY()}: the Finance Act 2026 rates are used; a Finance Act ${atY()} may change them, so check before relying on the figures.` : '';
+const atRatesNote = () => atY() > 2026 ? ` Rates for tax year ${atTY()}: the Finance Act 2026 rates are used; a Finance Act ${atY()} may change them, so check before relying on the figures.` : atY() === 2025 ? ' FY 2025-26 is under the Income-tax Act, 1961: the sections shown are of the 2025 Act (s.202 is s.115BAC, s.58 is s.44AD / 44ADA, s.424 and s.425 are s.234B and s.234C, s.423 is s.234A there).' : '';
 
 function advTaxCalc(i) {
   const R = v => Math.round(v), n = v => Math.max(0, +v || 0), H = v => Math.floor(v / 100) * 100;
@@ -19374,7 +19395,7 @@ function advTaxCalc(i) {
   const flat = type === 'firm' ? .30 : type === 'co22' ? .22 : type === 'co25' ? .25 : type === 'co30' ? .30 : null;
   let base = flat !== null ? normal * flat : slabTax(normal), rebate = 0, relief = '';
   const resident = i.resident !== 'no';
-  if (isPer && resident) {
+  if (type === 'ind' && resident) { // the rebate is for an individual only, never a HUF (s.156 of the 2025 Act; s.87A of 1961)
     // the rebate turns on TOTAL income (special-rate income included), and is given only against the tax on normal income here
     // (new regime: not on tax at special rates; old regime: kept to normal income too, so the estimate never comes out low)
     if (newReg) {
@@ -19442,6 +19463,7 @@ tdAddScreen('advtax', ['Advance tax', 'Advance tax', 'The tax for the year chose
 <p class="muted" style="font-size:12px;margin-top:4px">Estimate only. Not covered: capital gains and dividend that arise after an instalment date (the instalment rule eases for them), and tax on special-rate income, which you enter yourself.</p>`);
 // Excel export with live formulas: change any blue input and the tax, instalments and interest recalculate.
 function advTaxXlsx() {
+  if (atOld()) return toast(atOld(), 'warn');
   const g = id => document.getElementById(id), v = id => parseFloat(String(g(id).value).replace(/,/g, '')) || 0;
   const type = g('atType').value, per = type === 'ind' || type === 'huf', nw = per && g('atRegime').value === 'new', age = g('atAge').value;
   const flat = { firm: .30, co22: .22, co25: .25, co30: .30 }[type];
@@ -19492,7 +19514,7 @@ function advTaxXlsx() {
   put('thr', 'Surcharge threshold crossed', { f: band(F('{tot}'))[1] }, 'surcharge limits; Finance Act 2026 rates');
   const s0 = rows.length + 12; // slab rows start after the 9 tax lines, a blank and the table header
   put('slab', 'Tax on normal income', { f: `SUM(D${s0}:D${s0 + slabs.length - 1})` }, nw ? 'new regime slabs, s.202 (table below)' : 'rates in the table below');
-  const reb = !per ? '0' : nw ? F('IF({rebok}=1,IF({tot}<=1200000,MIN({slab},60000),IF({sp}=0,MAX(0,{slab}-({inc}-1200000)),0)),0)') : F('IF(AND({rebok}=1,{tot}<=500000),MIN({slab},12500),0)');
+  const reb = type !== 'ind' ? '0' : nw ? F('IF({rebok}=1,IF({tot}<=1200000,MIN({slab},60000),IF({sp}=0,MAX(0,{slab}-({inc}-1200000)),0)),0)') : F('IF(AND({rebok}=1,{tot}<=500000),MIN({slab},12500),0)');
   put('reb', 'Rebate / marginal relief', { f: reb }, nw ? 'up to ₹60,000 if income up to ₹12 lakh; marginal relief above (s.156)' : 'up to ₹12,500 if income up to ₹5 lakh');
   put('base', 'Tax after rebate', { f: F('{slab}-{reb}') });
   put('thrtax', 'Tax plus surcharge at the threshold', { f: `E${s0 + slabs.length}*(1+${band('B' + (rows.length + 1 - 0) /*placeholder*/)[0]})` });
@@ -20064,7 +20086,7 @@ async function p2PortalRecs(f) { // same reading as the 2B / 2A / IMS recon tab
     if (j.gstr2b || j.gstr2a) ['gstr2b', 'gstr2a'].forEach(k => { if (j[k]) R.push(...flattenGstPortalPayload(grItms(j[k]), k)); });
     else R = flattenGstPortalPayload(grItms(j), is2a || (!(j.data && j.data.docdata) && /"(?:itms|idt|nt_dt)"/.test(JSON.stringify(j))) ? 'gstr2a' : 'gstr2b');
   } else if (head[0] === 0x50 && head[1] === 0x4b) { const fm = f.name.match(/(\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9])/i); if (fm) P2.gstin = fm[1].toUpperCase(); const book = await tdXlsxBook(buf), sh = re => book.filter(s => re.test(s.name.trim())); // B2B and credit/debit notes sheets
-    R = [...sh(/^b2b$/i).flatMap(s => grSheetRecs(s.grid, 'b2b')), ...sh(/^(b2b-)?cdnr$/i).flatMap(s => grSheetRecs(s.grid, 'cdnr'))]; }
+    const m2a = is2a || book.some(s => /gstr-?2a/i.test(String((s.grid[0] || [])[0] || ''))), pe = [ix$('cfgGstin').value, ix$('cfgPeriod').value]; try { grReadMe(book); if (/^\d{2}[A-Z0-9]{13}$/.test(ix$('cfgGstin').value)) P2.gstin = ix$('cfgGstin').value; R = grBookRecs(book, m2a); } finally { ix$('cfgGstin').value = pe[0]; ix$('cfgPeriod').value = pe[1]; } }
   else throw new Error('use the CSV, JSON or Excel downloaded from the GST portal');
   if (!R.length) throw new Error('no invoices found');
   return R;
@@ -20841,7 +20863,7 @@ function lkdReplyPara(key, g) { const L = lkdGet(lkdId(key, g)), last = L[L.leng
   if (I.includes('will_do')) return `In your reply of ${on} you said you would look into this${rd.when ? ` by ${tdD(rd.when)}` : ''}. We have not heard further.`;
   return `We refer to your reply of ${on}.`; }
 // what the portal tells us: the supplier filed GSTR-1 for the month (other invoices of ours are in it) but left these out
-function lkdFactsPara(key, g) { const out = [], ctin = g.gstin || g.ctin, rows = g.rows || [];
+function lkdFactsPara(key, g) { if (/^(dues|conf|t26)$/.test(key)) return ''; /* customers and deductors: our input credit is no matter of theirs */ const out = [], ctin = g.gstin || g.ctin, rows = g.rows || [];
   try { const A = (typeof n2 !== 'undefined' && n2.a2) ? Object.values(n2.a2).filter(o => o.ctin === ctin) : [], B = (typeof P2 !== 'undefined' && P2.inv) ? P2.inv.filter(o => o.g === ctin && o.src === '2B') : [];
     const months = [...new Set(rows.map(r => String(r.docDate || r.date || '').slice(0, 7)).filter(Boolean))];
     const filed = months.map(m => { const a = A.filter(o => String(o.date || '').slice(0, 7) === m), b = B.filter(o => String(o.d || '').slice(0, 7) === m), f = a.find(o => o.filed); return a.length || b.length ? `${LKD_MON[+m.slice(5) - 1]} ${m.slice(0, 4)}${f ? ` (filed ${f.filed})` : ''}` : ''; }).filter(Boolean);
@@ -25616,6 +25638,7 @@ async function g1ReadPdf(buf) {
   let rT = 0, rI = 0, rC = 0, rS = 0, rCe = 0; (j.b2b || []).forEach(c => (c.inv || []).forEach(i => { if (!/^y/i.test(i.rchrg || 'N')) return; (i.itms || []).forEach(it => { const d = it.itm_det || it; rT += +d.txval || 0; rI += +d.iamt || 0; rC += +d.camt || 0; rS += +d.samt || 0; rCe += +d.csamt || 0; }); }));
   Object.assign(S, { tx: g1N(S.tx - rT), ig: g1N(S.ig - rI), cg: g1N(S.cg - rC), sg: g1N(S.sg - rS), ce: g1N(S.ce - rCe), rcTx: g1N(rT), src: 'JSON' });
   const n = (j.nil && (j.nil.inv || j.nil)) || []; S.ex = g1N((Array.isArray(n) ? n : []).reduce((t, x) => t + (+x.nil_amt || 0) + (+x.expt_amt || 0) + (+x.ngsup_amt || 0), 0));
+  S.base = { tx: S.tx, ig: S.ig, cg: S.cg, sg: S.sg, ce: S.ce }; g1Amend();
 }; })();
 
 // files dropped on any GSTR-1 / returns screen: a GSTR-1 PDF is read as GSTR-1, any other PDF as GSTR-3B
@@ -25649,7 +25672,7 @@ function g3Data() {
   const fy = String(ga.fy || '').match(/(\d{4})/) ? +String(ga.fy).match(/(\d{4})/)[1] : (() => { const ks = Object.keys(G1.r1).sort(); if (!ks.length) return +tdFy().start.slice(0, 4); const [y, m] = ks[0].split('-').map(Number); return m >= 4 ? y : y - 1; })();
   const keyOf = k => { const cm = ((k + 3) % 12) + 1; return `${k >= 9 ? fy + 1 : fy}-${String(cm).padStart(2, '0')}`; };
   const R3 = ga.r3 || {}, B = ga.books || {}, g3 = (typeof g1R3 === 'function' ? g1R3() : {});
-  const pick = o => o ? { v: tdR2((+o.tx || 0) + (+o.ex || 0)), tx: +o.tx || 0, ex: +o.ex || 0, ig: +o.ig || 0, cg: +o.cg || 0, sg: +o.sg || 0, ce: +o.ce || 0, gst: tdR2((+o.ig || 0) + (+o.cg || 0) + (+o.sg || 0)) } : null;
+  const pick = o => o ? { v: tdR2((+o.tx || 0) + (+o.ex || 0)), tx: +o.tx || 0, ex: +o.ex || 0, ig: +o.ig || 0, cg: +o.cg || 0, sg: +o.sg || 0, ce: +o.ce || 0, gst: tdR2((+o.ig || 0) + (+o.cg || 0) + (+o.sg || 0)), unk: o.unk || [], notRead: o.notRead || [] } : null;
   const rows = GA_MON.map((m, k) => ({ k, m, r3: pick(R3[k] || g3[keyOf(k)]), r1: pick(G1.r1[keyOf(k)]), bk: pick(B[k]) }));
   return { fy, label: `${fy}-${String((fy + 1) % 100).padStart(2, '0')}`, rows, any1: rows.some(r => r.r1) };
 }
@@ -25660,13 +25683,14 @@ const g3Mix = () => { const a = String(ga.gstin || '').toUpperCase(), b = String
 const g3Draft = () => g3Mix() || gaDraft() || (state.live && !Object.keys(ga.books || {}).length ? 'THE BOOKS ARE NOT READ YET' : '');
 // why a month differs, worked out head by head: a total that agrees can still hide a wrong head or a wrong table
 function g3Why(D) { const out = [], H = [['ig', 'IGST'], ['cg', 'CGST'], ['sg', 'SGST'], ['ce', 'cess']], m2 = v => '₹' + fmt(Math.abs(tdR2(v))), big = v => Math.abs(v) > 1, end = `30-11-${D.fy + 1}`, open = new Date().toISOString().slice(0, 10) <= `${D.fy + 1}-11-30`, fix = (now, late) => open ? `${now} by ${end} (s.37(3) CGST Act).` : `The last date to change GSTR-1, ${end}, has passed (s.37(3) CGST Act): ${late}`;
-  const add = (m, k, t) => out.push({ m, k, t }), nm = { r1: 'GSTR-1', r3: 'GSTR-3B', bk: 'the books' };
+  const add = (m, k, t) => out.push({ m, k, t }), nm = { r1: 'GSTR-1', r3: 'GSTR-3B', bk: 'the books' }, open1 = {};
+  D.rows.forEach(r => { const u = r.r1 && r.r1.unk || [], n = r.r1 && r.r1.notRead || []; if (!u.length && !n.length) return; open1[r.m] = 1; add(r.m, 'GSTR-1', [u.length ? `${u.length} amended bill(s) or note(s) (first number ${u.slice(0, 3).join(', ')}${u.length > 3 ? '…' : ''}): the GSTR-1 with their first figures is not loaded, so the change they make is not known. Load that month` : '', n.length ? `Not read from this file: ${n.join(', ')}. Add the change by hand` : ''].filter(Boolean).join('. ') + '. Do not act on a difference of this month till then.'); });
   const right = (r, hs, wrong3, wrong1, none) => { const eq = x => r.bk && hs.every(h => !big(r.bk[h] - r[x][h])); return eq('r1') && !eq('r3') ? `The books agree with GSTR-1, so GSTR-3B looks wrong. ${wrong3}` : eq('r3') && !eq('r1') ? `The books agree with GSTR-3B, so GSTR-1 looks wrong. ${wrong1}` : none; }; // the third source decides
   D.rows.forEach(r => { [['r1', 'r3'], ['r1', 'bk']].forEach(([a, b]) => { const A = r[a], B = r[b]; if (!A || !B) return; const v = tdR2(A.v - B.v), g = tdR2(A.gst - B.gst), z = tdR2(A.ce - B.ce), t = tdR2(A.tx - B.tx), e = tdR2(A.ex - B.ex), two = `${nm[a]} and ${nm[b]}`;
       if (!big(v) && big(t) && big(e)) add(r.m, two, `Total sales agree, but ${m2(t)} is ${t > 0 ? 'taxable' : 'exempt / nil'} in ${nm[a]} and ${t > 0 ? 'exempt / nil' : 'taxable'} in ${nm[b]}. ${b === 'bk' ? 'Check which is right: the bills, and the ledger used in Tally.' : right(r, ['tx', 'ex'], 'Shown in the wrong table of GSTR-3B; no tax effect if the tax agrees. Report it rightly in GSTR-9.', `Shown in the wrong table of GSTR-1. ${fix('Amend it', 'report it rightly in GSTR-9.')}`, 'Shown in the wrong table of one return. Report it rightly in GSTR-9.')}`);
       if (!big(g) && (big(A.ig - B.ig) || big(A.cg - B.cg) || big(A.sg - B.sg))) add(r.m, two, `Total GST agrees, but the heads do not: ${H.slice(0, 3).filter(([h]) => big(A[h] - B[h])).map(([h, n]) => `${n} ${fmt(A[h])} against ${fmt(B[h])}`).join(', ')}. ${b === 'r3' ? right(r, ['ig', 'cg', 'sg'], 'If so, tax was paid under the wrong head: pay under the right one and claim refund of the other (s.77 CGST Act, s.19 IGST Act; no interest).', fix('If so, amend the GSTR-1', 'report the right heads in GSTR-9, and tell the buyer.'), 'Check the place of supply on the bills to see which return is wrong.') : 'Check the place of supply on the bills.'}`);
       if (big(v) || big(g) || big(z)) { const T = tdR2(g + z), val = big(v) ? `Sales ${m2(v)} ${v > 0 ? 'more' : 'less'} in ${nm[a]}` : 'Sales agree', tax = big(T) ? `tax ${m2(T)} ${T > 0 ? 'more' : 'less'}` : '';
-        const what = b === 'r3' ? (T > 1 ? `Tax declared in GSTR-1 but not paid in GSTR-3B: pay it with interest (s.50 CGST Act); a DRC-01B can come (Rule 88C).` : T < -1 ? `GSTR-3B has tax that is not in GSTR-1: a bill may be missing there, and the buyer cannot take credit. ${fix('Add or amend it in a later GSTR-1', 'show it in GSTR-9; the tax is already paid in 3B.')}` : `No tax effect: exempt / nil sales left out of one return.`)
+        const what = open1[r.m] ? 'Not final: this month has amendments that could not be worked out (see above).' : b === 'r3' ? (T > 1 ? `Tax declared in GSTR-1 but not paid in GSTR-3B: pay it with interest (s.50 CGST Act); a DRC-01B can come (Rule 88C).` : T < -1 ? `GSTR-3B has tax that is not in GSTR-1: a bill may be missing there, and the buyer cannot take credit. ${fix('Add or amend it in a later GSTR-1', 'show it in GSTR-9; the tax is already paid in 3B.')}` : `No tax effect: exempt / nil sales left out of one return.`)
           : (T > 1 ? 'A bill or debit note filed but not in Tally, or entered with less tax.' : T < -1 ? `Sales in Tally not filed in GSTR-1. ${fix('Add them in a later GSTR-1 and pay the tax in GSTR-3B', 'show them in GSTR-9 and pay any tax not paid, with interest, by DRC-03.')}` : 'No tax effect: check exempt / nil sales.');
         add(r.m, two, `${val}${tax ? `, ${tax}` : ''}. ${what}`); } });
     if (!r.r1 && (r.r3 || (r.bk && r.bk.v))) add(r.m, 'GSTR-1', 'GSTR-1 of this month is not loaded: nothing is compared.'); });
@@ -26599,11 +26623,11 @@ const TDX_N = { // rate %, single: one bill above, agg: total of the year above,
   partner: { n: 'Partner: salary, interest', sec: '393(3) Sl. 7', old: '194T', code: '1067', oc: '94T', rate: 10, agg: 20000, lim: '₹20,000 in the year', re: /partner|194 ?t/i } };
 const TDXP = { R: null, off: new Set() };
 // each bill's own tax: the law's test runs bill by bill, in date order. When the yearly limit is crossed, the earlier bills are caught up in that bill.
-function tdxBills(B, N, rate) { let cum = 0, done = 0; const M = {};
+function tdxBills(B, N, rate) { let cum = 0, done = 0; const M = {}, VK = b => `${b.date}|${b.type || ''}|${b.vno || ''}`, VT = {}; B.forEach(b => { if (b.vno) VT[VK(b)] = (VT[VK(b)] || 0) + b.amt; }); // one bill booked on two ledgers is one bill
   return B.slice().sort((a, b) => a.date.localeCompare(b.date)).map(b => { cum = tdR2(cum + b.amt); let t = 0;
     if (N.month) { const m = M[b.date.slice(0, 7)] = M[b.date.slice(0, 7)] || { b: 0, t: 0 }; m.b = tdR2(m.b + b.amt); if (m.b > N.month) t = Math.max(0, m.b * rate / 100 - m.t); m.t += t; }
     else if (!N.agg || cum > N.agg) t = Math.max(0, cum * rate / 100 - done);
-    else if (N.single && b.amt > N.single) t = b.amt * rate / 100;
+    else if (N.single && (b.vno ? VT[VK(b)] : b.amt) > N.single) t = b.amt * rate / 100;
     done += t; return { ...b, tds: tdR2(t) }; }); }
 // the working, with no screen and no Tally in it. natOf(expense ledger): a key of TDX_N or ''. cat(ledger) as cpCat. T: TDS ledgers. who: 'firm' | 'co' | 'prop' | 'small'
 function tdxCalc({ V, cat, natOf, info = {}, T = [], fyStart, asOn, set = {}, who = 'firm', open = 0, challans = [] }) {
@@ -26771,8 +26795,9 @@ function atInput() { const g = id => document.getElementById(id), v = id => pars
 function atNow(r, today) { const isoOf = w => ['jun', 'sep', 'dec', 'mar'].map(AT_ISO).find((d, k) => atW(['jun', 'sep', 'dec', 'mar'][k]) === w), rows = r.rows.map(x => { const iso = isoOf(x.when), past = today > iso; return { ...x, iso, past, int: past ? x.int : 0 }; }), next = rows.find(x => !x.past) || null, over = today > `${atY() + 1}-03-31`;
   const intSoFar = rows.reduce((t, x) => t + x.int, 0), left = Math.max(0, r.due - r.totPaid);
   return { rows, over, next, pay: next ? Math.max(0, next.need - r.totPaid) : 0, intSoFar, left, onTime: left + intSoFar, late: r.balance }; }
+const atOld = () => atY() < 2025 ? `The rates here start from FY 2025-26. FY ${atTY()} had other slabs, so nothing is worked out for it: choose a later year at the top.` : '';
 function advTaxRun() {
-  const g = id => document.getElementById(id); if (!g('atOut')) return; const inp = atInput(), per = ['ind', 'huf'].includes(inp.type), any = AT_AMT.some(id => String(g(id).value).replace(/[₹,\s0]/g, ''));
+  const g = id => document.getElementById(id); if (!g('atOut')) return; if (atOld()) { window.advTaxLast = null; g('atTop').innerHTML = ''; g('atOut').innerHTML = `<div class="card"><div class="card-content"><p class="empty" style="margin:0">${atOld()}</p></div></div>`; return; } const inp = atInput(), per = ['ind', 'huf'].includes(inp.type), any = AT_AMT.some(id => String(g(id).value).replace(/[₹,\s0]/g, ''));
   const r = advTaxCalc(inp); window.advTaxLast = r; const today = spIso(new Date()), N = atNow(r, today); r.now = N; const f = x => '₹' + Math.round(x).toLocaleString('en-IN'), nw = inp.regime === 'new' && per;
   if (!any) { window.advTaxLast = null; g('atTop').innerHTML = ''; g('atOut').innerHTML = '<div class="card"><div class="card-content"><p class="empty" style="margin:0">Type the expected income for the year: the tax and the instalments appear here.</p></div></div>'; return; }
   const box = (a, b, c) => `<div class="stat-card"><div class="stat-top"><span class="stat-label">${a}</span></div><div class="stat-val">${b}</div><div class="stat-foot"><span>${c}</span></div></div>`;
@@ -28677,7 +28702,7 @@ function a2dUnpaid(I) { // I: { bills: [{ party, name, date, bal }], closing: { 
     const end = add(date, 180), left = Math.round((Date.parse(end) - Date.parse(I.today)) / 864e5), tot = v && v.tot >= b.bal - 1 ? v.tot : null; if (!v) n.noV++;
     rows.push({ party, ctin: v ? v.ctin || '' : '', no: b.name || (v && v.no) || '', date, end, left, amt: tot, paid: tot === null ? null : tdR2(Math.max(0, tot - b.bal)), bal: tdR2(b.bal), itc: tot ? tdR2(b.bal * v.tax / tot) : null, k: left < 0 ? 'past' : left <= 30 ? 'soon' : 'later', fifo: f ? 1 : 0 }); };
   Object.entries(I.closing).forEach(([p, c]) => { if (!(c.bal > 0.5)) return; const L = (BY[p] || []).sort((x, y) => (x.date || '').localeCompare(y.date || '')), W = V[p] || [];
-    if (L.length) { const find = b => W.find(v => n2Key(v.no) === n2Key(b.name)) || W.find(v => n2Key(v.vno) === n2Key(b.name)); let over = tdR2(L.reduce((t, b) => t + b.bal, 0) - c.bal);
+    if (L.length) { const nr = (M, b) => M.map(v => [v, b.date && v.date ? Math.abs(Date.parse(v.date) - Date.parse(b.date)) / 864e5 : 0]).filter(x => x[1] <= 120).sort((x, y) => x[1] - y[1]).map(x => x[0])[0], find = b => nr(W.filter(v => n2Key(v.no) === n2Key(b.name)), b) || nr(W.filter(v => n2Key(v.vno) === n2Key(b.name)), b); /* bill 45 of this year, not that of last year */ let over = tdR2(L.reduce((t, b) => t + b.bal, 0) - c.bal);
       if (over > 1) n.adj.add(c.party); // money paid on account, not set against a bill: it settles the oldest bills first
       L.forEach(b => { let bal = b.bal; if (over > 1) { const u = Math.min(over, bal); bal = tdR2(bal - u); over = tdR2(over - u); } if (bal > 0.5) put(c.party, { ...b, bal }, find(b), 0); }); if (over < -1) { n.open++; n.openAmt = tdR2(n.openAmt - over); } }
     else { n.fifo.add(c.party); const f = r37Fifo(c.bal, W.filter(v => v.tot > 0).map(v => ({ no: v.no, date: v.date, amt: v.tot, v }))); f.out.forEach(b => put(c.party, { name: b.no, date: b.date, bal: b.bal }, b.v, 1)); if (f.rest) { n.open++; n.openAmt = tdR2(n.openAmt + f.rest); } } });
@@ -28714,7 +28739,7 @@ const pick = () => { let i = $('a2In'); if (!i) { i = document.createElement('in
 
 /* ---------- Tally: the same light month-by-month reading; every purchase voucher is also kept for the 180-day check ---------- */
 { const _f = n2Fetch; n2Fetch = async function () { const V = [], inner = tdCollection, c0 = co(); tdCollection = async function (type) { const d = await inner.apply(this, arguments); if (type === 'Voucher') try { d.querySelectorAll('VOUCHER').forEach(v => { const g = t => (v.querySelector(t)?.textContent || '').trim(), vt = g('VOUCHERTYPENAME'); if (!/purchase/i.test(vt) || /debit\s*note/i.test(vt) || /yes/i.test(g('ISCANCELLED')) || /yes/i.test(g('ISOPTIONAL')) || /yes/i.test(g('ISPOSTDATED'))) return; const party = g('PARTYLEDGERNAME'), E = tdEntries(v);
-          const tax = tdR2(E.filter(e => !gstVal(e.l) && /igst|integrated|cgst|central|sgst|utgst|state|cess/i.test(e.l) && !/pur|sale|expense|charges|rcm|reverse/i.test(e.l) && e.l !== party).reduce((s, e) => s + Math.abs(e.a), 0)); V.push({ party, no: g('REFERENCE') || g('VOUCHERNUMBER'), vno: g('VOUCHERNUMBER'), date: tdIso(g('REFERENCEDATE') || g('DATE')), tot: Math.abs((E.find(e => e.l === party) || { a: 0 }).a), tax, ctin: g('PARTYGSTIN').toUpperCase() }); }); } catch (e) {} return d; };
+          const tax = tdR2(E.filter(e => (gstHead(e.l) || (/\bcess\b/i.test(e.l) && !gstVal(e.l) && !/market|apmc|rmc|mandi/i.test(e.l))) && e.l !== party).reduce((s, e) => s + Math.abs(e.a), 0)); V.push({ party, no: g('REFERENCE') || g('VOUCHERNUMBER'), vno: g('VOUCHERNUMBER'), date: tdIso(g('REFERENCEDATE') || g('DATE')), tot: Math.abs((E.find(e => e.l === party) || { a: 0 }).a), tax, ctin: g('PARTYGSTIN').toUpperCase() }); }); } catch (e) {} return d; };
     let ok = false; try { const r = await _f.apply(this, arguments); ok = co() === c0 && !/could not read/i.test(($('n2Status') || {}).textContent || ''); return r; } finally { tdCollection = inner; if (ok) { A.vou = V; const G = state.ledgerGstin || {}, L = new Set(V.map(v => v.party + '|' + n2Key(v.no))); n2.books.filter(b => /journal/i.test(b.vt) && b.kind === 'INV' && !L.has(b.party + '|' + n2Key(b.no))).forEach(b => A.vou.push({ party: b.party, no: b.no, vno: b.vno, date: b.date, tot: tdR2(b.tx + a2dGst(b)), tax: a2dGst(b), ctin: b.ctin }));
         A.plain = {}; A.vou.forEach(v => { if (!v.ctin) v.ctin = String(G[v.party] || '').toUpperCase(); if (!v.tax && v.ctin) A.plain[v.ctin + '|' + n2Key(v.no)] = v.vno; }); A.at = new Date().toTimeString().slice(0, 5); A.un = null; A.uErr = ''; run(); } } }; }
 AR_JOBS.n2a.key = () => 'purchases'; AR_JOBS.n2a.ok = () => (has() || A.tab === 'u') && !n2.busy; AR_JOBS.n2a.need = '';

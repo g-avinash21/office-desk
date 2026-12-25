@@ -653,3 +653,47 @@ test('Downloads: Desk saves into its own folder, the browser only when Desk is n
 test('one place for each action: the bar offers it, the page does not repeat it, and no "Add files" beside a drop box', () => {
   assert.ok(HTML.includes('const k = once(acts()),')); assert.ok(HTML.includes("if (box && t === 'add files') gone.add(b); else if (E.includes(b) || (t && W.has(t))) hide.add(b);")); assert.ok(!/SEE = n => [^,]*xml/.test(HTML)); assert.ok(/RUN = n => \/\\\.\(xlsx\?/.test(HTML));
 });
+
+// ---- accuracy list, group 2: wrong tax, credit or advice ----
+test('advance tax: the rebate is for an individual, never a HUF', () => {
+  const box = sandbox(['advTaxCalc'], { atW: k => k, atY: () => 2026, tdIsoDate: x => x, ixDays: () => 0 }), t = o => box.advTaxCalc({ regime: 'new', age: 'jr', resident: 'yes', ...o }).tax;
+  assert.equal(t({ type: 'ind', biz: 1200000 }), 0); assert.equal(t({ type: 'huf', biz: 1200000 }), 62400); assert.equal(t({ type: 'huf', biz: 1250000 }), 70200);
+  assert.equal(t({ type: 'ind', regime: 'old', biz: 500000 }), 0); assert.equal(t({ type: 'huf', regime: 'old', biz: 500000 }), 13000);
+});
+test('GSTR-1: an amended bill adds only its change; without the first bill the total is not known', () => {
+  const G1 = { r1: {}, inv: [], b2cs: {} }, b = { G1, tdIsoDate: d => String(d || '').split('-').reverse().join('-'), g1Key: x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^0+/, ''), g1N: v => Math.round(v * 100) / 100, g1Mon: p => p ? p.slice(2) + '-' + p.slice(0, 2) : '' };
+  const box = sandbox(['g1Tax', 'g1Take1', 'g1AK', 'g1Near', 'g1Now', 'g1Amend'], b), it = v => [{ itm_det: { txval: v, camt: v * .09, samt: v * .09 } }], base = m => { const S = G1.r1[m]; S.base = { tx: S.tx, ig: S.ig, cg: S.cg, sg: S.sg, ce: S.ce }; box.g1Amend(); };
+  const may = { fp: '052026', b2ba: [{ ctin: 'G', inv: [{ inum: '7', idt: '10-04-2026', oinum: '7', oidt: '10-04-2026', itms: it(110000) }] }] };
+  box.g1Take1(may, 'm'); base('2026-05'); assert.deepEqual([...G1.r1['2026-05'].unk], ['7']); assert.equal(G1.r1['2026-05'].tx, 0);
+  box.g1Take1({ fp: '042026', b2b: [{ ctin: 'G', inv: [{ inum: '7', idt: '10-04-2026', itms: it(100000) }] }] }, 'a'); base('2026-04');
+  assert.equal(G1.r1['2026-04'].tx, 100000); assert.equal(G1.r1['2026-05'].tx, 10000); assert.equal(G1.r1['2026-05'].cg, 900); assert.equal(G1.r1['2026-05'].unk.length, 0);
+  assert.equal(box.g1Now().length, 1);
+});
+test('2B: an amended credit note does not remove the invoice with the same number', () => {
+  const box = sandbox(['grDropAmended']), L = [{ ctin: 'G', docType: 'INV', rawDocNo: '5' }, { ctin: 'G', docType: 'CN', rawDocNo: '5' }, { ctin: 'G', docType: 'CN', rawDocNo: '5A', amended: true, origDocNo: '5' }];
+  assert.deepEqual(box.grDropAmended(L).map(x => x.docType + x.rawDocNo), ['INV5', 'CN5A']);
+});
+test('2B Excel: ITC Availability, reverse charge and every amendment sheet are read', () => {
+  const said = [], box = sandbox(['tdR2', 'grDropAmended', 'grImpgRecs', 'grSheetRecs', 'grBookRecs'], { ix$: () => ({ value: '' }), tdIsoDate: d => d, toast: m => said.push(m) }), G = '29ABCDE1234F1Z5';
+  const h = ['GSTIN of supplier', 'Trade/Legal name', 'Invoice number', 'Invoice Date', 'Place of supply', 'Supply Attract Reverse Charge', 'Taxable Value (₹)', 'Integrated Tax(₹)', 'Central Tax(₹)', 'State/UT Tax(₹)', 'Cess(₹)', 'ITC Availability', 'Reason'];
+  const R = box.grBookRecs([{ name: 'B2B', grid: [h, [G, 'A', '1', '01-04-2026', 'Karnataka', 'No', 5000, 900, 0, 0, 0, 'Yes', ''], [G, 'A', '2', '01-04-2026', 'Karnataka', 'No', 10000, 1800, 0, 0, 0, 'No', 'POS rule'], [G, 'A', '3', '01-04-2026', 'Karnataka', 'Yes', 5000, 250, 0, 0, 0, 'Yes', '']] },
+    { name: 'B2BA', grid: [['GSTIN of supplier', 'Trade/Legal name', 'Invoice number', 'Invoice Date', 'Invoice number', 'Invoice Date', 'Taxable Value', 'Integrated Tax', 'ITC Availability'], [G, 'A', '1', '01-04-2026', '1A', '01-04-2026', 6000, 1080, 'Yes']] }, { name: 'ECO', grid: [h, [G, 'E', '9', '01-04-2026', '', 'No', 100, 18, 0, 0, 0, 'Yes', '']] }], false);
+  assert.deepEqual([...R].map(x => [x.rawDocNo, x.igst, x.itcAvailable2B, !!x.rcm]), [['2', 1800, 'N', false], ['3', 250, 'Y', true], ['1A', 1080, 'Y', false]]);
+  assert.equal(R[0].itcRsn, 'POS rule'); assert.ok(said.some(x => /ECO/.test(x)));
+});
+test('TDS: one bill on two ledgers is one bill for the ₹30,000 limit', () => {
+  const box = sandbox(['tdR2', 'tdxBills']), b = [{ date: '2026-05-01', vno: '4', type: 'Journal', amt: 20000 }, { date: '2026-05-01', vno: '4', type: 'Journal', amt: 20000 }], T = L => L.reduce((t, x) => t + x.tds, 0);
+  assert.equal(T(box.tdxBills(b, { single: 30000, agg: 100000 }, 2)), 800); assert.equal(T(box.tdxBills([b[0], { ...b[1], vno: '5' }], { single: 30000, agg: 100000 }, 2)), 0);
+});
+test('180 days: bill 45 of this year is not taken as bill 45 of last year', () => {
+  const box = a2dBox(), U = box.a2dUnpaid({ today: '2026-12-24', closing: { p: { party: 'P', bal: 1180 } }, bills: [{ party: 'P', name: '45', date: '2026-11-20', bal: 1180 }], vou: [{ party: 'P', no: '45', vno: '1', date: '2025-11-10', tot: 1180, tax: 180 }, { party: 'P', no: '45', vno: '9', date: '2026-11-20', tot: 1180, tax: 180 }] });
+  assert.equal(U.rows[0].date, '2026-11-20'); assert.equal(U.rows[0].k, 'later');
+});
+test('profit card: a net purchase credit and a direct loss keep their side', () => {
+  const box = sandbox(['tdR2', 'dshPL']), p = box.dshPL({ groups: { 'Sales Accounts': 1000, 'Add: Purchase Accounts': 200, 'Direct Expenses': -50, 'Indirect Expenses': -100 } });
+  assert.equal(p.P, -200); assert.equal(p.gp, 1150); assert.equal(p.np, 1050);
+});
+test('letters: customers and deductors never get our input credit lines', () => {
+  const box = sandbox(['lkdFactsPara'], { n2: { a2: {} }, P2: { inv: [] }, spIso: () => '2026-11-01', tdD: x => x }), g = { gstin: 'G', rows: [{ docDate: '2025-06-01' }] };
+  assert.ok(/16\(4\)/.test(box.lkdFactsPara('g2b', g))); ['dues', 'conf', 't26'].forEach(k => assert.equal(box.lkdFactsPara(k, g), ''));
+});
