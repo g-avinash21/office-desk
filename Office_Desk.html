@@ -5017,7 +5017,7 @@ input[type="file"]::file-selector-button{background:var(--mint-accent)!important
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 07:54 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.25 · Updated on 25-12-2026 08:19 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -20656,7 +20656,7 @@ function p2uHtml() {
       <input class="p2u-q" placeholder="Search supplier, bill no., GSTIN" value="${tdH(P2U.q)}" oninput="P2U.q=this.value;P2U.pg=1;p2uPaint(true)">
       <span class="p2u-sp"></span><button type="button" class="p2u-b" onclick="p2uXlsx()">Download Excel</button><span class="p2u-sp" style="flex:0"></span></div>
     <div class="p2u-tw"><table class="p2u-t"><thead><tr><th style="width:34px"><input type="checkbox" ${V.some(r => r.st === 'enter') && V.filter(r => r.st === 'enter').every(r => r.o.tick) ? 'checked' : ''} onchange="p2uTickAll(this.checked)"></th><th>Supplier</th><th>Bill no.</th><th>Date</th><th class="n">GST in 2B</th><th class="n">GST in Tally</th><th>Status</th><th>What to do</th><th></th></tr></thead><tbody>
-    ${V.map(r => `<tr><td>${r.st === 'enter' ? `<input type="checkbox" ${r.o.tick ? 'checked' : ''} onchange="P2.inv[${r.i}].tick=this.checked;p2Render()">` : ''}</td><td><b>${tdH(r.nm || '')}</b><small>${tdH(r.g || '')}</small></td><td>${tdH(String(r.no || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / '))}</td><td>${tdD(r.d)}</td><td class="n">${r.p ? fmt(r.p) : '–'}</td><td class="n">${r.b ? fmt(r.b) : '–'}</td><td>${pill(r.st)}${r.cg ? '<div style="margin-top:4px"><span class="p2u-pill mute"><i></i>Capital goods</span></div>' : ''}</td><td class="p2u-todo">${typeof rxTodoCell === 'function' ? rxTodoCell(r) : tdH(r.todo)}</td><td class="p2u-act">${act(r)}</td></tr>`).join('') || `<tr><td colspan="9" class="p2u-none">Nothing here.</td></tr>`}</tbody></table></div>
+    ${(RXT = null, V).map(r => `<tr><td>${r.st === 'enter' ? `<input type="checkbox" ${r.o.tick ? 'checked' : ''} onchange="P2.inv[${r.i}].tick=this.checked;p2Render()">` : ''}</td><td><b>${tdH(r.nm || '')}</b><small>${tdH(r.g || '')}</small></td><td>${tdH(String(r.no || '').split(' / ').filter((x, i, a) => a.indexOf(x) === i).join(' / '))}</td><td>${tdD(r.d)}</td><td class="n">${r.p ? fmt(r.p) : '–'}</td><td class="n">${r.b ? fmt(r.b) : '–'}</td><td>${pill(r.st)}${r.cg ? '<div style="margin-top:4px"><span class="p2u-pill mute"><i></i>Capital goods</span></div>' : ''}</td><td class="p2u-todo">${typeof rxTodoCell === 'function' ? rxTodoCell(r) : tdH(r.todo)}</td><td class="p2u-act">${act(r)}</td></tr>`).join('') || `<tr><td colspan="9" class="p2u-none">Nothing here.</td></tr>`}</tbody></table></div>
     <div class="p2u-foot"><span>Show <select onchange="P2U.per=+this.value;P2U.pg=1;p2uPaint()">${[10, 25, 50, 100].map(n => `<option${n === P2U.per ? ' selected' : ''}>${n}</option>`).join('')}</select> bills per page · ${L.length} bill(s)</span>
       <span class="p2u-pages">${pages > 1 ? Array.from({ length: pages }, (_, k) => `<button type="button" class="${k + 1 === P2U.pg ? 'on' : ''}" onclick="P2U.pg=${k + 1};p2uPaint()">${k + 1}</button>`).join('') : ''}</span></div>`; }
 // letters open only after the Tally check has read every month for these exact bills (owner, 21 Dec 2026: no margin for error)
@@ -21622,11 +21622,11 @@ function rxKey(r) { const o = r.o, per = rxPerIso();
   return RX_ST[r.st] ? r.st : 'check'; }
 function rxItc(r) { const k = r.it && r.it.k; if (k === 'no') return 'No (office rule)'; if (k === 'blk') return 'Blocked s.17(5)'; if (k === 'chk') return 'Confirm s.17(5)';
   if (r.st === 'notfiled' || r.st === 'cn' || r.st === 'follow' || r.st === 'nextm') return 'Not yet: s.16(2)(aa)'; return 'Yes'; }
-function rxRows() { const R = p2uRows(), rec = (P2R.out && P2R.out.rows) || [], recBy = {}; rec.forEach(x => String(x.rawDocNo || '').split(' / ').forEach(n => { recBy[x.ctin + '|' + grCore(n)] = x; }));
+function rxRows() { const R = p2uRows(), rec = (P2R.out && P2R.out.rows) || [], recBy = {}, recX = {}, fu = n => String(n || '').toUpperCase().replace(/\s/g, ''); rec.forEach(x => String(x.rawDocNo || '').split(' / ').forEach(n => { recBy[x.ctin + '|' + grCore(n)] = x; const k = x.ctin + '|' + fu(n); if (!recX[k] || x.bucket === 'EXACT') recX[k] = x; }));
   return R.map(r => { const o = r.o || (r.i != null && P2.inv[r.i] && P2.inv[r.i].src === '2A' ? P2.inv[r.i] : null), key = rxKey(r) /* a 2A-only row carries its bill by index: bill no., date and tax come from it */, sg = o && o.kind === 'CN' ? -1 : 1, P = o ? o.parts || [] : [], s = f => tdR2(sg * P.reduce((t, p) => t + (+p[f] || 0), 0));
     const two = o && o.src === '2B' ? { no: o.no, d: o.d, tx: s('tx'), ig: s('ig'), cg: s('cg'), sg: s('sg'), ce: s('ce'), val: tdR2(sg * (+o.v || o.tot || 0)) } : o && o.src === '2A' ? { no: o.no, d: o.d, tx: s('tx'), ig: s('ig'), cg: s('cg'), sg: s('sg'), ce: s('ce'), val: tdR2(o.tot || 0), a2: 1 } : null;
     if (two) two.gst = tdR2(two.ig + two.cg + two.sg + two.ce);
-    let tl = null; const h = o && o.hitV, rc = o ? recBy[o.g + '|' + grCore(o.no)] : rec.find(x => x.bucket === 'BOOKS_ONLY' && x.ctin === r.g && x.rawDocNo === r.no);
+    let tl = null; const h = o && o.hitV, rc = o ? recX[o.g + '|' + fu(o.no)] || recBy[o.g + '|' + grCore(o.no)] : rec.find(x => x.bucket === 'BOOKS_ONLY' && x.ctin === r.g && x.rawDocNo === r.no);
     if (h) tl = { vt: h.vt || '', vno: h.vno || '', no: h.no || '', d: h.d || h.vd || '', amt: tdR2(h.amt || (rc && rc.basis && rc.basis.amt) || 0) };
     else if (!o && rc) tl = { vt: '', vno: '', no: rc.rawDocNo || r.no, d: rc.docDate || r.d, amt: tdR2((rc.basis && rc.basis.amt) || Math.abs(rc.booksTax || 0)), taxOnly: !(rc.basis && rc.basis.amt) };
     if (tl && sg < 0) tl.amt = -Math.abs(tl.amt);
@@ -21833,7 +21833,8 @@ function rxMark(text) { const t = tdH(String(text || '')); let out = t; // amoun
   try { if (TD_WINK && TD_WINK.nlp) { const its = TD_WINK.its, E = new Set(); TD_WINK.nlp.readDoc(String(text || '')).entities().each(e => { if (/^(MONEY|DATE|DURATION|CARDINAL)$/.test(e.out(its.type))) E.add(tdH(e.out())); });
       [...E].sort((a, b) => b.length - a.length).forEach(e => { if (e.length > 1) out = out.split(e).join('\u0001' + e + '\u0002'); }); out = out.replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>'); } } catch (e) { out = t; }
   if (out === t) out = t.replace(/(₹[\d,]+(?:\.\d+)?|\b\d{2}-\d{2}-\d{4}\b|\b\d+ days?\b)/g, '<b>$1</b>'); return out; }
-function rxTodoCell(r) { try { const x = rxRows().find(z => z.r && z.r.i === r.i && z.r.no === r.no && z.r.st === r.st) || null; if (!x) return tdH(r.todo);
+let RXT = null; // one list for the whole table, not one for each row; made afresh for every painting
+function rxTodoCell(r) { try { if (!RXT) { RXT = rxRows(); queueMicrotask(() => { RXT = null; }); } const x = RXT.find(z => z.r && z.r.i === r.i && z.r.no === r.no && z.r.st === r.st) || null; if (!x) return tdH(r.todo);
     return `<div class="rx-short">${tdH(x.short || rxShort(r.todo))}</div>${x.dyn ? `<div class="rx-dyn">${rxMark(x.dyn)}</div>` : ''}<details class="rx-more"><summary>Full note</summary>${tdH(r.todo)}</details>`; } catch (e) { return tdH(r.todo); } }
 (() => { if (typeof rxRows !== 'function') return; const _r = rxRows; let memo = null, memoK = '';
   rxRows = function () { const X = _r.apply(this, arguments), k = X.length + '|' + X.map(x => x.key).join(''); X.forEach(x => { x.dyn = rxDyn(x); x.short = rxShort(x.todo); }); memo = X; memoK = k; return X; };
@@ -25428,23 +25429,23 @@ function tdSideCounts() { const nav = ix$('tdNav8'); if (!nav || nav.dataset.cnt
   const boxes = () => { const set = new Set(document.querySelectorAll(SEL)); document.querySelectorAll('.studio-tab').forEach(t => set.add(t.parentElement)); return set; };
   const LAST = {}; // where the pill was in each tab row, so a rebuilt row slides from the old choice instead of jumping
   const keyOf = c => c.getAttribute('aria-label') || c.id || '';
-  const place = c => {
-    const a = chosen(c); if (!a || !c.offsetParent) return;
+  // the places are read for all rows first and written afterwards, so the browser lays the page out once and not once per row
+  const measure = c => { const a = chosen(c); if (!a || !c.offsetParent) return null; const cr = c.getBoundingClientRect(), ar = a.getBoundingClientRect(); return { c, cr, ar, cl: c.clientLeft, ct: c.clientTop }; };
+  const place = ({ c, cr, ar, cl, ct }) => {
     let s = c.querySelector(':scope > .od-slide'); if (!s) { s = document.createElement('span'); s.className = 'od-slide'; s.setAttribute('aria-hidden', 'true'); c.appendChild(s); }
-    const cr = c.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (!ar.width) return;
-    const x = ar.left - cr.left - c.clientLeft, y = ar.top - cr.top - c.clientTop, k = keyOf(c), to = { x, y, w: ar.width, h: ar.height };
+    if (!ar.width) return;
+    const x = ar.left - cr.left - cl, y = ar.top - cr.top - ct, k = keyOf(c), to = { x, y, w: ar.width, h: ar.height };
     const set = r => { s.style.width = r.w + 'px'; s.style.height = r.h + 'px'; s.style.transform = `translate(${r.x}px,${r.y}px)`; };
     const L = k && LAST[k], now = performance.now();
     // the old row may have just moved its pill to the new choice a moment before it was replaced, so start from where it was settled
     const from = L && L.el !== c ? (now - L.t < 400 && L.prev ? L.prev : L.to) : null;
     if (!c.classList.contains('od-slide-on')) {
-      s.style.transition = 'none'; set(from || to); c.classList.add('od-slide-on'); void s.offsetWidth; s.style.transition = '';
-      if (from) set(to);
+      s.style.transition = 'none'; set(from || to); c.classList.add('od-slide-on'); fresh.push(() => { s.style.transition = ''; if (from) set(to); });
     } else set(to);
     if (k) { const same = L && L.el === c && Math.abs(L.to.x - to.x) < 1 && Math.abs(L.to.y - to.y) < 1 && Math.abs(L.to.w - to.w) < 1;
       if (!same) LAST[k] = { to, prev: L && L.el === c ? L.to : from, t: now, el: c }; }
   };
-  let q = 0; const all = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; boxes().forEach(place); }); };
+  let q = 0, fresh = []; const all = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; fresh = []; [...boxes()].map(measure).filter(Boolean).forEach(place); if (fresh.length) { void document.body.offsetWidth; fresh.forEach(f => f()); } }); };
   document.addEventListener('change', all, true); document.addEventListener('click', () => setTimeout(all, 0), true);
   window.addEventListener('resize', all);
   const go = () => { all(); new MutationObserver(ms => { if (ms.some(m => !(m.target.classList && m.target.classList.contains('od-slide')))) all(); /* once per frame, not once per change */ })
