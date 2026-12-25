@@ -64,6 +64,9 @@ var (
 	winDrag      time.Time
 )
 
+// the edges by which the page lets the window be pulled larger or smaller
+var winEdge = map[string]uintptr{"w": 10, "e": 11, "n": 12, "nw": 13, "ne": 14, "s": 15, "sw": 16, "se": 17}
+
 type rect struct{ L, T, R, B int32 }
 type place struct {
 	Len, Flags, Show       uint32
@@ -174,28 +177,26 @@ func dpiOf(h uintptr) uint32 {
 
 func zoomed(h uintptr) bool { r, _, _ := isZoomed.Call(h); return r != 0 }
 
-func scale(h uintptr) {
+// scale: Windows itself tells the page how large this screen draws (125%, 150%). The library's own way of setting it hands over a wrong number.
+func scale() {
 	if winPage == nil || winPage.GetController() == nil {
 		return
 	}
 	if c := winPage.GetController().GetICoreWebView2Controller3(); c != nil {
-		c.PutRasterizationScale(float64(dpiOf(h)) / 96)
+		c.PutShouldDetectMonitorScaleChanges(true)
 	}
 }
 
 func winProc(h, m, w, l uintptr) uintptr {
 	switch m {
-	case 0x0083: // WM_NCCALCSIZE: the title bar goes, the edges to pull stay
+	case 0x0083: // WM_NCCALCSIZE: no title bar and no frame, the page is the whole window
 		if w != 0 {
-			r := (*rect)(at(l))
-			top := r.T
-			defProc.Call(h, m, w, l)
-			r.T = top
-			if zoomed(h) {
-				d := uintptr(dpiOf(h))
-				a, _, _ := metricsFor.Call(33, d) // frame
-				b, _, _ := metricsFor.Call(92, d) // and its padding
-				r.T += int32(a + b)
+			if zoomed(h) { // Windows makes a maximised window larger than the screen by its frame
+				r, d := (*rect)(at(l)), uintptr(dpiOf(h))
+				a, _, _ := metricsFor.Call(33, d)
+				b, _, _ := metricsFor.Call(92, d)
+				n := int32(a + b)
+				r.L, r.T, r.R, r.B = r.L+n, r.T+n, r.R-n, r.B-n
 			}
 			return 0
 		}
@@ -215,12 +216,11 @@ func winProc(h, m, w, l uintptr) uintptr {
 	case 0x0024: // WM_GETMINMAXINFO
 		d := int32(dpiOf(h))
 		p := (*[10]int32)(at(l))
-		p[6], p[7] = 1000*d/96, 600*d/96
+		p[6], p[7] = 900*d/96, 560*d/96
 		return 0
 	case 0x02E0: // WM_DPICHANGED
 		r := (*rect)(at(l))
 		setPos.Call(h, 0, uintptr(r.L), uintptr(r.T), uintptr(r.R-r.L), uintptr(r.B-r.T), 0x14)
-		scale(h)
 		return 0
 	case 0x0010: // WM_CLOSE
 		var p place
@@ -266,10 +266,10 @@ func asked(s string) {
 		}
 	case s == "close":
 		postMsg.Call(h, 0x10, 0, 0)
-	case s == "drag", s == "top":
+	case s == "drag", winEdge[s] != 0:
 		hit := uintptr(2)
-		if s == "top" {
-			hit = 12
+		if e := winEdge[s]; e != 0 {
+			hit = e
 		} else if now := time.Now(); now.Sub(winDrag) < 400*time.Millisecond { // pressed twice
 			winDrag = time.Time{}
 			asked("max")
@@ -319,7 +319,7 @@ func runWindow(u string) {
 	regClass.Call(uintptr(unsafe.Pointer(&c)))
 	var a rect
 	workArea.Call(0x30, 0, uintptr(unsafe.Pointer(&a)), 0)
-	w, t := (a.R-a.L)*9/10, (a.B-a.T)*9/10
+	w, t := max((a.R-a.L)*9/10, min(900, a.R-a.L)), (a.B-a.T)*9/10
 	h, _, _ := createWin.Call(0, utf(winClass), utf("Desk"), 0x00CF0000, uintptr(a.L+(a.R-a.L-w)/2), uintptr(a.T+(a.B-a.T-t)/2), uintptr(w), uintptr(t), 0, 0, 0, 0)
 	if h == 0 {
 		os.Exit(3)
@@ -341,6 +341,8 @@ func runWindow(u string) {
 			}
 		}
 	}
+	line := [4]int32{1, 1, 1, 1} // the shadow and round corners stay
+	dwm.NewProc("DwmExtendFrameIntoClientArea").Call(h, uintptr(unsafe.Pointer(&line)))
 	setPos.Call(h, 0, 0, 0, 0, 0, 0x27) // the frame is worked out again, without the title bar
 	if show != 0 {
 		showWin.Call(h, show)
@@ -379,7 +381,7 @@ func runWindow(u string) {
 	p.PutIsPasswordAutosaveEnabled(false)
 	p.PutIsSwipeNavigationEnabled(false)
 	p.Init("window.deskWindow=true;")
-	scale(h)
+	scale()
 	p.Resize()
 	p.Show()
 	p.Navigate(u)

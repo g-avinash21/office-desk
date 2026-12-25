@@ -23,7 +23,9 @@
     ink(); setInterval(() => { if (!document.hidden) ink(); }, 2000); // the theme can be changed on the page
     // the banner is the handle of the window; its own buttons and boxes work as always
     const free = e => e.button === 0 && e.target.closest && !e.target.closest('button,a,input,select,textarea,label,summary,[role=button],[role=tab],[role=menuitem],[onclick],[contenteditable=true],[tabindex]:not([tabindex="-1"])') && (e.target.closest(BAR) && e.clientY < 60);
-    document.addEventListener('mousedown', e => { if (!big && e.clientY < 4 && e.button === 0) { e.preventDefault(); return tell('top'); } if (!free(e)) return; e.preventDefault(); tell(e.detail === 2 ? 'max' : e.detail < 2 ? 'drag' : ''); }, true);
+    const edge = e => { if (big) return ''; const w = innerWidth, h = innerHeight, k = 5; return (e.clientY < k ? 'n' : e.clientY >= h - k ? 's' : '') + (e.clientX < k ? 'w' : e.clientX >= w - k ? 'e' : ''); };
+    let was = ''; const cur = document.createElement('style'); document.head.append(cur); document.addEventListener('mousemove', e => { const d = e.buttons ? was : edge(e); if (d === was) return; was = d; cur.textContent = d ? `html${N},html${N} *{cursor:${{ n: 'ns', s: 'ns', w: 'ew', e: 'ew', nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw' }[d]}-resize!important}` : ''; }, true);
+    document.addEventListener('mousedown', e => { const d = e.button === 0 && edge(e); if (d) { e.preventDefault(); e.stopPropagation(); return tell(d); } if (!free(e)) return; e.preventDefault(); tell(e.detail === 2 ? 'max' : e.detail < 2 ? 'drag' : ''); }, true);
     // like a program, not like a web page: no browser menu on the right button, except where text is typed or marked
     document.addEventListener('contextmenu', e => { if (!e.defaultPrevented && !e.target.closest('input,textarea,[contenteditable=true]') && !String(getSelection())) e.preventDefault(); });
     const out = u => { try { const q = new URL(u, location.href); return q.protocol === 'https:' && q.host !== location.host ? q.href : ''; } catch (e) { return ''; } };
