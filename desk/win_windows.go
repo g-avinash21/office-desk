@@ -27,23 +27,31 @@ func askRetry(m string) bool {
 // browser: Chrome first (the saved data of the desks is there), then Edge
 func browser() string {
 	for _, n := range []string{"chrome.exe", "msedge.exe"} {
-		for _, root := range []registry.Key{registry.CURRENT_USER, registry.LOCAL_MACHINE} {
-			k, err := registry.OpenKey(root, `Software\Microsoft\Windows\CurrentVersion\App Paths\`+n, registry.QUERY_VALUE)
-			if err != nil {
-				continue
-			}
-			p, _, err := k.GetStringValue("")
-			k.Close()
-			p = strings.Trim(p, `"`)
-			if _, e := os.Stat(p); err == nil && e == nil {
-				return p
-			}
+		if p := browserAt(n); p != "" {
+			return p
 		}
 	}
 	return ""
 }
 
-func openWindow(u string) {
+func browserAt(n string) string {
+	for _, root := range []registry.Key{registry.CURRENT_USER, registry.LOCAL_MACHINE} {
+		k, err := registry.OpenKey(root, `Software\Microsoft\Windows\CurrentVersion\App Paths\`+n, registry.QUERY_VALUE)
+		if err != nil {
+			continue
+		}
+		p, _, err := k.GetStringValue("")
+		k.Close()
+		p = strings.Trim(p, `"`)
+		if _, e := os.Stat(p); err == nil && e == nil {
+			return p
+		}
+	}
+	return ""
+}
+
+// openBrowser: the way before Desk had its own window, and still the way on a PC without WebView2
+func openBrowser(u string) {
 	if b := browser(); b != "" {
 		if exec.Command(b, "--app="+u, "--start-maximized").Start() == nil {
 			return

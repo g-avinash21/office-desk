@@ -1,7 +1,7 @@
 name: Desk.exe
 on:
   push:
-    branches: [main, desk-next]
+    branches: [main, desk-next, desk-window]
     paths: ['desk/**', '.github/workflows/desk.yml']
   workflow_dispatch:
 permissions:
@@ -43,6 +43,7 @@ jobs:
         run: |
           ./smoke-setup.ps1 $env:V
           ./smoke-store.ps1 $env:V
+          ./smoke-win.ps1
           ./smoke.ps1
           ./smoke-icon.ps1
           ./smoke-msi.ps1 $env:V

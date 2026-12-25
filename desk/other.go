@@ -9,6 +9,11 @@ import (
 
 func askRetry(m string) bool      { log.Println(m); return false }
 func openWindow(u string)         { log.Println("open", u) }
+func startWindow(u string)        { log.Println("window", u) }
+func runWindow(u string)          {}
+func canWindow() bool             { return os.Getenv("DESK_WIN") != "" }
+func carried() string             { return dataDir() + "/window.moved" }
+func winData() string             { return dataDir() + "/window" }
 func openPath(p string)           { log.Println("open", p) }
 func downloads() string           { return os.Getenv("DESK_DIR") + "/Downloads" }
 func kept() bool                  { return false }

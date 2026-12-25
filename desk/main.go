@@ -80,13 +80,18 @@ func listen() net.Listener {
 }
 
 func main() {
-	debug.SetGCPercent(40) // small in memory
+	debug.SetGCPercent(40)                            // small in memory
+	if len(os.Args) > 2 && os.Args[1] == "--window" { // only the window; the Desk that opened it does the work
+		runWindow(os.Args[2])
+		return
+	}
 	background, fresh := false, false
 	for _, a := range os.Args[1:] {
 		if a == "--removed" { // Desk.msi is taking Desk off this PC
 			setStart(false)
 			os.RemoveAll(libDir())
 			os.RemoveAll(engDir())
+			os.RemoveAll(winData())
 			return
 		}
 		background = background || a == "--background"

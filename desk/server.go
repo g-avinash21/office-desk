@@ -110,6 +110,8 @@ func handler() http.Handler {
 	mux.HandleFunc("/itc-link/", itcLink)
 	mux.HandleFunc("/desk/", home)
 	mux.HandleFunc("/desk/here", here)
+	mux.HandleFunc("/desk/carry", carry)
+	mux.HandleFunc("/desk/window", inWindow)
 	mux.HandleFunc("/desk/files/", deskFiles)
 	mux.HandleFunc("/lib/", lib)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -152,10 +154,10 @@ func front(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := strings.Trim(r.URL.Path, "/")
-	if p == "" || p == "move" {
+	if p == "" || p == "move" || p == "carry" {
 		f := "web/home.html"
-		if p == "move" {
-			f = "web/move.html"
+		if p != "" {
+			f = "web/" + p + ".html"
 		}
 		b, _ := files.ReadFile(f)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -164,9 +166,9 @@ func front(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slug, rest, _ := strings.Cut(p, "/")
-	if slug == "web" && regexp.MustCompile(`^[a-z0-9-]+\.(svg|ico|woff2|css)$`).MatchString(rest) {
+	if slug == "web" && regexp.MustCompile(`^[a-z0-9-]+\.(svg|ico|woff2|css|js)$`).MatchString(rest) {
 		if b, err := files.ReadFile("web/" + rest); err == nil {
-			w.Header().Set("Content-Type", map[string]string{"svg": "image/svg+xml", "ico": "image/x-icon", "woff2": "font/woff2", "css": "text/css; charset=utf-8"}[rest[strings.LastIndex(rest, ".")+1:]])
+			w.Header().Set("Content-Type", map[string]string{"svg": "image/svg+xml", "ico": "image/x-icon", "woff2": "font/woff2", "css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8"}[rest[strings.LastIndex(rest, ".")+1:]])
 			w.Header().Set("Cache-Control", "no-cache")
 			w.Write(b)
 			return
@@ -288,6 +290,9 @@ func api(w http.ResponseWriter, r *http.Request) {
 		handMu.Lock()
 		if r.Method == "POST" && o != siteOrigin && o != "" {
 			handKey, handDoc = "", nil
+			if canWindow() {
+				os.WriteFile(carried(), []byte("taken"), 0o644)
+			}
 		}
 		handMu.Unlock()
 		sendJSON(w, 200, map[string]any{"ok": true})
@@ -412,7 +417,7 @@ func home(w http.ResponseWriter, r *http.Request) {
 		if store() {
 			v = ""
 		}
-		sendJSON(w, 200, map[string]any{"version": version, "latest": v, "desks": l, "kept": kept(), "msi": installed(), "start": atStart(), "store": store(), "away": putAway})
+		sendJSON(w, 200, map[string]any{"version": version, "latest": v, "desks": l, "kept": kept(), "msi": installed(), "start": atStart(), "store": store(), "window": canWindow(), "away": putAway})
 	case "/desk/tally":
 		if l := lineOf("9000"); len(l.turn) > 0 { // a reading is going on: no extra question, the name last seen is shown
 			l.mu.Lock()
