@@ -45,6 +45,7 @@ var (
 	allowFront   = user32.NewProc("AllowSetForegroundWindow")
 	relCapture   = user32.NewProc("ReleaseCapture")
 	metricsFor   = user32.NewProc("GetSystemMetricsForDpi")
+	clientRect   = user32.NewProc("GetClientRect")
 	getPlace     = user32.NewProc("GetWindowPlacement")
 	setPlace     = user32.NewProc("SetWindowPlacement")
 	setText      = user32.NewProc("SetWindowTextW")
@@ -55,9 +56,11 @@ var (
 	solidBrush   = gdi32.NewProc("CreateSolidBrush")
 	setAttr      = dwm.NewProc("DwmSetWindowAttribute")
 	regMsg       = user32.NewProc("RegisterWindowMessageW")
+	winAgain     atomic.Int32
 	winNoGood    atomic.Bool // this PC cannot show the window: the browser is used
 	winHwnd      uintptr
 	winPage      *edge.Chromium
+	winView      *edge.ICoreWebView2 // used by itself, so that a refusal by Windows does not end the window
 	winReady     bool
 	winGoto      uintptr
 	winStartedAt = time.Now()
@@ -150,11 +153,20 @@ func startWindow(u string) {
 	}
 	t := time.Now()
 	go func() {
-		if err := c.Wait(); err != nil && time.Since(t) < 40*time.Second { // it could not show itself
-			trace("the window ended at once:", err)
-			winNoGood.Store(true)
-			openBrowser(u)
+		err := c.Wait()
+		if err == nil {
+			return
 		}
+		if up := time.Since(t); up > 4*time.Second && winAgain.Add(1) <= 5 { // it was on the screen and broke: the window comes back, never the browser
+			trace("the window broke after", up.Round(time.Second), "and is opened again:", err)
+			startWindow(own() + "/")
+			return
+		} else if up > 4*time.Second {
+			return
+		}
+		trace("the window ended at once:", err) // it could not show itself
+		winNoGood.Store(true)
+		openBrowser(u)
 	}()
 }
 
@@ -172,8 +184,35 @@ func bringUp(h uintptr) {
 }
 
 func say(s string) {
-	if winPage != nil && winReady {
-		winPage.Eval(s)
+	if winView != nil && winReady {
+		winView.ExecuteScript(s, nil)
+	}
+}
+
+// keys: the typing goes to the page. Windows refuses this while the window is minimised or hidden ("The parameter is
+// incorrect"). The library ends the whole process on any refusal, so its own Focus, Resize, Eval and Navigate are not used
+// once the window is up: a refusal here does no harm.
+func keys(h uintptr) {
+	if r, _, _ := isIconic.Call(h); r != 0 || winPage == nil || winPage.GetController() == nil {
+		return
+	}
+	winPage.GetController().MoveFocus(edge.COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC)
+}
+
+func fitPage(h uintptr) {
+	if r, _, _ := isIconic.Call(h); r != 0 || winPage == nil || winPage.GetController() == nil {
+		return
+	}
+	var c rect
+	clientRect.Call(h, uintptr(unsafe.Pointer(&c)))
+	if c.R > c.L && c.B > c.T {
+		winPage.GetController().PutBounds(edge.Rect{Left: c.L, Top: c.T, Right: c.R, Bottom: c.B})
+	}
+}
+
+func goTo(u string) {
+	if winView != nil {
+		winView.Navigate(u)
 	}
 }
 
@@ -213,7 +252,7 @@ func winProc(h, m, w, l uintptr) uintptr {
 		}
 	case 0x0005: // WM_SIZE
 		if winPage != nil && winReady && w != 1 {
-			winPage.Resize()
+			fitPage(h)
 			say(fmt.Sprintf("window.deskSize&&deskSize(%t)", w == 2))
 		}
 	case 0x0003: // WM_MOVE
@@ -222,7 +261,7 @@ func winProc(h, m, w, l uintptr) uintptr {
 		}
 	case 0x0006, 0x0007: // active again: the keys go to the page
 		if winPage != nil && winReady && w&0xFFFF != 0 {
-			winPage.Focus()
+			keys(h)
 		}
 	case 0x0024: // WM_GETMINMAXINFO
 		d := int32(dpiOf(h))
@@ -254,7 +293,7 @@ func winProc(h, m, w, l uintptr) uintptr {
 	if winGoto != 0 && m == winGoto && winPage != nil {
 		f := filepath.Join(dataDir(), "window.goto")
 		if b, err := os.ReadFile(f); err == nil && ours(string(b)) {
-			winPage.Navigate(string(b))
+			goTo(string(b))
 		}
 		os.Remove(f)
 		return 0
@@ -381,13 +420,14 @@ func runWindow(u string) {
 	p.ProcessFailedCallback = func(_ *edge.ICoreWebView2, _ *edge.ICoreWebView2ProcessFailedEventArgs) {
 		if time.Since(winStartedAt) > 20*time.Second {
 			winStartedAt = time.Now()
-			p.Navigate(own() + "/")
+			goTo(own() + "/")
 		}
 	}
 	if !p.Embed(h) {
 		os.Exit(3)
 	}
 	winPage, winReady = p, true
+	winView, _ = p.GetController().GetCoreWebView2()
 	trace("window: open")
 	p.SetPermission(edge.CoreWebView2PermissionKindClipboardRead, edge.CoreWebView2PermissionStateAllow)
 	p.SetBackgroundColour(255, 255, 255, 255)
@@ -399,12 +439,12 @@ func runWindow(u string) {
 	}
 	p.PutIsPasswordAutosaveEnabled(false)
 	p.PutIsSwipeNavigationEnabled(false)
-	p.Init("window.deskWindow=true;")
+	p.Init("window.deskWindow=true;try{const w=window.chrome&&chrome.webview;if(w){const p=w.postMessage.bind(w);w.postMessage=m=>{if(typeof m==='string')p(m)}}}catch(e){}")
 	scale()
-	p.Resize()
+	fitPage(h)
 	p.Show()
-	p.Navigate(u)
-	p.Focus()
+	goTo(u)
+	keys(h)
 	var m [6]uintptr
 	for {
 		r, _, _ := getMsg.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0)
