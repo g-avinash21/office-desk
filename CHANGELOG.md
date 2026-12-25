@@ -2,6 +2,26 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-25
+
+### GST Abstract: only real tax ledgers are tax
+- The group in Tally decides (Duties & Taxes), then Tally's duty head, then the name. A sales, party, expense or bank ledger is never tax, whatever words are in its name. "CGST on Purchase 9%" under Duties & Taxes is tax.
+- The double check uses the group tree by itself, so it no longer agrees with a wrong first working.
+- Rent, commission or an asset sold by Journal is output tax. Rent, packing and other income with GST are part of the sales comparison (section 4B), and advances have their own line when the tax on them is in a ledger of its own.
+- With inventory: a bill with only rent keeps its tax; a payment or set-off is not ITC; an RCM expense ledger in a sub-group is read.
+- RCM: "NO RCM" is not RCM. Section 4C lists the ledgers counted, month by month. Credit on RCM stays with RCM. The time limit for unregistered suppliers runs from the year of the self-invoice (s.16(4), s.31(3)(f), Circular 211/5/2024-GST).
+- The return is never copied into the books. A different RCM rate is named.
+- "Short paid" and "pay by DRC-03" are not said while the figures are not proved.
+- Set-off: cess is counted on both sides (s.11(2), GST (Compensation to States) Act).
+- Sales and purchase orders, memorandum and reversing journals are left out by their parent type. A foreign currency amount is read in rupees.
+
+### Entries that could go wrong in Tally
+- Move to next month: the voucher is found by its full bill number, year and amount; two that fit are left alone. Only the date is changed, in place. Nothing is deleted, the move is read back, and Undo is there.
+- A bill deleted or undone in Tally is offered again. Tally's own voucher number is not taken as the supplier's bill number, and last year's bill 12 is not this year's.
+- A blocked bill (s.17(5)) is posted with its GST in the cost.
+- An input ledger is not learned from RCM vouchers.
+- Bank: a payment and its return on one day are told apart. A cheque entered before the period that clears now is not offered for posting again.
+
 ## 2026-12-24
 
 ### Desk 1.5.5: each action once on a screen

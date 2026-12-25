@@ -333,7 +333,7 @@ test('Example data stays off unless the address asks for it', () => {
 
 test('GSTR-3B against books, With inventory: a sales or purchase ledger is a value even when its name says IGST or Cess', () => {
   const src = grab('gaRateBooks');
-  assert.match(src, /const head = n => isVal\(n\) \? null :/, 'the Tally group is asked before the words of the name');
+  assert.match(src, /head = n => n in hMemo \? hMemo\[n\] : \(hMemo\[n\] = isVal\(n\) \|\| gstVal\(n\) \? null :/, 'the Tally group is asked before the words of the name');
   assert.match(src, /if \(whole && it\.some\(i => i\.r != null\)\) it\.forEach/, 'item rates are used when the items add up to the ledger line');
   assert.match(src, /rateIn = n => odExempt\(n\) \? 0 : tdRateIn\(n\)/, 'an exempt ledger is exempt by its name');
 });
@@ -384,6 +384,67 @@ test('Reverse charge on an IGST ledger is IGST, else CGST and SGST', () => {
   box.gaRcmAdd(o, 'Freight Charges-IGST RCM', 1000); box.gaRcmAdd(o, 'Shop Rent RCM', 1000); assert.deepEqual({ ...o }, { rcTx: 2000, rcIg: 50, rcCg: 90, rcSg: 90 });
 });
 
+test('Only the group in Tally makes a ledger tax, and "NO RCM" is not reverse charge', () => {
+  const G = { 'igst services @ 18%': 'sales accounts', 'alpha integrated solutions': 'sundry creditors', 'igst @ 18%': 'duties & taxes', 'rent received': 'indirect incomes', 'packing charges-igst': 'indirect expenses' };
+  const box = sandbox(['gstVal', 'rcmName', 'rcmNot', 'gaOtherSupply'], {}); box.odFix = n => n; box.odExempt = () => false; box.tdPrimary = n => G[n.toLowerCase()] || ''; box.tdUnder = (n, re) => re.test(G[n.toLowerCase()] || ''); box.GST_VAL_GRP = /^(sales accounts|sundry creditors|indirect incomes|indirect expenses)$/; box.gaNameRate = n => ({ r: +((n.match(/(\d+)%/) || [])[1] || 0) || null });
+  assert.equal(box.gstVal('IGST SERVICES @ 18%'), true); assert.equal(box.gstVal('Alpha Integrated Solutions'), true); assert.equal(box.gstVal('IGST @ 18%'), false);
+  ['Labour Charges (Rcm)', 'Tour Expenses -Rcm', 'Rent Reverse Charge'].forEach(n => assert.equal(box.rcmName(n), true, n));
+  ['Tour Expenses-NO RCM', 'Freight (without RCM)', 'Rent - RCM not applicable', 'Not liable to RCM', 'ITC Reversed'].forEach(n => assert.equal(box.rcmName(n), false, n));
+  const hd = n => n === 'IGST @ 18%' ? 'i' : '';
+  assert.deepEqual({ ...box.gaOtherSupply([{ n: 'IGST SERVICES @ 18%', a: 100000 }, { n: 'Packing Charges-Igst', a: 1500 }, { n: 'IGST @ 18%', a: 18270 }], hd, 0) }, { 'Packing Charges-Igst': 1500 });
+  assert.deepEqual({ ...box.gaOtherSupply([{ n: 'IGST SERVICES @ 18%', a: 100000 }, { n: 'Packing Charges-Igst', a: 1500 }, { n: 'IGST @ 18%', a: 18000 }], hd, 0) }, {}); // no GST charged on the packing
+});
+
+const GRP = { 'igst @ 18%': 'duties & taxes', 'cgst on purchase 9%': 'duties & taxes', 'sgst @ 9%': 'duties & taxes', 'cgst @ 9%': 'duties & taxes', 'odd name': 'duties & taxes', 'alpha integrated traders': 'sundry creditors', 'central traders advance': 'loans & advances (asset)', 'input igst': 'loans & advances (asset)', 'igst sales': 'sales accounts', 'office rent': 'indirect incomes', 'old machine': 'fixed assets', 'bank': 'bank accounts', 'purchase': 'purchase accounts' };
+const gstBox = names => { const box = sandbox(names, {}); Object.assign(box, { odFix: n => n, state: { ledHead: { 'odd name': 'c' } }, tdPrimary: n => GRP[String(n).toLowerCase()] || '', tdUnder: (n, re) => re.test(GRP[String(n).toLowerCase()] || ''), GST_VAL_GRP: /^(sales accounts|purchase accounts|indirect incomes|fixed assets|sundry creditors|bank accounts)$/ }); return box; };
+test('Tax ledger: the group first, then the duty head, then the name', () => {
+  const box = gstBox(['gstVal', 'gstHead']); Object.entries({ 'IGST @ 18%': 'i', 'CGST on Purchase 9%': 'c', 'Odd Name': 'c', 'Input IGST': 'i', 'Alpha Integrated Traders': '', 'Central Traders Advance': '', 'IGST Sales': '' }).forEach(([n, h]) => assert.equal(box.gstHead(n), h, n));
+});
+test('Rent, commission or an asset sold by Journal is output tax; an asset bought is not', () => {
+  const box = gstBox(['gstVal', 'gstHead', 'gaIncLed', 'gaOutTax', 'gaSaleSide']), J = (...E) => box.gaSaleSide('Journal', E.map(e => e[0]), E.map(([n, a]) => ({ n, a })), box.gstHead);
+  assert.equal(J(['Party', -11800], ['Office Rent', 10000], ['CGST @ 9%', 900], ['SGST @ 9%', 900]), true); assert.equal(J(['Party', -118], ['Old Machine', 100], ['CGST @ 9%', 9], ['SGST @ 9%', 9]), true);
+  assert.equal(J(['Party', 118], ['Old Machine', -100], ['CGST @ 9%', -9], ['SGST @ 9%', -9]), false); assert.equal(J(['Party', 118], ['Purchase', -100], ['CGST @ 9%', -9], ['SGST @ 9%', -9]), false); assert.equal(J(['CGST @ 9%', -9], ['Bank', 9]), false);
+});
+test('The return is never copied into the books: a different RCM rate is named', () => {
+  assert.equal(HTML.includes('gaRcmFromReturn'), false); const box = sandbox(['tdR2', 'gaRcmRate'], {}), b = { rcTx: 10000, rcIg: 0, rcCg: 900, rcSg: 900 };
+  assert.deepEqual({ ...box.gaRcmRate({ rcTx: 10000, rcIg: 0, rcCg: 250, rcSg: 250 }, b) }, { ret: 5, bk: 18 }); assert.equal(b.rcCg, 900); assert.equal(box.gaRcmRate({ ...b }, b), null);
+});
+test('Set-off: cess is in the liability and only cess credit pays it', () => {
+  const box = sandbox(['tdR2', 'gaSetoffMonth', 'gaSetoff'], {}); box.GA_MON = ['April', 'May']; box.ga = { r3: { 0: { ig: 100, cg: 0, sg: 0, ce: 50, itIg: 100, itCe: 20, cash: 30 }, 1: { ig: 0, cg: 0, sg: 0, ce: 10, itIg: 40, itCe: 0, cash: 10 } } };
+  const S = box.gaSetoff(); assert.equal(S[0].opt, 30); assert.equal(S[0].extra, 0); assert.equal(S[1].opt, 10); assert.equal(S[1].extra, 0);
+});
+test('Orders and memorandum vouchers are not entries, and foreign currency is read in rupees', () => {
+  const box = sandbox(['VCH_NOT', 'vchOut', 'tdAmt'], {}); box.state = { vchBase: { 'so-local': 'Sales Order', 'credit sales': 'Sales' } };
+  ['Sales Order', 'SO-Local', 'Purchase Order', 'Memorandum', 'Reversing Journal', 'Delivery Note'].forEach(t => assert.equal(box.vchOut(t), true, t)); ['Sales', 'Credit Sales', 'Journal', 'Purchase'].forEach(t => assert.equal(box.vchOut(t), false, t));
+  Object.entries({ '-$1,000.00 @ ₹ 83.00/$ = -₹ 83,000.00': -83000, '$1000.00 @ ₹ 83.00/$ = ₹ 83000.00': 83000, '-1234.50': -1234.5, '1,00,000.00': 100000, '': 0 }).forEach(([t, v]) => assert.equal(box.tdAmt(t), v, t));
+});
+test('No "pay by DRC-03" while the double check differs or the bills do not tally', () => {
+  const a = HTML.indexOf('  const NOPAY = '), box = sandbox([], {}); vm.runInContext(HTML.slice(a, HTML.indexOf('\n', a)).replace(/^\s*const /, 'var '), box); box.gaDraft = () => 'DOUBLE CHECK DIFFERS: x';
+  const t = 'Short paid: pay with interest (DRC-03) and show in GSTR-9.'; assert.equal(/DRC-03|[Ss]hort paid/.test(box.held(t)), false); assert.match(box.held(t), /not proved yet/); box.gaDraft = () => ''; assert.equal(box.held(t), t);
+});
+
+// ---- entries that could damage the books (25 Dec 2026) ----
+const oneBox = () => { const box = sandbox(['tdR2', 'p2Norm', 'p2Loose', 'grFyFind', 'grFyOut', 'p2Fy', 'r6FyOf', 'p2FyClash', 'p2Same', 'p2YrOff', 'p2OneVch'], {}); return box; };
+const PV = (vno, no, d, amt, x = {}) => ({ vt: 'Purchase', vno, no, d, vd: d, party: 'Sup', gst: 'G1', ents: [{ l: 'Sup', a: amt }], amt, ...x });
+test('A bill finds its own voucher: the full number, the year and the amount, or none', () => {
+  const box = oneBox(), A = PV('1', 'GST/101', '2025-07-05', 500), S = PV('2', 'SVC/101', '2025-07-06', 900), O = PV('3', '12', '2024-05-01', 700), N = PV('45', 'X-9', '2025-07-09', 100);
+  assert.equal(box.p2OneVch([A, S, O, N], 'G1', 'Sup', 'SVC/101', '2025-07-06', 900), S); assert.equal(box.p2OneVch([A], 'G1', 'Sup', 'SVC/101', '2025-07-06', 900), null);
+  assert.equal(box.p2OneVch([O], 'G1', 'Sup', '12', '2025-05-02', 700), null, 'last year\'s bill 12'); assert.equal(box.p2OneVch([N], 'G1', 'Sup', '45', '2025-07-09', 100), null, 'Tally\'s own voucher number is not the bill number');
+  assert.equal(box.p2OneVch([A, PV('9', 'GST/101', '2025-07-05', 500)], 'G1', 'Sup', 'GST/101', '2025-07-05', 500), null, 'two that fit: none');
+});
+test('Bank lines: a payment and its return on one day are told apart by direction', () => {
+  const box = sandbox(['bkInTally'], {}), V = [{ date: '2025-07-01', type: 'Receipt', ents: [{ l: 'Bank', a: -500 }, { l: 'X', a: 500 }] }];
+  assert.deepEqual([...box.bkInTally([{ date: '2025-07-01', wd: 500 }, { date: '2025-07-01', dep: 500 }], V, 'Bank', () => false, 1)], [1]);
+});
+test('A blocked bill (s.17(5)) is posted with its GST in the cost', () => {
+  const box = sandbox(['tdR2', 'p2Plan'], {}); Object.assign(box, { p2Party: () => ({ n: 'Sup' }), p2PurLed: () => ({ n: 'Purchase 18%' }), p2TaxLed: h => ({ n: 'Input ' + h }), p2RoLed: () => ({ n: 'Round Off' }) });
+  const o = { parts: [{ r: 18, tx: 1000, ig: 0, cg: 90, sg: 90, ce: 0 }], tot: 1180, itc: { k: 'blk' } }; assert.equal(JSON.stringify(box.p2Plan(o).lines.map(l => [l.n, l.a])), '[["Purchase 18%",1180]]'); o.itc = null; assert.equal(box.p2Plan(o).lines.length, 3);
+});
+test('Move to next month changes the date in place and never sends a delete', () => { const src = grab('nfMove'); assert.equal(/ACTION="Delete"/i.test(src), false); assert.match(src, /setAttribute\('ACTION', 'Alter'\)/); assert.match(src, /not proved/); });
+test('No code is hidden behind a // comment on the same line', () => {
+  const bad = HTML.split('\n').filter(l => l.length < 4000 && /[;{})\w] \/\/ [^"'`]*[a-z)] if \([^)]*\) \{ .*;/.test(l) && !/^\s*\/\//.test(l)); assert.deepEqual(bad.map(l => l.trim().slice(0, 120)), []);
+});
+
 test('Balances are asked with both dates, and the period is put back with a report', () => {
   const box = sandbox(['odTypedDates'], {}), MM = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; box.odPerYmd = s => { const m = String(s).match(/(\d+)-(\w{3})-(\d{4})/); return m[3] + String(MM.indexOf(m[2]) + 1).padStart(2, '0') + m[1].padStart(2, '0'); }; box.spIso = () => '2026-12-23'; box.tdFyR = () => ({ s: '2026-04-01', e: '2027-03-31' });
   const q = (f, sv) => `<ENVELOPE><HEADER><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>TDFetch</ID></HEADER><STATICVARIABLES>${sv}</STATICVARIABLES><COLLECTION><TYPE>Ledger</TYPE><FETCH>${f}</FETCH></COLLECTION></ENVELOPE>`;
@@ -402,11 +463,16 @@ test('Double check: SQLite adds the bills up again, and a wrong figure is named'
   const m = { exports: {} }; new Function('module', 'exports', 'require', '__dirname', '__filename', un('TD_SQLJS_GZ').toString())(m, m.exports, require, __dirname, __filename); const SQL = await m.exports({ wasmBinary: un('TD_SQLWASM_GZ') });
   const G = { 'sales accounts': 'primary', 'purchase accounts': '', 'duties & taxes': 'current liabilities', 'current liabilities': '', 'sundry debtors': 'current assets', 'current assets': '', 'bank accounts': 'current assets', 'indirect incomes': '' };
   const a = HTML.indexOf('const odLev = '), box = sandbox(['tdR2'], { TextDecoder, Uint8Array, console }); vm.runInContext(HTML.slice(a, HTML.indexOf('// a tax / settlement ledger', a)).replace(/^const /gm, 'var '), box); vm.runInContext(js.slice(js.indexOf('const DBL = ')).replace(/^const /gm, 'var '), box);
+  Object.assign(box, { tdAmt: x => parseFloat(x) || 0, vchOut: t => /^(sales order|memorandum)$/i.test(t || ''), tdUnder: () => false, rcmName: n => /\brcm\b/i.test(n), gstVal: n => /party|bank|round|sales|purchase/i.test(n), gaIncLed: () => false });
   box.DBL.SQL = SQL; box.GA_MON = ['April']; box.fmt = String; box.state = { ledHead: {}, groupParent: G, ledgers: [['Sales', 'Sales Accounts'], ['Purchase', 'Purchase Accounts'], ['CGST', 'Duties & Taxes'], ['SGST', 'Duties & Taxes'], ['Party', 'Sundry Debtors'], ['Bank', 'Bank Accounts'], ['Round Off', 'Indirect Incomes']].map(([name, parent]) => ({ name, parent })) };
   const V = (t, E, live = true) => ({ d: '20250405', t, n: '1', id: '', live, E }), raw = () => [V('Sales', [['Party', '-118'], ['Sales', '100'], ['CGST', '9'], ['SGST', '9']]), V('Sales', [['Party', '-50'], ['Sales', '50']]), V('Sales', [['Party', '-70'], ['Sales', '70']], false),
     V('Credit Note', [['Party', '236'], ['Purchase', '-200'], ['CGST', '-18'], ['SGST', '-18']]), V('Journal', [['CGST', '-7'], ['Bank', '6.5'], ['Round Off', '0.5']])];
   const B = () => ({ 0: { tx: 100, ex: 50, pur: 200, exIn: 0, ig: 0, cg: 9, sg: 9, itB: { i: 0, c: 18, s: 18 } } });
   box.DBL.raw = raw(); let d = await box.dblGst(B(), 2025, true); assert.equal(d.ok, true, JSON.stringify(d.diff)); assert.equal(d.vouchers, 5);
+  // a supplier called "... Integrated ..." is never tax, "CGST on Purchase 9%" is, a commission journal is output, orders are left out by dblTake
+  box.gaIncLed = n => n === 'Commission'; box.state.ledgers.push({ name: 'Alpha Integrated Traders', parent: 'Sundry Creditors' }, { name: 'CGST on Purchase 9%', parent: 'Duties & Taxes' }, { name: 'IGST', parent: 'Duties & Taxes' }, { name: 'Commission', parent: 'Indirect Incomes' }, { name: 'Machine', parent: 'Fixed Assets' }); G['sundry creditors'] = 'current liabilities'; G['fixed assets'] = '';
+  box.DBL.raw = [V('Purchase', [['Alpha Integrated Traders', '118000'], ['Purchase', '-100000'], ['IGST', '-18000']]), V('Purchase', [['Party', '1180'], ['Purchase', '-1000'], ['CGST on Purchase 9%', '-90'], ['SGST', '-90']]), V('Journal', [['Party', '-11800'], ['Commission', '10000'], ['CGST', '900'], ['SGST', '900']]), V('Journal', [['Party', '-118'], ['Machine', '100'], ['CGST', '9'], ['SGST', '9']]), V('Payment', [['CGST', '-700'], ['Bank', '700']])];
+  const good = { 0: { tx: 0, ex: 0, pur: 101000, exIn: 0, ig: 0, cg: 909, sg: 909, itB: { i: 18000, c: 90, s: 90 } } }; d = await box.dblGst(good, 2025, true); assert.equal(d.ok, true, JSON.stringify(d.diff));
   const w = B(); w[0].itB.c = 25; box.DBL.raw = raw(); d = await box.dblGst(w, 2025, true); assert.equal(d.ok, false); assert.equal(d.diff[0].what, 'ITC CGST on bills'); assert.equal(d.diff[0].b, 18);
 });
 
