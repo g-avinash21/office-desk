@@ -2,6 +2,14 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-26
+
+### 2B with purchase register: Auto reads Tally by itself, and bills match without a bill number
+- Auto: add the GSTR-2B and the purchases are read from the company open in Tally, by themselves: only purchases, a week at a time, nothing is changed in Tally. The 2B of another GSTIN is refused. An Excel register can still be used instead.
+- Auto and Standalone: a Tally register without the supplier's bill number was compared on Tally's own voucher number, so nothing matched. Such entries are now paired by GSTIN, amount and date, one entry with one bill.
+- New results: "Entered twice?" (same supplier, amount and date, and only one such bill in the 2B), "Reverse charge", "No ITC taken" and "No GST in it". When one bill of a supplier is left on each side, or it is booked under the supplier's GSTIN of another state, the row says so.
+- 2A / 2B, This month: a blank bill number in Tally no longer turns every bill into "check"; each entry answers for one bill only; a second entry of a matched bill is listed under mistakes in Tally; a reverse-charge or mixed-rate bill that is already entered is not asked for again.
+
 ## 2026-12-25
 
 ### Bank: ICICI "Detailed Statement", and a true result after sending to Tally

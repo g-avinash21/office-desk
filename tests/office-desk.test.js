@@ -732,3 +732,17 @@ test('bank: "created" is said only after the entries are found in the bank ledge
   said.length = 0; await box.bkProve([R[0]]); assert.equal(said[0][0], 'ok');
 });
 test('bank: a ledger is never made up when a statement is sent', () => { const f = HTML.slice(HTML.indexOf('async function mbXml(push, only)'), HTML.indexOf('const BK_NOSUS')); assert.ok(!/<LEDGER NAME/.test(f)); assert.ok(/bkNoLedger/.test(f)); });
+
+test('2B with purchases: entries without a supplier bill number are paired one to one by GSTIN, amount and date', () => {
+  const { gstPairs } = sandbox(['gstPairs']), a = (g, tx, d, o = {}) => ({ g, tx, ig: 0, cg: tx * .025, sg: tx * .025, d, ...o }), P = (A, B) => [...gstPairs(A, B)].map(x => [x[0], x[1]]);
+  // the same amount on two days: each entry goes to the bill of its own day, a third entry stays alone
+  assert.deepEqual(P([a('G1', 36380.96, '2025-10-14'), a('G1', 36380.96, '2025-10-08'), a('G1', 36380.96, '2025-10-14')], [a('G1', 36380.96, '2025-10-08'), a('G1', 36380.96, '2025-10-14')]).sort(), [[0, 1], [1, 0]]);
+  assert.deepEqual(P([a('G2', 1000, '2025-10-01')], [a('G1', 1000, '2025-10-01')]), []); assert.deepEqual(P([a('G1', 97400, '2025-10-01')], [a('G1', 84760, '2025-09-16')]), []); assert.deepEqual(P([a('G1', 1000, '2025-10-01', { cn: true })], [a('G1', 1000, '2025-10-01')]), []);
+  assert.deepEqual(P([a('G1', 840, '2025-10-01', { cg: 0, sg: 0 })], [a('G1', 840, '2025-10-01', { rc: true })]), [[0, 0]]); assert.deepEqual(P([a('G1', 840, '2025-10-01', { cg: 0, sg: 0 })], [a('G1', 840, '2025-10-01')]), []);
+});
+test("a Tally register without the supplier's bill number is recognised, and its reverse-charge column is an amount", () => {
+  const src = HTML.slice(HTML.indexOf('function rgRead(grid, file)'), HTML.indexOf('const rgGrid = ')), num = v => parseFloat(String(v == null ? '' : v).replace(/,/g, '')) || 0, rd = new Function('num', 'r2', 'tdGridDate', 'tdIsoDate', src + 'return rgRead')(num, v => Math.round(v * 100) / 100, () => '', d => d), G = '29ABCDE1234F1Z5';
+  const R = rd([['Purchase Register'], ['Date', 'Particulars', 'Voucher Type', 'Voucher No.', 'GSTIN/UIN', 'Gross Total', 'GST PURCHASE @ 5%', 'CGST@2.5%', 'SGST@2.5%', 'Frieght Charges RCM- Local'], ['2025-10-01', 'A', 'Purchase', '7', G, 1050, 1000, 25, 25, ''], ['2025-10-02', 'B', 'Purchase', '8', G, 840, '', '', '', 840]], 'x');
+  assert.equal(R.noBill, true); assert.deepEqual(R.rows.map(o => [o.vno, o.taxableValue, o.cgst, o.rcm, o.noBill]), [['7', 1000, 25, false, true], ['8', 840, 0, true, true]]);
+  const Q = rd([['Date', 'Particulars', 'Supplier Invoice No.', 'Voucher No.', 'GSTIN/UIN', 'Taxable Value', 'CGST', 'SGST', 'Reverse Charge'], ['2025-10-01', 'A', 'INV/1', '7', G, 1000, 25, 25, 'Yes']], 'y'); assert.equal(Q.noBill, false); assert.equal(Q.rows[0].rawDocNo, 'INV/1'); assert.equal(Q.rows[0].rcm, true);
+});
