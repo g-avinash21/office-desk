@@ -6,59 +6,71 @@
 @font-face{font-family:Manrope;font-weight:700;src:url(/web/manrope-700.woff2) format('woff2')}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden}
-body{background:#fff;color:#17211C;font:500 14px/20px Manrope,'Segoe UI',sans-serif;display:flex;flex-direction:column;user-select:none;cursor:default;-webkit-font-smoothing:antialiased}
+body{background:#fff;color:#1B1F24;font:500 14px/20px Manrope,'Segoe UI',sans-serif;display:grid;grid-template-columns:264px 1fr;user-select:none;cursor:default;-webkit-font-smoothing:antialiased}
+aside{background:#282C33;color:#fff;display:flex;flex-direction:column;padding:32px 28px 20px;min-height:0}
+aside h2{margin:18px 0 0;font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.4px}
+aside>p{margin:4px 0 0;color:#B9BFC8;font-size:13px;line-height:19px}
+aside ul{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:13px}
+aside li{display:flex;align-items:center;gap:10px}aside li img{width:24px;height:24px;background:#fff;border-radius:5px}
+aside footer{margin-top:auto;font-size:12px;line-height:18px;color:#B9BFC8;font-variant-numeric:tabular-nums}
+.side{display:flex;flex-direction:column;min-width:0;min-height:0}
 header{height:44px;flex:none;display:flex;justify-content:flex-end;align-items:center;gap:4px;padding:0 6px}
-header button{width:36px;height:36px;border:0;background:none;border-radius:8px;color:#51605A;display:grid;place-items:center}
-header button:hover{background:#F4F6F5;color:#17211C}
-main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
-section{width:440px;display:flex;flex-direction:column;align-items:center;text-align:center}
-h1{margin:20px 0 0;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.3px}
-p{margin:8px 0 0;color:#51605A;font-variant-numeric:tabular-nums}
-.small{font-size:12px;line-height:16px;margin-top:16px}
-.main{width:100%;height:44px;border:0;border-radius:10px;background:#14593F;color:#fff;font:600 14px/20px Manrope,'Segoe UI',sans-serif;margin-top:28px;transition:background-color .1s}
-.main:hover{background:#104933}
-.text{height:44px;border:0;border-radius:10px;background:none;color:#51605A;font:600 14px/20px Manrope,'Segoe UI',sans-serif;padding:0 16px;white-space:nowrap}
-.text:hover{background:#F4F6F5;color:#17211C}
-.row{display:flex;gap:12px;width:100%;margin-top:24px}.row .main{margin:0;flex:1}
-button:focus-visible,label:has(input:focus-visible) i{outline:2px solid #17211C;outline-offset:2px}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;margin-top:20px;font-size:12px;line-height:16px}
-.tools span{display:flex;flex-direction:column;align-items:center;gap:6px}.tools img{width:28px;height:28px}
-#install h1{font-size:28px;line-height:34px;margin-top:12px}#install h1+p{margin-top:4px}#install .main{margin-top:20px}
-.set{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:16px}
+header button{width:36px;height:36px;border:0;background:none;border-radius:6px;color:#4A515C;display:grid;place-items:center}
+header button:hover{background:#F1F3F5;color:#1B1F24}
+main{flex:1;display:flex;min-height:0;padding:8px 40px 32px}
+section{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}
+h1{margin:0;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.3px}
+p{margin:8px 0 0;color:#4A515C;font-variant-numeric:tabular-nums}
+.small{font-size:12px;line-height:17px;margin-top:14px}
+.main{height:44px;border:0;border-radius:6px;background:#F7C81E;color:#1B1F24;font:700 14px/20px Manrope,'Segoe UI',sans-serif;margin-top:22px;width:100%;transition:background-color .1s}
+.main:hover{background:#EDBB06}.main:disabled{background:#E9ECEF;color:#7A828D}
+.text{height:44px;border:1px solid #C6CCD3;border-radius:6px;background:#fff;color:#1B1F24;font:600 14px/20px Manrope,'Segoe UI',sans-serif;padding:0 16px;white-space:nowrap}
+.text:hover{background:#F1F3F5}
+.link{border:0;background:none;padding:0;color:#1B1F24;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;gap:12px;width:100%;margin-top:22px}.row .main{margin:0;flex:1}
+button:focus-visible,label:has(input:focus-visible) i{outline:2px solid #1B1F24;outline-offset:2px}
+.set{display:flex;flex-direction:column;gap:12px;margin-top:22px;padding:16px;border:1px solid #D9DDE2;border-radius:8px}
+.agree{margin-top:18px;display:flex;align-items:center;flex-wrap:wrap;column-gap:5px;font-size:13px}
 label{display:flex;align-items:center;gap:10px;font-size:13px;width:fit-content}
 label input{position:absolute;opacity:0;width:1px;height:1px}
-.sw i{width:36px;height:20px;border-radius:10px;border:1px solid #CBD6D0;background:#F4F6F5;position:relative;transition:background-color .12s}
-.sw i::after{content:'';position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#51605A;transition:transform .12s,background-color .12s}
-.sw input:checked+i{background:#14593F;border-color:#14593F}.sw input:checked+i::after{transform:translateX(16px);background:#fff}
-.ck i{width:16px;height:16px;margin:0 10px;border-radius:4px;border:1px solid #CBD6D0;background:#fff;display:grid;place-items:center}
-.ck svg{visibility:hidden}.ck input:checked+i{background:#14593F;border-color:#14593F}.ck input:checked+i svg{visibility:visible}
-.why{width:100%;margin-top:20px;padding:12px 16px;border:1px solid #CBD6D0;border-radius:8px;background:#F4F6F5;color:#17211C;text-align:left;font-size:13px;overflow-wrap:anywhere;user-select:text}
+.ck i{flex:none;width:18px;height:18px;border-radius:4px;border:1px solid #8B939E;background:#fff;display:grid;place-items:center}
+.ck svg{visibility:hidden}.ck input:checked+i{background:#282C33;border-color:#282C33}.ck input:checked+i svg{visibility:visible}
+#terms{justify-content:flex-start}
+#eula{flex:1;min-height:0;overflow:auto;margin-top:14px;padding:14px 16px;border:1px solid #D9DDE2;border-radius:8px;font-size:13px;line-height:20px;color:#1B1F24;user-select:text;overflow-wrap:anywhere}
+#eula h3{margin:14px 0 2px;font-size:13px;font-weight:700}#eula p{margin:0 0 6px;color:#1B1F24}
+.why{margin-top:18px;padding:12px 16px;border:1px solid #D9DDE2;border-radius:8px;background:#F1F3F5;color:#1B1F24;font-size:13px;overflow-wrap:anywhere;user-select:text}
 #wrong .icon{filter:grayscale(1);opacity:.5}
-footer{height:36px;flex:none;padding:0 20px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#51605A;font-variant-numeric:tabular-nums}
-#stack g{transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .2s}#stack g.up{transform:translate(0,-46px);opacity:0}
+#stack{margin-bottom:24px}#stack g{transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .2s}#stack g.up{transform:translate(0,-46px);opacity:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header id="bar"><button id="small" aria-label="Minimise" tabindex="-1"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M2 6h8"/></svg></button><button id="close" aria-label="Close" tabindex="-1"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M2.5 2.5l7 7m0-7l-7 7"/></svg></button></header>
+<aside id="left"><span class="icon" data-s="72"></span><h2>Desk</h2><p>Four office tools in one program, connected to TallyPrime on this PC.</p>
+<ul><li><img src="/web/office-desk.svg" alt="">Office Desk</li><li><img src="/web/itc-desk.svg" alt="">ITC Desk</li><li><img src="/web/gstr-9-desk.svg" alt="">GSTR-9 Desk</li><li><img src="/web/fin-desk.svg" alt="">Fin Desk</li></ul>
+<footer><span id="ver"></span><br>Concept by Avinash G</footer></aside>
+<div class="side"><header id="bar"><button id="small" aria-label="Minimise" tabindex="-1"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M2 6h8"/></svg></button><button id="close" aria-label="Close" tabindex="-1"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M2.5 2.5l7 7m0-7l-7 7"/></svg></button></header>
 <main>
-<section id="install" hidden><span class="icon" data-s="88"></span><h1>Desk</h1><p>Four office tools in one program.</p>
-<div class="tools"><span><img src="/web/office-desk.svg" alt="">Office Desk</span><span><img src="/web/itc-desk.svg" alt="">ITC Desk</span><span><img src="/web/gstr-9-desk.svg" alt="">GSTR-9 Desk</span><span><img src="/web/fin-desk.svg" alt="">Fin Desk</span></div>
-<button class="main" data-go>Install</button>
-<div class="set"><label class="sw"><input type="checkbox" role="switch" id="start"><i></i>Start with Windows</label><label class="ck"><input type="checkbox" id="tidy" checked><i><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.75"><path d="M2.5 6.2L5 8.7l4.5-5.2"/></svg></i>Move my old .bat files to the Recycle Bin</label></div>
-<p class="small">No administrator password needed.</p></section>
-<section id="work" hidden><span id="stack" class="icon" data-s="160"></span><h1>Installing Desk</h1><p role="status">This takes a few seconds.</p></section>
-<section id="ready" hidden><span class="icon" data-s="120"></span><h1>Desk is ready</h1><p>Open it any time from the icon on your Desktop.</p><button class="main" data-open>Open Desk</button><p class="small" id="moved"></p></section>
-<section id="update" hidden><span class="icon" data-s="88"></span><h1>Update Desk</h1><p id="vers"></p><button class="main" data-go>Update</button><p class="small">Your clients, settings and letter logs stay as they are.</p></section>
-<section id="same" hidden><span class="icon" data-s="88"></span><h1 id="sameH">Desk is already on this PC</h1><p id="sameP"></p><div class="row"><button class="main" data-open>Open Desk</button><button class="text" data-go id="again">Install again</button></div></section>
-<section id="wrong" hidden><span class="icon" data-s="88"></span><h1>Desk was not installed</h1><p>Nothing on this PC was changed.</p><div class="why" id="why"></div><div class="row"><button class="main" data-go>Try again</button><button class="text" id="copy">Copy the reason</button></div></section>
-</main>
-<footer><span>Concept by Avinash G</span><span id="ver"></span></footer>
+<section id="install" hidden><h1>Install Desk</h1><p>For this Windows user only. No administrator password needed.</p>
+<div class="set"><label class="ck"><input type="checkbox" id="tidy" checked><i><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.9"><path d="M2.5 6.2L5 8.7l4.5-5.2"/></svg></i>Move my old Desk .bat files to the Recycle Bin</label><label class="ck"><input type="checkbox" id="start"><i><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.9"><path d="M2.5 6.2L5 8.7l4.5-5.2"/></svg></i>Start with Windows</label></div>
+<div class="agree"><label class="ck"><input type="checkbox" id="agree"><i><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.9"><path d="M2.5 6.2L5 8.7l4.5-5.2"/></svg></i>I accept the</label><button class="link" data-terms>licence terms</button></div>
+<button class="main" data-go disabled>Install</button></section>
+<section id="terms" hidden><h1>Licence terms</h1><div id="eula" tabindex="0"></div><div class="row"><button class="main" id="accept">I accept</button><button class="text" id="back">Back</button></div></section>
+<section id="work" hidden><span id="stack" class="icon" data-s="128"></span><h1>Installing Desk</h1><p role="status">This takes a few seconds.</p></section>
+<section id="ready" hidden><h1>Desk is ready</h1><p>Open it any time from the icon on your Desktop.</p><p class="small" id="moved"></p><button class="main" data-open>Open Desk</button></section>
+<section id="update" hidden><h1>Update Desk</h1><p id="vers"></p><p>Your clients, settings and letter logs stay as they are.</p><button class="main" data-go>Update</button><p class="small">By updating you accept the <button class="link" data-terms>licence terms</button>.</p></section>
+<section id="same" hidden><h1 id="sameH">Desk is already on this PC</h1><p id="sameP"></p><div class="row"><button class="main" data-open>Open Desk</button><button class="text" data-go id="again">Install again</button></div></section>
+<section id="wrong" hidden><h1>Desk was not installed</h1><p>Nothing on this PC was changed.</p><div class="why" id="why"></div><div class="row"><button class="main" data-go>Try again</button><button class="text" id="copy">Copy the reason</button></div></section>
+</main></div>
 <script>
 const $ = i => document.getElementById(i), send = o => window.chrome && chrome.webview ? chrome.webview.postMessage(JSON.stringify(o)) : console.log(JSON.stringify(o));
 // the icon: four ledgers, drawn from the bottom one up
 const L = [[17, 45.5, '#17120C'], [11, 34, '#3525CD'], [17, 22.5, '#8A1230'], [11, 11, '#F7C81E']];
 document.querySelectorAll('.icon').forEach(e => { const n = e.dataset.s; e.innerHTML = `<svg width="${n}" height="${n}" viewBox="0 0 64 64" aria-hidden="true" style="display:block"><rect x=".75" y=".75" width="62.5" height="62.5" rx="13.3" fill="#fff" stroke="#CBD6D0" stroke-width="1.5"/>${L.map(([x, y, c]) => `<g><rect x="${x - 1}" y="${y - .5}" width="36" height="8" rx="1.6" fill="${c}"/><rect x="${x + 4}" y="${y - .5}" width="2.6" height="8" fill="#fff"/></g>`).join('')}</svg>`; });
-let fresh = true, timers = [];
-function show(id) { document.querySelectorAll('section').forEach(s => { s.hidden = s.id !== id; }); $('close').disabled = id === 'work'; $('close').style.opacity = id === 'work' ? .35 : ''; const b = $(id).querySelector('.main'); if (b) b.focus({ focusVisible: false }); }
+let fresh = true, timers = [], from = 'install';
+// the licence terms: the first line is the heading of the screen, "1. ..." lines are headings
+const EULA = "EULA"; EULA.trim().split('\n').slice(1).filter(x => x.trim()).forEach(x => { const e = document.createElement(/^\d+\. /.test(x) ? 'h3' : 'p'); e.textContent = x; $('eula').append(e); });
+const agree = () => { document.querySelector('#install [data-go]').disabled = !$('agree').checked; };
+$('agree').onchange = agree; document.querySelectorAll('[data-terms]').forEach(b => { b.onclick = () => { from = b.closest('section').id; $('accept').hidden = from !== 'install'; show('terms'); $('eula').scrollTop = 0; $('eula').focus({ focusVisible: false }); }; });
+$('accept').onclick = () => { $('agree').checked = true; agree(); show('install'); }; $('back').onclick = () => show(from);
+function show(id) { document.querySelectorAll('section').forEach(s => { s.hidden = s.id !== id; }); $('close').disabled = id === 'work'; $('close').style.opacity = id === 'work' ? .35 : ''; const b = $(id).querySelector('.main'); if (b && !b.disabled) b.focus({ focusVisible: false }); }
 function stack() { const g = [...$('stack').querySelectorAll('g')]; g.forEach(x => x.classList.add('up')); $('stack').getBoundingClientRect(); timers = g.slice(0, 3).map((x, i) => setTimeout(() => x.classList.remove('up'), 250 + i * 650)); } // the yellow one lands when Desk is in place
 function on(m) { if (m.version) $('ver').textContent = 'Version ' + m.version;
   if (m.show === 'install') { fresh = true; show('install'); }
@@ -70,6 +82,6 @@ document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { show('
 document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => send({ do: 'open' }); });
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('why').textContent); } catch (e) { const r = document.createRange(); r.selectNodeContents($('why')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); } $('copy').textContent = 'Copied'; setTimeout(() => { $('copy').textContent = 'Copy the reason'; }, 1500); };
 $('close').onclick = () => send({ do: 'close' }); $('small').onclick = () => send({ do: 'small' });
-$('bar').onmousedown = e => { if (e.button === 0 && !e.target.closest('button')) send({ do: 'drag' }); };
+$('bar').onmousedown = $('left').onmousedown = e => { if (e.button === 0 && !e.target.closest('button')) send({ do: 'drag' }); };
 send({ do: 'hello' });
 </script></body></html>

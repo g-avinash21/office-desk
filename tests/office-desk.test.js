@@ -321,8 +321,8 @@ test('3B vs GSTR-1 vs books: a total that agrees does not hide a wrong head or a
 });
 
 test('Signs from Tally: a normal sale is plus, a credit note is minus, and a bank with money in it is plus', () => {
-  assert.match(HTML, /const tx = v\.ents\.filter\(e => cpCat\(e\.l\) === 'sales'\)/, 'sales are credits, and Tally sends credits as plus');
-  assert.ok(!/const tx = -v\.ents\.filter\(e => cpCat\(e\.l\) === 'sales'\)/.test(HTML));
+  assert.ok(HTML.includes("tx = v.ents.filter(e => line(v, e) && !isEx(e.l)).reduce((s, e) => s + e.a, 0)"), 'sales are credits, and Tally sends credits as plus');
+  assert.ok(!/tx = -v\.ents\.filter\(e => line/.test(HTML));
   assert.ok(!/return L \? (tdR2\()?-L\.v/.test(HTML), 'gaParseGS already gives a debit balance as plus');
 });
 test('Example data stays off unless the address asks for it', () => {
@@ -887,7 +887,7 @@ test('health check: wrong kind of voucher, repeated bill numbers, tax head, loan
 });
 
 test('bill number gaps are looked for only inside one run of numbers', () => {
-  const src = cut('// ---- documents issued (GSTR-1 Table 13)', '// ---- GST set-off (s.49'), f = new Function('let cpAnalyse = () => [];' + src + '\nreturn cpAnalyse;')(), V = [...[1, 2, 3, 5].map(n => ({ type: 'Sales', vno: 'A/' + n })), ...[2064, 2065, 2066].map(n => ({ type: 'Sales', vno: 'A/' + n })), ...[5, 900, 3000, 9000].map(n => ({ type: 'Debit Note', vno: String(n) })), { type: 'Debit Note', vno: '70812426000639' }];
+  const src = cut('/*series*/', '// ---- GST set-off (s.49'), f = new Function('let cpAnalyse = () => [];' + src + '\nreturn cpAnalyse;')(), V = [...[1, 2, 3, 5].map(n => ({ type: 'Sales', vno: 'A/' + n })), ...[2064, 2065, 2066].map(n => ({ type: 'Sales', vno: 'A/' + n })), ...[5, 900, 3000, 9000].map(n => ({ type: 'Debit Note', vno: String(n) })), { type: 'Debit Note', vno: '70812426000639' }];
   const rows = f({ V })[0].rows.filter(r => /^Sales/.test(r[0])); assert.deepEqual(rows.map(r => [r[1], r[2], r[5]]), [['A/1', 'A/5', 'A/4'], ['A/2064', 'A/2066', '–']]);
 });
 
@@ -908,4 +908,82 @@ test('two downloads of one period are joined by the balance, even when the words
 test('optional and cancelled vouchers, notes and orders never reach a figure', () => {
   const src = HTML.slice(HTML.indexOf('const TD_NOACC ='), HTML.indexOf('const tdVchOf =')), f = new Function(src + '\nreturn tdLiveV;')(), v = o => ({ querySelector: t => t in o ? { textContent: o[t] } : null });
   assert.equal(f(v({ VOUCHERTYPENAME: 'Sales' })), true); assert.equal(f(v({ VOUCHERTYPENAME: 'Sales', ISOPTIONAL: 'Yes' })), false); assert.equal(f(v({ VOUCHERTYPENAME: 'Sales', ISCANCELLED: 'Yes' })), false); assert.equal(f(v({ VOUCHERTYPENAME: 'Delivery Note' })), false); assert.equal(f(v({ VOUCHERTYPENAME: 'Sales', ISCANCELLED: 'Yes' }), 'cancelled too'), true);
+});
+
+// ---- 27 Dec 2026, second release: the typed sheet, the older accuracy points, the 3B Excel, one-sided accounts. Every name and figure is made up ----
+const R2S = 'var tdR2 = v => Math.round(v * 100) / 100, fmt = v => String(v);';
+test('Type them here: dates in short form, amounts, and the proof that Tally has the entries', () => {
+  const x = sandbox(['tdIsoDate']); vm.runInContext(R2S + (cut('/*type-sheet*/', '/*type-sheet-end*/').match(/const tsAmt[\s\S]*?\nfunction tsDate[\s\S]*?\n/)[0] + cut('/*type-found*/', '/*type-found-end*/')).replace(/(^|\n)(const|let) /g, '$1var '), x);
+  assert.equal(x.tsDate('5', '2025-12-01', '2025-04-01'), '2025-12-05'); assert.equal(x.tsDate('5-2', '2025-12-01', '2025-04-01'), '2026-02-05'); assert.equal(x.tsDate('31-2', '2025-12-01', '2025-04-01'), '');
+  assert.equal(x.tsAmt('1,250.50'), 1250.5); assert.equal(x.tsAmt('abc'), null); assert.equal(x.tsAmt('-5'), null);
+  const v = (d, a) => ({ date: d, type: 'Payment', ents: [{ l: 'Rent', a: -a }, { l: 'Bank A', a }] }), L = [v('2025-12-01', 500), v('2025-12-01', 500), v('2025-12-02', 90)];
+  assert.deepEqual([...x.tsFound(L, x.tsCount([v('2025-12-01', 500)]), x.tsCount([v('2025-12-01', 500), v('2025-12-01', 500), v('2025-12-02', 90)]))], [true, false, true], 'one of the two equal entries was there before');
+});
+
+test('statement grid: a date that does not exist, month-first files, the printed closing balance, one sheet for each month', () => {
+  assert.match(HTML, /new Date\(Date\.UTC\(y, mo, 0\)\)\.getUTCDate\(\)/); assert.match(HTML, /mdy = b12 > 0 && !a12/); assert.match(HTML, /the closing balance printed is/);
+  const x = sandbox([]); vm.runInContext(R2S + 'var toast = m => { SAID = m; }, SAID = "", setTimeout = f => f();' + cut('/*join-sheets*/', '/*join-sheets-end*/'), x);
+  const mk = (n, m, o) => { let b = o; return { n, P: { rows: [1, 2, 3].map(i => ({ date: `2025-0${m}-0${i}`, narr: 'X' + i, ref: '', wd: 100, dep: 0, bal: (b -= 100) })) } }; };
+  const J = x.tdJoinSheets([mk('May', 5, 9700), mk('Apr', 4, 10000), mk('Other', 6, 500)]); assert.equal(J.length, 7); assert.equal(J[1][0], '01-04-2025'); assert.equal(J[6][5], '9400.00'); assert.match(x.SAID, /Other/);
+  assert.equal(x.tdJoinSheets([mk('Apr', 4, 10000), mk('Apr copy', 4, 10000)]), null, 'the same sheet twice is one sheet');
+});
+
+test('Table 13: the financial year in a voucher number is not its running number', () => {
+  const x = sandbox([]); vm.runInContext(cut('/*series*/', '/*series-end*/'), x); const f = v => { const m = x.cpSeries(v); return m && [m[1], m[2], m[3]]; };
+  assert.deepEqual(f('001/25-26'), ['', '001', '/25-26']); assert.deepEqual(f('S/12/2025-26'), ['S/', '12', '/2025-26']); assert.deepEqual(f('25-26/017'), ['25-26/', '017', '']); assert.deepEqual(f('INV-7'), ['INV-', '7', '']); assert.equal(f('25/26'), null);
+});
+
+test('a GSTR-1 invoice and a credit note with the same number are two documents', () => {
+  const x = sandbox(['g1Match']); const G = '29ABCDE1234F1Z5';
+  vm.runInContext(`var g1N = v => Math.round(v * 100) / 100, g1Key = s => String(s).toUpperCase(), G1 = { res: null, b2cs: {}, inv: [{ m: '2025-04', kind: 'B2B', no: '5', g: '${G}', d: '2025-04-05', tx: 1000, tax: 180 }, { m: '2025-04', kind: 'Credit note', no: '5', g: '${G}', d: '2025-04-09', tx: 200, tax: 36 }], books: [{ m: '2025-04', no: '5', g: '${G}', d: '2025-04-09', tx: -200, ex: 0, tax: -36, cn: true }, { m: '2025-04', no: '5', g: '${G}', d: '2025-04-05', tx: 1000, ex: 0, tax: 180 }], r1: {} }, g1Now = () => G1.inv;`, x);
+  try { x.g1Match(); } catch (e) { throw new Error('g1Match: ' + e.message); } assert.deepEqual([x.G1.res.ok, x.G1.res.miss.length, x.G1.res.diff.length, x.G1.res.extra.length], [2, 0, 0, 0]);
+});
+
+test('ITC rules: reverse charge counted once, credit notes always reduce, unknown GSTIN is not guessed, no answer is not "none"', () => {
+  const x = sandbox([]); vm.runInContext(R2S + 'var P2 = { led: { byName: { "cgst in": { duty: 1, n: "CGST In" }, "cgst out": { duty: 1, n: "CGST Out" }, freight: { pur: 1 } } } }, p2Head = l => /cgst/i.test(l.n || "") ? "cg" : "";', x);
+  assert.match(HTML, /reverse charge has the tax on both sides: only the input side is ITC/); assert.match(HTML, /a credit note always reduces the ITC/);
+  assert.match(HTML, /tag: 'Your GSTIN is not known'/); assert.match(HTML, /tag: 'Reverse charge, no ITC'/); assert.match(HTML, /so nothing was checked/);
+});
+
+test('ledgers and letters: a later start brings the earlier entries in, vouchers move before the opening, one sentence for each matter', () => {
+  assert.match(HTML, /all\.filter\(v => v\.date < f0\)/); assert.match(HTML, /vouchers first, the opening balance last/); assert.match(HTML, /not read, not nil/);
+  const x = sandbox([]); vm.runInContext('var tdD = d => d;var F = { ' + HTML.slice(HTML.indexOf('plain: (g, P, x) => { const W = { lost:'), HTML.indexOf(".join('\\n\\n'); }", HTML.indexOf('plain: (g, P, x) => { const W = { lost:')) + ".join('\\n\\n'); }".length) + ' };', x);
+  const t = x.F.plain({ rows: [{ m: 'notin', no: 'A1', docDate: 'd1', booksTax: 180 }, { m: 'diff', no: 'B2', docDate: 'd2', booksTax: 90, portalTax: 80 }] }, ['notin', 'diff'], { money: v => v }).split('\n\n'); assert.equal(t.length, 2); assert.match(t[0], /A1/); assert.doesNotMatch(t[0], /B2/); assert.match(t[1], /2B ₹80/);
+});
+
+test('a bill amended by the supplier is matched to the first bill number in the books', () => {
+  assert.match(HTML, /K\(r\.am\) === K\(x\.b\.no\)/); assert.match(HTML, /an amended bill takes the place of the first one, and the later month wins/); assert.match(HTML, /a "CGST %" column is a rate, not money/);
+});
+
+test('the 3B Excel is checked cell by cell with the filed returns', () => {
+  const x = sandbox([]); vm.runInContext(cut('/*x3*/', '/*x3-end*/').replace(/(^|\n)(const|let) /g, '$1var '), x);
+  const MON = ['April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March'];
+  const g = [['ALPHA TRADERS GSTR3B FY 2025-26'], ['', 'SALES', '', '', '', 'PURCHASE', '', '', 'TAX DETAILS', '', '', ''], ['MONTH', 'TAXABLE VALUE', 'IGST', 'CGST', 'SGST', 'IGST', 'CGST', 'SGST', 'TAX', 'INT', 'FEE', 'TOTAL'], ['APR', 1000, 0, 90, 90, 10, 55, 55, 60, 0, 0, 60], ['MAY', 2000, 0, 180, 180, 55, 40, 40, 200, 0, 0, 210], ['TOTAL', 3000, 0, 270, 270, 65, 95, 99, 260, 0, 0, 270]];
+  const W = x.x3Read(g, MON); assert.equal(W.fy, '2025-26'); assert.equal(W.rows.length, 2); const z = { ce: 0, rcTx: 0, cash: 0, int: 0, lf: 0 };
+  const C = x.x3Cmp(W, { 0: { ...z, tx: 1000, tx3a: 1000, ig: 0, cg: 90, sg: 90, itIg: 10, itCg: 55, itSg: 55, a5Ig: 10, a5Cg: 55, a5Sg: 55, cash: 60 }, 1: { ...z, tx: 2000, tx3a: 2000, ig: 0, cg: 180, sg: 180, itIg: 32, itCg: 40, itSg: 40, a5Ig: 32, a5Cg: 40, a5Sg: 40, cash: 200 }, 5: { ...z } });
+  assert.deepEqual([...C.out.map(o => o.cell)], ['F5', 'L5', 'H6']); assert.match(C.out[0].why, /typed in the wrong cell/); assert.equal(C.out[0].d, 23); assert.match(C.out[1].why, /does not add up/); assert.deepEqual([...C.extra], [5]);
+  assert.equal(x.x3Read([['a', 'b']], MON), null);
+});
+
+test('one-sided signed accounts are read only when the lines add up to the printed totals', () => {
+  const x = sandbox([]); vm.runInContext(R2S + cut('/*signed*/', '/*signed-end*/'), x);
+  const mk = (title, rows) => { const it = []; let y = 780; const N = (s, x2) => s && it.push({ p: 1, x: x2 - s.length * 4, x2, y, s }); it.push({ p: 1, x: 200, x2: 340, y: 800, s: title }); [['Particulars', 'Note', '31.03.2026', '31.03.2025'], ...rows].forEach(([a, n, p, q]) => { it.push({ p: 1, x: 40, x2: 40 + a.length * 4, y, s: a }); N(n, 330); N(p, 430); N(q, 530); y -= 14; }); return it; };
+  const B = [['EQUITY AND LIABILITIES'], ['(a) Capital Account', '1', '5,00,000', '4,00,000'], ['(a) Sundry Creditors', '2', '2,50,000', '1,50,000'], ['(b) Duties & Taxes', '3', '50,000', '20,000'], ['TOTAL', '', '8,00,000', '5,70,000'], ['ASSETS'], ['Fixed Assets', '4', '2,00,000', '2,20,000'], ['Closing Stock', '5', '1,00,000', '50,000'], ['Sundry Debtors', '6', '5,00,000', '3,00,000'], ['TOTAL', '', '8,00,000', '5,70,000']];
+  const b = x.saAll(mk('Balance Sheet as at 31st March 2026', B))[0]; assert.equal(b.ok, true); assert.equal(b.total, 800000); assert.deepEqual([...b.L.rows.map(r => r.name)], ['Capital Account', 'Sundry Creditors', 'Duties & Taxes']); assert.equal(b.R.rows[2].v, 500000);
+  const P = [['Income'], ['Revenue from operations', '8', '9,00,000', '7,00,000'], ['Other Income', '9', '10,000', '5,000'], ['Total Income', '', '9,10,000', '7,05,000'], ['Expenses'], ['Purchases', '10', '6,00,000', '5,00,000'], ['Rent', '11', '1,60,000', '50,000'], ['Total Expenses', '', '7,60,000', '5,50,000'], ['Profit for the year', '', '1,50,000', '1,55,000']];
+  const p = x.saAll(mk('Statement of Profit and Loss', P))[0]; assert.equal(p.ok, true); assert.equal(p.L.rows.at(-1).v, 150000); P[1][2] = '9,50,000'; assert.equal(x.saAll(mk('Statement of Profit and Loss', P))[0].ok, false);
+});
+
+test('ITC kept for later: found in its own month it leaves the list, found later it is claimed, and the notice comes back every time', () => {
+  const x = sandbox([]); vm.runInContext(R2S + 'var p2Same = (a, d, b) => a === b;' + cut('/*itc-reg*/', '/*itc-reg-end*/'), x); const G = '29ABCDE1234F1Z5', b = (no, o = {}) => ({ g: G, no, d: '2025-04-05', parts: [{ ig: 0, cg: 9, sg: 9, ce: 0 }], ...o });
+  const reg = { a: { g: G, no: 'A1', from: '042025' }, b: { g: G, no: 'B2', from: '042025' }, c: { g: G, no: 'C3', from: '042025' }, d: { g: G, no: 'D4', from: '062025' } };
+  assert.equal(x.p2RegWalk(reg, [b('A1')], '042025').length, 0); assert.equal(reg.a, undefined); const may = [b('B2'), b('C3', { rc: true }), b('D4')];
+  assert.equal(x.p2RegWalk(reg, may, '052025').length, 1); assert.equal(x.p2RegWalk(reg, may, '052025').length, 1, 'the notice stays on the second check'); assert.equal(reg.b.claimTax, 18); assert.equal(reg.c.claimed, undefined, 'reverse charge is not in 4(A)(5)'); assert.equal(reg.d.claimed, undefined);
+  assert.equal(x.p2RegWalk(reg, [b('Z')], '052025').length, 0); assert.equal(reg.b.claimed, undefined, 'taken out of that 2B: waiting again');
+});
+
+test('purchase register: a rate column is not tax, and a total column stands for its rate columns', () => {
+  const src = HTML.slice(HTML.indexOf('many = (re, no) => {') + 7, HTML.indexOf("J; } /* a \"CGST %\" column") + 4), many = new Function('lab', 'return (' + src + ')');
+  const val = /purchase|value|^%/i, f = lab => many(lab)(/\bcgst\b/i, val);
+  assert.deepEqual(f(['GSTIN', 'CGST %', 'CGST']), [2]); assert.deepEqual(f(['CGST 2.5%', 'CGST 9%']), [0, 1]); assert.deepEqual(f(['CGST 2.5%', 'CGST 9%', 'Total CGST']), [2]);
 });

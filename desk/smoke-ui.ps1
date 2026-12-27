@@ -1,4 +1,4 @@
-# Opens Desk.msi by hand, as a user would: looks at each window, presses Install, then Open Desk.
+# Opens Desk.msi by hand, as a user would: looks at each window, reads the licence terms, presses Install, then Open Desk.
 $ErrorActionPreference = 'Stop'; $b = 'http://127.0.0.1:9190'
 function Ok($what, $yes) { if (-not $yes) { throw "FAILED: $what" }; Write-Host "ok   $what" }
 Add-Type -AssemblyName System.Drawing, UIAutomationClient, UIAutomationTypes
@@ -19,8 +19,12 @@ function Texts($h) { @([Windows.Automation.AutomationElement]::FromHandle($h).Fi
 function Shot($h, $n) { $r = New-Object W+R; [void][W]::GetWindowRect($h, [ref]$r); $m = New-Object Drawing.Bitmap ($r.X - $r.L), ($r.B - $r.T); $g = [Drawing.Graphics]::FromImage($m); $d = $g.GetHdc(); [void][W]::PrintWindow($h, $d, 2); $g.ReleaseHdc($d); $s = New-Object IO.MemoryStream; $m.Save($s, 'Png'); $t = [Convert]::ToBase64String($s.ToArray()); for ($i = 0; $i -lt $t.Length; $i += 3000) { Write-Host "PNG:${n}:$($t.Substring($i, [Math]::Min(3000, $t.Length - $i)))" } }
 function Press($h, $name) { $c = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $name; $e = [Windows.Automation.AutomationElement]::FromHandle($h).FindFirst('Descendants', $c); if (-not $e) { throw "no button $name" }; [void][W]::PostMessage([IntPtr]$e.Current.NativeWindowHandle, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero) } # BM_CLICK
 $p = Start-Process msiexec.exe -ArgumentList "/i `"$PSScriptRoot\Desk.msi`" /l*v `"$PSScriptRoot\msi.log`"" -PassThru
-$h = Window; for ($i = 0; $i -lt 40 -and -not ((Texts $h) -contains 'Install'); $i++) { Start-Sleep -Milliseconds 500; $h = Window }
-Write-Host ('     ' + ((Texts $h) -join ' | ')); Shot $h 'start'; Ok 'the first window' ((Texts $h) -contains 'Install')
+$h = Window; for ($i = 0; $i -lt 40 -and -not ((Texts $h) -contains 'Next'); $i++) { Start-Sleep -Milliseconds 500; $h = Window }
+Write-Host ('     ' + ((Texts $h) -join ' | ')); Shot $h 'start'; Ok 'the first window' ((Texts $h) -contains 'Next')
+function Able($h, $name) { $c = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $name; [Windows.Automation.AutomationElement]::FromHandle($h).FindFirst('Descendants', $c).Current.IsEnabled }
+Press $h 'Next'; for ($i = 0; $i -lt 40; $i++) { Start-Sleep -Milliseconds 250; $h = Window; if ((Texts $h) -contains 'I accept the licence terms') { break } }
+Write-Host ('     ' + ((Texts $h) -join ' | ').Substring(0, 60)); Ok 'the licence terms' ((Texts $h) -contains 'I accept the licence terms'); Ok 'Install waits for the tick' (-not (Able $h 'Install'))
+Press $h 'I accept the licence terms'; Start-Sleep -Milliseconds 600; Shot $h 'terms'; Ok 'the tick frees Install' (Able $h 'Install')
 Press $h 'Install'; Start-Sleep -Milliseconds 900; $h = Window; if ($h -ne [IntPtr]::Zero) { Shot $h 'work' }
 for ($i = 0; $i -lt 120; $i++) { $h = [W]::Msi(); if ($h -ne [IntPtr]::Zero) { try { if ((Texts $h) -contains 'Open Desk') { break } } catch {} }; Start-Sleep -Milliseconds 500 }
 Write-Host ('     ' + ((Texts $h) -join ' | ')); Shot $h 'ready'; Ok 'the last window' ((Texts $h) -contains 'Open Desk')

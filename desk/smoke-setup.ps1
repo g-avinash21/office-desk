@@ -7,12 +7,15 @@ Add-Type -AssemblyName System.Drawing; Add-Type 'using System; using System.Runt
 function Screen { Js "(document.querySelector('section:not([hidden])')||{}).id" }
 function Until($id, $sec) { for ($i = 0; $i -lt $sec * 4; $i++) { $x = Screen; if ($x -eq $id) { return $true }; if ($x -eq 'wrong' -and $id -ne 'wrong') { Write-Host ('     ' + (Js "document.getElementById('why').textContent")); Get-Content (Join-Path $env:TEMP 'Desk Setup.log') -Tail 40 -ErrorAction SilentlyContinue | Write-Host; return $false }; Start-Sleep -Milliseconds 250 }; $false }
 function Shot($n) { $h = (Get-Process -Id $p.Id).MainWindowHandle; $r = New-Object P+R; [void][P]::GetWindowRect($h, [ref]$r); $w = $r.X - $r.L; $e = $r.B - $r.T; $m = New-Object Drawing.Bitmap $w, $e; $g = [Drawing.Graphics]::FromImage($m); $g.CopyFromScreen($r.L, $r.T, 0, 0, (New-Object Drawing.Size $w, $e))
-  $c = 0; for ($x = 0; $x -lt $w; $x += 5) { for ($y = 0; $y -lt $e; $y += 5) { $q = $m.GetPixel($x, $y); if ([Math]::Abs($q.R - 20) -lt 12 -and [Math]::Abs($q.G - 89) -lt 12 -and [Math]::Abs($q.B - 63) -lt 12) { $c++ } } }; $script:green = $c
+  $c = 0; for ($x = 0; $x -lt $w; $x += 5) { for ($y = 0; $y -lt $e; $y += 5) { $q = $m.GetPixel($x, $y); if ([Math]::Abs($q.R - 38) -lt 12 -and [Math]::Abs($q.G - 41) -lt 12 -and [Math]::Abs($q.B - 46) -lt 12) { $c++ } } }; $script:green = $c
   $s = New-Object IO.MemoryStream; $m.Save($s, 'Png'); $t = [Convert]::ToBase64String($s.ToArray()); for ($i = 0; $i -lt $t.Length; $i += 3000) { Write-Host "PNG:${n}:$($t.Substring($i, [Math]::Min(3000, $t.Length - $i)))" } }
 Copy-Item "$PSScriptRoot\testdata\old-launcher.txt" (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')
 $p = Start-Process "$PSScriptRoot\setup\test.exe" -PassThru; Connect
-Ok 'the setup window opens' (Until 'install' 20); Start-Sleep 1; Shot 'setup1'; Write-Host "     green points on the screen: $script:green"; Ok 'the page is really drawn on the screen' ($script:green -gt 300)
+Ok 'the setup window opens' (Until 'install' 20); Start-Sleep 1; Shot 'setup1'; Write-Host "     graphite points on the screen: $script:green"; Ok 'the page is really drawn on the screen' ($script:green -gt 300)
 $h = (Get-Process -Id $p.Id).MainWindowTitle; Ok 'as a window of its own' ($h -eq 'Desk Setup')
+Ok 'Install waits for the licence terms' ((Js "document.querySelector('#install [data-go]').disabled") -eq 'true')
+[void](Js "document.querySelector('#install [data-terms]').click()"); Start-Sleep -Milliseconds 400; Shot 'setup-terms'; Ok 'the licence terms can be read' ((Js "document.getElementById('eula').textContent.length>2000") -eq 'true')
+[void](Js "document.getElementById('accept').click()"); Ok 'accepting frees Install' ((Js "document.querySelector('#install [data-go]').disabled+document.getElementById('agree').checked") -eq 'falsetrue' -or (Js "document.querySelector('#install [data-go]').disabled") -eq 'false')
 [void](Js "document.querySelector('#install [data-go]').click()"); Start-Sleep -Milliseconds 1300; Shot 'setup2'
 Ok 'installs' (Until 'ready' 90); Start-Sleep 1; Shot 'setup3'; Write-Host ('     ' + (Js "document.getElementById('moved').textContent"))
 Ok 'the old .bat file is in the Recycle Bin, and it says so' ((Js "document.getElementById('moved').textContent") -like '*old .bat*' -and -not (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Office Desk Auto.bat')))

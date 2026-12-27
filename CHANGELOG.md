@@ -4,6 +4,37 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-27
 
+### Desk 1.7.0
+- The installer shows the licence terms (EULA) and installs only after they are accepted. They are also at eula.html.
+- New look for the installer: graphite and yellow, like the app.
+
+### Type them here, and the older accuracy points
+**Vouchers**
+- Batch entry, "Type them here": a sheet like Excel. Tab and Enter move on, rows can be pasted from Excel, ledgers are chosen from Tally, a red row says what is wrong, drafts are kept. Only ready rows are posted, and Tally is counted before and after to prove they went in.
+
+**GST**
+- New: With your Excel (GSTR-3B). The month-wise 3B working typed in Excel is checked figure by figure with the filed returns; the cell to correct is named, with the likely reason.
+- 3B against 2B: each tax head is compared, and imports and ISD also when only one side has them.
+- GSTR-1 against Tally: an invoice and a credit note with the same number are two documents; exempt sales stand apart; sales booked through other voucher types are read.
+- Table 13: the year in 001/25-26 is not taken for the number.
+- An amended bill takes the place of the first one and is matched to the bill number in the books. A "CGST %" column is not money.
+- ITC kept for later: a bill found in the 2B of its own month leaves the list, and the "claim now" notice stays until the month is done.
+- Reverse charge: the tax is counted once; a bill marked "ITC not available" is paid but not claimed. A credit note always reduces the ITC. When your own GSTIN is not known the bill is marked to check.
+- The scan for ineligible bills says so when Tally gave no answer.
+
+**Bank**
+- 31-02 is not a date. Month-first files (04/15/2025) are read as such. A line that could not be read is counted and said. The closing balance printed in an Excel or CSV is compared with the last entry.
+- A workbook with one sheet for each month is joined when the balance runs on; a sheet left out is named.
+- Suspense matching: 1,25,000 typed with commas is read whole or refused, never as 1.
+
+**Reports, parties and ledgers**
+- Signed accounts against Tally: scans and one-sided (vertical) accounts are read too, only when the lines add up to the printed totals.
+- Ledger and FIFO from a later date bring the earlier entries into the opening balance.
+- Ledger merge moves the vouchers first and the opening balance last, and only when the books begin in this year.
+- Changing the year at the top reads the opening balances of that year.
+- Balance confirmation on a past date uses the ledger balance of that date. Letters have one sentence and list for each matter.
+- Home: a month Tally did not answer is shown as not read, not as nil. Purchases are compared by the supplier's bill number.
+
 ### What was left over from the six sets of books
 **Bank**
 - Statements printed as pictures: when the only photo in the file is the bank's logo, the whole page is drawn and read. "Page Total" lines are not entries, and the "Grand Total" printed on the paper proves the whole reading. Only doubtful pages are read twice.

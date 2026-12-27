@@ -8,6 +8,7 @@
     <Icon Id="Desk.exe" SourceFile="web\desk.ico" /><!-- for the shortcuts: Windows wants the name to end like the program -->
     <Property Id="ARPPRODUCTICON" Value="Desk.ico" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/g-avinash21/office-desk" />
+    <Property Id="ARPHELPLINK" Value="https://g-avinash21.github.io/office-desk/" />
     <Property Id="ARPNOMODIFY" Value="1" />
     <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
     <Property Id="DESKUPDATE" Secure="yes" />
@@ -48,7 +49,7 @@
       <Custom Action="OpenDesk" After="InstallFinalize" Condition="NOT REMOVE AND NOT DESKUPDATE AND UILevel &lt; 5" />
       <Custom Action="OpenQuiet" After="InstallFinalize" Condition="NOT REMOVE AND DESKUPDATE" />
     </InstallExecuteSequence>
-    <!-- the windows: Install, progress, Ready. Artwork after the owner's Google Stitch design -->
+    <!-- the windows: Desk, licence terms, progress, Ready. Artwork after the owner's Google Stitch design -->
     <WixVariable Id="WixUIDialogBmp" Value="msi-side.bmp" />
     <WixVariable Id="WixUIBannerBmp" Value="msi-top.bmp" />
     <UI Id="DeskUI">
@@ -59,20 +60,32 @@
       <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
       <DialogRef Id="ErrorDlg" /><DialogRef Id="FatalError" /><DialogRef Id="FilesInUse" /><DialogRef Id="MsiRMFilesInUse" /><DialogRef Id="PrepareDlg" /><DialogRef Id="ProgressDlg" /><DialogRef Id="ResumeDlg" /><DialogRef Id="UserExit" /><DialogRef Id="CancelDlg" />
       <Dialog Id="DeskStart" Width="370" Height="270" Title="Desk">
-        <Control Id="Go" Type="PushButton" X="232" Y="243" Width="60" Height="17" Default="yes" Text="Install">
+        <Control Id="Go" Type="PushButton" X="232" Y="243" Width="60" Height="17" Default="yes" Text="Next"><Publish Event="NewDialog" Value="DeskTerms" /></Control>
+        <Control Id="No" Type="PushButton" X="298" Y="243" Width="60" Height="17" Cancel="yes" Text="Cancel"><Publish Event="SpawnDialog" Value="CancelDlg" /></Control>
+        <Control Id="Art" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="WixUI_Bmp_Dialog" />
+        <Control Id="Foot" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="143" Y="42" Width="215" Height="26" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}Install Desk" />
+        <Control Id="What" Type="Text" X="143" Y="70" Width="210" Height="28" Transparent="yes" NoPrefix="yes" Text="{\DeskQuiet}Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk in one program, connected to TallyPrime on this PC." />
+        <Control Id="L1" Type="Text" X="143" Y="108" Width="210" Height="13" Transparent="yes" NoPrefix="yes" Text="&#8226;  Icon on the Desktop" />
+        <Control Id="L2" Type="Text" X="143" Y="125" Width="210" Height="13" Transparent="yes" NoPrefix="yes" Text="&#8226;  Does not start with Windows" />
+        <Control Id="L3" Type="Text" X="143" Y="142" Width="210" Height="26" Transparent="yes" NoPrefix="yes" Text="&#8226;  Old Office, Tally, Fin and ITC Desk .bat files go to the Recycle Bin" />
+        <Control Id="Note" Type="Text" X="143" Y="182" Width="210" Height="13" Transparent="yes" NoPrefix="yes" Text="{\DeskQuiet}No administrator password needed." />
+      </Dialog>
+      <Dialog Id="DeskTerms" Width="370" Height="270" Title="Desk">
+        <Control Id="Terms" Type="ScrollableText" X="12" Y="54" Width="346" Height="152" Sunken="yes" TabSkip="no"><Text SourceFile="EULA.rtf" /></Control>
+        <Control Id="Yes" Type="CheckBox" X="12" Y="212" Width="340" Height="16" CheckBoxValue="1" Property="LicenseAccepted" Text="I accept the licence terms" />
+        <Control Id="Back" Type="PushButton" X="166" Y="243" Width="60" Height="17" Text="Back"><Publish Event="NewDialog" Value="DeskStart" /></Control>
+        <Control Id="Go" Type="PushButton" X="232" Y="243" Width="60" Height="17" Default="yes" Text="Install" DisableCondition="LicenseAccepted &lt;&gt; &quot;1&quot;" EnableCondition="LicenseAccepted = &quot;1&quot;">
           <Publish Event="Reinstall" Value="ALL" Condition="Installed" Order="1" />
           <Publish Event="ReinstallMode" Value="amus" Condition="Installed" Order="2" />
           <Publish Event="EndDialog" Value="Return" Order="3" />
         </Control>
         <Control Id="No" Type="PushButton" X="298" Y="243" Width="60" Height="17" Cancel="yes" Text="Cancel"><Publish Event="SpawnDialog" Value="CancelDlg" /></Control>
-        <Control Id="Art" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="WixUI_Bmp_Dialog" />
+        <Control Id="Art" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="no" Text="WixUI_Bmp_Banner" />
+        <Control Id="Head" Type="Line" X="0" Y="44" Width="370" Height="0" />
         <Control Id="Foot" Type="Line" X="0" Y="234" Width="370" Height="0" />
-        <Control Id="Title" Type="Text" X="143" Y="42" Width="215" Height="26" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}Install Desk" />
-        <Control Id="What" Type="Text" X="143" Y="70" Width="210" Height="28" Transparent="yes" NoPrefix="yes" Text="{\DeskQuiet}Four office tools in one program, connected to TallyPrime on this PC." />
-        <Control Id="L1" Type="Text" X="143" Y="108" Width="210" Height="13" Transparent="yes" NoPrefix="yes" Text="&#8226;  Icon on the Desktop" />
-        <Control Id="L2" Type="Text" X="143" Y="125" Width="210" Height="13" Transparent="yes" NoPrefix="yes" Text="&#8226;  Does not start with Windows" />
-        <Control Id="L3" Type="Text" X="143" Y="142" Width="210" Height="26" Transparent="yes" NoPrefix="yes" Text="&#8226;  Old Office, Tally, Fin and ITC Desk .bat files go to the Recycle Bin" />
-        <Control Id="Note" Type="Text" X="143" Y="182" Width="210" Height="13" Transparent="yes" NoPrefix="yes" Text="{\DeskQuiet}No administrator password needed." />
+        <Control Id="Title" Type="Text" X="12" Y="8" Width="280" Height="15" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Licence terms" />
+        <Control Id="What" Type="Text" X="12" Y="24" Width="290" Height="13" Transparent="yes" NoPrefix="yes" Text="{\DeskQuiet}Free to use. Please read them before you install." />
       </Dialog>
       <Dialog Id="DeskReady" Width="370" Height="270" Title="Desk">
         <Control Id="Open" Type="PushButton" X="298" Y="243" Width="60" Height="17" Default="yes" Cancel="yes" Text="Open Desk">

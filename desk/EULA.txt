@@ -1,0 +1,36 @@
+Desk: licence terms
+
+These terms are between you and Avinash G, who makes Desk. Desk holds Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk. By ticking the box and installing Desk, or by using it, you accept them. If you do not accept them, do not install it.
+
+1. Free to use
+Desk is free. You may install it on any number of PCs and use it for your own work and for your clients. You may give a copy to others as long as it is unchanged and free of charge. A changed version must say that it is changed and must not be passed off as the original.
+
+2. You check the result
+Desk is a working aid. It is not legal, tax, accounting or banking advice. Laws, rates, forms and due dates change, and files from banks and portals can be read wrongly. Check every figure, entry, letter, return and report before you use, post, file or submit it. Whoever prepares or signs it remains responsible for it. Figures marked Estimated or Projected are not actual accounts and must not be presented as such.
+
+3. TallyPrime
+Desk writes to TallyPrime only when you press the button for it. Take a backup of the company before you post, change or delete entries in bulk. You need your own licence for TallyPrime.
+
+4. Your data
+Your clients' data stays on your PC. Desk has no account, advertisements or tracking, and the maker receives none of your data. When online, Desk looks at GitHub for newer pages of the four tools. You are responsible for having the right to use the data you put into it, for its safety on your PC and for your own backups. The privacy page says more: https://g-avinash21.github.io/office-desk/privacy.html
+
+5. Updates
+Desk may take newer versions of its pages by itself when online. The terms that come with a newer version apply to that version.
+
+6. Work of others
+Desk contains open source parts made by others. Each stays under its own licence. They are named in CREDITS.md at https://github.com/g-avinash21/office-desk. TallyPrime, Microsoft Windows, WhatsApp and other names belong to their owners. Desk is not made, approved or supported by them, by the GST or income-tax departments, or by any bank.
+
+7. No warranty
+Desk is given as it is, without a promise that it is free of mistakes, always available or fit for a particular purpose, as far as the law allows.
+
+8. Limit of liability
+As far as the law allows, the maker is not liable for loss of data, profit or business, or for tax, interest, penalty, late fee or any other loss that comes from using Desk or from not being able to use it. Nothing here takes away a right that the law does not allow to be taken away.
+
+9. Ending
+You may stop at any time by removing Desk in Windows Settings, Apps, Installed apps. Your right to use Desk ends if you break these terms. Points 2, 7 and 8 continue after that.
+
+10. Law
+The law of India applies. The courts at Bengaluru, Karnataka decide any dispute.
+
+Questions: g.avinash@outlook.com
+Last changed on 27-12-2026.
