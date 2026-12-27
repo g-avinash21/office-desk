@@ -2,6 +2,38 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-27
+
+### Gaps found by running the app on six real sets of books
+Every point was tested first; what already worked was left alone. Each fix has a permanent test with made-up names and figures.
+
+**Bank**
+- The bank named in a UPI or NEFT line is the other person's bank. It is taken as the client's own bank only with proof: the client's own name, own account number, or the same reference in the other statement.
+- A statement that is already in Tally is not posted again: lines are found by UPI / UTR number, date and amount, and read once more just before posting. A branch or batch number common to two payments does not make them one payment.
+- Before posting it asks when the statement is of another year than the open company, and, once for each account, when the statement does not show the client's name or account number.
+- The ledger for a line is shown as sure only on evidence: the same payee went to that ledger before, or the payee's name is the ledger's name. A payee who went to two ledgers is asked about. A bare guess goes to Suspense and is only named ("Maybe ..."). In Auto, the three months before the statement are read by themselves to learn the payees.
+- Loan instalments need the lender's name or loan number to match, not only the word "loan".
+- Statements: ".13" is read as 0.13, charges printed below the closing balance are not entries, and OneCard statements are read with repayments and refunds as credits and proved against the total due.
+- Bank reconciliation: money that went and came back in one Contra is two lines; an amount printed on no statement is explained and matched with Tally; a Journal that only moves the balance is named.
+
+**2B with purchase register, This month**
+- The GSTR-2B Excel is read with its GSTIN. New results: "Matches, details differ", "Probably the same bill" and a separate "Reverse charge".
+- Every GST difference above ₹1 is shown, with the credit allowed (s.16(2)(aa) CGST Act).
+
+**Outstandings, TDS, financial statements**
+- Money kept on account is set against the oldest bills, so open bills never add up to more than the balance of the party. A party kept without bills is worked first in, first out.
+- TDS on purchases is read even without a TDS ledger; a ledger that stands for many sellers is left out; a TDS receivable ledger is never taken as payable.
+- 26AS: the income booked for each deductor is shown before GST, and less income in Tally is pointed out. A "TDS Receivable 194Q" ledger is included.
+- Financial statements follow the year chosen above; an overdraft in debit is shown as bank balance, a loan ledger in debit as money given.
+
+**Health check**
+- Repeats are told apart by UPI / UTR or bill number. Wages and farm purchases in cash are asked about, not counted as a breach. 40% sales are no longer taken as exempt. A GSTIN printed only on the bill counts.
+- New checks: cash of ₹2,00,000 or more paid, large cash at the year end, Journals on a bank, Rule 42 by month, property TDS, loan interest not booked, 12% and 28% after 22-09-2025, GSTINs, and Form 3CD clause by clause from the books.
+- One GSTR-3B by itself: asks if exempt sales are inside 3.1(a).
+
+**Home**
+- Plain notes when a year has only bank entries, a bank is overdrawn without being an overdraft, or counter sales stand as a customer.
+
 ## 2026-12-26
 
 ### 2B with purchase register: Auto reads Tally by itself, and bills match without a bill number

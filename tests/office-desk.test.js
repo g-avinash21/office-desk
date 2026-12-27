@@ -746,3 +746,100 @@ test("a Tally register without the supplier's bill number is recognised, and its
   assert.equal(R.noBill, true); assert.deepEqual(R.rows.map(o => [o.vno, o.taxableValue, o.cgst, o.rcm, o.noBill]), [['7', 1000, 25, false, true], ['8', 840, 0, true, true]]);
   const Q = rd([['Date', 'Particulars', 'Supplier Invoice No.', 'Voucher No.', 'GSTIN/UIN', 'Taxable Value', 'CGST', 'SGST', 'Reverse Charge'], ['2025-10-01', 'A', 'INV/1', '7', G, 1000, 25, 25, 'Yes']], 'y'); assert.equal(Q.noBill, false); assert.equal(Q.rows[0].rawDocNo, 'INV/1'); assert.equal(Q.rows[0].rcm, true);
 });
+
+test("the client's own bank is chosen only with proof: own name, own account number, or a self transfer; the other person's bank never decides it", () => {
+  const src = HTML.slice(HTML.indexOf('/* OWN BANK NEEDS PROOF.'), HTML.indexOf('/* the ledger found is another bank of the client')), store = {}, banks = ['IDFC First Bank', 'Kotak Mahindra Bank', 'HDFC Bank-4321', 'Axis Bank - 7654321'];
+  const win = {}, st = { company: 'Example Traders - 2025-26', ledgers: banks.map(n => ({ name: n })) };
+  // the old rule, as it was: the ledger whose bank is named in the narration
+  const old = n => { const u = String(n).toUpperCase(), b = [['IDFC', 0], ['KOTAK', 1], ['HDFC', 2], ['AXIS', 3]].find(x => u.includes(x[0])); return b ? banks[b[1]] : /RAVI/.test(u) ? 'Ravi Example' : 'Suspense A/c'; };
+  const api = new Function('window', 'localStorage', 'state', 'tdBankLedgers', 'old', `let tdBankVouchers = async () => [], tdSuspense = () => 'Suspense A/c'; let mbXml = null, pushBankToTally = null, resolveLedger = (n, d, c) => ({ ledger: old(n), score: .92, vchType: c > 0 ? 'Receipt' : 'Payment' }), mbResolve = (n, w, d) => ({ ...resolveLedger(n, w, d), src: 'Engine' });\n${src}\nreturn { mb: n => mbResolve(n, 500, 0).ledger, inn: n => mbResolve(n, 0, 500).ledger, learn: odOwnLearn, acct: odAcctIn, proof: odOwnProof };`)(win, { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } }, st, () => banks.map(name => ({ name })), old);
+  assert.equal(api.mb('NEFT/MB/AXOMB00000000001/Mr. Ravi Example/IDFC FIRST BANK LTD/--'), 'Ravi Example'); assert.equal(api.mb('UPI/P2A/400000000001/SAMPLE FOODS/Paymen/Kotak Mahindra Bank'), 'Suspense A/c'); assert.equal(api.mb('UPI/P2A/400000000002/RAVI EXAMPLE/Paymen/IDFC FIRST BANK'), 'Ravi Example');
+  assert.equal(api.mb('NEFT/MB/AXOMB00000000002/PUREFOODS EXAMPLE/KOTAK MAHINDRA BANK/--'), 'Suspense A/c'); assert.equal(api.mb('UPI/P2A/400000000003/SAMPLE FOODS/Paymen/CANARA BANK'), 'Suspense A/c'); assert.equal(api.inn('UPI/P2A/400000000001/SAMPLE FOODS/Paymen/Kotak Mahindra Bank'), 'Suspense A/c');
+  // true own transfers stay on the own bank: full name, name cut short by the bank, joined words, account number
+  ['NEFT/MB/AXOMB00000000003/EXAMPLE TRADERS/IDFC FIRST BANK LTD/--', 'UPI/P2A/400000000004/EXAMPLETRA/Paymen/IDFC FIRST BANK', 'SELF TRANSFER IDFC FIRST BANK'].forEach(n => assert.equal(api.mb(n), 'IDFC First Bank', n)); assert.equal(api.mb('IMPS/400000000005/TRANSFER TO XX4321/HDFC BANK'), 'HDFC Bank-4321');
+  assert.equal(api.mb('UPI/P2A/400000000006/RAVI EXAMPLE/self/HDFC BANK'), 'Ravi Example'); // "self" as a remark, but somebody else is named
+  assert.equal(api.acct('UPI/P2A/400000004321/SAMPLE/HDFC BANK', 'HDFC Bank-4321'), false); assert.equal(api.acct('IMPS/912020047654321UTIB/', 'Axis Bank - 7654321'), true); // the figures inside a UPI number prove nothing
+  // the owner's own name is learned from past transfers between own banks, and only from them
+  assert.equal(api.mb('NEFT/MB/AXOMB1/Asha Example Rao/IDFC FIRST BANK LTD/'), 'Suspense A/c'); const own = n => ({ narr: n, ents: [{ l: banks[0] }, { l: banks[2] }] }), oth = n => ({ narr: n, ents: [{ l: banks[0] }, { l: 'Party' }] });
+  api.learn([own('NEFT/1/Asha Example Rao/HDFC BANK/'), own('NEFT/2/Asha Example Rao/HDFC BANK/'), own('UPI/3/Ravi Example/HDFC BANK'), own('UPI/4/Ravi Example/HDFC BANK'), oth('UPI/5/Ravi Example/x')]); assert.equal(api.mb('NEFT/MB/AXOMB1/Asha Example Rao/IDFC FIRST BANK LTD/'), 'IDFC First Bank'); assert.equal(api.mb('UPI/P2A/7/RAVI EXAMPLE/Paymen/IDFC FIRST BANK'), 'Ravi Example');
+});
+
+test('a statement posted again: each line is found by its UPI / UTR number, extra copies are counted, and another payment of the same amount is still posted', () => {
+  const src = HTML.slice(HTML.indexOf('const odRefs = n =>'), HTML.indexOf('// IS IT THE RIGHT COMPANY?')), { odSameRef, odRefs } = new Function(src + '\nreturn { odSameRef, odRefs }')();
+  const bk = 'Example Bank', row = (amt, narr) => ({ b: bk, amt, narr }), v = (date, amt, narr) => ({ date, narr, ents: [{ l: bk, a: -amt }, { l: 'Suspense', a: amt }] });
+  const R = [row(-500, 'UPI/411111111111/SAMPLE FOODS'), row(-500, 'UPI/422222222222/RAVI EXAMPLE'), row(900, 'NEFT CR EXMPN52025090112345678 ASHA EXAMPLE')];
+  const K = odSameRef(R, [v('2025-09-01', -500, 'UPI/422222222222/RAVI EXAMPLE'), v('2025-09-01', -500, 'UPI/422222222222/RAVI EXAMPLE'), v('2025-09-02', 900, 'Being received 52025090112345678')]);
+  assert.deepEqual([...K], [[1, ['2025-09-01', '2025-09-01']], [2, ['2025-09-02']]]); // line 1 is not in Tally: it must be posted, although an extra copy of line 2 has the same date and amount
+  assert.equal(odSameRef([row(-500, 'UPI/411111111111/A')], [v('2025-09-01', 500, 'UPI/411111111111/A')]).size, 0); // money back is another entry
+  assert.equal(odSameRef([row(-500, 'SHOP 455555555555 A'), row(-500, 'SHOP 455555555555 B')], [v('2025-09-01', -500, 'SHOP 455555555555')]).size, 0); // the shop's own number, on every line
+  assert.deepEqual(odRefs('UPI/9876543210/000411111111111'), ['411111111111']); // a phone number is no reference
+});
+test('posting asks first when the entries are of another year than the open company', async () => {
+  const src = HTML.slice(HTML.indexOf('const odCoYear = n =>'), HTML.indexOf('async function mbXml(push, only) {')), run = async (co, dates, ok, sale) => { let q = '', n = 0; const api = new Function('state', 'TDK', 'window', 'confirm', 'toast', 'tdD', 'ixAddDays', 'gaParseGS', 'sendTallyXml', 'tdSleep', src + '\nreturn odRightBooks')({ company: co }, { company: co }, {}, m => { q = m; return ok; }, () => {}, d => d, (d, k) => new Date(Date.parse(d) + k * 864e5).toISOString().slice(0, 10), x => x, async x => { n++; const f = x.match(/<SVFROMDATE>(\d+)/)[1], t = x.match(/<SVTODATE>(\d+)/)[1]; return sale && sale >= f && sale <= t ? [{ v: 100 }] : []; }, async () => {}); return [await api(dates), !!q, n]; };
+  assert.deepEqual(await run('Example Traders - 2024-25', ['2025-09-01', '2025-09-20'], false), [false, true, 0]); assert.deepEqual(await run('Example Traders - 2025-26', ['2025-09-01', '2025-09-20'], false), [true, false, 0]);
+  assert.deepEqual(await run('Example Traders 2024-25', ['2025-03-30', '2025-04-02'], true), [true, true, 0]);
+  // no year in the name: the last sale tells
+  const a = await run('Example Traders', ['2025-09-01'], false, '20250331'); assert.deepEqual(a.slice(0, 2), [false, true]); assert.deepEqual((await run('Example Traders', ['2025-09-01'], false, '20250815')).slice(0, 2), [true, false]); assert.deepEqual((await run('Example Trust', ['2025-09-01'], false, '')).slice(0, 2), [true, false]);
+});
+test('bank reconciliation: a bank line already matched never takes a second entry, so an extra copy is not hidden', () => {
+  const i = HTML.indexOf('if (b.used) return; /* one bank line, one entry */'), line = HTML.slice(HTML.lastIndexOf('B.forEach(', i), HTML.indexOf('\n', i)), B = [{ amt: -100, date: 'd', used: true }, { amt: -100, date: 'd' }], T = [{ date: 'd', k: 1 }, { date: 'd', k: 2 }], M = [];
+  new Function('B', 'byAmt', 'brsPaise', 'pair', line)(B, new Map([[-10000, T]]), v => Math.round(v * 100), (b, t) => { b.used = t.used = true; M.push([B.indexOf(b), t.k]); }); assert.deepEqual(M, [[1, 1]]); assert.equal(T[1].used, undefined);
+});
+
+// 27-12-2026: gaps found on real books. Every name and figure below is made up
+const cut = (a, b) => HTML.slice(HTML.indexOf(a), HTML.indexOf(b, HTML.indexOf(a)));
+test('a ledger is sure only on evidence about the payee: same payee before, or the payee is the ledger. Two ledgers before, or a common word: ask', () => {
+  const L = ['Drawings', 'Wages', 'Garlic Purchase', 'Sample Foods Private Limited', 'Kumar', 'R K Enterprises', 'Sri Example Marketing'].map(n => ({ name: n, parent: 'x' })), st = { company: 'Example Traders - 2025-26', ledgers: L }, by = new Set(L.map(l => l.name.toLowerCase())), store = {};
+  const api = new Function('state', 'localStorage', 'ledIx', `const TL = { train() {} }, tdSuspense = () => 'Suspense', odIsCashLed = l => /^cash/i.test(l), odOwnBank = () => false, odOwnProof = () => false, odIsName = () => false, odOwnNames = () => [], mbKeyword = n => ''; let mbResolve = (n, w, d) => ({ ledger: 'R K Enterprises', vchType: 'Payment', score: .92, src: 'Engine' });\n${cut('const OD_BANKNAME', 'const odNameKey')}\n${cut('const OD_PAYW', '/* OWN BANK NEEDS PROOF.')}\nreturn { r: n => mbResolve(n, 500, 0), t: (n, l) => TL.train(n, 'DR', 500, l, 1), p: odPayee, f: odNameFit, P: OD_PAY };`)(st, { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } }, () => ({ by }));
+  const u = (n, q) => `UPI/P2A/41111111111${q}/${n}/Paymen/HDFC BANK`; api.t(u('RAVI EXAMPLE', 1), 'Garlic Purchase'); assert.ok(api.r(u('RAVI EXAMPLE', 2)).score < .75); api.t(u('RAVI EXAMPLE', 2), 'Garlic Purchase'); let m = api.r(u('RAVI EXAMPLE', 3)); assert.equal(m.ledger, 'Garlic Purchase'); assert.ok(m.score >= .9);
+  api.t(u('ASHA SAMPLE', 1), 'Drawings'); api.t(u('ASHA SAMPLE', 2), 'Wages'); m = api.r(u('ASHA SAMPLE', 3)); assert.ok(m.score < .75); assert.match(m.src, /Drawings \(1\) and Wages \(1\)/);
+  m = api.r('NEFT/MB/AXOMB1/SAMPLE FOODS PRIVATE LI/HDFC BANK/'); assert.equal(m.ledger, 'Sample Foods Private Limited'); assert.ok(m.score >= .9); m = api.r(u('SREE EXAMPLE MARKETIN', 9)); assert.equal(m.ledger, 'Sri Example Marketing');
+  assert.ok(api.r(u('RANJITH KUMAR', 1)).score < .75); assert.ok(api.r('UPI/P2A/433333333333/PAID/PHONE').score < .75); // a first name or a common word proves nothing
+});
+test('open bills never add up to more than the balance of the party: money on account goes to the oldest bills first', () => {
+  const f = new Function('tdR2', grab('odNetBills') + '\nreturn odNetBills')(v => Math.round(v * 100) / 100), B = [{ party: 'A', name: '1', date: '2025-04-01', bal: -500 }, { party: 'A', name: '2', date: '2025-06-01', bal: -300 }, { party: 'B', name: '9', date: '2025-05-01', bal: 400 }];
+  let R = f(B, new Map([['a', -350], ['b', 400]])); assert.deepEqual(R.map(b => [b.name, b.bal]), [['1', -50], ['2', -300], ['9', 400]]); assert.equal(R.cut[0].amt, 450);
+  R = f(B, new Map([['a', 0], ['b', 400], ['c', -90]])); assert.deepEqual(R.map(b => b.name), ['9']); assert.equal(R.none[0].k, 'c'); assert.equal(f(B, new Map()).length, 3); // the balance is not known: nothing is changed
+});
+test('a branch or batch number common to two payments does not make them one payment', () => {
+  const { odSameRef, odOneRef } = new Function(cut('const odRefs = n =>', '// IS IT THE RIGHT COMPANY?') + '\nreturn { odSameRef, odOneRef }')(), n = q => `WDL TFRUPI/DR/${q}/SAMPLE/0097600000000 AT 00001 EXAMPLE BR`;
+  assert.equal(odSameRef([{ b: 'X', amt: -80, narr: n('411111111111') }], [{ date: 'd', narr: n('422222222222'), ents: [{ l: 'X', a: 80 }] }]).size, 0); assert.equal(odSameRef([{ b: 'X', amt: -80, narr: n('411111111111') }], [{ date: 'd', narr: n('411111111111'), ents: [{ l: 'X', a: 80 }] }]).size, 1); assert.equal(odOneRef(['1', '2'], ['1']), true);
+});
+test('OneCard statement: repayments and refunds are credits, foreign purchases take the rupee amount above, and opening + spends - payments proves the total due', () => {
+  const box = new Function('tdR2', 'ixAddDays', cut('const CC_MON', "(() => {\n  if (typeof pdParse === 'function')") + '\nreturn ccParse')(v => Math.round(v * 100) / 100, d => d), T = ['One Credit Card Statement (14 Apr 2025 - 13 May 2025)', 'SUMMARY STATEMENT ILLUSTRATION (Rupees)', 'Asha Example Opening Balance 1,000.00', '(as on 14 Apr 2025)', '4213-89XX-XXXX-0000 Interest Charges 0.00', '14 May 2025', 'Total Amount Due Paid via points - 10.00', '1,150.00', 'If the Total Amount Due is not paid by the Payment Due Date, =', 'Minimum Amount Due', '100.00 Total Amount Due 1,150.00',
+    'TRANSACTION HISTORY', 'Date Merchant Name Amount (Rs.)', '15 Apr Paid With Points Repayments -100.00 10.00', '16 Apr Sample Foods Groceries POS Bangalore 10.00 500.00', '17 Apr Paid Via Upi Repayments 900.00', 'Example Taxi', '560.00', '02 May Forex Fee = 5.00 Taxi/Rick/Metro POS Dubai 11.20', 'GST @ 18% = 0.90 AED 24.00', '03 May Sample Stay Travel TOKEN_ECOM -1.00 50.00', '04 May Sample Shop Shopping POS Bangalore 1.00 50.00', 'IMPORTANT INFORMATION'];
+  const P = box(T); assert.equal(P.ccTie, 'tied'); assert.equal(P.open, -1000); assert.equal(P.close, -1150); assert.deepEqual(P.rows.map(r => r.wd - r.dep), [-10, 500, -900, 560, -50, 50]); assert.match(P.rows[3].narr, /Example Taxi/); assert.match(P.rows[4].narr, /refund/);
+});
+test('2B with the register: same tax with other wording is not a difference, reverse charge stands apart, and one leftover bill on each side is offered as the same bill', () => {
+  const f = new Function('r2', 'grCore', grab('rgSame') + '\nreturn rgSame')(v => Math.round(v * 100) / 100, x => String(x).replace(/\D/g, '').replace(/^0+/, '')), nos = x => String(x.rawDocNo).split(' / '), bill = (g, no, d, tx) => ({ ctin: g, rawDocNo: no, docDate: d, vd: d, docType: 'INV', igst: 0, cgst: tx * .09, sgst: tx * .09, cess: 0, taxableValue: tx });
+  const q = [bill('G1', 'A/100', '2025-08-05', 1000), bill('G2', '777', '2025-08-06', 2000), { ...bill('G3', 'R1', '2025-08-07', 400), rcm: true }], only = (z, o) => ({ bucket: 'IMS_2B_ONLY', ctin: z.ctin, rawDocNo: z.rawDocNo, docType: 'INV', portalTax: z.cgst * 2, rcm: z.rcm, ...o }), bk = z => ({ bucket: 'BOOKS_ONLY', ctin: z.ctin, rawDocNo: z.rawDocNo, docType: 'INV', src: z, booksTax: z.cgst * 2 });
+  const out = { rows: [only(q[0]), only(q[1]), only(q[2]), bk(bill('G1', '999', '2025-08-06', 1000)), bk(bill('G9', '0777', '2025-08-06', 2000)), { bucket: 'NEAR', ctin: 'G4', rawDocNo: '1 / 1/25-26', booksTax: 18, portalTax: 18, diffIgst: 0, diffCgst: 0, diffSgst: 0 }, { bucket: 'NEAR', ctin: 'G5', rawDocNo: '2', booksTax: 25, portalTax: 18, diffCgst: 3.5, diffSgst: 3.5 }] };
+  f(out, q, nos); assert.deepEqual(out.rows.map(r => [r.ctin, r.bucket, r.why || '']), [['G1', 'PROB', 'no'], ['G2', 'PROB', 'gstin'], ['G3', 'RCM', ''], ['G4', 'SAME', ''], ['G5', 'NEAR', '']]);
+});
+
+test('health check: true repeats, wages in cash, 40% sales, property TDS, old rates, loan interest and GSTINs', () => {
+  const G = { Cash: 'cash', 'Example Bank': 'bank', 'Suspense': 'suspense', 'Salaries & Wages': 'iexp', 'Asha Example': 'loanA', 'Example Supplies': 'creditor', 'Sample Stores': 'creditor', 'GST SALES@40%': 'sales', 'Sales Exempted': 'sales', 'Sales @ 12%': 'sales', 'Input CGST 9%': 'duty', 'Office Building': 'fixed', 'Ravi Seller': 'creditor', 'Example Finance Loan': 'loanL', 'Tds Payable': '' };
+  const { odRefs, odOneRef } = new Function(cut('const odRefs = n =>', '// IS IT THE RIGHT COMPANY?') + '\nreturn { odRefs, odOneRef }')(), src = cut('function cpAnalyse(', 'function cpRender()');
+  const run = new Function('cpCat', 'window', 'tdUnder', 'state', `const cpDr = e => e.a < 0, cpAbs = Math.abs, tdR2 = v => Math.round(v * 100) / 100, fmt = v => String(v), tdD = d => d, inTally = () => true, tdFyStart = d => d.slice(0, 4) + '-04-01', rcmLed = l => /rcm/i.test(l), rcmNot = () => false, GST_ST = {}, spIso = d => d.toISOString().slice(0, 10), ixDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), ixAddDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);\n${cut('const cpExpKind', 'async function cpRun()')}\n${src}\nreturn cpAnalyse;`)(l => G[l] ?? '', { odRefs, odOneRef }, () => true, { ledgers: [] });
+  let n = 0; const v = (date, type, ents, narr = '', o = {}) => ({ date, type, vno: String(++n), narr, party: '', ents: ents.map(([l, a]) => ({ l, a })), ref: '', refDate: '', ...o }), pay = (d, q, amt = 50) => v(d, 'Payment', [['Suspense', -amt], ['Example Bank', amt]], q);
+  const V = [pay('2025-10-01', 'UPI/411111111111/SAMPLE'), pay('2025-10-01', 'UPI/411111111111/SAMPLE'), pay('2025-10-02', 'UPI/422222222222/SAMPLE'), pay('2025-10-02', 'UPI/433333333333/SAMPLE'), v('2025-10-03', 'Payment', [['Salaries & Wages', -40000], ['Cash', 40000]]), v('2025-10-04', 'Payment', [['Asha Example', -500000], ['Cash', 500000]]),
+    v('2025-10-05', 'Sales', [['Cash', -1400], ['GST SALES@40%', 1400]]), v('2025-10-05', 'Sales', [['Cash', -600], ['Sales Exempted', 600]]), v('2025-10-06', 'Sales', [['Cash', -100], ['Sales @ 12%', 100]]), v('2025-10-06', 'Purchase', [['Office Building', -1000], ['Input CGST 9%', -90], ['Example Supplies', 1090]]), v('2025-11-06', 'Journal', [['Office Building', -6000000], ['Ravi Seller', 6000000]]), v('2025-11-05', 'Payment', [['Ravi Seller', -60000], ['Example Bank', 60000]]),
+    ...['04', '05', '06', '07'].map(m => v(`2025-${m}-05`, 'Payment', [['Example Finance Loan', -9000], ['Example Bank', 9000]], `EMI ${m}`))];
+  const C = run({ L: Object.keys(G).map(name => ({ name, bal: 0 })), L0: [], V, bills: [], from: '2025-04-01', to: '2026-03-31', turn: '', gstin: { 'Example Supplies': '29ABCDE1234F1Z5', 'Sample Stores': '29ABCDE1234F1Z5' } }), f = t => C.find(c => t.test(c.title)) || { rows: [] };
+  assert.deepEqual(f(/duplicate/).rows.map(r => [r[4], r[5]]), [['1, 2', 'Same UPI / UTR number: entered twice']]); const c = f(/^Cash payments above/); assert.equal(c.risk, 0); assert.match(c.rows[0][4], /Many people/); assert.equal(f(/^Cash paid/).rows[0][1], 'Asha Example');
+  assert.equal(f(/^Exempt sales/).rows[0][0], 600); assert.match(f(/^Property/).rows[0][5], /^Found: Payment/); assert.equal(f(/^12% or 28%/).rows[0][3], 100); assert.equal(f(/^Loan instalments/).rows[0][2], 4); assert.ok(f(/^GSTIN of/).rows.some(r => /2 ledgers/.test(r[2])));
+});
+test('a statement in the name of somebody else, or with no name, is asked about before posting', () => {
+  const w = new Function(grab('odWhoseWhy') + '\nreturn odWhoseWhy')(), co = 'Example Traders - 2025-26';
+  assert.equal(w('STATEMENT EXAMPLE TRADERS A/c 1234', co, 'Example Bank', '', []), ''); assert.equal(w('Customer Name : ASHA SAMPLE Branch', co, 'Example Bank - 004321', '4321', []), ''); assert.match(w('Customer Name : ASHA SAMPLE Branch : X', co, 'Example Bank', '4321', []), /"ASHA SAMPLE"/);
+  assert.equal(w('Customer Name : ASHA SAMPLE Branch : X', co, 'Example Bank', '4321', ['ASHASAMPLE']), ''); assert.match(w('STATE EXAMPLE BANK STATEMENT', co, 'Example Bank', '', []), /not printed/);
+});
+test('one GSTR-3B by itself: more value in 3.1(a) than its tax can carry at 5% is asked about', () => {
+  const f = new Function(grab('ga31aMax') + '\nreturn ga31aMax')(); assert.deepEqual(f({ tx: 100000, cg: 1000, sg: 1000, ig: 0 }), { max: 40000 }); assert.equal(f({ tx: 40000, cg: 1000, sg: 1000, ig: 0 }), null); assert.equal(f({ tx: 10000, cg: 0, sg: 0, ig: 1800 }), null);
+  assert.deepEqual(f({ tx: 0, cg: 450, sg: 450, ig: 0 }), { none: 1 }); assert.equal(f({ tx: 0, cg: 0, sg: 0, ig: 0 }), null);
+});
+test('bank reconciliation: money that went and came back in one Contra is two lines, and an amount on no statement is matched with Tally', () => {
+  const f = new Function('tdR2', 'state', grab('brsBookFromVch') + '\nreturn brsBookFromVch')(v => Math.round(v * 100) / 100, { ledgers: [] }), v = { date: 'd', type: 'Contra', vno: '5', ents: [{ l: 'Bank A', a: -1000 }, { l: 'Bank A', a: 1000 }] };
+  assert.deepEqual(f(v, 'Bank A').map(x => x.amt), [1000, -1000]); assert.equal(f({ ...v, ents: [{ l: 'Bank A', a: 5 }, { l: 'Bank B', a: -5 }] }, 'Bank A').amt, -5);
+  assert.ok(/brs\.acct\.gaps/.test(HTML) && /printed on no statement/i.test(HTML));
+});
