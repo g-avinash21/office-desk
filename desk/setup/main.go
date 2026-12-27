@@ -297,7 +297,9 @@ func html() string {
 		f, _ := files.ReadFile("assets/" + n + ".svg")
 		s = strings.Replace(s, "/web/"+n+".svg", "data:image/svg+xml;base64,"+base64.StdEncoding.EncodeToString(f), 1)
 	}
-	return s
+	t, _ := files.ReadFile("assets/EULA.txt")
+	e, _ := json.Marshal(string(t))
+	return strings.Replace(s, `"EULA"`, string(e), 1) // json.Marshal writes < and > as codes, so the text cannot end the script
 }
 
 // plain: a PC without WebView2 gets the ordinary windows of Desk.msi

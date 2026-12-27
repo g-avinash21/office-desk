@@ -11,6 +11,7 @@ Offline, single-file workbench for a CA office on TallyPrime: bank statements to
 
 [Download Desk Setup](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk-Setup.exe) and open it: it installs for this Windows user (no administrator needed), adds an icon and moves the old Desk .bat files to the Recycle Bin. Remove it in Windows Settings, Apps. ([Desk.msi](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.msi) is the same for those who install with Windows Installer; [Desk.exe](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.exe) runs without installing.) Office Desk, ITC Desk, GSTR-9 Desk and Fin Desk open from one screen and work offline. The connection to TallyPrime is inside: no .bat file, and Chrome does not ask to connect.
 
+- Free to use. The [licence terms](https://g-avinash21.github.io/office-desk/eula.html) are shown before installing (`desk/EULA.txt`; run `python3 desk/eula.py` after a change).
 - It answers only this PC (`127.0.0.1:9190`). Other websites are refused. Tally data is not sent anywhere.
 - When online it takes newer pages of the four desks from this website. Nothing is sent.
 - It is not signed with a paid certificate, so Windows may show "Windows protected your PC": More info, Run anyway. The source is in `desk/`; GitHub builds the file, tests it on Windows and prints its SHA-256 on the [release page](https://github.com/g-avinash21/office-desk/releases).
