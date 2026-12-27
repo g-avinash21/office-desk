@@ -7,6 +7,7 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 ### Desk 1.7.0
 - The installer shows the licence terms (EULA) and installs only after they are accepted. They are also at eula.html.
 - New look for the installer: graphite and yellow, like the app.
+- Every download button now gives Desk-Setup.exe, the modern window. Desk.msi stays only for IT departments and for the quiet updates of Desk.
 
 ### Type them here, and the older accuracy points
 **Vouchers**

@@ -98,7 +98,7 @@ Open https://g-avinash21.github.io/office-desk/?demo, or use the link at the foo
 ## Start
 
 1. In TallyPrime: F1 Help → Settings → Connectivity → TallyPrime acts as Both / Server, port 9000.
-2. Open [Desk.msi](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.msi) once. It installs Desk.
+2. Open [Desk Setup](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk-Setup.exe) once. It installs Desk.
 3. Open Desk from its icon, choose Office Desk, click the status badge at the top and Sync. Pick the company and year.
 
 Settings, learned rules, letter logs and ITC choices are kept in the browser on that PC. ⚙ → **Office Desk data on this computer** downloads a backup; **Restore from backup** brings it back on another PC.
