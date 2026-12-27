@@ -995,3 +995,15 @@ test('April to date: twelve months always, the first 2B on 14 May, late bills up
   const m = S(2026, '2027-04-10'); assert.deepEqual(b(m).slice(10), ['miss', 'wait']); assert.equal(m.note, ''); assert.equal(b(S(2026, '2027-04-14'))[11], 'miss');
   const l = S(2025, '2026-12-27', ['2026-04']); assert.match(l.note, /2B of May 2026 to Oct 2026 too.*was 30-11-2026/); assert.match(S(2026, '2027-06-20').note, /Apr 2027 and May 2027 too.*is 30-11-2027/);
 });
+
+test('180 days: the month boxes count back from today, across 31 March', () => {
+  const x = sandbox(['tdR2', 'a2dMon', 'a2dSpan', 'a2d180']), b = (date, k, bal, itc) => ({ date, k, bal, itc });
+  const W = x.a2d180([b('2026-09-10', 'past', 100, 10), b('2026-10-05', 'past', 50, 5), b('2026-10-30', 'soon', 200, null), b('2027-03-02', 'later', 300, 30)], '2027-04-20');
+  assert.equal(W.cut, '2026-10-22'); assert.deepEqual([...W.months.map(m => m.m)], ['2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04']);
+  assert.deepEqual([W.old.n, W.old.past, W.old.itc], [1, 1, 10]); assert.deepEqual([W.months[0].past, W.months[0].soon, W.months[0].bal, W.months[0].unk], [1, 1, 250, 1]); assert.equal(W.months[5].bal, 300); assert.equal(W.months[6].n, 0);
+});
+
+test('Purchases & ITC: every tab says what it answers, and no part is lost', () => {
+  const m = HTML.match(/const NAV = (\[\[.*?\]\]), NAV2 = (\[\[.*?\]\]),/), a = new Function('return ' + m[1])(), b = new Function('return ' + m[2])();
+  assert.equal(a.length, 5); assert.deepEqual([...a, ...b].map(x => x[0]).sort(), ['a2x', 'gstr2b', 'itc3b', 'l', 'rec', 'stage', 'u']); assert.ok([...a, ...b].every(x => x[2].length > 5 && x[2].length < 36));
+});

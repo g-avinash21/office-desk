@@ -4,6 +4,14 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-27
 
+### Purchases & ITC: tabs that explain themselves
+- Each tab says under its name what it answers, such as "Did the supplier file the bill?" and "Is the supplier paid in time?". Client bills and 2A Excel are under More, so there are five tabs and not seven.
+
+### The last 180 days in the month boxes
+- 180 days: boxes for the months of the last 180 days, counted back from today and also across 31 March, with the unpaid amount, its ITC and how many bills are over or due. Everything older is in the first box.
+- April to date: each month's box has a 180d line. Unpaid bills from before 1 April are named below the boxes.
+- A year that is over is shown as on 31 March, because later payments are in the next year's books. Before, every unpaid bill of that year was counted to today and looked overdue.
+
 ### April to date, in every month of the year
 - The screen always shows the twelve months of the year chosen at the top. A month to come is a dash; a 2B is Missing only from the 14th of the next month (Rule 60(7), CGST Rules).
 - In April it says when the first 2B of the year comes, and where to do March and earlier.
