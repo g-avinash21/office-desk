@@ -4,6 +4,12 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-27
 
+### April to date, in every month of the year
+- The screen always shows the twelve months of the year chosen at the top. A month to come is a dash; a 2B is Missing only from the 14th of the next month (Rule 60(7), CGST Rules).
+- In April it says when the first 2B of the year comes, and where to do March and earlier.
+- For a year that is over it names the later 2Bs that hold late bills, up to the last date for the credit (s.16(4), CGST Act). A 2B after that date is no longer asked for.
+- Fixed: when the year was changed while this screen was open, the months stayed those of the earlier year.
+
 ### Desk 1.7.0
 - The installer shows the licence terms (EULA) and installs only after they are accepted. They are also at eula.html.
 - New look for the installer: graphite and yellow, like the app.

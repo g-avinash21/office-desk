@@ -987,3 +987,11 @@ test('purchase register: a rate column is not tax, and a total column stands for
   const val = /purchase|value|^%/i, f = lab => many(lab)(/\bcgst\b/i, val);
   assert.deepEqual(f(['GSTIN', 'CGST %', 'CGST']), [2]); assert.deepEqual(f(['CGST 2.5%', 'CGST 9%']), [0, 1]); assert.deepEqual(f(['CGST 2.5%', 'CGST 9%', 'Total CGST']), [2]);
 });
+
+test('April to date: twelve months always, the first 2B on 14 May, late bills up to the s.16(4) date', () => {
+  const x = sandbox(['a2dMon', 'a2dOut', 'a2dName', 'a2dSpan', 'a2dList', 'a2dStrip'], { tdD: d => d.split('-').reverse().join('-'), n2Last164: d => `${+d.slice(0, 4) + (+d.slice(5, 7) >= 4 ? 1 : 0)}-11-30` }), S = (y, t, b = []) => x.a2dStrip(`${y}-04-01`, `${y + 1}-03-31`, t, new Set(), new Set(b)), b = r => [...r.months.map(m => m.b)];
+  const a = S(2027, '2027-04-10'); assert.equal(a.months.length, 12); assert.deepEqual(b(a).slice(0, 3), ['wait', 'later', 'later']); assert.match(a.note, /14-05-2027.*Mar 2027 and earlier/);
+  assert.equal(b(S(2027, '2027-05-13'))[0], 'wait'); assert.deepEqual(b(S(2027, '2027-05-14')).slice(0, 2), ['miss', 'wait']);
+  const m = S(2026, '2027-04-10'); assert.deepEqual(b(m).slice(10), ['miss', 'wait']); assert.equal(m.note, ''); assert.equal(b(S(2026, '2027-04-14'))[11], 'miss');
+  const l = S(2025, '2026-12-27', ['2026-04']); assert.match(l.note, /2B of May 2026 to Oct 2026 too.*was 30-11-2026/); assert.match(S(2026, '2027-06-20').note, /Apr 2027 and May 2027 too.*is 30-11-2027/);
+});
