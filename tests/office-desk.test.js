@@ -843,3 +843,69 @@ test('bank reconciliation: money that went and came back in one Contra is two li
   assert.deepEqual(f(v, 'Bank A').map(x => x.amt), [1000, -1000]); assert.equal(f({ ...v, ents: [{ l: 'Bank A', a: 5 }, { l: 'Bank B', a: -5 }] }, 'Bank A').amt, -5);
   assert.ok(/brs\.acct\.gaps/.test(HTML) && /printed on no statement/i.test(HTML));
 });
+
+test("a lender's account of dues and receipts is never a schedule, and interest is offered only when it agrees with the lender's totals", () => {
+  const x = sandbox(['LD_MON', 'LD_DATE', 'ldIso', 'ldNum']); vm.runInContext('var tdR2 = v => Math.round(v * 100) / 100, ldMoney = v => "₹" + v, ldFyOf = d => { const [y, m] = d.split("-").map(Number); return m >= 4 ? y : y - 1; }, escXml = v => v;' + cut('/*lender-dues*/', '/*lender-dues-end*/'), x);
+  const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], f = v => (v < 0 ? '(' + (-v).toFixed(2) + ')' : v.toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  let b = 120000, I = 0, P = 0, bal = 0; const rows = [], row = (d, v, w, a, dr) => { bal += dr ? a : -a; rows.push(`${d} ${v} ${w} ${f(a)} ${f(bal)}`); };
+  for (let k = 0; k < 12; k++) { const m = (4 + k) % 12, y = 24 + (4 + k > 11 ? 1 : 0), d = `05-${M[m]}-${y}`, i = b * 0.01, p = 10662 - i; b -= p; I += i; P += p; row(d, d, `EMI Due for Inst.${k + 1}, ${M[m]}-${y}`, 10662, true); row(d, d, 'Receipt Chq No.:X' + k, 10662, false);
+    if (k === 3) { row(`07-${M[m]}-${y}`, d, 'Bounce Chq No.:X3 Bounced, Insufficient Funds', 10662, true); row(`07-${M[m]}-${y}`, `07-${M[m]}-${y}`, 'Bounce Charge Cheque Bouncing Charges', 590, true); row(`20-${M[m]}-${y}`, `19-${M[m]}-${y}`, 'Receipt UPI', 11252, false); } }
+  const paper = (int) => ['Sanction Date Loan Amount Adv. EMI Rate of Interest', '05-Apr-24 120,000.00 0.00 12.00% 5.00% 12 / 127,944.00', 'Tenure: 12', 'Int. Rate Type: Fixed', 'Current EMI: 10662.00', '1 05-Apr-24 Disbursal Fund Transfer 120,000.00', 'There is no Part-prepayment/Conversion for the loan.', 'PRIN INT', `Credits ${f(P)} ${f(int)} 0.00 590.00 0.00 ${f(P + int + 590)}`, 'Trans. Date Value Date Trans Type Particulars Debit Credit Balance', ...rows].join('\n');
+  const u = x.ldDues(paper(I)); assert.equal(u.bad, 0); assert.equal(u.rows.filter(r => r.kind === 'emi').length, 12); assert.equal(u.fy[0].bounced, 1); assert.equal(u.tot.bcharge, 590);
+  assert.equal(u.sched.length, 12); assert.ok(Math.abs(u.calc.int - I) < 1);
+  const no = x.ldDues(paper(I + 900)); assert.ok(!no.sched); assert.match(no.why, /does not agree/);
+  assert.equal(x.ldDues('Date Principal Interest EMI Balance\n05-Apr-24 9462.00 1200.00 10662.00 110538.00'), null);
+});
+
+test('a page whose only picture is the logo is drawn whole before it is read', () => {
+  assert.match(HTML, /part: odd\(q\) && odd\(sideways\)/); assert.match(HTML, /ims\[i\]\.part \? await tdPjImages/);
+});
+
+test('signed accounts are read by their two sides and set against Tally line by line', () => {
+  const x = sandbox([]); vm.runInContext('var tdR2 = v => Math.round(v * 100) / 100, fmt = v => String(v);' + cut('/*signed*/', '/*signed-end*/'), x);
+  const it = []; let y = 700; const T = (s, x0, x2) => it.push({ p: 1, x: x0, x2: x2 || x0 + s.length * 4, y, s }), N = (s, x2) => it.push({ p: 1, x: x2 - s.length * 4, x2, y, s }), row = (a, ai, ao, b, bi, bo) => { if (a) T(a, 20); if (ai) N(ai, 180); if (ao) N(ao, 250); if (b) T(b, 260); if (bi) N(bi, 420); if (bo) N(bo, 490); y -= 12; };
+  row('Profit & Loss A/c'); T('Particulars', 60); N('Amount', 180); N('Amount', 250); T('Particulars', 300); N('Amount', 420); N('Amount', 490); y -= 12;
+  row('Opening Stock', '', '1,000', 'Sales Accounts', '', '9,000'); row('Purchase Accounts', '', '6,000', 'Sales @ 18%', '5,000', ''); row('', '', '', 'Sales @ 5%', '4,000', ''); row('Gross Profit c/o', '', '4,000', 'Closing Stock', '', '2,000'); row('Total', '', '11,000', 'Total', '', '11,000');
+  row('Rent', '', '1,200', 'Gross Profit b/d', '', '4,000'); row('Fuel Charges', '', '300'); row('Audit Fee', '', '100'); row('Net Profit', '', '2,400'); row('Total', '', '4,000', 'Total', '', '4,000');
+  const S = x.saRead(it); assert.equal(S.length, 2); assert.ok(S.every(b => b.ok)); assert.equal(S[0].R.rows[0].kids.length, 2);
+  const P = (name, group, cy, py = 0) => ({ name, group, chain: group, cy, py });
+  const tb = [P('Stock', 'Stock-in-Hand', 2500, 1000), P('Sales @18%', 'Sales Accounts', -5000), P('Sales @ 5 %', 'Sales Accounts', -4000), P('Purchase 18%', 'Purchase Accounts', 6000), P('RENT', 'Indirect Expenses', 1200), P('Petrol', 'Indirect Expenses', 300), P('Accounting', 'Indirect Expenses', 50)];
+  const R = x.saMatch(S, tb), g = n => R.rows.find(r => r.name === n);
+  assert.equal(g('Closing Stock').diff, -500); assert.equal(g('Rent').ok, true); assert.equal(g('Sales @ 18%').led, 'Sales @18%'); assert.equal(g('Fuel Charges').guess, true); assert.equal(g('Audit Fee').v, null); assert.equal(g('Net Profit').v, 2950); assert.equal(R.left[0].name, 'Accounting');
+  it.find(i => i.s === '1,200').s = '1,900'; assert.equal(x.saRead(it)[1].ok, false);
+});
+
+test('health check: wrong kind of voucher, repeated bill numbers, tax head, loans given, and the turnover of filed returns', () => {
+  const src = cut('/*cp-more*/', '/*cp-more-end*/'), CAT = { Cash: 'cash', 'Bank A': 'bank', 'Bank B': 'bank', 'Old bank': 'bank', 'Veg purchase': 'purchase', 'Sales 5%': 'sales', 'Rent received': 'inc', 'Alpha Foods': 'debtor', 'Beta Traders': 'creditor', 'CGST 2.5%': 'duty', 'SGST 2.5%': 'duty', 'Person M': 'loanL', Suspense: 'suspense', Van: 'fixed' };
+  const cat = l => CAT[l] || (/^P\d$/.test(l) ? 'creditor' : '');
+  const run = new Function('V', 'L', 'gstin', 'state', 'cpCat', 'opt', `const C = [{ title: 'Balance left in Suspense', rows: [['Suspense', -300]] }], add = o => C.push(o), cpAbs = Math.abs, tdR2 = v => Math.round(v * 100) / 100, tdD = d => d, vtBase = t => t, kindOf = t => /^sales/i.test(t) ? 'sales' : /^purchase/i.test(t) ? 'purchase' : '', used = new Set(V.flatMap(v => v.ents.map(e => e.l)));\n${src}\nreturn C;`);
+  const v = (date, type, vno, ents, x = {}) => ({ date, type, vno, party: '', narr: '', g: '', ents: ents.map(([l, a]) => ({ l, a })), ...x }), bill = (n, g, p = 'Alpha Foods') => v('2025-05-0' + n, 'Sales', 'S-' + (n > 2 ? 19 : n), [[p, -1050], ['Sales 5%', 1000], ['CGST 2.5%', 25], ['SGST 2.5%', 25]], { g, party: p });
+  const V = [v('2025-04-02', 'Payment', '12', [['Veg purchase', -5000], ['Bank A', 5000]]), v('2025-04-03', 'Payment', '8', [['Bank B', -5000], ['Bank A', 5000]]), v('2025-04-30', 'Journal', '4', [['Sales 5%', -900], ['Rent received', 900]]), v('2026-03-31', 'Journal', '46', [['P1', -500], ['P2', 100], ['P3', 100], ['P4', 100], ['P5', 200]]), v('2025-06-01', 'Receipt', '9', [['Bank A', -300], ['Suspense', 300]]), v('2025-07-01', 'Journal', '5', [['Alpha Foods', -700], ['Van', 700]]), bill(1, '29ABCDE1234F1Z5'), bill(2, '29ABCDE1234F1Z5'), bill(3, '29ABCDE1234F1Z5'), bill(4, '27ABCDE1234F1Z5')];
+  const C = run(V, [{ name: 'Person M', parent: 'Unsecured Loans', bal: 50000 }, { name: 'Suspense', bal: -300 }, { name: 'Old bank', bal: 0 }], {}, { gstin: '29ABCDE1234F1Z5' }, cat, [{ date: '2025-04-09', type: 'Sales', vno: '50', party: 'Alpha Foods', ents: [{ l: 'Sales 5%', a: 1000 }] }]), g = t => (C.find(c => c.title.startsWith(t)) || { rows: [] }).rows;
+  assert.deepEqual(g('Own transfers').map(r => r[4]), [5000]); assert.equal(g('Sales and purchases not')[0][4], 5000); assert.match(g('Sales and purchases not')[1][2], /another ledger/); assert.equal(g('Journals that adjust')[0][2], 5);
+  assert.deepEqual(g('Same sales bill').map(r => [r[1], r[2]]), [['S-19', 2]]); assert.equal(g('Tax head').length, 1); assert.equal(g('Loans taken')[0][2], 50000); assert.equal(g('Ledgers in the bank')[0][0], 'Old bank'); assert.equal(g('Fixed assets')[0][3], 700); assert.equal(g('Optional')[0][3], 1000); assert.deepEqual(g('Balance left')[0].slice(1), [-300, 0, 300, 1]);
+});
+
+test('bill number gaps are looked for only inside one run of numbers', () => {
+  const src = cut('// ---- documents issued (GSTR-1 Table 13)', '// ---- GST set-off (s.49'), f = new Function('let cpAnalyse = () => [];' + src + '\nreturn cpAnalyse;')(), V = [...[1, 2, 3, 5].map(n => ({ type: 'Sales', vno: 'A/' + n })), ...[2064, 2065, 2066].map(n => ({ type: 'Sales', vno: 'A/' + n })), ...[5, 900, 3000, 9000].map(n => ({ type: 'Debit Note', vno: String(n) })), { type: 'Debit Note', vno: '70812426000639' }];
+  const rows = f({ V })[0].rows.filter(r => /^Sales/.test(r[0])); assert.deepEqual(rows.map(r => [r[1], r[2], r[5]]), [['A/1', 'A/5', 'A/4'], ['A/2064', 'A/2066', '–']]);
+});
+
+
+test('an entry printed on four heights is one line with the payer, the reference and the amounts', () => {
+  const f = new Function(cut('/*rows-tall*/', '/*rows-tall-end*/') + '\nreturn pdTall;')(), L = []; let y = 700; const ln = (dy, ...c) => { y -= dy; L.push({ p: 1, y, cells: c.map(([x, s]) => ({ x, x2: x + s.length * 4, s })), text: c.map(x => x[1]).join(' ') }); };
+  for (let k = 1; k <= 3; k++) { ln(16, [320, '50000000000' + k]); ln(4, [43, `0${k}-APR-2025`], [163, `UPI-CR-50000000000${k}-PERSON`]); ln(5, [103, `0${k}-APR-2025`], [378, '0.00'], [438, '300.00'], [498, `${k},300.00`]); ln(5, [43, '02:31:23'], [163, `NAME ${k}`]); }
+  const o = f(L); assert.equal(o.length, 3); assert.equal(o[1].text, '02-APR-2025 UPI-CR-500000000002-PERSON NAME 2 500000000002 0.00 300.00 2,300.00');
+  const plain = [{ p: 1, y: 700, cells: [{ x: 40, x2: 90, s: '01-04-2025' }, { x: 100, x2: 200, s: 'Rent' }, { x: 300, x2: 340, s: '500.00' }], text: 'x' }]; assert.equal(f(plain), plain);
+});
+
+test('two downloads of one period are joined by the balance, even when the words differ', () => {
+  const x = new Function('tdR2', 'window', cut('const pdKey = r =>', '(() => {\n  if (typeof pdConvert') + '\nreturn { pdJoin };')(v => Math.round(v * 100) / 100, {}), R = (date, dep, bal, narr) => ({ date, wd: 0, dep, bal, narr });
+  const j = x.pdJoin({ rows: [R('2025-08-01', 500, 900, 'UPI/one'), R('2025-08-02', 500, 1400, 'UPI/two')], file: 'a' }, { rows: [R('2025-08-02', 500, 1400, 'two UPI'), R('2025-08-03', 5, 1405, 'x')], file: 'b' });
+  assert.equal(j.e.rows.length, 3); assert.equal(j.dropped, 1);
+});
+
+test('optional and cancelled vouchers, notes and orders never reach a figure', () => {
+  const src = HTML.slice(HTML.indexOf('const TD_NOACC ='), HTML.indexOf('const tdVchOf =')), f = new Function(src + '\nreturn tdLiveV;')(), v = o => ({ querySelector: t => t in o ? { textContent: o[t] } : null });
+  assert.equal(f(v({ VOUCHERTYPENAME: 'Sales' })), true); assert.equal(f(v({ VOUCHERTYPENAME: 'Sales', ISOPTIONAL: 'Yes' })), false); assert.equal(f(v({ VOUCHERTYPENAME: 'Sales', ISCANCELLED: 'Yes' })), false); assert.equal(f(v({ VOUCHERTYPENAME: 'Delivery Note' })), false); assert.equal(f(v({ VOUCHERTYPENAME: 'Sales', ISCANCELLED: 'Yes' }), 'cancelled too'), true);
+});

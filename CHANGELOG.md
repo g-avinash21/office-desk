@@ -4,6 +4,23 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-27
 
+### What was left over from the six sets of books
+**Bank**
+- Statements printed as pictures: when the only photo in the file is the bank's logo, the whole page is drawn and read. "Page Total" lines are not entries, and the "Grand Total" printed on the paper proves the whole reading. Only doubtful pages are read twice.
+- Two downloads of the same months are joined by date, amount and balance, even when the bank words the narration differently.
+- Karur Vysya: the payer's name, UPI number and reference are kept with the entry. Before, the first words were lost.
+- A lender's account of dues and receipts is never taken for a repayment schedule. Each row is proved by the running balance; overdue interest, bounce charges and other charges stand apart; the year's interest is worked out and offered only when it agrees with the lender's own totals.
+
+**Reports & audit**
+- New: Signed accounts against Tally (Vertical financials, card 6). The signed Profit & Loss and Balance Sheet are set beside Tally line by line, with the entry needed. Nothing is posted.
+- Turnover limits use the higher of the books and the filed GSTR-3B.
+- New checks: sales and purchases booked straight in Payment, Receipt or Journal; own transfers not entered as Contra; same bill number used twice (Rule 46(b)); tax head that does not suit the party; Journals that adjust many parties; loans taken with a debit balance; ledgers in the bank groups that are not banks in use; parties you both sell to and buy from; income under Capital; assets reduced by Journal; optional vouchers. GSTIN is also checked against the State and PAN in Tally.
+- Gaps in bill numbers are looked for only inside one run of numbers.
+
+**Everywhere**
+- Optional and cancelled vouchers, delivery notes, orders and memorandum vouchers never count in a figure.
+- A tax statement (AIS / 26AS) of another year is refused, with the reason.
+
 ### Gaps found by running the app on six real sets of books
 Every point was tested first; what already worked was left alone. Each fix has a permanent test with made-up names and figures.
 
