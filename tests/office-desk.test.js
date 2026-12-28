@@ -1031,3 +1031,15 @@ test('Loan statement with no running balance: totals prove it, interest is worke
   assert.ok(!x.ldDuesB(paper({ bounce: 1 })).sched, 'a bounced payment: not split'); const no = x.ldDuesB(paper({ int: 900 })); assert.ok(!no.sched); assert.equal(no.bad, 1);
   assert.equal(x.ldDues(paper()), null); assert.equal(x.ldDuesB('Date Value Date Narration Debit Credit Balance\n01 Oct 2024 01 Oct 2024 1 Cash 0.00 5.00 5.00'), null);
 });
+
+test('Loan interest month by month: same total, 31 March counted once, and never on top of a yearly or a hand-made entry', () => {
+  const x = sandbox([]); vm.runInContext('var tdR2 = v => Math.round(v * 100) / 100, tdD = d => d, ldFyOf = d => +d.slice(5, 7) >= 4 ? +d.slice(0, 4) : +d.slice(0, 4) - 1, spHash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), LD = { kind: "dues", due: { acc: { 2025: 40 } }, facts: { acct: "LN1" }, sched: [["2025-02-05", 90], ["2025-04-05", 100], ["2025-05-05", 99.5], ["2025-06-05", 98], ["2026-04-05", 97], ["2026-05-05", 96]].map(([date, int]) => ({ date, int })) };' + cut('/*ld-post*/', '/*ld-post-end*/').replace(/\bconst (ld\w+) =/g, 'var $1 ='), x);
+  const sp = { int: 337.5, src: 'the paper' }, m = x.ldEntries(2025, 'Loan', sp, true), y = x.ldEntries(2025, 'Loan', sp, false), n1 = x.ldEntries(2026, 'Loan', { int: 153, src: 'x' }, true), sum = E => E.use.reduce((a, e) => a + e.int, 0);
+  assert.equal(m.use.length, 4); assert.equal(sum(m), 337.5); assert.equal(m.use[3].date, '2026-03-31'); assert.equal(n1.use[0].int, 57, 'April: less what was booked on 31 March'); assert.equal(sum(n1), 153); assert.equal(new Set([...m.use, ...n1.use].map(e => e.rid)).size, 6); assert.equal(y.use.length, 1);
+  const V = e => ({ rid: e.rid, date: e.date, ents: [{ l: 'Interest', a: -e.int }, { l: 'Loan', a: e.int }] }), n = (L, E) => x.ldAlready(L, E, 'Interest', 'Loan').length;
+  assert.equal(n(m.use.map(V), m), 0, 'the same Journals again only replace'); assert.equal(n(y.use.map(V), m), 1); assert.equal(n(m.use.map(V), y), 4);
+  assert.equal(n([{ rid: 'hand', date: '2025-05-05', ents: [{ l: 'Loan', a: -900 }, { l: 'Interest', a: -100 }, { l: 'Bank', a: 1000 }] }], m), 1, 'an EMI already split by hand'); assert.equal(n([{ rid: 'emi', date: '2025-05-05', ents: [{ l: 'Loan', a: -1000 }, { l: 'Bank', a: 1000 }] }], m), 0);
+  const tr = [{ d: '2025-04-01', a: 5000 }, { d: '2025-06-01', a: 700 }], B = [{ date: '2025-06-03', ents: [{ l: 'Loan', a: 700 }, { l: 'Bank', a: -700 }] }]; assert.equal(JSON.stringify(x.ldMissing(B, tr, 'Loan', '2025-04-01', '2026-03-31')), JSON.stringify([tr[0]]), 'money paid straight to another lender');
+  vm.runInContext('LD.acc = "out"', x); assert.equal(sum(x.ldEntries(2025, 'Loan', sp, true)), 297.5); assert.equal(n(m.use.map(V), x.ldEntries(2025, 'Loan', sp, true)), 1, 'the 31 March Journal left behind is caught');
+  vm.runInContext('LD.fyOv = { 2025: { int: 5 } }', x); assert.equal(x.ldMonthly(2025), false); vm.runInContext('LD.fyOv = {}; LD.kind = "cert"', x); assert.equal(x.ldMonths(2025).length, 0);
+});

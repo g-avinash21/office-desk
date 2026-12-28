@@ -4,6 +4,12 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-28
 
+### Loan interest month by month
+- Bank, Statement to Tally, loan papers: one Journal for each EMI, dated on the EMI, with the monthly table. One Journal for the year is still there as a choice.
+- Interest from the last EMI to 31 March is added to that year and taken off the first EMI of the next. It now counts 31 March itself, as the lender's own days do.
+- Before posting, the year is read in Tally. Interest already there, posted the other way or by hand, stops the posting, so it is never counted twice.
+- Loan money in the lender's statement that is not in the loan ledger is pointed out.
+
 ### Loan statements with no running balance (Mahindra Finance)
 - Bank, Statement to Tally: a statement of account with "Due Created" and "Repayment Received" rows is now read. The lender is no longer mistaken for the bank whose old loan was closed.
 - The reading is proved by the lender's own totals. The year's interest is worked out day by day at each rate and offered as a Journal only when it agrees with the lender's total interest.
