@@ -2,6 +2,21 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-28
+
+### Loan statements with no running balance (Mahindra Finance)
+- Bank, Statement to Tally: a statement of account with "Due Created" and "Repayment Received" rows is now read. The lender is no longer mistaken for the bank whose old loan was closed.
+- The reading is proved by the lender's own totals. The year's interest is worked out day by day at each rate and offered as a Journal only when it agrees with the lender's total interest.
+- Shows where the loan money went, extra payments that reduced the principal, any amount the lender still holds, interest from the last EMI to 31 March, and a cheque whose cleared amount differs from what was credited.
+- With a bounced payment, overdue interest or totals that do not agree, no interest is offered and the reason is given.
+
+### Books split at 31 March (last year is another company in Tally)
+- 180 days and April to date now read the last six months of bills from last year's company too, when both are open in Tally. The company on Tally's screen is never changed, and it is read one month at a time.
+- Last year's company is accepted by its GSTIN; one with another GSTIN is never used, and nothing is guessed when two fit.
+- A small copy of those bills is kept on this PC, so last year's company need not be open every time. The screen says which one is used and on what date it was read.
+- When neither is available, the unpaid bills are still listed, with the ITC shown as not known and a note on what to open.
+- A late bill of last year in this year's 2B is marked when it is already booked in last year's company, with its voucher number.
+
 ## 2026-12-27
 
 ### Purchases & ITC: tabs that explain themselves

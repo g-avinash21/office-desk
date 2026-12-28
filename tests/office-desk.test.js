@@ -1007,3 +1007,27 @@ test('Purchases & ITC: every tab says what it answers, and no part is lost', () 
   const m = HTML.match(/const NAV = (\[\[.*?\]\]), NAV2 = (\[\[.*?\]\]),/), a = new Function('return ' + m[1])(), b = new Function('return ' + m[2])();
   assert.equal(a.length, 5); assert.deepEqual([...a, ...b].map(x => x[0]).sort(), ['a2x', 'gstr2b', 'itc3b', 'l', 'rec', 'stage', 'u']); assert.ok([...a, ...b].every(x => x[2].length > 5 && x[2].length < 36));
 });
+
+test('books split at 31 March: last year\'s company is found by name, never guessed', () => {
+  const x = sandbox(['a2dCoKey', 'a2dPrevCo']), c = (name, from, port = '9000') => ({ name, from, port }), now = 'Alpha Traders 2027-28', f = L => x.a2dPrevCo([c(now, '2027-04-01'), ...L], now, '9000', '2027-04-01');
+  for (const n of ['Alpha Traders 2026-27', 'ALPHA TRADERS (26-27)', 'Alpha Traders FY 2026-2027', 'Alpha Traders - (from 1-Apr-26)', 'Alpha Traders']) assert.equal(f([c(n, '2026-04-01')]).co && f([c(n, '2026-04-01')]).co.name, n, n);
+  assert.equal(f([c('Alpha Agencies 2026-27', '2026-04-01')]).co, null); assert.equal(f([c('Alpha Traders 2026-27', '2026-04-01', '9001')]).co, null);
+  const two = f([c('Alpha Traders 26-27', '2026-04-01'), c('Alpha Traders 2026-27', '2026-04-01')]); assert.equal(two.co, null); assert.equal(two.many, true);
+  assert.equal(f([c('Alpha Traders 2025-26', '2025-04-01'), c('Alpha Traders 2026-27', '2026-04-01')]).co.from, '2026-04-01');
+  assert.equal(x.a2dPrevCo([c('Alpha Traders', '2024-04-01')], 'Alpha Traders', '9000', '2027-04-01').split, false, 'one company for all years needs nothing more');
+});
+
+test('Loan statement with no running balance: totals prove it, interest is worked by the day at each rate', () => {
+  const x = sandbox(['LD_MON', 'LD_DATE', 'ldIso', 'ldNum']); vm.runInContext('var tdR2 = v => Math.round(v * 100) / 100, LD_MORE = ["Example Finance"], ldMoney = v => "₹" + v, ldFyOf = d => { const [y, m] = d.split("-").map(Number); return m >= 4 ? y : y - 1; }, escXml = v => v;' + cut('/*lender-dues*/', '/*lender-dues-end*/'), x);
+  const c = v => v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','), days = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5, M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], D = d => `${d.slice(8)} ${M[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+  // 10,00,000 on 1 Oct, 5,000 of it kept back for charges; 12% then 11% from 1 Jan; 20,000 extra paid on 20 Nov; 700 lies with the lender
+  const paper = (o = {}) => { const R = [], row = (d, w, a, dr) => R.push(`${D(d)} ${D(d)} 1234 ${w} ${dr ? c(a) : '0.00'} ${dr ? '0.00' : c(a)}`); let b = 1000000, last = '2024-10-01', I = 0, n = 0;
+    row(last, 'Disbursement - Tranch 1 - OLD BANK LIMITED', 995000, 1); row(last, 'Disbursement - Tranch 1', 5000, 1); row(last, 'Charge due created Processing Fee', 5000, 1); row(last, 'Charge Collection Processing Fee', 5000, 0);
+    ['2024-11-05', '2024-12-05', '2025-01-05', '2025-02-05', '2025-03-05', '2025-04-05'].forEach(d => { const pts = [last, ...['2024-11-20', '2025-01-01'].filter(q => q > last && q < d), d]; let i = 0; for (let k = 0; k + 1 < pts.length; k++) { if (pts[k] === '2024-11-20') b -= 20000; i += b * (pts[k] < '2025-01-01' ? 12 : 11) / 36500 * days(pts[k], pts[k + 1]); } i = Math.round(i); I += i; b -= 22000 - i; last = d; n++; row(d, 'Due Created for the month', 22000, 1); row(d, 'Repayment Received via NACH Reference no - X' + n, 22000, 0); if (n === 1) { row('2024-11-20', 'Repayment Received via By NEFT Reference no - 777', 20000, 0); row('2024-11-22', 'Repayment Received via By NEFT Reference no - 778', 700, 0); } });
+    const P = 1000000 - b; I += o.int || 0; if (o.bounce) row('2025-04-06', 'Cheque Bounced X6', 22000, 1);
+    return ['Customer ROI : 11', `Amt. Disbursed (Rs) : ${c(1000000)}`, 'Unadjusted Amt (Rs): : 700', `Principal Balance (Rs) : ${b.toFixed(2)}`, `Principal Paid (Rs) : ${P.toFixed(2)}`, `Interest Paid (Rs) : ${I.toFixed(2)}`, 'Tenure : 60', 'Txn Date Value Date Txn Reference No Narration Debit(₹) Credit(₹)', ...R, 'ROI History', 'Effective Date ROI Spread PLR', '01-10-2024 12.00 5.00 7.00', '01-01-2025 11.00 5.00 6.00', 'Other Dues 5000.00 5000.00 0.00', "List of PDC/ACH's Cleared:", '1 BANK A BRANCH X1 05-Nov-2024 22000.00', '2 BANK A BRANCH 777 20-Nov-2024 40000.00', "List of PDC/ACH's Bounced:", 'Note: transactions with Example Finance.'].join('\n'); };
+  const u = x.ldDuesB(paper()); assert.equal(u.why, ''); assert.equal(u.bad, 0); assert.equal(u.sched.length, 6); assert.equal(u.extra, 20000); assert.equal(u.hold, 700); assert.equal(u.facts.lender, 'Example Finance', 'not the bank whose loan was closed');
+  assert.equal(u.calc.int, u.paperInt); assert.equal(u.sched[1].pre, 20000); assert.ok(u.acc[2024] > 0); assert.equal(u.paid[1].w, 'Kept back by the lender for its charges'); assert.equal(u.chq.length, 1); assert.equal(u.chq[0].got, 20000);
+  assert.ok(!x.ldDuesB(paper({ bounce: 1 })).sched, 'a bounced payment: not split'); const no = x.ldDuesB(paper({ int: 900 })); assert.ok(!no.sched); assert.equal(no.bad, 1);
+  assert.equal(x.ldDues(paper()), null); assert.equal(x.ldDuesB('Date Value Date Narration Debit Credit Balance\n01 Oct 2024 01 Oct 2024 1 Cash 0.00 5.00 5.00'), null);
+});
