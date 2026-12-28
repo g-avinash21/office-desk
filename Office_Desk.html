@@ -5054,7 +5054,7 @@ body .ts-t .ts-bad input::placeholder{color:#BA1A1A}
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.28 · Updated on 28-12-2026 14:03 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.28 · Updated on 28-12-2026 15:47 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -14833,7 +14833,8 @@ async function gaRead3B(buf) {
   // 4(A): (1) import of goods, (4) from ISD, (5) all other ITC: compared with GSTR-2B on the '3B vs GSTR-1 & 2B' screen
   const a1 = row(/^\(1\) Import of goods/), a4 = row(/^\(4\) Inward supplies from ISD/), a5 = row(/^\(5\) All other ITC/), a3 = row(/^\(3\) Inward supplies liable to reverse/); if (a3 && a3.v.length >= 3) Object.assign(o, { r3Ig: g(a3, 0), r3Cg: g(a3, 1), r3Sg: g(a3, 2), r3Ce: g(a3, 3) }); // credit of reverse-charge tax, read by itself
   Object.assign(o, { a1Ig: g(a1, 0), a1Ce: g(a1, 3), a4Ig: g(a4, 0), a4Cg: g(a4, 1), a4Sg: g(a4, 2), a4Ce: g(a4, 3), a5Ig: g(a5, 0), a5Cg: g(a5, 1), a5Sg: g(a5, 2), a5Ce: g(a5, 3) });
-  const ex5 = row(/^From a supplier under composition/); o.inInter = g(ex5, 0); o.inIntra = g(ex5, 1); o.exIn = tdR2(o.inInter + o.inIntra);
+  // Table 5 has two rows: (1) composition / exempt / nil and (2) Non GST supply (petrol, liquor…). Both are in the books' exempt purchases, so both are taken
+  const ex5 = row(/^From a supplier under composition/), ng5 = row(/^Non[- ]?GST supply/i, ex5 ? ex5.i : 0); o.inNg = tdR2(g(ng5, 0) + g(ng5, 1)); o.inInter = tdR2(g(ex5, 0) + g(ng5, 0)); o.inIntra = tdR2(g(ex5, 1) + g(ng5, 1)); o.exIn = tdR2(o.inInter + o.inIntra);
   // 6.1 payment of tax: last three figures of each tax row = cash, interest, late fee
   const pA = L.findIndex(l => /^\(.\) Other than reverse charge/.test(l.text)), pB = L.findIndex(l => /^\(B\) Reverse charge/.test(l.text));
   let cash = 0, int = 0, lf = 0, rcCash = 0;
@@ -14930,7 +14931,7 @@ async function gaBooksVch() {
 }
 
 // ---- 4. screen ----
-const GA_COLS = [['tx', 'Taxable'], ['ex', 'Exempt / nil'], ['ig', 'IGST'], ['cg', 'CGST'], ['sg', 'SGST'], ['ce', 'Cess'], ['rcTx', 'RCM taxable'], ['rcIg', 'RCM IGST'], ['rcCg', 'RCM CGST'], ['rcSg', 'RCM SGST'], ['itIg', 'ITC IGST'], ['itCg', 'ITC CGST'], ['itSg', 'ITC SGST'], ['itCe', 'ITC Cess'], ['inInter', 'Exempt inward (inter)'], ['inIntra', 'Exempt inward (intra)'], ['exIn', 'Exempt purchase (5)'], ['cash', 'Tax paid in cash'], ['int', 'Interest'], ['lf', 'Late fee']];
+const GA_COLS = [['tx', 'Taxable'], ['ex', 'Exempt / nil'], ['ig', 'IGST'], ['cg', 'CGST'], ['sg', 'SGST'], ['ce', 'Cess'], ['rcTx', 'RCM taxable'], ['rcIg', 'RCM IGST'], ['rcCg', 'RCM CGST'], ['rcSg', 'RCM SGST'], ['itIg', 'ITC IGST'], ['itCg', 'ITC CGST'], ['itSg', 'ITC SGST'], ['itCe', 'ITC Cess'], ['inInter', 'Exempt inward (inter)'], ['inIntra', 'Exempt inward (intra)'], ['exIn', 'Exempt / non-GST purchase (5)'], ['cash', 'Tax paid in cash'], ['int', 'Interest'], ['lf', 'Late fee']];
 const GA_CMP = [['tx', 'Sales taxable'], ['ig', 'Output IGST'], ['cg', 'Output CGST'], ['sg', 'Output SGST'], ['rcTx', 'RCM taxable'], ['rcIg', 'RCM IGST'], ['rcCg', 'RCM CGST'], ['rcSg', 'RCM SGST'], ['itIg', 'ITC IGST'], ['itCg', 'ITC CGST'], ['itSg', 'ITC SGST']];
 function gaRender() {
   const f = v => v ? fmt(v) : '', R = ga.r3, B = ga.books, sum = (o, k) => tdR2(Object.values(o).reduce((s, x) => s + (+x[k] || 0), 0));
@@ -16827,7 +16828,7 @@ function gaIssues(D) {
     const k = r[0] + '|' + f; let g = idx[k]; if (!g) { g = idx[k] = [r[0], f, 0, 0, 0, [], r[5]]; out.push(g); }
     g[2] = tdR2(g[2] + (+r[2] || 0)); g[3] = tdR2(g[3] + (+r[3] || 0)); g[4] = tdR2(g[4] + (+r[4] || 0)); g[5].push(`${String(r[1]).replace(/^(ITC|Output|RCM)\s*/i, '')} ${fmt(r[4])}`); });
   out.forEach(g => { if (Array.isArray(g[5])) g[5] = g[5].length > 1 ? g[5].join(' · ') : ''; });
-  out.forEach(g => { if (/exempt purchase|exempt inward/i.test(g[1]) && g[4] != null) g[6] = g[4] > 0 ? '3B Table 5 shows more exempt/nil purchases than Tally: check the purchase entries' : 'Exempt/nil purchases in Tally not shown in 3B Table 5: report only (no tax effect)'; });
+  out.forEach(g => { if (/exempt purchase|exempt inward/i.test(g[1]) && g[4] != null) g[6] = g[4] > 0 ? '3B Table 5 shows more exempt / nil / non-GST purchases than Tally: check the purchase entries' : 'Exempt / nil / non-GST purchases in Tally not shown in 3B Table 5: report only (no tax effect)'; });
   const MI = m => GA_MON.indexOf(m); return out.sort((a, b) => (MI(a[0]) - MI(b[0])));
 }
 
@@ -16980,7 +16981,7 @@ function gaOfficeRows(who, fy) {
   const n = v => tdR2(+v || 0), mode = (ga.booksAt || {}).mode;
   // column map (0 = A)
   const C = { tx: 1, ex: 2, ig: 3, cg: 4, sg: 5, ce: 6, tt: 7, rcTx: 9, rcIg: 10, rcCg: 11, rcSg: 12, rt: 13, itIg: 15, itCg: 16, itSg: 17, itCe: 18, it: 19, inInter: 21, inIntra: 22, exIn: 23, cash: 25, int: 26, lf: 27, pd: 28 };
-  const groups = [['SALES', 1, 7], ['RCM', 9, 13], ['PURCHASE: ITC (other than RCM)', 15, 19], ['EXEMPT / NIL INWARD', 21, 23], ['PAID IN CASH', 25, 28]];
+  const groups = [['SALES', 1, 7], ['RCM', 9, 13], ['PURCHASE: ITC (other than RCM)', 15, 19], ['EXEMPT / NIL / NON-GST INWARD', 21, 23], ['PAID IN CASH', 25, 28]];
   const heads = { tx: 'TAXABLE (INCL. ZERO-RATED)', ex: 'EXEMPT / NIL / NON-GST', ig: 'IGST', cg: 'CGST', sg: 'SGST', ce: 'CESS', tt: 'TOTAL TAX', rcTx: 'RCM TAXABLE', rcIg: 'IGST', rcCg: 'CGST', rcSg: 'SGST', rt: 'TOTAL TAX', itIg: 'IGST', itCg: 'CGST', itSg: 'SGST', itCe: 'CESS', it: 'TOTAL ITC', inInter: 'INTER-STATE', inIntra: 'INTRA-STATE', exIn: 'TOTAL', cash: 'TAX', int: 'INTEREST', lf: 'L/F', pd: 'TOTAL' };
   const rows = [], merges = [], tot = {}, put = (arr, k, cell) => { arr[curC[k]] = cell; };
   const C3 = C, CB = { ...C, exIn: 21 }, CD = Object.fromEntries(Object.entries(CB).filter(([k]) => k !== 'ex').map(([k, v]) => [k, v > 2 && v <= 7 ? v - 1 : v])); let curC = C3; // books / difference: exempt inward total sits right after ITC (no empty inter/intra columns)
@@ -17023,7 +17024,7 @@ function gaOfficeRows(who, fy) {
   rows.push({ c: [] }, { c: [{ v: '4. GSTR3B vs BOOKS: YEAR', s: 7 }], h: 18 }, { c: ['HEAD', 'GSTR3B', 'BOOKS', 'DIFF'].map(v => ({ v, s: 2 })), h: 22 });
   const T = (k, w) => `${L((w === tot.r3row ? C3 : CB)[k])}${w}`, S = [
     ['SALES: TAXABLE (INCL. ZERO-RATED)', ['tx']], ['SALES: EXEMPT / NIL / NON-GST', ['ex']], ['SALES: TOTAL', ['tx', 'ex']], ['OUTPUT IGST', ['ig']], ['OUTPUT CGST', ['cg']], ['OUTPUT SGST', ['sg']], ['OUTPUT CESS', ['ce']], ['OUTPUT TAX: TOTAL', ['tt']],
-    ['RCM: TAXABLE', ['rcTx']], ['RCM: TAX', ['rt']], ['ITC IGST', ['itIg']], ['ITC CGST', ['itCg']], ['ITC SGST', ['itSg']], ['ITC: TOTAL (other than RCM)', ['it']], ['EXEMPT / NIL INWARD', ['exIn']]];
+    ['RCM: TAXABLE', ['rcTx']], ['RCM: TAX', ['rt']], ['ITC IGST', ['itIg']], ['ITC CGST', ['itCg']], ['ITC SGST', ['itSg']], ['ITC: TOTAL (other than RCM)', ['it']], ['EXEMPT / NIL / NON-GST INWARD', ['exIn']]];
   const s0 = rows.length + 1;
   S.forEach(([t, ks]) => { const r = rows.length + 1, split = /^SALES: (TAXABLE|EXEMPTED)$/.test(t); rows.push({ c: [{ v: t, s: 5 }, { f: ks.map(k => T(k, tot.r3row)).join('+'), s: /TOTAL/.test(t) ? 4 : 3 }, { f: ks.map(k => T(k, tot.bkrow)).join('+'), s: /TOTAL/.test(t) ? 4 : 3 }, split ? { v: 'see total', s: 0 } : { f: `B${r}-C${r}`, s: 6 }] }); });
   const rN = rows.length + 1, ro = s0 + 7, rr = s0 + 9, ri = s0 + 13;

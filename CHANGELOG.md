@@ -4,6 +4,9 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-28
 
+### GSTR-3B Abstract: non-GST purchases
+- Table 5 of the filed 3B has two rows. The abstract took only "Composition, Exempt, Nil rated"; it now adds "Non GST supply" too, on the screen and in the Excel, so the difference with the books is right.
+
 ### Loan interest month by month
 - Bank, Statement to Tally, loan papers: one Journal for each EMI, dated on the EMI, with the monthly table. One Journal for the year is still there as a choice.
 - Interest from the last EMI to 31 March is added to that year and taken off the first EMI of the next. It now counts 31 March itself, as the lender's own days do.

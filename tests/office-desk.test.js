@@ -1043,3 +1043,12 @@ test('Loan interest month by month: same total, 31 March counted once, and never
   vm.runInContext('LD.acc = "out"', x); assert.equal(sum(x.ldEntries(2025, 'Loan', sp, true)), 297.5); assert.equal(n(m.use.map(V), x.ldEntries(2025, 'Loan', sp, true)), 1, 'the 31 March Journal left behind is caught');
   vm.runInContext('LD.fyOv = { 2025: { int: 5 } }', x); assert.equal(x.ldMonthly(2025), false); vm.runInContext('LD.fyOv = {}; LD.kind = "cert"', x); assert.equal(x.ldMonths(2025).length, 0);
 });
+
+test('GSTR-3B Table 5: the Non GST supply row is read with the exempt / nil row', async () => {
+  const x = sandbox([]); const l = t => { const m = t.match(/^(.*?)((?:\s+(?:-|[\d,]+\.\d{2}))*)$/), c = [m[1], ...m[2].trim().split(/\s+/).filter(Boolean)]; return { text: t, cells: c.map(s => ({ s })) }; };
+  const read = rows => { x.R = ['Form GSTR-3B', 'Year 2025-26', 'Period May', '(e) Non-GST outward supplies 9.00 - - - -', '5 Values of exempt, nil-rated and non-GST inward supplies', ...rows].map(l); return vm.runInContext('gaRead3B(0)', x); };
+  vm.runInContext('var tdR2 = v => Math.round(v * 100) / 100, gaN = s => s === "-" ? 0 : +String(s).replace(/,/g, ""), GA_MON = ["APRIL", "MAY"], PX = { text: async () => ({ items: 0 }), lines: () => R }, gaFixLines = L => L;' + cut('async function gaRead3B(buf)', "// ---- 2. the client's GSTR-3B folder"), x);
+  let o = await read(['From a supplier under composition scheme, Exempt, Nil rated supply 0.00 0.00', 'Non GST supply 1200.50 800.25']); assert.equal(o.inInter, 1200.5); assert.equal(o.inIntra, 800.25); assert.equal(o.exIn, 2000.75); assert.equal(o.inNg, 2000.75); assert.equal(o.ng, 9, 'the outward row stays apart');
+  o = await read(['From a supplier under composition scheme, Exempt, Nil rated supply 100.00 50.00', 'Non GST supply 10.00 5.00']); assert.equal(o.exIn, 165); assert.equal(o.inNg, 15);
+  o = await read(['From a supplier under composition scheme, Exempt, Nil rated supply 100.00 50.00', 'Non GST supply 0.00 0.00']); assert.equal(o.exIn, 150);
+});
