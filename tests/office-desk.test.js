@@ -1052,3 +1052,7 @@ test('GSTR-3B Table 5: the Non GST supply row is read with the exempt / nil row'
   o = await read(['From a supplier under composition scheme, Exempt, Nil rated supply 100.00 50.00', 'Non GST supply 10.00 5.00']); assert.equal(o.exIn, 165); assert.equal(o.inNg, 15);
   o = await read(['From a supplier under composition scheme, Exempt, Nil rated supply 100.00 50.00', 'Non GST supply 0.00 0.00']); assert.equal(o.exIn, 150);
 });
+
+test('Passbook converter is in Standalone only: Auto never lists it, and its address opens Statement to Tally', () => {
+  assert.ok(!/k\.tabs\.push\(\['pbc'/.test(HTML)); assert.ok(HTML.includes("FULL.G.filter(g => g[0] !== 'pbc')")); assert.ok(HTML.includes("return id === 'pbc' ? _s.call(this, 'pdf')")); assert.ok(HTML.includes("{ key: 'pbc', label: 'Passbook converter'")); assert.ok(!/odPbToTally/.test(HTML));
+});

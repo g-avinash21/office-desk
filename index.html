@@ -5054,7 +5054,7 @@ body .ts-t .ts-bad input::placeholder{color:#BA1A1A}
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.28 · Updated on 28-12-2026 15:47 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.29 · Updated on 29-12-2026 13:26 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -28664,7 +28664,7 @@ html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
 </style>
 <script id="solo44">
 /* Standalone (24 Dec 2026): Office Desk without Tally. A switch in the top bar keeps only the screens that work on files, and Tally is not asked for anything while it is on.
-   Two screens are new and work in both modes: Passbook converter (any statement to a checked Excel) and 2B with a purchase register (Excel), which use the readers and the
+   Two screens are new: Passbook converter (any statement to a checked Excel; Standalone only since 29 Dec 2026) and 2B with a purchase register (Excel; both modes), which use the readers and the
    matching engine that were already here. */
 (() => {
 'use strict';
@@ -29021,10 +29021,10 @@ function screens() {
 }
 function menu() {
   const nav = $('tdNav8');
-  if (!FULL) { const k = TD_SECTIONS.find(x => x.key === 'bank'), g = TD_SECTIONS.find(x => x.key === 'gst'); if (k && !k.tabs.some(t => t[0] === 'pbc')) k.tabs.push(['pbc', 'Passbook converter']); if (g && !g.tabs.some(t => t[0] === 'rg2')) g.tabs.push(['rg2', '2B with purchase register']);
+  if (!FULL) { const g = TD_SECTIONS.find(x => x.key === 'gst'); /* the Passbook converter is in Standalone only: in Auto, Statement to Tally reads the same files */ if (g && !g.tabs.some(t => t[0] === 'rg2')) g.tabs.push(['rg2', '2B with purchase register']);
     GUIDE.forEach(x => { if (!TD_GUIDE.some(y => y[0] === x[0])) TD_GUIDE.push(x); }); FULL = { S: [...TD_SECTIONS], G: [...TD_GUIDE] };
     if (nav) nav.insertAdjacentHTML('beforeend', SOLO_SECTIONS.map(x => `<button class="nav-btn so-nav" data-grp="${x.key}" onclick="tdOpenSection('${x.key}')"><span class="nav-label hide-collapsed">${H(x.label)}</span></button>`).join('')); }
-  const put = (a, b) => { a.length = 0; b.forEach(x => a.push(x)); }; put(TD_SECTIONS, SOLO ? SOLO_SECTIONS : FULL.S); put(TD_GROUPS, TD_SECTIONS); put(TD_GUIDE, SOLO ? [START, ...FULL.G.filter(g => g[0] !== 'guide' && OK.has(g[0]))] : FULL.G);
+  const put = (a, b) => { a.length = 0; b.forEach(x => a.push(x)); }; put(TD_SECTIONS, SOLO ? SOLO_SECTIONS : FULL.S); put(TD_GROUPS, TD_SECTIONS); put(TD_GUIDE, SOLO ? [START, ...FULL.G.filter(g => g[0] !== 'guide' && OK.has(g[0]))] : FULL.G.filter(g => g[0] !== 'pbc'));
 }
 const isPortal = async f => { if (/\.(json|zip)$/i.test(f.name) || /GSTR-?_?2[AB]|R2[AB]/i.test(f.name)) return true; if (/\.pdf$/i.test(f.name)) return false; try { return /gstr-?\s*2[ab]\b|goods and services tax/i.test((await rgGrid(f)).slice(0, 12).map(x => (x || []).join(' ')).join(' ')); } catch (e) { return false; } };
 const isReg = async f => { if (!/\.(xlsx?|csv|txt)$/i.test(f.name)) return false; try { rgRead((await rgGrid(f)).slice(0, 60), f.name); return true; } catch (e) { return false; } };
@@ -29059,7 +29059,7 @@ const go = () => { try { screens(); menu(); sw(); } catch (e) { console.warn('St
   { const _st = showTab; showTab = function (id) { const x = _st.apply(this, arguments); if (id === 'rg2') { rgDraw(); rgAuto(); } return x; }; } // Auto: the purchases are read as soon as the screen is opened with a 2B in it
   const _r = renderOverview; renderOverview = function () { const r = _r.apply(this, arguments); try { home(); } catch (e) { console.warn(e); } return r; };
   const _m = mcHome; mcHome = function () { const r = _m.apply(this, arguments); try { home(); } catch (e) {} return r; };
-  { const MAP = { pdf: 'pbc', bank: 'pbc', mb: 'pbc', gstr2b: 'rg2', gstrrecon: 'rg2' }, _s = showTab; showTab = function (id) { if (!SOLO) return _s.apply(this, arguments); const t = OK.has(id) ? id : MAP[id]; if (!t) { toast('This screen is in Auto. Choose Auto in the top bar to use it.', 'warn'); return; } return _s.call(this, t); }; }
+  { const MAP = { pdf: 'pbc', bank: 'pbc', mb: 'pbc', gstr2b: 'rg2', gstrrecon: 'rg2' }, _s = showTab; showTab = function (id) { if (!SOLO) return id === 'pbc' ? _s.call(this, 'pdf') : _s.apply(this, arguments); const t = OK.has(id) ? id : MAP[id]; if (!t) { toast('This screen is in Auto. Choose Auto in the top bar to use it.', 'warn'); return; } return _s.call(this, t); }; }
   try { renderOverview(); const c = document.querySelector('section.tab.active'); if (c && c.id !== 'tab-overview') showTab('overview'); else if (typeof tdGroupStrip === 'function') tdGroupStrip('overview'); } catch (e) { console.warn(e); } document.documentElement.classList.add('so-ready'); setTimeout(() => window.dispatchEvent(new Event('resize')), 300); };
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 0)) : setTimeout(go, 0);
 })();
@@ -30376,12 +30376,10 @@ function x3Xlsx() { const R = X3.R; if (!R) return; const B = v => ({ v, bold: t
   const _f = vfsSetTb; vfsSetTb = function () { const r = _f.apply(this, arguments); if (SAX.S) saPaint(); return r; }; })();
 </script>
 <style id="rd44css">
-html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #pbToT{width:100%!important;margin:10px 0 0!important;min-height:40px!important}
-html.rv.rv-c.rv-d:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) body #pbToT[hidden]{display:none!important}
 </style>
 <script id="rd44">
 // ===== One reader for Auto and Standalone (24 Dec 2026) =====
-// Statement to Tally takes whatever the Passbook converter takes: photos, every account of a PDF, and an account already checked and corrected there. The reading itself was the same before.
+// Statement to Tally takes whatever the Passbook converter takes: photos and every account of a PDF. The reading itself was the same before.
 function pdHeadOf(LN) { // the bank from the head of the statement only: narrations carry the IFSC and account numbers of other people
   let hi = LN.findIndex(l => /\b(tran(saction)?\.?\s*date|txn\.?\s*date|value\s*d(ate|t)|date\s+(narration|particulars|description|details|mode))\b|^\s*date\b/i.test(l.text)); if (hi < 0 || hi > 80) hi = Math.min(LN.length, 30);
   const text = LN.slice(0, Math.max(hi, 1)).map(l => l.text).join(' '), ifsc = (text.match(/\b([A-Z]{4})0[A-Z0-9]{6}\b/) || [])[1] || '', esc = n => n.replace(/\s*(Ltd\.?|Limited)$/i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -30461,11 +30459,7 @@ let seg = null; { const _p = pdParse; pdParse = function () { const P = _p.apply
 /* a new file finds its own bank and ledger. What the file before it used is not carried over, unless another ledger was picked by hand for it */
 { const _f = pdFileChosen; pdFileChosen = async function (inp) { if (window.odPdBusy) { inp.value = ''; return toast('The statement before this one is still being read. Choose this file again when it is done.', 'warn'); } if (!(await photos(inp))) return; const L = $('pdLedger'); if (L && Object.keys(mbBanks).length && (!L.value || mbBanks[L.value] || !L.dataset.manual)) { L.value = ''; delete L.dataset.manual; pdBank = 'Other Bank'; } return _f.apply(this, arguments); }; }
 { const _b = brsLoadStatement; brsLoadStatement = async function () { const i = $('brsFiles'); if (i && !(await photos(i))) return; return _b.apply(this, arguments); }; }
-/* the converter hands over an account that was checked, and corrected, there */
-window.odPbToTally = async () => { if (window.odPdBusy) return; const PB = odPb, A = PB.acc[PB.cur]; if (!A || odSolo()) return; const R = A.rows.filter(r => !r.failed || r.failed === true), bad = A.rows.filter(r => /^(bad|gap|ocr)$/.test(r.st)).length; window.odPdBusy = { name: A.parts.map(p => p.name).join(' + '), n: 0, of: R.length }; showTab('pdf'); let led; try { led = await take({ bank: A.bank, tail: A.tail, open: A.open, rows: R.filter(r => !r.failed), name: A.parts.map(p => p.name).join(' + ') }); } finally { window.odPdBusy = null; } pdLast = led; $('pdLedger').value = led; draw(); showTab('pdf');
-  toast(bad ? `${bad} ${bad === 1 ? 'entry' : 'entries'} did not agree with the balance. Check ${bad === 1 ? 'it' : 'them'} against the passbook before entering in Tally.` : `${R.length.toLocaleString('en-IN')} entries brought in.`, bad ? 'warn' : 'ok'); };
-const btn = () => { const s = $('tab-pbc'), d = $('pbDlB'); if (!s || !d) return; let b = $('pbToT'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'pbToT'; b.className = 'btn'; b.textContent = 'Take to Statement to Tally'; b.onclick = () => odPbToTally(); const h = d.closest('.so-dm') || d.parentElement; h.after(b); } b.hidden = odSolo() || !odPb.acc.length || !!odPb.loan; };
-const go = () => { ['pdFile', 'brsFiles'].forEach(i => { const e = $(i); if (e) e.accept = OKF; }); setInterval(() => { const t = $('tab-pbc'); if (t && t.classList.contains('active')) btn(); }, 600); };
+const go = () => { ['pdFile', 'brsFiles'].forEach(i => { const e = $(i); if (e) e.accept = OKF; }); };
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 900)) : setTimeout(go, 900);
 })();
 </script>

@@ -2,6 +2,12 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-29
+
+### Passbook converter: Standalone only
+- Taken out of the Bank menu and the guide in Auto mode: Statement to Tally reads the same PDFs, photos, Excel, CSV and text files. It stays in Standalone, which has no Statement to Tally.
+- Changing from Standalone to Auto while the converter is open goes to Statement to Tally.
+
 ## 2026-12-28
 
 ### GSTR-3B Abstract: non-GST purchases
