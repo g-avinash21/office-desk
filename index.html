@@ -5054,7 +5054,7 @@ body .ts-t .ts-bad input::placeholder{color:#BA1A1A}
     </main>
 
     <footer class="app-footer">
-      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.29 · Updated on 29-12-2026 16:33 IST</span>
+      <span><b>Concept by Avinash G</b> · Office Desk v2026.12.29 · Updated on 29-12-2026 20:06 IST</span>
       <span>100% Offline-First · Zero Cloud Relay · Deterministic Double-Entry Engine</span>
     </footer>
   </div>
@@ -25054,13 +25054,21 @@ function boiRead(t) {
   if (close != null && Math.abs(close - prev) > 0.01) bad++;
   return { rows, open, close: prev, bad, type, acct, from: per ? ldIso(per[1]) : rows[0].date, to: per ? ldIso(per[2]) : rows[rows.length - 1].date, loan: /loan|housing|mortgage/i.test(type) || (rows.every(x => x.bal <= 0) && rows.some(x => /loan\s*(coll|recovery)/i.test(x.words))) }; }
 const boiGrid = B => [['Date', 'Particulars', 'Cheque No', 'Withdrawal', 'Deposit', 'Balance'], ...B.rows.map(x => [x.date.split('-').reverse().join('-'), x.words, x.chq, x.wd ? x.wd.toFixed(2) : '', x.dep ? x.dep.toFixed(2) : '', x.bal.toFixed(2)])];
+// any other bank's statement of a loan account, already read as rows: taken only when the whole account is owed to the bank and the paper itself says loan
+function ldStmt(t, P) {
+  const R = P && P.rows || [], top = String(t || '').split('\n').slice(0, 45).join('\n'); if (R.length < 2 || (P.segments || []).length || R.some(x => x.bal == null || x.bal > 0)) return null;
+  if (!R.some(x => /\bloan\s*(coll|recovery)/i.test(x.narr)) || !/(account|a\/c)\s*type\s*:?\s*[^\n]{0,30}\bloan|^\s*loan\s*account\s*$/im.test(top)) return null;
+  const rows = R.map(x => ({ date: x.date, words: String(x.narr || ''), chq: '', wd: +x.wd || 0, dep: +x.dep || 0, bal: +x.bal })), open = tdR2(rows[0].bal + rows[0].wd - rows[0].dep); let prev = open, bad = 0; rows.forEach(x => { if (Math.abs(tdR2(prev + x.dep - x.wd) - x.bal) > 0.01) bad++; prev = x.bal; });
+  const per = top.match(/period\s*:?\s*(?:from\s*)?(\d{1,2}[-\/]\d{1,2}[-\/]\d{4})\s*(?:to|-)\s*(\d{1,2}[-\/]\d{1,2}[-\/]\d{4})/i), code = (top.match(/\b[A-Z]{4}0[A-Z0-9]{6}\b/) || [])[0];
+  return { rows, open, close: prev, bad, type: 'Loan', acct: (top.match(/(?:account|a\/c)\s*(?:number|no)\.?\s*:?\s*(\d{9,})/i) || [])[1] || '', lender: code && ifscBank(code) || '', from: per ? ldIso(per[1]) : rows[0].date, to: per ? ldIso(per[2]) : rows[rows.length - 1].date, loan: true }; }
 // the loan account at the bank itself: the interest is what the bank charged, nothing is worked out
-function ldDuesC(t) {
-  const B = boiRead(t); if (!B || !B.loan) return null; const isInt = w => /\bint\.?\s*coll|\binterest\b/i.test(w), rows = B.rows.map(x => ({ date: x.date, words: x.words, amt: x.wd || x.dep, dr: x.wd > 0, bal: -x.bal, kind: x.wd ? (/penal|overdue/i.test(x.words) ? 'od' : isInt(x.words) ? 'int' : /disb/i.test(x.words) ? 'disb' : 'charge') : isInt(x.words) || /revers/i.test(x.words) ? 'rev' : 'receipt' }));
-  const I = rows.filter(x => x.kind === 'int'); if (!I.length) return null; const sum = (R, k) => tdR2(R.filter(x => k.includes(x.kind)).reduce((a, x) => a + x.amt, 0)), P = rows.filter(x => x.kind === 'receipt'), cnt = {}; P.forEach(x => { if (/coll/i.test(x.words)) cnt[x.amt] = (cnt[x.amt] || 0) + 1; }); const emi = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-  const facts = { lender: 'Bank of India', acct: B.acct, emi: emi && emi[1] > 1 ? +emi[0] : null }, out = { bank: 1, rows, bad: B.bad, facts, tot: { emi: 0, od: sum(rows, ['od']), bcharge: 0, charge: sum(rows, ['charge']) }, paper: null, why: '', from: B.from, to: B.to };
+function ldDuesC(t, P0) {
+  const B = boiRead(t) || ldStmt(t, P0); if (!B || !B.loan) return null; const isInt = w => /\bint\.?\s*(coll|:)|\binterest\b/i.test(w), rows = B.rows.map(x => ({ date: x.date, words: x.words, amt: x.wd || x.dep, dr: x.wd > 0, bal: -x.bal, kind: x.wd ? (/penal|overdue/i.test(x.words) ? 'od' : isInt(x.words) ? 'int' : /disb/i.test(x.words) ? 'disb' : 'charge') : isInt(x.words) || /revers/i.test(x.words) ? 'rev' : 'receipt' }));
+  const I = rows.filter(x => x.kind === 'int'); if (!I.length) return null; const sum = (R, k) => tdR2(R.filter(x => k.includes(x.kind)).reduce((a, x) => a + x.amt, 0)), P = rows.filter(x => x.kind === 'receipt'), cnt = {}; P.forEach(x => { if (/coll/i.test(x.words)) cnt[x.amt] = (cnt[x.amt] || 0) + 1; }); const emi = Object.entries(cnt).filter(([a]) => !I.some(x => x.amt === +a)).sort((a, b) => b[1] - a[1])[0];
+  const facts = { lender: B.lender != null ? B.lender : 'Bank of India', acct: B.acct, emi: emi && emi[1] > 1 ? +emi[0] : null }, out = { bank: 1, rows, bad: B.bad, facts, tot: { emi: 0, od: sum(rows, ['od']), bcharge: 0, charge: sum(rows, ['charge']) }, paper: null, why: '', from: B.from, to: B.to };
   out.fy = [...new Set(rows.map(x => ldFyOf(x.date)))].sort().map(y => { const R = rows.filter(x => ldFyOf(x.date) === y), k = rows.indexOf(R[0]); return { y, open: k ? rows[k - 1].bal : -B.open, int: sum(R, ['int']), paid: sum(R, ['receipt']), rev: sum(R, ['rev']), oth: sum(R, ['od', 'charge', 'disb']), close: R[R.length - 1].bal }; });
   { const pm = new Set(P.map(x => x.date.slice(0, 7))); out.none = [...new Set(I.map(x => x.date.slice(0, 7)))].filter(m => !pm.has(m)); }
+  out.only = P.length > 1 && P.every(x => I.some(y => y.amt === x.amt)) && rows[rows.length - 1].bal === -B.open;
   if (B.bad) { out.why = `${B.bad} row(s) do not follow from the running balance, so the interest is not offered. Ask the bank for the interest certificate.`; return out; }
   if (out.fy.some(y => y.rev)) { out.why = 'The bank has reversed some interest or an entry in this account. Check it, and take the interest from the bank\'s certificate.'; return out; }
   out.sched = I.map((x, k) => { const a = rows.indexOf(x), b = k + 1 < I.length ? rows.indexOf(I[k + 1]) : rows.length, pay = tdR2(rows.slice(k ? a : 0, b).filter(q => q.kind === 'receipt').reduce((q, z) => q + z.amt, 0)); return { date: x.date, emi: pay, int: x.amt, prin: tdR2(pay - x.amt), bal: rows[b - 1].bal }; });
@@ -25070,6 +25078,7 @@ function ldDuesC(t) {
 function ldBankHtml(U) { const f = v => v ? ldMoney(v) : '-', mon = m => new Date(m + '-01T00:00:00Z').toLocaleString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' });
   return `<div class="muted" style="font-size:12px;margin-top:8px">${U.rows.length} rows read, ${U.bad ? `<b style="color:#b45309">${U.bad} do not follow from the running balance</b>` : 'each one proved by the running balance'}.</div>
     <div class="table-wrap" style="margin-top:6px"><table><thead><tr><th>Year</th><th class="num">Owed at start</th><th class="num">Interest charged</th><th class="num">Other charges / loan given</th><th class="num">Paid</th><th class="num">Owed at end</th></tr></thead><tbody>${U.fy.map(y => `<tr><td>FY ${y.y}-${String(y.y + 1).slice(2)}</td><td class="num">${f(y.open)}</td><td class="num">${f(y.int)}</td><td class="num">${f(y.oth)}</td><td class="num">${f(y.paid)}</td><td class="num"><b>${f(y.close)}</b></td></tr>`).join('')}</tbody></table></div>
+    ${U.only ? `<div class="muted" style="font-size:12px;margin-top:6px">Only the interest was paid in this period. The loan itself stays at ${ldMoney(U.rows[U.rows.length - 1].bal)}.</div>` : ''}
     ${U.none.length ? `<div style="font-size:12px;margin-top:6px;color:#b45309">! No payment in ${U.none.map(mon).join(', ')}: the interest of ${U.none.length === 1 ? 'that month' : 'those months'} was added to the loan.</div>` : ''}
     ${U.sched ? '' : `<div style="font-size:12px;margin-top:6px;color:#b45309">No interest Journal is offered from this paper. ${escXml(U.why)}</div>`}`; }
 function ldDuesHtml(U) { if (U.bank) return ldBankHtml(U);
@@ -25156,7 +25165,7 @@ const ldOvGet = t => { try { return JSON.parse(localStorage.getItem(ldOvKey(t)) 
 const ldOvSet = (t, o) => { try { if (o && Object.keys(o).length) localStorage.setItem(ldOvKey(t), JSON.stringify(o)); else localStorage.removeItem(ldOvKey(t)); } catch (e) {} };
 function ldKindFinal(t, sched, P) { const o = ldOvGet(t); return o.kind === 'none' ? '' : o.kind || ldKind(t, sched, P); }
 function ldHook(LN, P, f) {
-  const t = (P && P.ldText) || LN.map(l => l.text || l).join('\n'), due = ldDues(t) || ldDuesB(t) || ldDuesC(t), sched = due ? due.sched || [] : ldSchedule(t.split('\n')), kindRead = due ? 'dues' : ldKind(t, sched, P), ov = ldOvGet(t), kind = ov.kind === 'none' ? '' : ov.kind || kindRead;
+  const t = (P && P.ldText) || LN.map(l => l.text || l).join('\n'), due = ldDues(t) || ldDuesB(t) || ldDuesC(t, P), sched = due ? due.sched || [] : ldSchedule(t.split('\n')), kindRead = due ? 'dues' : ldKind(t, sched, P), ov = ldOvGet(t), kind = ov.kind === 'none' ? '' : ov.kind || kindRead;
   let box = ix$('ldCard'); if (!box) { ix$('pdStatus').insertAdjacentHTML('afterend', '<div id="ldCard" style="margin-top:10px"></div>'); box = ix$('ldCard'); }
   if (!kind) { box.innerHTML = ''; LD = null; return null; }
   const read = ldFacts(t); if (kind === 'other' && !ov.kind && !read.amount && !read.rate && !read.emi && !read.tenure) { box.innerHTML = ''; LD = null; return null; } /* a list that only names loans is not a loan paper */ if (due) Object.keys(due.facts).forEach(k => { if (due.facts[k] && k in read) read[k] = due.facts[k]; }); const facts = { ...read, ...(ov.facts || {}) }, cert = kind === 'cert' ? ldCert(t) : null, typeRead = ldType(t, kindRead);

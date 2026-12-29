@@ -1094,3 +1094,12 @@ test('Bank of India loan statement printed with bars: every row proved, interest
   const g = x.boiGrid(x.boiRead(paper())); assert.equal(g.length, 7); assert.equal(g[1][3], '8000.00'); assert.equal(g[1][5], '-1008000.00'); assert.equal(g[2][4], '12000.00');
   assert.equal(x.boiRead('Date Narration Withdrawal Deposit Balance\n01-04-2025 X 5.00 0.00 5.00'), null);
 });
+
+test('A bank\'s loan account statement with one Amount column: loan paper, not bank entries; interest-only loan has no EMI', () => {
+  const x = sandbox([]); vm.runInContext('var tdR2 = v => Math.round(v * 100) / 100, ldIso = d => d.split("-").reverse().join("-"), ldFyOf = d => +d.slice(5, 7) >= 4 ? +d.slice(0, 4) : +d.slice(0, 4) - 1, ifscBank = c => c === "UBIN0000001" ? "Union Bank of India" : "";' + cut('/*boi*/', '/*boi-end*/').replace(/\bconst boiGrid =/, 'var boiGrid ='), x);
+  const t = 'Loan Account\nStatement Period 01-04-2025 to 31-03-2026\nAccount Type Loan Account\nAccount Number 111122223333\nIFSC UBIN0000001\nDate Transaction Id Remarks Amount( ) Balance( )', rows = [], I = [900, 800, 900]; I.forEach((a, k) => { rows.push({ date: `2025-0${4 + k}-23`, narr: '111122223333:N Int.:23-03-2025 to 22-04-2025', wd: a, dep: 0, bal: -100000 - a }, { date: `2025-0${4 + k}-23`, narr: 'Loan Coll. From999988887777', wd: 0, dep: a, bal: -100000 }); });
+  const u = x.ldDuesC(t, { rows }); assert.equal(u.facts.lender, 'Union Bank of India'); assert.equal(u.facts.acct, '111122223333'); assert.equal(u.facts.emi, null, 'the interest repeated is not an EMI'); assert.equal(u.only, true); assert.equal(u.to, '2026-03-31');
+  assert.equal(JSON.stringify(u.fy.map(y => [y.y, y.open, y.int, y.paid, y.close])), JSON.stringify([[2025, 100000, 2600, 2600, 100000]])); assert.equal(u.sched.length, 3); assert.equal(u.calc.prin, 0);
+  assert.ok(!x.ldDuesC(t, { rows: rows.map((r, k) => k === 3 ? { ...r, bal: -99000 } : r) }).sched, 'a balance that does not follow: no Journal');
+  assert.equal(x.ldDuesC(t.replace(/Loan Account/g, 'Savings Account'), { rows }), null, 'a savings account with a loan recovery is not a loan paper'); assert.equal(x.ldDuesC(t, { rows: rows.map(r => ({ ...r, bal: -r.bal })) }), null, 'money of the customer, not owed');
+});

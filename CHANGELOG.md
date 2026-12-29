@@ -4,6 +4,11 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-29
 
+### Loan account statements of Union Bank and other banks
+- A bank's statement of a loan account (all balances owed to the bank, interest charged and "Loan Coll." rows) opens the loan card, as the Bank of India one does. Before, its interest and payments were offered as bank entries, through Suspense.
+- The lender is read from the IFSC. A loan on which only the interest is paid is said so, and no EMI is shown for it.
+- A savings or current account with a loan recovery in it is still read as a bank statement.
+
 ### Bank of India loan statement
 - The "Sweep facility accounts statement" of a Bank of India loan account (the print with bars between the columns) is read as a loan paper. Before, the running balance was taken as the amount and the interest period as the date.
 - Each row is proved by the running balance and the closing balance. The card shows, for each year, what was owed at the start, interest charged, paid, and owed at the end, and names the months without a payment.
