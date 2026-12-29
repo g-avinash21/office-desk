@@ -1081,3 +1081,16 @@ test('Voucher IDs: the date of the entry decides, and the two switch dates never
   for (const d of ['2027-02-01', '20270201', '01-02-2027']) assert.ok(!x.odVid('k', d).startsWith('short'), 'long: ' + d);
   assert.ok(x.odVid('k', '2027-03-31', '2027-04-01').startsWith('short')); assert.ok(!x.odVid('k', '2027-04-01', '2027-04-01').startsWith('short'));
 });
+
+test('Bank of India loan statement printed with bars: every row proved, interest as the bank charged it, nothing offered when a balance does not follow', () => {
+  const x = sandbox([]); vm.runInContext('var tdR2 = v => Math.round(v * 100) / 100, ldIso = d => d.split("-").reverse().join("-"), ldFyOf = d => +d.slice(5, 7) >= 4 ? +d.slice(0, 4) : +d.slice(0, 4) - 1;' + cut('/*boi*/', '/*boi-end*/').replace(/\bconst boiGrid =/, 'var boiGrid ='), x);
+  const paper = (o = {}) => { let b = 1000000; const R = [], row = (d, w, dr, cr) => { b += dr - cr; R.push(`|${d}|${w}| | ${dr ? dr.toFixed(2) : ''}| | ${cr ? cr.toFixed(2) : ''}| | ${b.toFixed(2)} Dr|`); };
+    row('28-02-2025', '111122223333:Normal Int.Coll:2', 8000, 0); R.push('28-01-2025 to 27-'); row('28-02-2025', 'Loan Coll. From999988887777', 0, 12000); row('28-04-2025', '111122223333:Normal Int.Coll:2', 7900, 0); R.push('https://example.invalid/print 01/06/2025', 'Page 3 of 3', '28-03-2025 to 27-'); row('28-04-2025', 'Loan Coll. From999988887777', 0, 12000); row('10-05-2025', 'Loan Recovery From : TELLER1', 0, 50000); row('28-05-2025', '111122223333:Normal Int.Coll:2', 7500, 0); if (o.rev) row('29-05-2025', 'Int reversal', 0, 100); if (o.bad) R[3] = R[3].replace(/(\d+)\.00 Dr\|$/, '999.00 Dr|');
+    return [`| ${o.type || 'Star Home Loan'} | 111122223333 | -${b.toFixed(2)} Dr |`, `|Operative A/c Balance as on 31-05-2025 Rs. -${b.toFixed(2)} Dr |`, 'Statement of operative account 111122223333', 'For the period 01-02-2025 to 31-05-2025', '| DATE | PARTICULARS |CHQ-NO| Debit | Credit | Available Bal. |', '|B/F | | | | | | | -1000000.00 Dr |', ...R].join('\n'); };
+  const u = x.ldDuesC(paper()); assert.equal(u.bad, 0); assert.equal(u.why, ''); assert.equal(u.rows.length, 6); assert.equal(u.facts.acct, '111122223333'); assert.equal(u.facts.emi, 12000);
+  assert.equal(JSON.stringify(u.sched.map(r => [r.date, r.int, r.emi, r.bal])), JSON.stringify([['2025-02-28', 8000, 12000, 996000], ['2025-04-28', 7900, 62000, 941900], ['2025-05-28', 7500, 0, 949400]]));
+  assert.equal(JSON.stringify(u.fy.map(y => [y.y, y.open, y.int, y.paid, y.close])), JSON.stringify([[2024, 1000000, 8000, 12000, 996000], [2025, 996000, 15400, 62000, 949400]])); assert.equal(JSON.stringify(u.none), '[]');
+  const w = x.ldDuesC(paper({ bad: 1 })); assert.ok(w.bad > 0); assert.ok(!w.sched, 'a balance that does not follow: no Journal'); assert.ok(!x.ldDuesC(paper({ rev: 1 })).sched, 'reversed interest: no Journal');
+  const g = x.boiGrid(x.boiRead(paper())); assert.equal(g.length, 7); assert.equal(g[1][3], '8000.00'); assert.equal(g[1][5], '-1008000.00'); assert.equal(g[2][4], '12000.00');
+  assert.equal(x.boiRead('Date Narration Withdrawal Deposit Balance\n01-04-2025 X 5.00 0.00 5.00'), null);
+});

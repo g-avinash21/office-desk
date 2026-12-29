@@ -4,6 +4,13 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-29
 
+### Bank of India loan statement
+- The "Sweep facility accounts statement" of a Bank of India loan account (the print with bars between the columns) is read as a loan paper. Before, the running balance was taken as the amount and the interest period as the date.
+- Each row is proved by the running balance and the closing balance. The card shows, for each year, what was owed at the start, interest charged, paid, and owed at the end, and names the months without a payment.
+- The interest is the amount the bank charged, on the bank's own dates: one Journal for each month, or one for the year. Payments are not posted from this paper: they are in the borrower's own bank statement.
+- No Journal is offered when a balance does not follow or when the bank has reversed an entry.
+- A savings or current account printed the same way is read in Statement to Tally and in Bank reconciliation.
+
 ### Full check of Office Desk: 93 faults found and put right
 - **Tally:** "Undo" after "Make one Contra" no longer deletes the Contra when the old entries are already gone. "Delete ticked" works only in the company the push report belongs to. An import is not sent a second time when the link breaks. Reads that left out the company and the port now name them.
 - **Voucher IDs:** a longer ID, so two different entries can never replace each other. Bank, suspense, cash and bill clearing entries dated from 01-02-2027, and monthly expenses and 2B purchases from FY 2027-28, get it. Earlier entries keep the ID they have, so nothing already in Tally is entered twice.
