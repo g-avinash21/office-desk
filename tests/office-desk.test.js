@@ -1073,3 +1073,11 @@ test('GSTR-3B Invoices: bills are named only when value and tax both agree, and 
   assert.equal(J(x.ivGone([1, 2, 3, 5, 6, 7].map(n => ({ no: 'A/' + n })))), J(['A/4']));
 });
 test('GST menu in Auto: no option twice', () => { assert.ok(HTML.includes("FULL.G.filter(g => !/^(pbc|rg2)$/.test(g[0]))")); assert.ok(!/g\.tabs\.push\(\['rg2'/.test(HTML)); assert.ok(HTML.includes("id === 'rg2' ? _s.call(this, 'gstr2b')")); assert.ok(HTML.includes("{ key: 'rg2', label: '2B with purchase register'")); });
+
+test('Voucher IDs: the date of the entry decides, and the two switch dates never move', () => {
+  assert.ok(HTML.includes("const OD_LONG_FROM = '2027-02-01'")); assert.ok(HTML.includes("OD_LONG_FROM_FY = '2027-04-01'"));
+  const x = sandbox([]); vm.runInContext('var spHash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), odHash = s => "short" + spHash(String(s)).toString(36);' + cut('function odHashLong(str)', '\n// Which ID an entry gets') + '\n' + cut("const OD_LONG_FROM = '2027-02-01'", 'function odVid').replace('const ', 'var ') + HTML.slice(HTML.indexOf('function odVid('), HTML.indexOf('\n', HTML.indexOf('function odVid('))), x);
+  for (const d of ['2027-01-31', '20270131', '31-01-2027', '31/01/2027', '', null]) assert.ok(x.odVid('k', d).startsWith('short'), 'short: ' + d);
+  for (const d of ['2027-02-01', '20270201', '01-02-2027']) assert.ok(!x.odVid('k', d).startsWith('short'), 'long: ' + d);
+  assert.ok(x.odVid('k', '2027-03-31', '2027-04-01').startsWith('short')); assert.ok(!x.odVid('k', '2027-04-01', '2027-04-01').startsWith('short'));
+});

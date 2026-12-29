@@ -4,6 +4,15 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-29
 
+### Full check of Office Desk: 93 faults found and put right
+- **Tally:** "Undo" after "Make one Contra" no longer deletes the Contra when the old entries are already gone. "Delete ticked" works only in the company the push report belongs to. An import is not sent a second time when the link breaks. Reads that left out the company and the port now name them.
+- **Voucher IDs:** a longer ID, so two different entries can never replace each other. Bank, suspense, cash and bill clearing entries dated from 01-02-2027, and monthly expenses and 2B purchases from FY 2027-28, get it. Earlier entries keep the ID they have, so nothing already in Tally is entered twice.
+- **Bank:** both sides of a transfer between own banks are posted once, also when one statement is pushed alone. "Every line to Suspense" posts both sides. Part files of one month are joined. The Suspense XML changes the receipts in Tally instead of making new ones. Month-first dates are recognised by their order.
+- **2B and ITC:** amended bills count only the change (Rule 60 CGST Rules, 2017), as the portal does. A ZIP of JSON files is read. IMS and 2B can be loaded together. Purchase Orders are not taken as bills, and purchase returns reduce the ITC. No reclaim journal for reverse charge or for ITC that is not available. A bill in the 2A and not in the 2B is reversed in full (s.16(2)(aa) CGST Act).
+- **GSTR-3B and GSTR-1:** Clear forgets the client's name and GSTIN. Files of two GSTINs are not mixed. Entries made twice in Tally are named before any ITC is advised to be moved to expense. Tables that are not read are said.
+- **TDS, dues, accounts:** amounts typed with commas are read in full or the line is refused. Names with a comma are kept in 26AS and MSME. Unfiled yearly and quarterly returns stay on Client deadlines after 1 April. Depreciation already booked in the year is asked about before posting.
+- **Page:** a dropped file is loaded once and goes to the right screen. The backup holds everything. Full storage is told each time and never hides saved rules.
+
 ### GSTR-3B › Invoices (new tab)
 - Names the bills behind each month's sales difference between the 3B and Tally. Only months with a difference are read, a part of a month at a time, and nothing is written to Tally. The Abstract is not changed.
 - With the GSTR-1 (JSON): bill by bill, also when bill numbers in Tally and GSTR-1 run apart. Without it: a bill is suggested only when value and tax both agree. More than one answer, or none, is said so and the GSTR-1 is asked for.
