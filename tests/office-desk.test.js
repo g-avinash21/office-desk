@@ -1054,5 +1054,22 @@ test('GSTR-3B Table 5: the Non GST supply row is read with the exempt / nil row'
 });
 
 test('Passbook converter is in Standalone only: Auto never lists it, and its address opens Statement to Tally', () => {
-  assert.ok(!/k\.tabs\.push\(\['pbc'/.test(HTML)); assert.ok(HTML.includes("FULL.G.filter(g => g[0] !== 'pbc')")); assert.ok(HTML.includes("return id === 'pbc' ? _s.call(this, 'pdf')")); assert.ok(HTML.includes("{ key: 'pbc', label: 'Passbook converter'")); assert.ok(!/odPbToTally/.test(HTML));
+  assert.ok(!/k\.tabs\.push\(\['pbc'/.test(HTML)); assert.ok(HTML.includes("return id === 'pbc' ? _s.call(this, 'pdf')")); assert.ok(HTML.includes("{ key: 'pbc', label: 'Passbook converter'")); assert.ok(!/odPbToTally/.test(HTML));
 });
+
+test('GSTR-3B Invoices: bills are named only when value and tax both agree, and with GSTR-1 bill by bill', async () => {
+  const x = sandbox([]); vm.runInContext('var tdR2 = v => Math.round((v + Number.EPSILON) * 100) / 100, p2Loose = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/(\\D)0+(\\d)/g, "$1$2").replace(/^0+/, "");' + cut('/*iv-rules*/', '/*iv-rules-end*/').replace(/\bconst (IV_T|IV_K|iv\w+) =/g, 'var $1 =').replace(", IV_K = ['v'", "; var IV_K = ['v'").replace(', ivZ = () =>', '; var ivZ = () =>').replace(', ivSum = L =>', '; var ivSum = L =>').replace(', ivTax = x =>', '; var ivTax = x =>'), x);
+  const b = (no, v, cg, party = 'P' + no, o = {}) => ({ no: String(no), d: '2027-09-0' + (1 + no % 9), v, un: 0, ex: 0, tv: v, ig: 0, cg, sg: cg, ce: 0, party, g: 'G' + party, ...o }), g = (v, cg) => ({ v, ig: 0, cg, sg: cg, ce: 0 }), J = v => JSON.stringify(v);
+  const B = [b(1, 5120.5, 128.01), b(2, 9333.25, 840), b(3, 68945.6, 796.89, 'Alpha'), b(4, 120318.92, 2480.23, 'Alpha'), b(5, 29323.76, 515.72, 'Beta', { un: 2160 }), b(6, 7777, 0)];
+  let q = await x.ivGuess(B, g(191445.47, 3266.4)); assert.equal(J(q.take.map(t => [t.b.no, !!t.part, !!t.near])), J([['5', true, false], ['3', false, true], ['4', false, true]])); assert.equal(q.left.v, 20.95); assert.equal(q.left.cg, -10.72);
+  q = await x.ivGuess(B, g(9333.25, 840)); assert.equal(q.take.length + '' + q.take[0].b.no, '12'); q = await x.ivGuess(B, g(14453.75, 968.01)); assert.equal(J(q.take.map(t => t.b.no).sort()), J(['1', '2']));
+  q = await x.ivGuess(B, g(9333.25, 100)); assert.equal(q.take.length, 0, 'never on value alone'); q = await x.ivGuess([...B, b(7, 9333.25, 840)], g(9333.25, 840)); assert.equal(q.take.length, 0); assert.equal(q.alt.length, 2, 'two answers: not settled');
+  q = await x.ivGuess(B, g(158137.28, 3529.79)); assert.equal(q.take.length, 0, 'an item without a rate does not explain it'); assert.equal(q.un, 2160); q = await x.ivGuess(B.slice(0, 4), g(158137.28, 3529.79)); assert.equal(q.take.length, 0); q = await x.ivGuess(B, g(0.4, 0.5)); assert.equal(q.take.length, 0, 'rounding');
+  q = await x.ivGuess(B, g(-3587.28, -147.36)); assert.equal(q.take.length, 0); q = await x.ivGuess([b(1, 500, 0), b(2, 900, 0)], { v: 1400 }, { noTax: true }); assert.equal(q.take.length, 2);
+  // numbers run apart by 13; Tally's own 872 is another bill of the same customer
+  const T = [858, 859, 860, 872].map((n, i) => ({ ...b(n, 1000 + i * 111, 25 + i, 'Alpha'), d: '2027-09-0' + (i + 1) })), R = (n, t, o = {}) => ({ g: 'GAlpha', no: String(n), d: t.d, h: { tx: t.v, ig: 0, cg: t.cg, sg: t.sg, ce: 0, ...o } });
+  const Z = x.ivPair(T, [R(871, T[0]), R(873, T[2]), R(885, T[3], { tx: T[3].v - 21.45, cg: T[3].cg + 10.72 }), R('CR01', { d: '2027-09-09', v: -300, cg: -7.5, sg: -7.5 })]);
+  assert.equal(J(Z.P.map(p => p.b.no + '=' + p.y.x.no)), J(['858=871', '860=873', '872=885'])); assert.equal(J(Z.onlyT.map(t => t.no)), J(['859'])); assert.equal(Z.onlyR[0].x.no, 'CR01'); assert.equal(x.ivNo(Z.onlyT[0], Z.P), '872');
+  assert.equal(J(x.ivGone([1, 2, 3, 5, 6, 7].map(n => ({ no: 'A/' + n })))), J(['A/4']));
+});
+test('GST menu in Auto: no option twice', () => { assert.ok(HTML.includes("FULL.G.filter(g => !/^(pbc|rg2)$/.test(g[0]))")); assert.ok(!/g\.tabs\.push\(\['rg2'/.test(HTML)); assert.ok(HTML.includes("id === 'rg2' ? _s.call(this, 'gstr2b')")); assert.ok(HTML.includes("{ key: 'rg2', label: '2B with purchase register'")); });

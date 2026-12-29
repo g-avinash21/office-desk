@@ -4,6 +4,17 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-29
 
+### GSTR-3B › Invoices (new tab)
+- Names the bills behind each month's sales difference between the 3B and Tally. Only months with a difference are read, a part of a month at a time, and nothing is written to Tally. The Abstract is not changed.
+- With the GSTR-1 (JSON): bill by bill, also when bill numbers in Tally and GSTR-1 run apart. Without it: a bill is suggested only when value and tax both agree. More than one answer, or none, is said so and the GSTR-1 is asked for.
+- Item lines without a GST taxability are pointed out. If the bills read do not add up to Tally's figure, no bill is named.
+- Exempt, nil and non-GST purchases (Table 5) are listed with possible bills.
+- Excel: Summary, Invoices, Item details, and Exempt purchases when they differ.
+
+### GST menu
+- "2B with purchase register" is in Standalone only. In Auto, Purchases & ITC compares the same 2B with Tally.
+- With GSTR-2B no longer shows the GSTR-1 folder button.
+
 ### Passbook converter: Standalone only
 - Taken out of the Bank menu and the guide in Auto mode: Statement to Tally reads the same PDFs, photos, Excel, CSV and text files. It stays in Standalone, which has no Statement to Tally.
 - Changing from Standalone to Auto while the converter is open goes to Statement to Tally.
