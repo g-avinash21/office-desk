@@ -2,6 +2,15 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-30
+
+### Clear, in one place on every screen
+- Two buttons at the bottom left: **Clear this screen** (for the next account or file) and **Clear all screens** (for the next client). Clear this screen is grey while nothing is loaded. The bin without a name in the top bar is gone.
+- Statement to Tally: Clear now empties every account loaded, not only the one shown, and also the loan paper, the bank, the ledger, the dates and the password. Bank reconciliation forgets its ledger, dates and password too.
+- Clear was missing after a loan paper, in GSTR-3B › Invoices and in ITC for GSTR-3B: added.
+- Clear pressed while Tally is being read keeps the screen empty.
+- Nothing in Tally is changed by Clear. Ledgers, settings and learned rules stay.
+
 ## 2026-12-29
 
 ### Loan account statements of Union Bank and other banks

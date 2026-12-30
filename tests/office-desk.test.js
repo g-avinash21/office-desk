@@ -1103,3 +1103,10 @@ test('A bank\'s loan account statement with one Amount column: loan paper, not b
   assert.ok(!x.ldDuesC(t, { rows: rows.map((r, k) => k === 3 ? { ...r, bal: -99000 } : r) }).sched, 'a balance that does not follow: no Journal');
   assert.equal(x.ldDuesC(t.replace(/Loan Account/g, 'Savings Account'), { rows }), null, 'a savings account with a loan recovery is not a loan paper'); assert.equal(x.ldDuesC(t, { rows: rows.map(r => ({ ...r, bal: -r.bal })) }), null, 'money of the customer, not owed');
 });
+
+test('Clear: every screen that takes a file has it in the bottom bar, and Statement to Tally forgets every account, the loan paper, the ledger and the password', () => {
+  const p = HTML.slice(HTML.indexOf('  function paint() { if (!bar) return;'), HTML.indexOf('  function once(k)')); assert.ok(p.includes('Clear this screen') && p.includes('Clear all screens')); assert.ok(/f === 'clearall'\) return tdClearAll\(\)/.test(HTML));
+  const st = HTML.match(/\n  bank: \(\) => \{ state\.bankRows = \[\][^\n]*pdf: \(\) => \{([^\n]*?)\}, *\n/)[1]; ['mbBanks = {}', 'pdLast = null', 'LD = null', "ix$('ldCard').innerHTML = ''"].forEach(k => assert.ok(st.includes(k), k));
+  assert.ok(HTML.includes("pdPick('Other Bank'); } catch (e) {} ['pdLedger', 'pdPass']")); assert.ok(/brsInfo = \[\]; \['brsLedger', 'brsFrom', 'brsTo', 'brsPass'\]/.test(HTML));
+  const bar = HTML.slice(HTML.indexOf('window.gkBar ='), HTML.indexOf('const inp = (sel, root)')); assert.ok(/'itc3b'\) return \{ \.\.\.o, clear:/.test(bar)); assert.ok(/G\.ret === 'inv'\)[^\n]*clear: IVX\.busy/.test(bar)); assert.equal(HTML.split('onclick="tdClearAll()"').length, 1, 'no second Clear all in the top bar');
+});
