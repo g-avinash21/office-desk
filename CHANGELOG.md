@@ -4,6 +4,12 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-30
 
+### GST closing entry with a small balance put to a party
+- A year-end closing Journal was still counted as credit in the GSTR-3B Abstract when its last small balance was put to a party or another balance sheet ledger. It is now left out on every screen.
+- It is left out only when GST ledgers stand on both sides, the balance is less than the GST moved between them, and there is no sale, purchase, expense, income, asset or RCM ledger in it.
+- Bills entered by Journal, tax-only bills, credit reversed to an expense and RCM entries still count.
+- The double check by a second method finds these entries by its own working, so it does not say "differs" because of them.
+
 ### GST closing entries are not counted as GST
 - A Journal, Payment or Contra that balances and holds only GST ledgers, GST payable / paid, the electronic cash or credit ledger, bank, cash, round-off, interest or late fee only moves GST already counted. One rule now leaves it out on every screen.
 - GSTR-3B Abstract: it was counted when the GST ledgers are kept under an expense group in Tally, and when Tally gave no Profit & Loss and the vouchers were read instead.

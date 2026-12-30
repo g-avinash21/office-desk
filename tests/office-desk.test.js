@@ -1123,3 +1123,13 @@ test('GST closing, set-off and payment entries are never output tax, credit or r
   assert.ok(!mv(E({ Cash: -10, 'Sample Bank': 10 }), 'Contra'), 'no GST in it');
   ["if (!inv.length && gstMove(led, vt)) return;", "|| gstMove(ents, kid(v, 'VOUCHERTYPENAME')) ||", "gstDr(ents) && !gstMove(ents, vt)", "(gstMove(E, vt) || E.every(", "if (gstMove(v.ents, v.type)) return; const m =", "if (k === 'duty' && !mv &&", "V.forEach(v => { if (gstMove(v.ents, v.type)) return;"].forEach(x => assert.ok(HTML.includes(x), x));
 });
+
+test('a GST closing entry whose small balance went to a party is still a closing entry; bills by Journal, RCM and reversals are not', () => {
+  const G = { 'CGST @ 9%': 'Duties & Taxes', 'SGST @ 9%': 'Duties & Taxes', 'IGST 18%': 'Duties & Taxes', 'CGST RCM': 'Duties & Taxes', 'Sample Stores': 'Sundry Creditors', 'Asha Example': 'Unsecured Loans', Rent: 'Indirect Expenses', Machine: 'Fixed Assets' };
+  const mv = new Function('G', `const odFix = n => n, rcmLed = n => /rcm/i.test(n), tdUnder = (n, re) => re.test((G[n] || '').toLowerCase()), gstHead = n => /duties/i.test(G[n] || '') && /[ics]gst/i.test(n) && !/rcm/i.test(n) ? 'c' : '';${HTML.match(/\nconst gstPure = [^\n]*/)[0]}\n${cut('const GST_MOVE_VCH', '// Tally keeps orders, memorandum')}\nreturn gstMove;`)(G);
+  const E = o => Object.entries(o).map(([n, a]) => ({ n, a })), J = o => mv(E(o), 'Journal');
+  for (const p of ['Sample Stores', 'Asha Example']) assert.ok(J({ 'CGST @ 9%': -500, 'SGST @ 9%': -500, 'IGST 18%': 990, [p]: 10 }), p);
+  assert.ok(!J({ Rent: -1000, 'CGST @ 9%': -90, 'SGST @ 9%': -90, 'Sample Stores': 1180 }), 'an expense bill'); assert.ok(!J({ Machine: -1000, 'IGST 18%': -180, 'Sample Stores': 1180 }), 'an asset bill'); assert.ok(!J({ 'IGST 18%': -700, 'Sample Stores': 700 }), 'a tax-only bill');
+  assert.ok(!J({ Rent: -60, 'IGST 18%': 60 }), 'credit reversed'); assert.ok(!J({ 'CGST @ 9%': -90, 'CGST RCM': 80, 'Sample Stores': 10 }), 'RCM'); assert.ok(!J({ 'CGST @ 9%': -100, 'IGST 18%': 40, 'Sample Stores': 60 }), 'the party holds more than the GST moved'); assert.ok(!mv(E({ 'CGST @ 9%': -500, 'IGST 18%': 490, 'Sample Stores': 10 }), 'Purchase'), 'a purchase voucher');
+  assert.ok(/ADD COLUMN o INT; \$\{DBL_CLOSE\} UPDATE x SET o=/.test(HTML), 'the double check knows them too');
+});
