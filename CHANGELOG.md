@@ -4,6 +4,13 @@ Dates are when the change went live on https://g-avinash21.github.io/office-desk
 
 ## 2026-12-30
 
+### GST closing entries are not counted as GST
+- A Journal, Payment or Contra that balances and holds only GST ledgers, GST payable / paid, the electronic cash or credit ledger, bank, cash, round-off, interest or late fee only moves GST already counted. One rule now leaves it out on every screen.
+- GSTR-3B Abstract: it was counted when the GST ledgers are kept under an expense group in Tally, and when Tally gave no Profit & Loss and the vouchers were read instead.
+- GSTR-2B check: such a Journal with a party name on it was listed as a purchase.
+- Books check: the Rule 42 limit counted its debits as input GST, and the Rule 86B check counted its credits as output tax.
+- Credit reversed to an expense, or a bill entered by Journal, still counts.
+
 ### Clear, in one place on every screen
 - Two buttons at the bottom left: **Clear this screen** (for the next account or file) and **Clear all screens** (for the next client). Clear this screen is grey while nothing is loaded. The bin without a name in the top bar is gone.
 - Statement to Tally: Clear now empties every account loaded, not only the one shown, and also the loan paper, the bank, the ledger, the dates and the password. Bank reconciliation forgets its ledger, dates and password too.
