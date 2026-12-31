@@ -2,6 +2,24 @@
 
 Dates are when the change went live on https://g-avinash21.github.io/office-desk/.
 
+## 2026-12-31
+
+### Handbook inside the app
+- Guide & handbook now explains every screen, button and check: what it does, why it exists, how to use it, what the app checks by itself, its limits and the law. 188 topics with pictures of a made-up company, a search box, and one PDF of the whole. It takes the place of the older guide.
+- Its pictures are kept apart and are opened only when a page is shown, so the app starts as before.
+
+### Faults found while writing it, now fixed
+- GSTR-3B Abstract: credit given up to an expense ledger such as "ITC Reversed" or "Ineligible ITC" was taken for a closing entry and left out. It now counts, and the double check follows the same line. A journal that closes GST and gives up credit together counts only what was given up, when the heads prove it.
+- Duplicates (health check): a repeat is ticked by itself only when a bill or payment number proves it, never for loan, EMI or account numbers. A whole group can no longer be deleted.
+- Client bills: a bill entered in Tally with a later date is found.
+- Full reconciliation: a bill in Tally that is not in the 2B shows its full total, not its GST.
+- GST year close: RCM payable stays head by head.
+- Receipts for sales bills: the voucher ID comes from the bill, so the same receipt sent twice is one voucher; a second receipt for the same bill is asked first.
+- Bulk sales: a UPI or sales report is read by its headings in any column order. Failed, refunded and return rows are left out and counted; anything unclear stops the file. Old .xls files are read.
+- Batch entry: nothing is made without a debit and a credit ledger; "Replace a month-end lump entry" opens again.
+- MSME: each company keeps its own list of micro and small suppliers.
+- Undo last change is under Also here on This month. Search finds screens by their present names and by common words.
+
 ## 2026-12-30
 
 ### GST closing entry with a small balance put to a party

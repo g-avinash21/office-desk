@@ -91,7 +91,7 @@ Open https://g-avinash21.github.io/office-desk/?demo, or use the link at the foo
 | `desk/` | Desk, the Windows program that opens all four desks and connects them to TallyPrime. Download it from the [release page](https://github.com/g-avinash21/office-desk/releases/latest). |
 | `Office_Desk_MCP.zip` | Optional MCP server so an AI assistant can read your books and draft entries or ledgers that you approve. Kill switch (`read_only`), blocked ledgers, duplicate refusal, read-back from Tally after posting. See `MCP Setup.txt` inside. |
 | `Office_Desk_AI_Pack.tdpack` | Optional AI pack (about 19 MB). Install inside the tool: Bank Statement → Tally → Learning Engine → Install from pack file. |
-| `Office_Desk_Handbook.pdf` | Plain-language guide to every module. |
+| `Office_Desk_Handbook.pdf` | The handbook inside the app, as a PDF. |
 | `tests/office-desk.test.js` | Regression tests (`node --test`, no dependencies). They run on every push. |
 | `CHANGELOG.md`, `SECURITY.md`, `DESIGN.md`, `CREDITS.md` | Changes, what leaves the PC, design rules, credits. |
 

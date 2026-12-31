@@ -1133,3 +1133,46 @@ test('a GST closing entry whose small balance went to a party is still a closing
   assert.ok(!J({ Rent: -60, 'IGST 18%': 60 }), 'credit reversed'); assert.ok(!J({ 'CGST @ 9%': -90, 'CGST RCM': 80, 'Sample Stores': 10 }), 'RCM'); assert.ok(!J({ 'CGST @ 9%': -100, 'IGST 18%': 40, 'Sample Stores': 60 }), 'the party holds more than the GST moved'); assert.ok(!mv(E({ 'CGST @ 9%': -500, 'IGST 18%': 490, 'Sample Stores': 10 }), 'Purchase'), 'a purchase voucher');
   assert.ok(/ADD COLUMN o INT; \$\{DBL_CLOSE\} UPDATE x SET o=/.test(HTML), 'the double check knows them too');
 });
+
+test('credit given up to an expense ledger is a reversal, whatever the ledger is called; GST ledgers kept under expenses are still set-off', () => {
+  const G = { 'CGST @ 9%': 'Duties & Taxes', 'SGST @ 9%': 'Duties & Taxes', 'IGST 18%': 'Indirect Expenses', 'ITC Reversed': 'Indirect Expenses', 'Input Tax Lost': 'Direct Expenses', 'GST Paid': 'Indirect Expenses', 'GST Payable': 'Indirect Expenses', 'Electronic Credit Ledger': 'Indirect Expenses', 'ITC Suspended': 'Current Assets', 'GST A/c': 'Indirect Expenses', 'GST Control Account': 'Indirect Expenses', 'Input GST': 'Indirect Expenses', 'Ineligible ITC': 'Indirect Expenses' };
+  const [mv, cost, trim] = new Function('G', `const odFix = n => n, rcmLed = n => /rcm/i.test(n), tdUnder = (n, re) => re.test((G[n] || '').toLowerCase()), gstHead = n => /duties/i.test(G[n] || '') && /[ics]gst/i.test(n) ? 'c' : '';${HTML.match(/\nconst gstPure = [^\n]*/)[0]}\n${cut('const GST_MOVE_VCH', '// Tally keeps orders, memorandum')}\nreturn [gstMove, gstCost, gstTrim];`)(G);
+  const J = o => mv(Object.entries(o).map(([n, a]) => ({ n, a })), 'Journal');
+  assert.ok(!J({ 'ITC Reversed': -90, 'CGST @ 9%': 45, 'SGST @ 9%': 45 })); assert.ok(!J({ 'Input Tax Lost': -90, 'CGST @ 9%': 90 }));
+  assert.ok(J({ 'CGST @ 9%': -90, 'IGST 18%': 60, 'GST Payable': 30 })); assert.ok(J({ 'GST Paid': 50, 'Electronic Credit Ledger': 40, 'CGST @ 9%': -90 })); assert.ok(J({ 'ITC Suspended': -90, 'CGST @ 9%': 90 }));
+  for (const n of ['GST A/c', 'GST Control Account', 'Input GST']) assert.ok(J({ 'CGST @ 9%': -90, 'IGST 18%': 60, [n]: 30 }), n); assert.ok(cost('Ineligible ITC'));
+  { const H = { 'Output CGST': 'Duties & Taxes', 'Output SGST': 'Duties & Taxes', 'Input CGST': 'Duties & Taxes', 'Input SGST': 'Duties & Taxes' }; Object.assign(G, H); const E = Object.entries({ 'Output CGST': -5000, 'Input CGST': 9500, 'ITC Reversed': -4500 }).map(([n, a]) => ({ n, a })); E.push({ n: 'GST Payable', a: -100 }, { n: 'GST Paid', a: 100 }); trim(E, 'Journal'); assert.deepEqual(E.map(e => [e.n, e.a]), [['ITC Reversed', -4500], ['Input CGST', 4500]], 'closing and reversal in one journal');
+    const B = [{ n: 'Rent', a: -100 }, { n: 'Input CGST', a: -9 }, { n: 'Input SGST', a: -9 }, { n: 'Sample Stores', a: 118 }], c = JSON.stringify(B); trim(B, 'Journal'); assert.equal(JSON.stringify(B), c, 'a bill is not touched'); }
+  assert.ok(cost('ITC Reversed') && !cost('GST Paid') && !cost('IGST 18%') && !cost('ITC Suspended'));
+  assert.equal(HTML.split("NOT LIKE '%income%' OR COALESCE(c.pu,0)").length, 3, 'the double check follows the same line in both places');
+});
+
+test('duplicates: only the same number ticks a repeat, and a whole group is never deleted', async () => {
+  assert.match(HTML, /g\.sameRef && g\.sure \? 'checked' : ''/);
+  const v = (vno, rid) => ({ vno, rid, type: 'Payment', date: '2026-05-01', party: 'Sample Stores', ents: [] }), A = v('1', 'a'), B = v('2', 'b'), C = v('3', 'c'), said = [], sent = [];
+  const run = sel => new Function('cpAnalyse', 'document', 'toast', 'escXml', 'downloadXML', 'tdD', cut('async function cpDupDelete(push)', '// =====================================================================\n// THE YEAR IN THE HEADER') + '\nreturn cpDupDelete(false);')({ dups: [[A, B], [C, A]] }, { querySelectorAll: () => sel.map(([g, k]) => ({ dataset: { g, k } })) }, m => said.push(m), x => x, (n, x) => sent.push(x), d => d);
+  await run([[0, 1], [1, 1]]); assert.equal(sent.length, 0); assert.match(said.pop(), /Leave one unticked/); // 2 and 1: nothing left of the first pair
+  await run([[0, 1]]); assert.equal(sent.length, 1); assert.ok(sent[0].includes('REMOTEID="b"') && !sent[0].includes('REMOTEID="a"'));
+});
+
+test('small faults found while the handbook was written stay fixed', () => {
+  assert.match(HTML, /receipt\|payment\|adjustment\)\$\/i\.test/); assert.match(HTML, /if \(!document\.getElementById\('tab-' \+ id\)\) return; const crumb/);
+  assert.match(HTML, /const msKey = \(\) => 'td_msme_vendors' \+ \(state\.company \?/); assert.ok(!/TD-ARC-\$\{stamp\}/.test(HTML)); assert.ok(!/\|\| 'B2C Sales'/.test(HTML)); assert.ok(!/old \.xls: open it in Excel/.test(HTML)); assert.ok(!/Undo is under 2B corrections/.test(HTML));
+});
+
+test('Bulk sales reads a sales or UPI report by its headings, and only when every column is certain', () => {
+  const f = new Function('tdIsoDate', cut('const BU_RATES', 'function buildBulkVouchers()') + '\nreturn buReport;')(new Function(HTML.slice(HTML.indexOf('function tdIsoDate(v) {'), HTML.indexOf('\n}\n', HTML.indexOf('function tdIsoDate(v) {')) + 3) + 'return tdIsoDate;')());
+  const R = [['Sr', 'Settlement Date', 'Transaction Date', 'Payer Name', 'Fee', 'Amount (incl. GST)', 'Status', 'GST_Rate']], row = (n, st, rt, d = '01/11/2026 10:35') => [n, '03/11/2026', d, 'Asha', '2', '1,180.00', st, rt];
+  let o = f([['Example Stores, Report Date, Total Amount'], ...R, row(1, 'Success', '5'), row(2, 'Failed', '5'), row(3, 'Unpaid', '5'), row(4, 'Txn broken', '5'), row(5, 'Paid', '18', '46327'), ['', '', 'Total', '', '', '2360']]);
+  assert.deepEqual([...o], ['01-11-2026\tAsha\t1180\t5', '01-11-2026\tAsha\t1180\t18']); assert.match(o.note, /3 failed, pending or refunded/);
+  o = f([['Date', 'Amount', 'GST %'], ['Nov 1, 2026', '100', '0.05'], ['1 Nov 2026', '200', '0.18']]); assert.deepEqual(o.map(x => x.split('\t')[3]), ['5', '18']);
+  o = f([['Date', 'Item', 'Rate', 'Qty', 'Total'], ['01-11-2026', 'Soap', '5', '2', '10']]); assert.equal(o[0].split('\t')[3], ''); assert.match(o.note, /No GST rate in the file/);
+  o = f([['Value Date', 'Date', 'Type', 'Amount'], ['02-11-2026', '01-11-2026', 'Credit', '50'], ['02-11-2026', '01-11-2026', 'Debit', '70']]); assert.equal(o.length, 1); assert.match(o.note, /1 debit, refund or return row/);
+  assert.throws(() => f([['Date', 'Amount', 'Status'], ['01-11-2026', '50', 'Hmm']]), /not known as paid or failed/); assert.throws(() => f([['Date', 'Amount', 'Gross Amount', 'Paid Amount'].filter(x => x !== 'Amount'), ['01-11-2026', '50', '45']]), /more than one amount/);
+  assert.throws(() => f([['Date', 'Amount', 'Tax Rate'], ['01-11-2026', '50', '17']]), /not GST rates/); assert.throws(() => f([['Date', 'Amount'], ['01-11-2026', '50'], ['32-11-2026', '50']]), /date/); assert.throws(() => f([['Date', 'Amount'], ['01-11-2026', '-50']]), /amount/);
+  o = f([['Date', 'Party', 'Amount', 'CGST', 'SGST', 'Total'], ['01-11-2026', 'Asha', '1000', '90', '90', '1180'], ['01-11-2026', 'Day Total', '1000', '90', '90', '1180']]); assert.equal(o.length, 1); assert.equal(o[0].split('\t')[2], '1180');
+  assert.throws(() => f([['Date', 'Party', 'Amount', 'CGST', 'SGST'], ['01-11-2026', 'Asha', '1000', '90', '90']]), /no total with the tax/); assert.throws(() => f([['When', 'Customer', 'Order No', 'GST Rate', 'Amount'], ['01-11-2026', 'Asha', '100234', '18', '590']]), /headings are not understood/);
+  o = f([['Date', 'Amount', 'Order Status', 'Payment Status'], ['01-11-2026', '50', 'Completed', 'Failed'], ['01-11-2026', '60', 'Completed', 'Paid']]); assert.equal(o.length, 1); assert.throws(() => f([['Date', 'Type', 'Amount'], ['01-11-2026', 'Mystery', '50']]), /not known as a sale or a return/);
+  o = f([['Date', 'Type', 'Amount', 'Refund Amount'], ['01-11-2026', 'Chargeback', '50', ''], ['01-11-2026', 'UPI', '50', '50'], ['01-11-2026', 'UPI', '70', '0']]); assert.equal(o.length, 1);
+  assert.equal(f([['01-11-2026', 'Asha', '1180', '18'], ['01-11-2026', 'Ravi', '590', '5']]), null, 'no headings: the four columns as before');
+});
