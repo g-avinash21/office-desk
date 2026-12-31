@@ -70,7 +70,8 @@ func lighten(p []byte) (out []byte, libs []string, err error) {
 		out = append(out, p[i:k]...)
 		data := strings.Contains(attr, `type="text/plain"`) || strings.Contains(attr, `type="application/octet-stream"`) || strings.Contains(attr, `type="application/json"`)
 		switch {
-		case len(body) < heavy || bytes.Contains(body, []byte("<!--")) && bytes.Contains(body, []byte("<script")):
+		case len(body) < heavy && !strings.Contains(attr, `id="hbi-`) || // handbook pictures: small one by one, about 190 of them together
+			bytes.Contains(body, []byte("<!--")) && bytes.Contains(body, []byte("<script")):
 			out = append(out, p[k:e]...)
 		case strings.TrimSpace(attr) == "":
 			n, x := putLib(body, ".js")
