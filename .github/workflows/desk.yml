@@ -52,6 +52,15 @@ jobs:
           (cd setup && go run github.com/tc-hib/go-winres@v0.3.3 make --in winres.json --arch amd64 --product-version "$V.0" --file-version "$V.0" && GOFLAGS=-mod=mod go vet . && GOFLAGS=-mod=mod CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$V" -o ../Desk-Setup.exe . && GOFLAGS=-mod=mod CGO_ENABLED=0 go build -tags hook -ldflags "-H windowsgui -X main.version=$V" -o test.exe .)
           sha256sum Desk-Setup.exe | tee Desk-Setup.exe.sha256
           python store/make.py
+          KITS=$(ls -d "/c/Program Files (x86)/Windows Kits/10/bin/"10.*/x64 | sort -V | tail -1)
+          # the index by which Windows finds the clean icons; without it the taskbar puts the icon on a coloured square
+          export MSYS_NO_PATHCONV=1
+          "$KITS/makepri.exe" createconfig /cf pri.xml /dq en-us /o
+          python store/pri.py config pri.xml
+          "$KITS/makepri.exe" new /pr store/out /cf pri.xml /mn store/out/AppxManifest.xml /of store/out/resources.pri /o
+          "$KITS/makepri.exe" dump /if store/out/resources.pri /of pri-dump.xml /o
+          python store/pri.py check pri-dump.xml
+          ls store/out/*.pri
           KIT=$(ls -d "/c/Program Files (x86)/Windows Kits/10/bin/"10.*/x64/makeappx.exe | sort -V | tail -1); MSYS_NO_PATHCONV=1 "$KIT" pack /o /d store/out /p Desk.msix; ls -l Desk-Setup.exe Desk.msix
       - name: Try it on Windows
         shell: powershell
